@@ -141,6 +141,7 @@ Deno.serve(async (req) => {
     const suggestion = JSON.parse(outputText);
     suggestion.polished_title = String(suggestion.polished_title).slice(0, 180);
     suggestion.polished_description = String(suggestion.polished_description).slice(0, 8000);
+    await backfillMissingEmbeddings();
     const vector = await embedding(title + "\n" + description);
     const bestSimilarity = await findSimilar(vector);
     return json({ suggestion, similarity: { possible_duplicate: bestSimilarity >= 0.84, score: Math.round(bestSimilarity * 100) } });
