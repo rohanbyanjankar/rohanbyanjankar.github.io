@@ -43,6 +43,27 @@ async function quota(req: Request) {
   if (!response.ok) throw new Error("Could not validate AI request quota");
   return await response.json() === true;
 }
+async function backfillMissingEmbeddings() {
+  const response = await fetch(supabaseUrl + "/rest/v1/policy_suggestions?select=id,title,description&embedding=is.null&order=submitted_at.desc&limit=10", {
+    headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey },
+  });
+  if (!response.ok) throw new Error("Could not load earlier suggestions for similarity indexing");
+  const rows = await response.json() as { id: string; title: string; description: string }[];
+  if (!rows.length) return;
+  const result = await openAi("embeddings", {
+    model: "text-embedding-3-small",
+    input: rows.map((row) => row.title + "\n" + row.description),
+  });
+  for (const item of result.data || []) {
+    const row = rows[item.index];
+    if (!row) continue;
+    await fetch(supabaseUrl + "/rest/v1/policy_suggestions?id=eq." + row.id, {
+      method: "PATCH",
+      headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ embedding: JSON.stringify(item.embedding) }),
+    });
+  }
+}
 async function findSimilar(vector: number[]) {
   const response = await fetch(supabaseUrl + "/rest/v1/rpc/find_similar_policy_suggestions", {
     method: "POST",
