@@ -76,3 +76,22 @@ See [calendar engine documentation](calendar_engine/README.md) and
 A structured documentation set is available in [`docs/`](docs/README.md). It covers the system architecture, repository inventory, database schema and migration considerations, operating procedures, FCGO integration, Nepali fiscal calendar, security, production acceptance tests and the proposed migration to Ministry of Finance infrastructure.
 
 **For the MoF migration:** start with [MoF Migration Plan](docs/MOF_MIGRATION.md), then review [Database Reference](docs/DATABASE.md), [System Architecture](docs/SYSTEM_ARCHITECTURE.md) and [Production Acceptance Checklist](docs/ACCEPTANCE_CHECKLIST.md).
+
+## AI assistance for the Suggestions Portal
+
+The Suggestions Portal includes optional AI idea polishing, automatic category classification and semantic duplicate detection. AI requests run through the `suggestions-ai` Supabase Edge Function. The OpenAI API key and Supabase service credential remain server-side; they are never placed in the GitHub Pages frontend.
+
+1. Apply `supabase/migrations/20261201090000_policy_suggestions.sql` if it has not already been applied.
+2. Apply `supabase/migrations/20261201110000_policy_suggestions_ai.sql`.
+3. In Supabase Dashboard, open **Edge Functions → Secrets** and add `OPENAI_API_KEY` with an API key created in the OpenAI Platform.
+4. From the repository root, deploy the function:
+
+   ```bash
+   supabase functions deploy suggestions-ai
+   ```
+
+The repository includes `supabase/config.toml` to configure the public function endpoint. The endpoint validates the Supabase publishable key, applies a daily per-IP AI request quota, and uses the service credential only within the Edge Function. The database similarity search returns no other contributor's title, reference number, or submission text to public users.
+
+The AI draft is optional. Contributors can edit it, keep their original wording, or submit without AI. When an AI draft is used, the original idea is retained for administrator review. Similarity warnings are advisory and never block submission. The first AI checks also progressively index older suggestions for comparison.
+
+**Before production use:** deploy the function, set the secret, apply both migrations, and test anonymous and identified submissions, rate limiting, similarity matching, and administrator-only access. The AI feature is not active until these deployment steps are completed.
