@@ -8,9 +8,9 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-const publishableKey = Deno.env.get("SUPABASE_ANON_KEY") ??
+const publishableKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ??
   (Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ? JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")!).default : "");
-const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
+const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SECRET_KEY") ??
   (Deno.env.get("SUPABASE_SECRET_KEYS") ? JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!).default : "");
 const openAiKey = Deno.env.get("OPENAI_API_KEY")!;
 
@@ -77,7 +77,6 @@ Deno.serve(async (req) => {
   if (!publishableKey || req.headers.get("apikey") !== publishableKey) return json({ error: "Unauthorised request" }, 401);
   if (!openAiKey || !serviceKey) return json({ error: "AI service has not been configured by the administrator yet." }, 503);
   try {
-    if (!await quota(req)) return json({ error: "The daily AI assistance limit has been reached. You can still submit your suggestion without AI." }, 429);
     const body = await req.json();
     if (body.action === "index") {
       if (typeof body.reference_code !== "string" || !/^SG-[A-F0-9]{10}$/.test(body.reference_code)) return json({ error: "Invalid reference." }, 400);
@@ -85,6 +84,7 @@ Deno.serve(async (req) => {
       return json({ indexed: true });
     }
     if (body.action !== "assist") return json({ error: "Unsupported action." }, 400);
+    if (!await quota(req)) return json({ error: "The daily AI assistance limit has been reached. You can still submit your suggestion without AI." }, 429);
     const title = String(body.title || "").trim().slice(0, 180);
     const description = String(body.description || "").trim().slice(0, 8000);
     if (title.length < 8 || description.length < 30) return json({ error: "Please enter a title (at least 8 characters) and details (at least 30 characters) first." }, 400);
