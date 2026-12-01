@@ -45,8 +45,47 @@ create policy "Admins can update suggestions" on public.policy_suggestions
   for update to authenticated using (public.is_admin()) with check (public.is_admin());
 
 revoke all on public.policy_suggestions from public, anon, authenticated;
-grant insert (category,title,description,expected_impact,institution,contact_email,is_anonymous) on public.policy_suggestions to anon, authenticated;
 grant select, update on public.policy_suggestions to authenticated;
+revoke insert on public.policy_suggestions from anon, authenticated;
+
+-- Public intake is exposed through a narrowly scoped function, not table-level insert access.
+create or replace function public.submit_policy_suggestion(
+  p_category text, p_title text, p_description text,
+  p_expected_impact text default null, p_institution text default null,
+  p_contact_email text default null, p_is_anonymous boolean default true
+) returns text
+language plpgsql security definer set search_path = public as $
+declare v_reference text;
+begin
+  if p_category not in ('Policy recommendation','Research proposal','Data request','Platform feedback','Other') then raise exception 'Select a valid category'; end if;
+  if p_title is null or char_length(btrim(p_title)) not between 8 and 180 then raise exception 'Title must contain 8 to 180 characters'; end if;
+  if p_description is null or char_length(btrim(p_description)) not between 30 and 8000 then raise exception 'Details must contain 30 to 8000 characters'; end if;
+  if p_expected_impact is not null and char_length(p_expected_impact)>2500 then raise exception 'Expected impact is too long'; end if;
+  if p_institution is not null and char_length(p_institution)>180 then raise exception 'Institution name is too long'; end if;
+  if p_contact_email is not null and (char_length(p_contact_email)>254 or p_contact_email !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}
+
+create or replace function public.set_policy_suggestion_updated_at()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  new.updated_at = now();
+  if new.status is distinct from old.status and new.status <> 'Received' then
+    new.reviewed_at = coalesce(new.reviewed_at, now());
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists policy_suggestions_updated_at on public.policy_suggestions;
+create trigger policy_suggestions_updated_at before update on public.policy_suggestions
+for each row execute function public.set_policy_suggestion_updated_at();
+) then raise exception 'Enter a valid email address'; end if;
+  insert into public.policy_suggestions(category,title,description,expected_impact,institution,contact_email,is_anonymous)
+  values(p_category,btrim(p_title),btrim(p_description),nullif(btrim(p_expected_impact),''),nullif(btrim(p_institution),''),case when p_is_anonymous then null else nullif(btrim(p_contact_email),'') end,coalesce(p_is_anonymous,true))
+  returning reference_code into v_reference;
+  return v_reference;
+end;
+$;
+revoke all on function public.submit_policy_suggestion(text,text,text,text,text,text,boolean) from public;
+grant execute on function public.submit_policy_suggestion(text,text,text,text,text,text,boolean) to anon, authenticated;
 
 create or replace function public.set_policy_suggestion_updated_at()
 returns trigger language plpgsql set search_path = public as $$
