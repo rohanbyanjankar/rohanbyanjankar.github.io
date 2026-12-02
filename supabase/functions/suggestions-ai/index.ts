@@ -116,9 +116,8 @@ Deno.serve(async (req) => {
     }
     if (body.action !== "assist") return json({ error: "Unsupported action." }, 400);
     if (!await quota(req)) return json({ error: "The daily AI assistance limit has been reached. You can still submit your suggestion without AI." }, 429);
-    const title = String(body.title || "").trim().slice(0, 180);
     const description = String(body.description || "").trim().slice(0, 8000);
-    if (title.length < 8 || description.length < 30) return json({ error: "Please enter a title (at least 8 characters) and details (at least 30 characters) first." }, 400);
+    if (description.length < 30) return json({ error: "Please enter details of at least 30 characters first." }, 400);
 
     const result = await geminiRequest(generationModel, "generateContent", {
       systemInstruction: {
@@ -128,7 +127,7 @@ Deno.serve(async (req) => {
       },
       contents: [{
         role: "user",
-        parts: [{ text: "Original title: " + title + "\nOriginal idea: " + description }],
+        parts: [{ text: "Develop a concise, descriptive subject from the following details, then improve and structure the proposal.\n\nOriginal idea: " + description }],
       }],
       generationConfig: {
         temperature: 0.2,
@@ -154,7 +153,7 @@ Deno.serve(async (req) => {
     suggestion.polished_title = String(suggestion.polished_title).slice(0, 180);
     suggestion.polished_description = String(suggestion.polished_description).slice(0, 8000);
     await backfillMissingEmbeddings();
-    const vector = await embedding(title + "\n" + description, "RETRIEVAL_QUERY");
+    const vector = await embedding(description, "RETRIEVAL_QUERY");
     const bestSimilarity = await findSimilar(vector);
     return json({ suggestion, similarity: { possible_duplicate: bestSimilarity >= 0.84, score: Math.round(bestSimilarity * 100) } });
   } catch (error) {
