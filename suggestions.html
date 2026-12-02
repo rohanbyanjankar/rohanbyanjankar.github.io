@@ -33,7 +33,7 @@ function alertBox(id,msg,type="err"){const e=$(id);e.textContent=msg;e.className
 function switchTab(which){$("publicView").classList.toggle("hidden",which!=="public");$("adminView").classList.toggle("hidden",which!=="admin");$("publicTab").classList.toggle("active",which==="public");$("adminTab").classList.toggle("active",which==="admin")}
 $("publicTab").onclick=()=>switchTab("public");$("adminTab").onclick=()=>switchTab("admin");
 $("identity").onchange=()=>{$("emailField").classList.toggle("hidden",$("identity").value!=="false")};
-function wordCount(value){const text=String(value||"").trim();return text?text.split(/\\s+/).length:0}
+function wordCount(value){const text=String(value||"").trim();return text?text.split(/\s+/).length:0}
 function updateWordCounts(){$("titleWordCount").textContent=wordCount($("title").value)+" words";$("descriptionWordCount").textContent=wordCount($("description").value)+" words"}
 $("title").addEventListener("input",updateWordCounts);$("description").addEventListener("input",updateWordCounts);updateWordCounts();
 function setAiStatus(message,isError=false){$("aiStatus").textContent=message;$("aiStatus").style.color=isError?"#a34d48":"#788696"}
@@ -45,7 +45,7 @@ $("polishBtn").onclick=async()=>{
     const {data,error}=await db.functions.invoke("suggestions-ai",{body:{action:"assist",description}});
     if(error)throw error;
     if(data?.error)throw new Error(data.error);
-    aiDraft=data.suggestion;originalIdeaCandidate=(title?title+"\\n\\n":"")+description;originalIdea=null;
+    aiDraft=data.suggestion;originalIdeaCandidate=(title?title+"\n\n":"")+description;originalIdea=null;
     const similarity=data.similarity||{};
     $("aiPreview").innerHTML='<div class="ai-result"><strong>Suggested improved version</strong><div class="hint">Suggested category: '+esc(aiDraft.category)+'</div><p><strong>'+esc(aiDraft.polished_title)+'</strong></p><p>'+esc(aiDraft.polished_description)+'</p><div class="ai-actions"><button class="btn gold" type="button" id="useAiDraft">Use this draft</button><button class="btn secondary" type="button" id="keepOriginal">Keep my original</button></div>'+(similarity.possible_duplicate?'<div class="ai-warning"><strong>Possible overlap detected.</strong> This idea appears similar to one or more earlier submissions. Consider refining its scope or explaining what is different. You may still submit it. Other contributors’ submissions remain private.</div>':'<div class="hint">No strong similarity with indexed submissions was detected. This is not a guarantee that the idea is entirely new.</div>')+'</div>';
     $("aiPreview").classList.remove("hidden");
