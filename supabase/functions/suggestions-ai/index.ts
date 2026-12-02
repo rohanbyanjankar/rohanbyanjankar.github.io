@@ -36,7 +36,7 @@ async function geminiRequest(model: string, method: string, body: unknown) {
   return payload;
 }
 async function embedding(input: string, taskType: "RETRIEVAL_QUERY" | "RETRIEVAL_DOCUMENT") {
-  const result = await geminiRequest(`models/${embeddingModel}`, "embedContent", {
+  const result = await geminiRequest(embeddingModel, "embedContent", {
     content: { parts: [{ text: input }] },
     taskType,
     outputDimensionality: embeddingDimensions,
