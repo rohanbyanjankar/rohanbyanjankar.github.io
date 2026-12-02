@@ -79,19 +79,30 @@ A structured documentation set is available in [`docs/`](docs/README.md). It cov
 
 ## AI assistance for the Suggestions Portal
 
-The Suggestions Portal includes optional AI idea polishing, automatic category classification and semantic duplicate detection. AI requests run through the `suggestions-ai` Supabase Edge Function. The OpenAI API key and Supabase service credential remain server-side; they are never placed in the GitHub Pages frontend.
+The Suggestions Portal includes optional AI idea polishing, automatic category classification and semantic duplicate detection. AI requests run through the `suggestions-ai` Supabase Edge Function using Gemini. The Gemini API key and Supabase service credential remain server-side; they are never placed in the GitHub Pages frontend.
 
 1. Apply `supabase/migrations/20261201090000_policy_suggestions.sql` if it has not already been applied.
 2. Apply `supabase/migrations/20261201110000_policy_suggestions_ai.sql`.
-3. In Supabase Dashboard, open **Edge Functions → Secrets** and add `OPENAI_API_KEY` with an API key created in the OpenAI Platform.
-4. From the repository root, deploy the function:
+3. In Google AI Studio, create a Gemini API key for a project with Free Tier access. The function uses `gemini-3.1-flash-lite` for drafting and `gemini-embedding-001` for similarity embeddings.
+4. In Supabase Dashboard, open **Edge Functions → Secrets** and add `GEMINI_API_KEY` with the key created in Google AI Studio.
+5. Reset existing OpenAI embeddings once in Supabase SQL Editor so that all suggestions are re-embedded in Gemini's vector space:
+
+   ```sql
+   update public.policy_suggestions
+   set embedding = null
+   where embedding is not null;
+   ```
+
+6. From the repository root, deploy the function:
 
    ```bash
    supabase functions deploy suggestions-ai
    ```
 
-The repository includes `supabase/config.toml` to configure the public function endpoint. The endpoint validates the Supabase publishable key, applies a daily per-IP AI request quota, and uses the service credential only within the Edge Function. The database similarity search returns no other contributor's title, reference number, or submission text to public users.
+The repository includes `supabase/config.toml` to configure the public function endpoint. The endpoint validates the Supabase publishable key, applies a daily per-IP AI request quota, and uses the service credential only within the Edge Function. The database similarity search returns no other contributor's title, reference number, or submission text to public users. Existing suggestions are progressively re-indexed in batches of ten as AI assistance is used.
 
-The AI draft is optional. Contributors can edit it, keep their original wording, or submit without AI. When an AI draft is used, the original idea is retained for administrator review. Similarity warnings are advisory and never block submission. The first AI checks also progressively index older suggestions for comparison.
+The AI draft is optional. Contributors can edit it, keep their original wording, or submit without AI. When an AI draft is used, the original idea is retained for administrator review. Similarity warnings are advisory and never block submission.
 
-**Before production use:** deploy the function, set the secret, apply both migrations, and test anonymous and identified submissions, rate limiting, similarity matching, and administrator-only access. The AI feature is not active until these deployment steps are completed.
+**Free-tier data notice:** Google's Gemini API Free Tier may use submitted prompts and responses to improve Google products. Do not send confidential government information, personal data, or other sensitive material through this feature unless the relevant data-use and privacy requirements have been reviewed. Free-tier quotas and model availability are controlled by Google and may change.
+
+**Before production use:** set the secret, reset old embeddings, deploy the function, and test anonymous and identified submissions, rate limiting, similarity matching, and administrator-only access.
