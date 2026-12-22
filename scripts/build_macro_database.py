@@ -57,7 +57,7 @@ def add_series(key, label, unit, frequency, rows, source, note=""):
 def read_gdp():
     path=ROOT/"raw"/"Quarterly-GDP-2081-82Q2.xlsx"
     if not path.exists(): warnings.append("Quarterly GDP workbook is missing."); return
-    wb=load_workbook(path,read_only=True,data_only=True)
+    wb=load_workbook(path,read_only=False,data_only=True)
     for sheet, key, label, unit in [
         ("Growth_rate","gdp_growth_yoy","Quarterly GDP growth by economic activity","Percent"),
         ("label","gdp_level_basic_price","Quarterly GDP by economic activity at basic prices","NPR million")
@@ -90,7 +90,7 @@ def read_gdp():
 def read_monetary():
     path=ROOT/"raw"/"Monetary-survey-DDD.xlsx"
     if not path.exists(): warnings.append("Monetary survey workbook is missing."); return
-    wb=load_workbook(path,read_only=True,data_only=True)
+    wb=load_workbook(path,read_only=False,data_only=True)
     if "MA" not in wb.sheetnames: return
     ws=wb["MA"]
     specs=[("M1","M1","NPR million",3,4),("M2","M2","NPR million",5,6),
@@ -121,7 +121,7 @@ def read_monetary():
 def read_gbo():
     path=ROOT/"raw"/"Government-budgetary-operation.xlsx"
     if not path.exists(): warnings.append("Government budgetary operations workbook is missing."); return
-    wb=load_workbook(path,read_only=True,data_only=True)
+    wb=load_workbook(path,read_only=False,data_only=True)
     raw=defaultdict(list)
     # Monthly columns are identified from a row containing month names; row above contains FY labels.
     for ws in wb.worksheets:
@@ -167,7 +167,7 @@ def read_gbo():
 def read_bop():
     path=ROOT/"raw"/"Balance-of-Payments-BPM6.xlsx"
     if not path.exists(): warnings.append("BPM6 workbook is missing."); return
-    wb=load_workbook(path,read_only=True,data_only=True)
+    wb=load_workbook(path,read_only=False,data_only=True)
     ws=wb[wb.sheetnames[0]]
     # Row 3 contains fiscal years, row 4 months, row 5 credit/debit/net repeating groups.
     fy_by_col={}; current_fy=None
