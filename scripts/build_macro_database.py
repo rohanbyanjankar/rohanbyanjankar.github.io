@@ -72,7 +72,7 @@ def read_gdp():
             if re.match(r"^(19|20)\d{2}/\d{2}$",y): last_year=int(y[:4])
             q=clean(ws.cell(4,col).value).upper()
             if not last_year or q not in {"Q1","Q2","Q3","Q4"}: continue
-            date=f"{last_year + (1 if q=='Q4' else 0):04d}-{ {'Q1':'01','Q2':'04','Q3':'07','Q4':'10'}[q] }-01"
+            date=f"{last_year + (1 if q in {'Q3','Q4'} else 0):04d}-{ {'Q1':'07','Q2':'10','Q3':'01','Q4':'04'}[q] }-01"
             period=f"{last_year}/{str(last_year+1)[-2:]} {q}"
             for r in range(5,ws.max_row+1):
                 code=clean(ws.cell(r,1).value)
