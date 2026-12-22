@@ -108,7 +108,7 @@ def read_gdp():
 def read_monetary():
     path=ROOT/"raw"/"Monetary-survey-DDD.xlsx"
     if not path.exists(): warnings.append("Monetary survey workbook is missing."); return
-    wb=load_workbook(path,read_only=False,data_only=True)
+    wb=load_workbook(path,read_only=True,data_only=True)
     if "MA" not in wb.sheetnames: return
     ws=wb["MA"]
     specs=[("M1","M1","NPR million",3,4),("M2","M2","NPR million",5,6),
