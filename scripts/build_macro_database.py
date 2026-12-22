@@ -314,12 +314,111 @@ def read_bop():
                    "Converted from cumulative fiscal-year-to-date values by first-differencing within each fiscal year.")
     wb.close()
 
-def main():
+
+def annual_date(fy):
+    start=fy_start(fy)
+    return f"{start+1:04d}-07-01" if start else None
+
+def read_annual_national_accounts():
+    path=ROOT/"raw"/"National-Accounts.xlsx"
+    if not path.exists(): warnings.append("Annual National Accounts workbook is missing."); return
+    wb=load_workbook(path,read_only=True,data_only=True)
+    # NRB's consolidated long-run real and nominal GDP indicators.
+    specs=[
+        ("GDP Series_Nominal",[(2,"Nominal GDP","NPR billion"),(3,"Agriculture share of GDP","Percent"),(4,"Industry share of GDP","Percent"),(5,"Services share of GDP","Percent"),(6,"Final consumption share of GDP","Percent"),(7,"Gross capital formation share of GDP","Percent"),(8,"Government gross fixed capital formation share of GDP","Percent"),(9,"Private gross fixed capital formation share of GDP","Percent"),(10,"Gross domestic saving share of GDP","Percent"),(11,"Gross national saving share of GDP","Percent")]),
+        ("GDP Series_Real",[(2,"Real GDP growth at purchasers' prices","Percent"),(3,"Real GDP growth at basic prices","Percent"),(4,"Agriculture real GDP growth","Percent"),(5,"Industry real GDP growth","Percent"),(6,"Services real GDP growth","Percent"),(7,"Real GDP at purchasers' prices","NPR billion"),(8,"Real GDP at basic prices","NPR billion"),(9,"Population","Million"),(10,"Per capita GDP","USD"),(11,"Per capita GNI","USD"),(12,"Per capita GNDI","USD"),(13,"GDP deflator","Index")])
+    ]
+    for sheet,spec in specs:
+        if sheet not in wb.sheetnames: continue
+        ws=wb[sheet]
+        for col,label,unit in spec:
+            obs=[]
+            for r in range(5,ws.max_row+1):
+                fy=clean(ws.cell(r,1).value).replace("*","").replace("R","").replace("P","").strip()
+                date=annual_date(fy); val=number(ws.cell(r,col).value)
+                if date and val is not None: obs.append({"date":date,"period":fy,"fiscal_year":fy,"value":val})
+            key="annual_"+re.sub(r"[^a-z0-9]+","_",label.lower()).strip("_")
+            add_series(key,label,unit,"Annual",obs,path.name,"NRB annual national accounts; fiscal-year observations. Source worksheet: "+sheet+".")
+    # GDP growth by industrial activity, constant-price series, 2010/11 onward.
+    for sheet in ("GDP_2010_11 Onwards","GDP 2001-02 to 2019-20"):
+        if sheet not in wb.sheetnames: continue
+        ws=wb[sheet]
+        header=4 if sheet=="GDP_2010_11 Onwards" else 4
+        year_cols={}
+        for c in range(3,ws.max_column+1):
+            raw=clean(ws.cell(5 if sheet=="GDP_2010_11 Onwards" else 4,c).value)
+            if re.match(r"^20\\d{2}/\\d{2}$",raw): year_cols[c]=raw
+        for r in range(6 if sheet=="GDP_2010_11 Onwards" else 5,ws.max_row+1):
+            label=clean(ws.cell(r,2).value)
+            if not label: continue
+            obs=[]
+            for c,fy in year_cols.items():
+                val=number(ws.cell(r,c).value); date=annual_date(fy)
+                if val is not None and date: obs.append({"date":date,"period":fy,"fiscal_year":fy,"value":val})
+            if obs:
+                slug=re.sub(r"[^a-z0-9]+","_",label.lower()).strip("_")
+                add_series("annual_gdp_growth_activity__"+slug,"Real GDP growth: "+label,"Percent","Annual",obs,path.name,
+                           "Annual growth at constant prices as published by NRB. Source worksheet: "+sheet+".")
+    wb.close()
+
+def read_annual_cpi():
+    path=ROOT/"raw"/"Consumer-Price-Index-1.xlsx"
+    if not path.exists(): warnings.append("Annual CPI workbook is missing."); return
+    wb=load_workbook(path,read_only=True,data_only=True)
+    for sheet,region in [("CPI_National","National"),("CPI_KTM Valley","Kathmandu Valley"),("CPI_Terai","Terai"),("CPI_Hills","Hills"),("CPI_Mountain","Mountain")]:
+        if sheet not in wb.sheetnames: continue
+        ws=wb[sheet]
+        if sheet=="CPI_National":
+            specs=[(2,"Overall CPI","Index"),(3,"Food and beverages CPI","Index"),(4,"Non-food and services CPI","Index"),
+                   (5,"Overall CPI inflation","Percent"),(6,"Food and beverages CPI inflation","Percent"),(7,"Non-food and services CPI inflation","Percent")]
+            start=5
+        else:
+            specs=[(2,"Overall CPI","Index"),(3,"Food and beverages CPI","Index"),(4,"Non-food and services CPI","Index")]
+            start=6
+        for col,label,unit in specs:
+            obs=[]
+            for r in range(start,ws.max_row+1):
+                fy=clean(ws.cell(r,1).value)
+                date=annual_date(fy); val=number(ws.cell(r,col).value)
+                if date and val is not None: obs.append({"date":date,"period":fy,"fiscal_year":fy,"value":val})
+            add_series("annual_cpi_"+region.lower().replace(" ","_")+"__"+re.sub(r"[^a-z0-9]+","_",label.lower()).strip("_"),
+                       region+" "+label,unit,"Annual",obs,path.name,
+                       "Annual CPI series; base year 2023/24=100. Inflation rates are NRB-published annual percentage changes.")
+    wb.close()
+
+def read_monthly_prices():
+    path=ROOT/"raw"/"Price-Monthly-1.xlsx"
+    if not path.exists(): warnings.append("Monthly price workbook is missing."); return
+    wb=load_workbook(path,read_only=True,data_only=True)
+    # Monthly salary and wage rate index: fiscal-year labels and mid-month rows.
+    if "SWRI" in wb.sheetnames:
+        ws=wb["SWRI"]; current_fy=None
+        specs=[(3,"Overall salary and wage rate index","Index"),(5,"Salary index","Index"),(7,"Wage rate index","Index"),
+               (9,"Agricultural wage rate index","Index"),(11,"Industrial wage rate index","Index"),(13,"Construction wage rate index","Index"),
+               (4,"Overall salary and wage rate index change","Percent"),(6,"Salary index change","Percent"),(8,"Wage rate index change","Percent"),
+               (10,"Agricultural wage rate index change","Percent"),(12,"Industrial wage rate index change","Percent"),(14,"Construction wage rate index change","Percent")]
+        by={c:[] for c,_,_ in specs}
+        for r in range(7,ws.max_row+1):
+            fy=clean(ws.cell(r,1).value)
+            if fy_start(fy): current_fy=fy
+            month=month_num(ws.cell(r,2).value)
+            if not current_fy or not month: continue
+            start=fy_start(current_fy); year=start if month>=8 else start+1
+            date=f"{year:04d}-{month:02d}-15"
+            for c,_,_ in specs:
+                val=number(ws.cell(r,c).value)
+                if val is not None: by[c].append({"date":date,"period":date[:7],"fiscal_year":current_fy,"value":val})
+        for c,label,unit in specs:
+            add_series("monthly_swri__"+re.sub(r"[^a-z0-9]+","_",label.lower()).strip("_"),label,unit,"Monthly",by[c],path.name,
+                       "NRB Salary and Wage Rate Index, base year 2004/05=100. Published monthly index or percentage change.")
+    wb.close()
+
+\ndef main():
     for p in [ROOT/"raw"]: p.mkdir(parents=True,exist_ok=True)
-    read_gdp(); read_monetary(); read_monetary_detail(); read_monthly_statistics(); read_gbo(); read_bop()
+    read_gdp(); read_annual_national_accounts(); read_annual_cpi(); read_monthly_prices(); read_monetary(); read_monetary_detail(); read_monthly_statistics(); read_gbo(); read_bop()
     payload={"title":"Nepal Macroeconomic Database","version":1,
         "generated_utc":datetime.now(timezone.utc).isoformat(),
-        "sources":[{"name":"Nepal Rastra Bank","url":"https://www.nrb.org.np/","workbooks":["Quarterly-GDP-2081-82Q2.xlsx","Monetary-survey-DDD.xlsx","Government-budgetary-operation.xlsx","Balance-of-Payments-BPM6.xlsx"]}],
+        "sources":[{"name":"Nepal Rastra Bank","url":"https://www.nrb.org.np/","workbooks":["Quarterly-GDP-2081-82Q2.xlsx","National-Accounts.xlsx","Consumer-Price-Index-1.xlsx","Price-Monthly-1.xlsx","Monetary-survey-DDD.xlsx","Government-budgetary-operation.xlsx","Balance-of-Payments-BPM6.xlsx"]}],
         "series":series,"catalog":catalog,"warnings":warnings,
         "methodology":{"fiscal_and_bop":"Cumulative observations are differenced within each fiscal year to estimate monthly flows. First month of each fiscal year equals the first cumulative observation. Negative monthly revisions are retained.","gdp":"Quarterly observations retain NRB-published seasonally unadjusted values and year-on-year growth rates. No seasonal adjustment is applied.","monetary":"Monthly values and NRB-reported year-on-year growth rates are retained as published.","units":"NPR million unless specified; percentage indicators are in percent."}}
     OUT.write_text(json.dumps(payload,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
