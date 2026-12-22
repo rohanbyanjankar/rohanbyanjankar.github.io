@@ -136,6 +136,44 @@ def read_monetary():
         add_series("monetary_"+key+"_growth_yoy",label+" growth (y-o-y)", "Percent","Monthly",growth[key],path.name,"NRB-reported year-on-year growth rate.")
     wb.close()
 
+def parse_month_date(v):
+    if isinstance(v, datetime):
+        return v.date().isoformat()
+    s=clean(v)
+    m=re.match(r"(20\\d{2}|19\\d{2})[-/](\\d{1,2})",s)
+    if m:
+        return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}-01"
+    m=re.match(r"([A-Za-z]{3,9})[- ](\\d{2,4})",s)
+    if m:
+        month=MONTHS.get(m.group(1).lower()[:3])
+        year=int(m.group(2))
+        if year<100: year += 2000 if year<80 else 1900
+        if month: return f"{year:04d}-{month:02d}-01"
+    return None
+
+def read_monetary_detail():
+    path=ROOT/"raw"/"Monetary-survey-DDD.xlsx"
+    if not path.exists(): return
+    wb=load_workbook(path,read_only=False,data_only=True)
+    for sheet in ("DCS","CBS","ODC"):
+        if sheet not in wb.sheetnames: continue
+        ws=wb[sheet]
+        dates={c:parse_month_date(ws.cell(3,c).value) for c in range(3,ws.max_column+1)}
+        dates={c:d for c,d in dates.items() if d}
+        for r in range(4,ws.max_row+1):
+            label=clean(ws.cell(r,2).value)
+            if not label: continue
+            obs=[]
+            for col,date in dates.items():
+                value=number(ws.cell(r,col).value)
+                if value is not None:
+                    obs.append({"date":date,"period":date[:7],"value":value})
+            if obs:
+                slug=re.sub(r"[^a-z0-9]+","_",label.lower()).strip("_")
+                add_series(f"monetary_{sheet.lower()}__{slug}",f"{sheet}: {label}","NPR million","Monthly",obs,path.name,
+                           f"Source worksheet: {sheet}. Values retained as published; inspect source notes and definitions.")
+    wb.close()
+
 def read_gbo():
     path=ROOT/"raw"/"Government-budgetary-operation.xlsx"
     if not path.exists(): warnings.append("Government budgetary operations workbook is missing."); return
@@ -229,7 +267,7 @@ def read_bop():
 
 def main():
     for p in [ROOT/"raw"]: p.mkdir(parents=True,exist_ok=True)
-    read_gdp(); read_monetary(); read_gbo(); read_bop()
+    read_gdp(); read_monetary(); read_monetary_detail(); read_gbo(); read_bop()
     payload={"title":"Nepal Macroeconomic Database","version":1,
         "generated_utc":datetime.now(timezone.utc).isoformat(),
         "sources":[{"name":"Nepal Rastra Bank","url":"https://www.nrb.org.np/","workbooks":["Quarterly-GDP-2081-82Q2.xlsx","Monetary-survey-DDD.xlsx","Government-budgetary-operation.xlsx","Balance-of-Payments-BPM6.xlsx"]}],
