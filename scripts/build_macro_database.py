@@ -32,7 +32,7 @@ def number(v):
     return None
 
 def fy_start(v):
-    m=re.search(r"(20\d{2}|19\d{2})\s*/\s*(?:20)?\d{2}", clean(v))
+    m=re.search(r"(20\d{2}|19\d{2})\s*[/\-]\s*(?:20)?\d{2}", clean(v))
     return int(m.group(1)) if m else None
 
 def month_num(v):
