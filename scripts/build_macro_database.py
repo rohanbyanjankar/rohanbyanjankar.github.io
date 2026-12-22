@@ -413,7 +413,8 @@ def read_monthly_prices():
                        "NRB Salary and Wage Rate Index, base year 2004/05=100. Published monthly index or percentage change.")
     wb.close()
 
-\ndef main():
+
+def main():
     for p in [ROOT/"raw"]: p.mkdir(parents=True,exist_ok=True)
     read_gdp(); read_annual_national_accounts(); read_annual_cpi(); read_monthly_prices(); read_monetary(); read_monetary_detail(); read_monthly_statistics(); read_gbo(); read_bop()
     payload={"title":"Nepal Macroeconomic Database","version":1,
