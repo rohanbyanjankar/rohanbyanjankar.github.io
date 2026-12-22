@@ -1,0 +1,95 @@
+﻿excel_row,col_1,col_2,col_3,col_4
+2,,,Amt in Mn of Rs
+3,,S.N.,Infrastructure Development Bank Name,NIFRA
+4,,,Liabilities
+5,,1,CAPITAL FUND,24107.11103433
+6,, ,a. Paid-up Capital,21600
+7,,,b. Calls in Advance,0
+8,,,c. Proposed Bonus Share,0
+9,, ,d. General Reserves,1748.94639691
+10,,,e. Share Premium,0
+11,,,f. Retained Earning,433.3377734
+12,,,g. Others Reserves Fund,324.82686402
+13,,2,BORROWINGS,7289.813
+14,, ,a. NRB,0
+15,,,b. Interbank Borrowing,0
+16,,,c. Foreign Banks and Fin. Ins.,0
+17,,,d. Others,0
+18,,,e. Bonds and Securities,7289.813
+19,,3,DEPOSITS,10650.44825336
+20,,,a. Current,417.57165434
+21,,,    Domestic,416.06215434
+22,,,    Foreign,1.5095
+23,,,b. Savings,0.00950707
+24,,,    Domestic,0.00950707
+25,,,    Foreign,0
+26,,,c. Fixed,10230
+27,,,    Domestic,10230
+28,,,    Foreign,0
+29,,,d. Call Deposits,0
+30,,,    Domestic,0
+31,,,    Foreign,0
+32,,,e. Others ,2.8670919500000003
+33,,,    Domestic,2.8670919500000003
+34,,,    Foreign,0
+35,,4,Bills Payable,0
+36,,5,Other Liabilities,1292.5415155632188
+37,,,      1. Sundry Creditors,0
+38,,,      2. Loan Loss Provision,480.11648455
+39,,,      3. Interest Suspense a/c,0
+40,,,      4. Others,812.4250310132188
+41,,6,Reconcillation A/c,0
+42,,7,Profit & Loss A/c,264.48277620678135
+43,,TOTAL Liabilities,,43604.39657945999
+44,,,Assets
+45,,1,LIQUID FUNDS,2135.5081325800006
+46,,,a. Cash Balance,0.03
+47,,,       Nepalese Notes & Coins,0.03
+48,,,       Foreign Currency,0
+49,,,b. Bank Balance,2135.4781325800004
+50,,,    1. In Nepal Rastra Bank,2107.6977309900003
+51,,,        Domestic Currency,2106.18823099
+52,,,        Foreign Currency,1.5095
+53,,,"    2. ""A""Class Licensed Institution",27.780401590000004
+54,,,        Domestic Currency,27.780401590000004
+55,,,        Foreign Currency,0
+56,,,    3. Other Financial Ins.,0
+57,,,    4. In Foreign Banks,0
+58,,,c. Money at Call,0
+59,,,        Domestic Currency,0
+60,,,        Foreign Currency,0
+61,,2,INVESTMENT IN SECURITIES,4612.6275000000005
+62,,,a. Govt.Securities ,4612.6275000000005
+63,,,b. NRB Bond & Deposit collection,0
+64,,,c. Govt.Non-Fin. Ins. ,0
+65,,,d. Other Non-Fin Ins.,0
+66,,,e  Non Residents,0
+67,,3,SHARE & OTHER INVESTMENT,2604.05
+68,,,       a. Interbank Lending,0
+69,,,       b. Non Residents,0
+70,,,       c. Others,2604.05
+71,,4,LOANS & ADVANCES (Including Bills Purchased),33469.3845862
+72,,,4.1 LOANS & ADVANCES,33469.3845862
+73,,,     a. Infrastructure Project,33469.3845862
+74,,,4.2 BILL PURCHASED,0
+75,,,   a. Domestic Bills Purchased,0
+76,,,   b. Foreign Bills Purchased,0
+77,,,   c. Import Bills & Imports,0
+78,,5,LOANS AGAINST COLLECTED BILLS,0
+79,,,    a. Against  Domestic Bills,0
+80,,,    b. Against Foreign Bills,0
+81,,6,FIXED ASSETS,189.83470065999998
+82,,7,OTHER ASSETS,592.9916600199999
+83,,,            a. Accrued Interest:,472.14861597000004
+84,,,                Financial Institutions,0
+85,,,                Government  Enterprises,64.47228649
+86,,,                Private Sector,407.67632948000005
+87,,,            b.  Staff Loans / Adv.,75.559682
+88,,,            c.  Sundry Debtors,0
+89,,,            d.  Cash In Transit,0
+90,,,            e.  Others,45.283362049999994
+91,,8,Expenses not Written off,0
+92,,9,Non Banking Assets,0
+93,,10,Reconcillation Account,0
+94,,11,Profit & Loss A/c,0
+95,,TOTAL ASSETS,,43604.39657946001

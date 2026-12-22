@@ -1,0 +1,25 @@
+﻿excel_row,col_1,col_2,col_3,col_4,col_5,col_6,col_7,col_8,col_9,col_10,col_11,col_12,col_13,col_14,col_15,col_16,col_17,col_18,col_19,col_20,col_21
+2,,Explanatory Notes
+4,,1,"""Banking and Financial Statistics, Monthly"" contains statistical information of NRB licensed Banks and Financial Institutions (BFIs) based on provisional reports submitted to Nepal Rastra Bank."
+5,,2,Blank spaces in the headings and sub-headings indicate the unavailability of data or nil in transactions or not submitted in prescribed format.  
+6,,3,The following months of the Gregorian Calendar year are the approximate equivalent of the months of the Nepalese Calendar Year:
+7,,, Nepalese Month,,Gregorian Month
+8,,,Baisakh,,,Mid-May
+9,,,Jeth,,,Mid-June
+10,,,Asar,,,Mid-July
+11,,,Saun,,,Mid-Aug
+12,,,Bhadau,,,Mid-Sept
+13,,,Asoj,,,Mid-Oct
+14,,,Kattik,,,Mid-Nov
+15,,,Mangsir,,,Mid-Dec
+16,,,Pus,,,Mid-Jan
+17,,,Magh,,,Mid-Feb
+18,,,Fagun,,,Mid-Mar
+19,,,Chait,,,Mid-Apr
+21,,4,Statistics of following Licensed BFIs have been used. 
+22,,,,Commercial Banks,Development  Banks ,Finance Companies ,Micro – Finance,Infrastructure Development Bank,Total
+23,,,"Data available , out of total number ",20,17,16,50,1,104
+24,,,Total Number of Licensed BFIs,20,17,16,50,1,104
+25,,5,All the amount in this report are in million of rupees.
+26,,6,Short Names of BFIs are used in notification and their full names have been provided in the Annexure -I.
+27,,7,"The financial indicators of Microfinance institutions commencing from Asar 2082 (Mid July 2025) also includes NFRS based data, based on data submitted by respective microfinance institutions due to applicability of NFRS for microfinance institutions from FY 2081.82"

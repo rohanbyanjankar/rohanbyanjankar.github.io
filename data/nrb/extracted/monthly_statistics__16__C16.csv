@@ -1,0 +1,70 @@
+﻿excel_row,col_1,col_2,col_3,col_4,col_5,col_6,col_7
+1,,Name list of Banks and Financial Institutions
+2,,"(Mid-Nov, 2026)"
+4,,SN,Full Name of Bank,Short Name,SN,Full Name of Bank,Short Name
+5,,       A. Commercial Banks
+6,,1,Nepal Bank Limited,NBL,2,Rastriya Banijya Bank,RBB
+7,,3,Nabil Bank Limited,NABIL,4,Nepal Investment Mega Bank Limited,NIMB
+8,,5,Standard Chartered Bank Nepal Limited,SCBNL,6,Himalayan Bank Limited,HBL
+9,,7,Nepal SBI Bank Limited,NSBI,8,Everest Bank Limited,EBL
+10,,9,NIC ASIA Bank Limited,NIC,10,Machhapuchchhre Bank Limited,MBL
+11,,11,Kumari Bank Limited,Kumari,12,Laxmi Sunrise Limited,Laxmi
+12,,13,Siddhartha Bank Limited,SBL,14,Agriculture Development Bank,ADBNL
+13,,15,Global IME Bank Limited,Global,16,Citizens Bank International Limited,Citizen
+14,,17,Prime Commercial Bank Limited,Prime,18,NMB Bank Limited,NMB
+15,,19,Prabhu Bank Limited,Prabhu,20,Sanima Bank Limited,Sanima
+16,,B. Development Banks
+17,,1,Mahalaxmi Bikas Bank Limited,Mahalaxmi,2,Narayani Development Bank Limited,Narayani
+18,,3,Karnali Development Bank Limited,Karnali,4,Shangrila Development Bank Limited,Shangrila
+19,,5,Excel Development Bank Limited,Excel,6,Miteri Development Bank Limited,Miteri
+20,,7,Muktinath Bikas Bank Limited,Mukti,8,Garima Bikas Bank Limited,Garima
+21,,9,Kamana Sewa Bikash Bank Limited,Kamana,10,Corporate Development Bank Limited,Corporate
+22,,11,Jyoti Bikas Bank Limited,Jyoti,12,Shine Resunga Development Bank Limited,Shine
+23,,13,Lumbini Bikas Bank Limited,LumbiniDB,14,Sindhu Bikas Bank Limited,Sindhu
+24,,15,Salapa Bikas Bank Limited,Salapa,16,Saptakoshi Development Bank Limited,saptakoshi
+25,,17,Green Development Bank Limited,GreenDB
+26,,0,0,0, , , 
+27,,0
+28,,0
+29,,0
+30,,0
+31,,0
+32,,0
+33,,C. Finance Companies
+34,,1,Nepal Finance Limited,NFL,2,Nepal Share Markets and Finance Limited,NSML
+35,,3,Gurkhas Finance Limited,GURKHAFC,4,Goodwill Finance Limited,Goodwill
+36,,5,Shree Investment & Finance Co. Limited,Shree,6,Best Finance Limited,BestFC
+37,,7,Progressive Finance Limited,Progressive,8,Janaki Finance Co. Limited,Janaki
+38,,9,Pokhara Finance Limited,Pokhara,10,Central Finance Limited,PFCL
+39,,11,Multipurpose Finance Limited,Multi,12,Capital Merchant Banking & Finance Co. Limited,CMerchant
+40,,13,Guheshwori Merchant Banking & Finance Limited,GMBFL,14,ICFC Finance Limited,ICFC
+41,,15,Manjushree Financial Institution Limited,Manju,16,Reliance Finance Limited,Reliance
+43,,D. Microfinance Financial Institutions
+44,,1,Grameen Bikas Laghubitta Bittiya Sanstha Limited,NEPALGBB,2,Nirdhan Utthan Laghubitta Bittiya Sanstha Limited,Nirdhan
+45,,3,Deprosc Laghubitta Bittiya Sanstha Limited,DIPROSC,4,Chhimek Laghubitta Bittiya Sanstha Limited,Chhimek
+46,,5,Swabalamban Laghubitta Bittiya Sanstha Limited,Swalamban,6,Sana Kisan Bikas Laghubitta Bittiya Sanstha Limited,Sanakisan
+47,,7,Nerude Mirmire Laghubitta Bittiya Sanstha Limited,NERUDE,8,Sworojagar Laghubitta Bittiya Sanstha Limited,Sworojgar
+48,,9,First Microfinance Laghubitta Bittiya Sanstha Limited,First,10,Kalika Laghubitta Bittiya Sanstha Ltd.,Kalika
+49,,11,Janautthan Samudayik Laghubitta Bittiya Sanstha Ltd.,Jana,12,Mithila Laghubitta Bittiya Sanstha Ltd.,Mithila
+50,,13,Suryodaya Womi Laghubitta Bittiya Sanstha Ltd.,SWomi,14,Laxmi Laghubitta Bittiya Sanstha Ltd.,LaxmiMF
+51,,15,Himalayan Laghubitta Bittiya Sanstha Limited,HimalayanMF,16,Vijaya Laghubitta Bittiya Sanstha Ltd.,VijayMF
+52,,17,NMB Laghubitta Bittiya Sanstha Ltd.,NMBMF,18,Forward Microfinance Laghubitta Bittiya Sanstha Ltd.,ForwardMF
+53,,19,Global IME Laghubitta Bittiya Sanstha Limited,GIMEMF,20,Mahuli Laghubitta Bittiya Sanstha Ltd.,MahuliMF
+54,,21,Meromicrofinance Laghubitta Bittiya Sanatha Ltd.,MeroMF,22,Samata Gharelu Laghubitta Bittiya sanstha Limited,SamataMF
+55,,23,RSDC Laghubitta Bitiya Sanstha Ltd.,RSDCMF,24,Samudayik Laghubitta Bitiya Sanstha Ltd.,SamudayikMF
+56,,25,National Laghubitta Bittiya Sanstha Ltd.,NationalMF,26,Unnati Sahakarya Laghubitta Bittiya Sanstha Ltd.,UnnatiMF
+57,,27,NADEP Laghubitta Bittiya Sanstha Limited,NADEP,28,Support Laghubitta Bittiya Sanstha Limited,Support
+58,,29,Arambha Chautari Laghubitta Bittiya Sanstha Limited,AChautari,30,Asha Laghubitta Bittiya Sanstha Ltd,Asha
+59,,31,Gurans Laghubitta Bittiya Sanstha Ltd,Gurans,32,Ganapati Laghubitta Bittiya Sastha Ltd,Ganapati
+60,,33,Infinity Laghubitta Bittiya Sanstha Ltd,Infinity,34,Swabhiman Laghubitta Bittiya Sanstha Ltd.,Swabhiman
+61,,35,Sampada Laghubitta Bittiya Sanstha Limited,Sadhana,36,NIC Asia Laghubitta Bittiya Sanstha Ltd.,NICMF
+62,,37,Mahila Laghubitta Bittiya Sanstha Limited,Mahila,38,Unique Nepal Lagubitta Bittiya Sanstha Ltd.,Unique
+63,,39,Manushi Laghubitta Bittiya Sanstha Limited,Manushi,40,Upakar Laghubitta Bittiya Sanstha Limited,Upakar
+64,,41,Dhaulagiri Laghubitta Bittiya Sanstha Limited,Dhaulagiri,42,CYC Nepal Laghubitta Bittiya Sanstha Limited,CYC
+65,,43,NESDO Samriddha Laghubitta Bittiya Sanstha Limited,NESDO,44,Aatmanirbhar Laghubitta Bittiya Sanstha Limited,Aatmanirbhar
+66,,45,Swastik Laghubitta Bittiya Sanstha Limited,Swastik,46,Shrijanshil Laghubitta Bittiya Sanstha Limited,Shrijanshil
+67,,47,Matribhumi Laghubitta Bittiya Sanstha Limited,Kisan(NRN),48,Jeevan Bikas Laghubitta Bittiya Sanstha Limited,Jeevan
+68,,49,Sanjeevani Laghubitta Bittiya Sanstha Limited*,Sanjeevani,50,Aviyan Laghubitta Bittiya Sanstha Limited,Aviyan
+69,,E. Infrastructure Development Bank
+71,,1,Nepal Infrastructure Bank Limited,NIFRA
+73,,,* Super Laghubitta Bittiya Sanstha Limited was renamed as Sanjeevani Laghubitta Bittiya Sanstha Limited dated 2082-09-14

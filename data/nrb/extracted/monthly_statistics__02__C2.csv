@@ -1,0 +1,40 @@
+﻿excel_row,col_1,col_2,col_3,col_4,col_5,col_6,col_7,col_8,col_9,col_10,col_11,col_12,col_13,col_14,col_15,col_16,col_17,col_18,col_19
+3,,,Contents,Page
+4,,,1.      Explanatory Notes,C3
+5,,,2.      Major Financial Indicators,C4
+6,,,3.   Statement of  Assets & Liabilities of Banks & Financial Institutions ,C5
+7,,,4.   Profit & Loss Account  of Banks & Financial Institutions,C6
+8,,,"5.   Statement of Sector wise, Product wise and Security wise Credit",C7
+10,,,6.      Statement of  Assets and Liabilities 
+11,,,a.         Commercial Banks,C8
+12,,,b.         Development Banks,C8
+13,,,c.          Finance Companies,C8
+15,,,7.      Profit & Loss Account
+16,,,a.         Commercial Banks,C9
+17,,,b.         Development Banks,C9
+18,,,c.          Finance Companies,C9
+20,,,"8.      Sector- wise, product-wise and security-wise  credit"
+21,,,a.         Commercial Banks,C10
+22,,,b.         Development Banks,C10
+23,,,c.          Finance Companies,C10
+25,,,9.      Micro-Finance Financial Institutions
+26,,,a.     Major Financial Indicators,C11
+27,,,b.         Statement of Assets and Liabilities,C11
+28,,,c.         Profit & Loss Account,C11
+31,,,10.      Infrastructure Development Bank
+32,,,a.         Statement of Assets and Liabilities,C12
+33,,,b.         Profit & Loss Account,C13
+34,,,11.   Districtwise Branch List,C14
+36,,,12.  Interest Rate Structure of Commercial Banks,C15
+38,,,Annexure
+39,,,1.    List of Bank and Financial Institutions with Short Name,C16,,,,,,,,,,,,,,,                                   
+41,,,Tables
+42,,,"A : Liquidity & Capital Adequacy Ratios of A, B, C Class Banks & Financial Institutions",C17
+43,,,"B : Credit, Deposit Ratios ( A, B, C Class Banks & Financial Institutions)",C18
+44,,,"C : Financial Access  ( A, B, C Class Banks & Financial Institutions)",C19
+45,,,D : Interest Rate of Commercial Banks,C20
+46,,,"E : Deposits of A,B,C Class Banks and Financial Institutions ",C21
+47,,,F : Paid-Up Capital of Commercial Banks,C22
+48,,,G : Base Rate of Commercial Banks,C23
+49,,,H : Spread Rate of Commercial Banks,C24
+50,,,"I :  NPL of A, B and C class BFIs",C25

@@ -1,0 +1,49 @@
+﻿excel_row,col_1,col_2,col_3,col_4,col_5,col_6,col_7
+2,,Major Financial Indicators
+3,,"as on Kartik End, 2083 (Mid-Nov, 2026)"
+4,,,,"Class ""A""","Class ""B""","Class ""C""",Overall
+5,,"A.  Credit, Deposit Ratios (%)"
+6,,1,Total Deposit/GDP,116.97351043711713,10.209636860877664,2.1977841211509657,129.38093141914575
+7,,2,Total Credit/GDP,82.39631826008969,8.621531783170774,1.7341579855886025,92.75200802884905
+8,,3,Total Credit/ Total Deposit**,70.44015175075427,84.44503855183768,78.90483732680873,71.68908664629048
+9,,4, CD Ratio*,69.829566,84.032152,78.475281,71.08705714900444
+10,,5,Fixed Deposit/Total Deposit,32.604104149973054,29.518854869025418,51.9136350680121,32.68865220148879
+11,,6,Saving Deposit/Total Deposit,49.28485382393449,57.76148919389282,34.749645488646955,49.70684892208039
+12,,7,Current Deposit/Total Deposit,8.284824055602119,3.115165019836798,1.2778130243186934,7.757851198913332
+13,,8,Call Deposit/Total Deposit,8.981051014708221,9.545022341312736,11.97585206620137,9.076427269201092
+14,,9, NPL/ Total Loan^,5.714513494113888,5.959199787324168,10.225651774493272,5.821844089807801
+15,,10, Total LLP  /Total Loan,5.922165760325584,5.459340224088449,9.496974630130968,5.945982153358362
+16,,11, Deprived Sector Loan/Total Loan $^,5.71369580305846,8.149111806409609,5.630262097416599,5.936781667643451
+17,,B.  Liquidity Ratios (%) 
+18,,1,Cash & Bank Balance/Total Deposit,12.653665835393205,9.611021338050712,12.808481494292142,12.416196189126346
+19,,2,Investment in Gov. Securities/Total Deposit,13.463287819559532,10.024327021045776,9.482574846381715,13.124294366553373
+20,,3,Total Liquid Assets/Total Deposit #,38.15592492206269,26.58644212724538,32.669969486191775,37.14991457259512
+21,,C.  Capital Adequacy Ratios (%)
+22,,1,Core Capital/RWA ,9.414653405378663,10.571753382413483,10.720129838140528,9.526300327575354
+23,,2,Total Capital/RWA,12.225634407765506,13.385576375651937,13.602925058048267,12.338713429284738
+24,,D.  Financial Access
+25,,1,No. of institutions,20,17,16,53
+26,,2,No. of Branches,4899,1111,296,6306
+27,,3,No. of Deposit Accounts,55383776,7979752,1097333,64460861
+28,,4,No.of Loan Accounts,1736761,259896,55487,2052144
+29,,5,No. of Branchless Banking Centers,619,3,0,622
+30,,6,No. of Branchless Banking Customers,254541,454,0,254995
+31,,7,No. of Mobile Banking Customers,26440903,4096181,355583,30892667
+32,,8,No. of Internet Banking Customers,1975806,628919,21690,2626415
+33,,9,No. of ATMs,4728,336,30,5094
+34,,10,No. of Debit Cards,12256092,1430786,91399,13778277
+35,,11,No. of Credit Cards,343820,6061,1218,351099
+36,,12,No. of Prepaid Cards,287591,5156,0,292747
+37,,E.  Interest Rate(%)
+38,,1,Wt. Avg Interest Rate on Deposit,3.0346133573396155
+39,,,(a) Saving,2.8004024332047828
+40,,,(b) Fixed,4.767452318878896
+41,,,(c) Call,0.3944868722669365
+42,,2,Wt. Avg Interest Rate on Credit,6.229062068755898
+44,,Note: 
+45,,Bank balance includes money at call
+46,,"Nominal GDP for 2025/26(P) stands at Rs. 6,600,098 million (Source:https://nsonepal.gov.np/content/13465/provincial-gross-domestic-product-2082-83/)"
+47,,"Number of branches include head office, banking branches and extention counters"
+48,,$ 6 months prior Total Loan has been used to calculate Deprived Sector Lending Ratio
+49,,^Data as on Asoj end of FY2083/84 (2026/27)
+50,,#Calculation method is revised; liquid assets are derived from FN 9 (CAF 2015) and FN 8 (CAF 2007)

@@ -1,0 +1,55 @@
+﻿excel_row,col_1,col_2,col_3
+2,,Amt in Mn of Rs
+3,,Infrastructure Development Bank Name,NIFRA
+4,,Expenses
+5,,1.   Interest Expense,339.11104598
+6,,     1.1  On Deposit Liabilities,179.81541019999997
+7,,     1.2  On Borrowing,159.29563578000003
+8,,2.   Commission Expense,0.02846273
+9,,3.   Staff Expense,22.67674694
+10,,4.   Office Operating Expenses,44.209801569999996
+11,,5.   Foreign Exchange Loss,0
+12,,     5.1  Due to Change in Exchange Rates,0
+13,,     5.2  Due to Foreign Currency Transaction,0
+14,,6.   Non Operating Expense,0.01370842
+15,,7.   Provision for Risk ,53.42242956000001
+16,,     7.1  Loan loss Provision,53.42242956000001
+17,,     7.1.1  General Loan loss Provision,41.27103958000001
+18,,            7.1.1.1 Pass Loan Loss Provision,41.27103958000001
+19,,            7.1.1.2 Watch List Provision,0
+20,,     7.1.2  Special Loan Loss Provision,12.151389980000001
+21,,     7.1.3   Additional Loan Loss Provision,0
+22,,     7.2.   Provision for Non-Banking Assets,0
+23,,     7.3.   Provision for Loss on Investment,0
+24,,     7.5.   Provision for Loss of Other Assets,0
+25,,8.   Loan Written Off,0
+26,,9.   Provision for Staff Bonus,42.24636941800001
+27,,10.  Provision for Income Tax,115.7345485552187
+28,,11. Others,0
+29,,12.  Net Profit,264.48277620678135
+30,,Total Expenses,881.9258893800001
+32,,Income
+33,,1.   Interest Income ,802.05673532
+34,,      1.1  On Loans and Advances,724.18389802
+35,,      1.2  On Investment,53.48927542
+36,,             1.2.1  Government Bonds,53.48927542
+37,,             1.2.2  Foreign Bonds,0
+38,,             1.2.3  NRB Bonds,0
+39,,             1.2.4  Debenture & Bonds,0
+40,,      1.3  On Agency Balance,0
+41,,      1.4  On Call Deposit,0
+42,,      1.5  On Others,24.38356188
+43,,2.   Commission and Discount,55.03245423999998
+44,,      2.1  Bills Purchase and Discount,0
+45,,      2.2  Commission,55.03245423999998
+46,,      2.3  Others,0
+47,,3.   Exchange Flactuation Income,0
+48,,      3.1  Due to Change in Exchange Rate,0
+49,,      3.2  Due to Foreign Currency Transaction,0
+50,,4.   Other Operating Income,0
+51,,5.   Non Operating Income,0.1168
+52,,6.   Write Back from Provisions for loss,24.719899820000002
+53,,7.   Recovery of written-off Loan,0
+54,,8.   Income from Extra Ordinary transactions,0
+55,,9.   Net Loss,0
+56,,Total Income,881.9258893800001

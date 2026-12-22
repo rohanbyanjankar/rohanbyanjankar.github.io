@@ -1,5 +1,4054 @@
 [
   {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C1",
+    "sheet_index": 1,
+    "max_row": 57,
+    "max_column": 16,
+    "nonempty_rows": 2,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__01__C1.csv",
+    "preview": [
+      {
+        "excel_row": 47,
+        "values": [
+          null,
+          null,
+          null,
+          "2083 Kartik"
+        ]
+      },
+      {
+        "excel_row": 48,
+        "values": [
+          null,
+          null,
+          null,
+          "(Mid-Nov, 2026)"
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C2",
+    "sheet_index": 2,
+    "max_row": 50,
+    "max_column": 19,
+    "nonempty_rows": 39,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__02__C2.csv",
+    "preview": [
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          null,
+          "Contents",
+          "Page"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          null,
+          "1.      Explanatory Notes",
+          "C3"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          null,
+          "2.      Major Financial Indicators",
+          "C4"
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          null,
+          "3.   Statement of  Assets & Liabilities of Banks & Financial Institutions ",
+          "C5"
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          null,
+          "4.   Profit & Loss Account  of Banks & Financial Institutions",
+          "C6"
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          null,
+          "5.   Statement of Sector wise, Product wise and Security wise Credit",
+          "C7"
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          null,
+          "6.      Statement of  Assets and Liabilities "
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          null,
+          "a.         Commercial Banks",
+          "C8"
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          null,
+          "b.         Development Banks",
+          "C8"
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          null,
+          "c.          Finance Companies",
+          "C8"
+        ]
+      },
+      {
+        "excel_row": 15,
+        "values": [
+          null,
+          null,
+          "7.      Profit & Loss Account"
+        ]
+      },
+      {
+        "excel_row": 16,
+        "values": [
+          null,
+          null,
+          "a.         Commercial Banks",
+          "C9"
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C3",
+    "sheet_index": 3,
+    "max_row": 37,
+    "max_column": 21,
+    "nonempty_rows": 24,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__03__C3.csv",
+    "preview": [
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "Explanatory Notes"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          1,
+          "\"Banking and Financial Statistics, Monthly\" contains statistical information of NRB licensed Banks and Financial Institutions (BFIs) based on provisional reports submitted to Nepal Rastra Bank."
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          2,
+          "Blank spaces in the headings and sub-headings indicate the unavailability of data or nil in transactions or not submitted in prescribed format.  "
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          3,
+          "The following months of the Gregorian Calendar year are the approximate equivalent of the months of the Nepalese Calendar Year:"
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          null,
+          " Nepalese Month",
+          null,
+          "Gregorian Month"
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          null,
+          "Baisakh",
+          null,
+          null,
+          "Mid-May"
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          null,
+          "Jeth",
+          null,
+          null,
+          "Mid-June"
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          null,
+          "Asar",
+          null,
+          null,
+          "Mid-July"
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          null,
+          "Saun",
+          null,
+          null,
+          "Mid-Aug"
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          null,
+          "Bhadau",
+          null,
+          null,
+          "Mid-Sept"
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          null,
+          "Asoj",
+          null,
+          null,
+          "Mid-Oct"
+        ]
+      },
+      {
+        "excel_row": 14,
+        "values": [
+          null,
+          null,
+          "Kattik",
+          null,
+          null,
+          "Mid-Nov"
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C4",
+    "sheet_index": 4,
+    "max_row": 52,
+    "max_column": 7,
+    "nonempty_rows": 48,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__04__C4.csv",
+    "preview": [
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "Major Financial Indicators"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          "as on Kartik End, 2083 (Mid-Nov, 2026)"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          null,
+          null,
+          "Class \"A\"",
+          "Class \"B\"",
+          "Class \"C\"",
+          "Overall"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "A.  Credit, Deposit Ratios (%)"
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          1,
+          "Total Deposit/GDP",
+          116.97351043711713,
+          10.209636860877664,
+          2.1977841211509657,
+          129.38093141914575
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          2,
+          "Total Credit/GDP",
+          82.39631826008969,
+          8.621531783170774,
+          1.7341579855886025,
+          92.75200802884905
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          3,
+          "Total Credit/ Total Deposit**",
+          70.44015175075427,
+          84.44503855183768,
+          78.90483732680873,
+          71.68908664629048
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          4,
+          " CD Ratio*",
+          69.829566,
+          84.032152,
+          78.475281,
+          71.08705714900444
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          5,
+          "Fixed Deposit/Total Deposit",
+          32.604104149973054,
+          29.518854869025418,
+          51.9136350680121,
+          32.68865220148879
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          6,
+          "Saving Deposit/Total Deposit",
+          49.28485382393449,
+          57.76148919389282,
+          34.749645488646955,
+          49.70684892208039
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          7,
+          "Current Deposit/Total Deposit",
+          8.284824055602119,
+          3.115165019836798,
+          1.2778130243186934,
+          7.757851198913332
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          8,
+          "Call Deposit/Total Deposit",
+          8.981051014708221,
+          9.545022341312736,
+          11.97585206620137,
+          9.076427269201092
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C5",
+    "sheet_index": 5,
+    "max_row": 62,
+    "max_column": 35,
+    "nonempty_rows": 61,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__05__C5.csv",
+    "preview": [
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          null,
+          null,
+          "Statement of  Assets and Liabilities of Banks & Financial Institutions (Aggregate of A,B and C Classes)",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "Statement of  Assets and Liabilities of Commercial Banks",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "Amt in Mn of Rs",
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "Liabilities",
+          null,
+          "Mid-July ",
+          null,
+          null,
+          "Mid-Oct",
+          "Mid-Nov",
+          "% Change",
+          null,
+          null,
+          "Mid-July ",
+          null,
+          null,
+          "Mid-Oct"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          null,
+          null,
+          2024,
+          2025,
+          2026,
+          2026,
+          2026,
+          null,
+          null,
+          null,
+          2024,
+          2025,
+          2026,
+          2026
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          null,
+          null,
+          1,
+          2,
+          3,
+          4,
+          5,
+          "2/1",
+          "3/2",
+          "5/4",
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          1,
+          "CAPITAL FUND",
+          728712.5233030727,
+          775394.5404855759,
+          838611.3452655941,
+          883891.6651714633,
+          884060.9129652549,
+          6.406095506634086,
+          8.152857253805262,
+          0.019147142771465498,
+          652888.3280453049,
+          697777.9418350356,
+          757338.8982414475,
+          796325.8618421435
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          " ",
+          "a. Paid-up Capital",
+          436407.88841264,
+          443682.12726691994,
+          472545.17408329,
+          479592.8606446232,
+          479660.43828706315,
+          1.6668442910140764,
+          6.505342011408028,
+          0.01409111887112254,
+          379020.46185956,
+          385327.20473597996,
+          411228.19093086,
+          417223.0615524701
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          " ",
+          "b. Statutory Reserves",
+          150114.35272616005,
+          162781.51294758523,
+          178668.34030720784,
+          188012.3020801379,
+          188164.61909043565,
+          8.43834050508829,
+          9.759603532366782,
+          0.0810159760824196,
+          137000.33653733382,
+          148046.21994406727,
+          161247.8599082373,
+          170018.60141028505
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          null,
+          "c. Retained Earning",
+          -21576.654380233806,
+          -31472.590904561388,
+          -36892.53988728326,
+          -30009.457958795443,
+          -31863.558883062084,
+          45.86411699684612,
+          17.221175632510707,
+          6.178385082570637,
+          -13947.698406455145,
+          -19370.65471653662,
+          -21907.718232677933,
+          -18121.47553103021
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          null,
+          "d. Others Reserves",
+          163766.93295274963,
+          200403.49519482633,
+          224290.37056682562,
+          246295.96001773753,
+          248099.41429148478,
+          22.371164923223517,
+          11.919387635445487,
+          0.7322288193440167,
+          150815.22444942643,
+          183775.17588959643,
+          206770.56544576638,
+          227205.67402772384
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          2,
+          "BORROWINGS",
+          240885.60060759034,
+          235077.00326876622,
+          223290.75180450073,
+          213645.12663234127,
+          213912.53768504877,
+          -2.411352110711477,
+          -5.013782718003037,
+          0.1251655022513284,
+          231918.9400490504,
+          225205.5983406939,
+          212638.447767907,
+          202998.0733053836
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          " ",
+          "a. NRB",
+          392.87306956000003,
+          433.36278722000003,
+          910.2491362999999,
+          910.2491362999999,
+          910.2491362999999,
+          10.306208160460205,
+          110.04476647590917,
+          0,
+          392.87306956000003,
+          433.36278722000003,
+          910.2491362999999,
+          910.2491362999999
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C6",
+    "sheet_index": 6,
+    "max_row": 66,
+    "max_column": 34,
+    "nonempty_rows": 64,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__06__C6.csv",
+    "preview": [
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          null,
+          "Profit and Loss Statement of Banks & Financial Institutions (Aggregate of A,B and C Classes)",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "Profit and Loss Statement of Commercial Banks",
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "Amt in Mn of Rs",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          null,
+          "Mid-July ",
+          null,
+          null,
+          "Mid-Oct",
+          "Mid-Nov",
+          "% Change",
+          null,
+          null,
+          "Mid-July ",
+          null,
+          null,
+          "Mid-Oct",
+          "Mid-Nov"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          null,
+          2024,
+          2025,
+          2026,
+          2026,
+          2026,
+          null,
+          null,
+          null,
+          2024,
+          2025,
+          2026,
+          2026,
+          2026
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          null,
+          1,
+          2,
+          3,
+          4,
+          5,
+          "2/1",
+          "3/2",
+          "5/4",
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          " 1  Interest Expenses",
+          455986.96061418543,
+          350266.3385668117,
+          295775.38127610146,
+          71019.76920995234,
+          93771.01726838865,
+          -23.18500950114889,
+          -15.557007276234426,
+          32.03509389005343,
+          396011.5954689907,
+          306737.5326036621,
+          262428.668576946,
+          63406.36885272835,
+          83735.31082889697
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          "      1.1  Deposit Liabilities",
+          431907.97582592204,
+          328103.6530576467,
+          275492.6375405433,
+          66271.62302060674,
+          87598.4624747403,
+          -24.0338995357298,
+          -16.034874954911352,
+          32.18095468316605,
+          372863.45092824206,
+          285480.1777241857,
+          243187.42653459928,
+          58916.32003222674,
+          77900.45680196029
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          "             1.1.1  Saving A/c",
+          79278.43073555978,
+          77164.09108387193,
+          93487.7843909393,
+          28382.83754594029,
+          38038.51050316029,
+          -2.666980160934061,
+          21.154516304151326,
+          34.01939340812971,
+          70893.88960007978,
+          68371.66608929193,
+          82793.2376578993,
+          25327.570147190287,
+          33957.05901655029
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          "             1.1.2  Fixed A/c",
+          344565.68043245294,
+          244251.61901123475,
+          176565.57000064396,
+          36944.05814731645,
+          48348.90856813002,
+          -29.11318968273335,
+          -27.711607398960133,
+          30.870591916535446,
+          294988.83439255296,
+          211212.62589527376,
+          155462.42288142996,
+          32735.006370346448,
+          42847.072703270016
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          "                 1.1.2.1  Upto 3 Months Fixed A/c",
+          18747.52686499027,
+          9061.728218969836,
+          6527.976328129375,
+          1234.3479923424222,
+          1607.5536172757418,
+          -51.664405924407106,
+          -27.96099641017775,
+          30.234536395673846,
+          12560.616474953065,
+          7301.393639787837,
+          5862.349854322575,
+          1096.4909537716223,
+          1427.4643426669418
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          "                 1.1.2.2  3 to 6 Months fixed A/c",
+          35922.747828228574,
+          23654.789861793237,
+          16576.52766156716,
+          3189.187740340126,
+          4160.5914945437735,
+          -34.1509489112053,
+          -29.923157212556113,
+          30.459144798522512,
+          29024.946250127072,
+          19660.35249558424,
+          14986.79601293616,
+          3002.479189591626,
+          3921.434647092774
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          "                 1.1.2.3  6 Months to 1 Year Fixed A/c",
+          123518.6990700967,
+          84611.71452792076,
+          57823.70808119995,
+          11548.011643568663,
+          14895.059639399204,
+          -31.49886616358494,
+          -31.6599203585414,
+          28.983781621249022,
+          103192.9243258162,
+          70335.15553175875,
+          49366.16890294595,
+          10086.186599439165,
+          13010.951265252204
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C7",
+    "sheet_index": 7,
+    "max_row": 63,
+    "max_column": 34,
+    "nonempty_rows": 61,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__07__C7.csv",
+    "preview": [
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          null,
+          "Statement of Loans and Advances of Banks & Financial Institutions (Aggregate of A,B and C Classes)",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "Statement of Loans and Advances of Commercial Banks",
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "Amt in Mn of Rs",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          null,
+          "Mid-July ",
+          null,
+          null,
+          "Mid-Oct",
+          "Mid-Nov",
+          "% Change",
+          null,
+          null,
+          "Mid-July ",
+          null,
+          null,
+          "Mid-Oct",
+          "Mid-Nov"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          null,
+          2024,
+          2025,
+          2026,
+          2026,
+          2026,
+          null,
+          null,
+          null,
+          2024,
+          2025,
+          2026,
+          2026,
+          2026
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          "Sectorwise",
+          1,
+          2,
+          3,
+          4,
+          5,
+          "2/1",
+          "3/2",
+          "5/4",
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          "Agricultural and Forest Related",
+          363886.68808469106,
+          356370.4733027943,
+          349633.04889021633,
+          344306.3559219207,
+          344749.41909760336,
+          -2.0655385883996007,
+          -1.8905662974825002,
+          0.1286819099130198,
+          323941.80849117495,
+          318651.2161178109,
+          307352.9965651231,
+          301269.2516911024,
+          301771.46349660505
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          "Fishery Related",
+          16212.866037629996,
+          16260.529152631596,
+          16133.681918939996,
+          15984.284742187601,
+          15957.055474389997,
+          0.29396399280324736,
+          -0.7801098734174123,
+          -0.17029231219674057,
+          14393.660662269995,
+          14575.31682863674,
+          14134.409934759997,
+          14057.1760392476,
+          14044.083284609998
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          "Mining Related",
+          11897.775839580003,
+          11755.055361309996,
+          12069.567015020002,
+          14217.09377585,
+          14061.99404445,
+          -1.1995515129713372,
+          2.675528665953217,
+          -1.0909405511254437,
+          11553.650203000003,
+          11352.989245639998,
+          11688.611931350002,
+          13825.038652610001,
+          13669.17787847
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          "Agriculture, Forestry, Bevarage & Non Food Production Related*",
+          857722.9415802971,
+          929123.8480934983,
+          974993.8611734055,
+          991583.3108757396,
+          994736.3364080634,
+          8.324472468930356,
+          4.936910186946553,
+          0.3179793334762675,
+          823518.4232313083,
+          893175.22117806,
+          939319.2529519834,
+          955266.8331451406,
+          958483.8924613444
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          "Construction",
+          207709.96225211857,
+          231369.3740422919,
+          274309.50766588835,
+          284655.40056481713,
+          287373.1459955451,
+          11.390599661181392,
+          18.559129067084385,
+          0.9547509023190847,
+          182860.25863905906,
+          204008.82460529657,
+          238334.49277273504,
+          243668.37194321712,
+          246367.9529844151
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          "Electricity,Gas and Water",
+          376015.31934558495,
+          445616.71806147596,
+          513999.3113260009,
+          537449.5848142938,
+          538588.9096678594,
+          18.510256443806586,
+          15.345606870406487,
+          0.2119882575775898,
+          365247.98104308697,
+          432239.4784035679,
+          503853.1434712429,
+          525915.2003363658,
+          527082.6380962314
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          "Metal Products, Machinary & Electronic Equipment & Assemblage",
+          70287.18768532148,
+          73073.23204446881,
+          74251.74278548251,
+          82160.9288388073,
+          82550.153027947,
+          3.9637948252021364,
+          1.6127793995147188,
+          0.4737288149002223,
+          67258.59669470499,
+          70216.6455633788,
+          71296.4185095025,
+          79092.12273359731,
+          79486.40518661699
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C8",
+    "sheet_index": 8,
+    "max_row": 97,
+    "max_column": 56,
+    "nonempty_rows": 96,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__08__C8.csv",
+    "preview": [
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          null,
+          "Amt in Mn of Rs"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          "S.N.",
+          "BFI Name",
+          "NBL",
+          "RBB",
+          "NABIL",
+          "NIMB",
+          "SCBNL",
+          "HBL",
+          "NSBI",
+          "EBL",
+          "NIC",
+          "MBL",
+          "Kumari",
+          "Laxmi"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          null,
+          "Liabilities"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          1,
+          "CAPITAL FUND",
+          41976.99209954649,
+          56087.85703743071,
+          72345.99606306633,
+          67377.61884648261,
+          22680.050304495624,
+          39151.433632910936,
+          22074.65616210985,
+          33757.502421764984,
+          25510.329602687096,
+          22944.44662763,
+          45189.08923622632,
+          47058.4163825842
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          " ",
+          "a. Paid-up Capital",
+          14694.02292799,
+          15637.377054,
+          33409.84656498,
+          34128.59489652,
+          10042.36839766,
+          22581.6625317,
+          11335.124390719999,
+          14407.44472028,
+          14917.566922,
+          15448.797911,
+          26225.86134016,
+          26781.16345752
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          null,
+          "b. Calls in Advance",
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          null,
+          "c. Proposed Bonus Share",
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          " ",
+          "d. General Reserves",
+          9677.426774730025,
+          13618.415479974361,
+          18452.296393364344,
+          14037.792769027175,
+          7754.754906037367,
+          7512.9463042,
+          4949.992065288425,
+          9050.253977650973,
+          5662.98828424,
+          3668.24459,
+          7861.246846807732,
+          8058.410717449384
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          null,
+          "e. Share Premium",
+          0,
+          0,
+          0,
+          0,
+          0,
+          527.276733,
+          0,
+          238.46988369,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          null,
+          "f. Retained Earning",
+          1435.1038584451944,
+          -413.20797908693424,
+          3113.2747292241365,
+          -6343.051327648448,
+          1812.4091087848067,
+          -9823.881066194652,
+          1188.4797830280852,
+          2054.4539904897324,
+          -13076.878802532905,
+          2.93891563,
+          147.18849962302798,
+          773.669200568087
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          null,
+          "g. Others Reserves Fund",
+          16170.438538381273,
+          27245.27248254329,
+          17370.57838679607,
+          25554.282508995522,
+          3070.5178919965083,
+          18353.42913109471,
+          4601.059923070319,
+          8006.879848790071,
+          18006.65319898,
+          3824.4652110000006,
+          10954.792549635556,
+          11445.173007045443
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          2,
+          "BORROWINGS",
+          3496.5440746782137,
+          8060,
+          12214.308,
+          8040,
+          2400,
+          5484.5567766,
+          8842.024274399999,
+          6904.83042378,
+          9204.31,
+          5253.496,
+          14000,
+          15492.99028748
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C9",
+    "sheet_index": 9,
+    "max_row": 64,
+    "max_column": 55,
+    "nonempty_rows": 62,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__09__C9.csv",
+    "preview": [
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "Amt in Mn of Rs"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          "BFI Name",
+          "NBL",
+          "RBB",
+          "NABIL",
+          "NIMB",
+          "SCBNL",
+          "HBL",
+          "NSBI",
+          "EBL",
+          "NIC",
+          "MBL",
+          "Kumari",
+          "Laxmi",
+          "SBL"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "Expenses"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "1.   Interest Expense",
+          4118.253734508297,
+          6656.7171078463725,
+          6413.673864910282,
+          5482.575425589998,
+          1149.8051372500004,
+          4296.021792560001,
+          2922.5753528299997,
+          3410.6023763657536,
+          4432.680178154136,
+          2453.073698550003,
+          5230.6645467000035,
+          4891.124525270003,
+          3896.654360510823
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          "     1.1  On Deposit Liabilities",
+          3993.306375030002,
+          6504.26507014,
+          6054.030145470282,
+          5231.744888179998,
+          1062.0853685600005,
+          4071.2878812200006,
+          2660.1774711499997,
+          3204.93599325,
+          4150.614703519999,
+          2282.801981080003,
+          4737.492141120004,
+          4470.136244230002,
+          3467.8350860499995
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          "           1.1.1  Saving Account",
+          2239.200484750002,
+          3141.928235629999,
+          2846.8966258502805,
+          2185.9631857499994,
+          700.8130060300003,
+          1337.66746592,
+          816.03485748,
+          1187.0050189399997,
+          1773.5662944199994,
+          1143.4819705400018,
+          1700.3395251099998,
+          1965.7580986800012,
+          1515.09444213
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          "           1.1.2  Fixed Account",
+          1720.7146655299998,
+          3250.178725070001,
+          3051.3180842200018,
+          2896.315899649999,
+          329.98780001000006,
+          2700.67407665,
+          1784.4347572399997,
+          1960.2613875200009,
+          2353.8271683,
+          1122.2124347400008,
+          2976.0709235800045,
+          2421.7473211000015,
+          1928.5828252499996
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          "                    1.1.2.1  Up to 3 months Fixed Account",
+          53.40725299,
+          0,
+          915.3954252660005,
+          2.62932433,
+          0,
+          0,
+          335.65911654094117,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          "                    1.1.2.2  3 to 6 months Fixed Account",
+          136.19598808,
+          0,
+          457.69771263300026,
+          0,
+          8.823312813390652,
+          0,
+          354.63500588344476,
+          868.0210674987001,
+          0,
+          0,
+          0,
+          0,
+          726.3501236980205
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          "                    1.1.2.3  6 months to 1 year Fixed Account",
+          384.39375825,
+          0,
+          823.8558827394005,
+          0,
+          242.36421504755396,
+          2700.67407665,
+          312.8851288159764,
+          442.03501087070055,
+          0,
+          36.925620689999995,
+          0,
+          1435.7764344000016,
+          782.8814195344278
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          "                    1.1.2.4  Above 1 year Fixed Account",
+          1146.7176662099998,
+          3250.178725070001,
+          854.3690635816006,
+          2893.686575319999,
+          78.80027214905544,
+          0,
+          781.2555059996375,
+          650.2053091506001,
+          2353.8271683,
+          1085.2868140500009,
+          2976.0709235800045,
+          985.9708867000002,
+          419.35128201755134
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          "           1.1.3  Call Deposit",
+          33.39122475,
+          112.15810943999995,
+          155.8154354,
+          149.46580277999996,
+          31.28456252,
+          32.94633865000001,
+          59.70785643,
+          57.66958679,
+          23.221240800000004,
+          17.1075758,
+          61.08169243000006,
+          82.63082445000003,
+          24.15781867
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C10",
+    "sheet_index": 10,
+    "max_row": 63,
+    "max_column": 55,
+    "nonempty_rows": 59,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__10__C10.csv",
+    "preview": [
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "Amt in Mn of Rs"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          "BFI Name",
+          "NBL",
+          "RBB",
+          "NABIL",
+          "NIMB",
+          "SCBNL",
+          "HBL",
+          "NSBI",
+          "EBL",
+          "NIC",
+          "MBL",
+          "Kumari",
+          "Laxmi",
+          "SBL"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "Sector Wise"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "Agricultural and Forest Related",
+          4640.643508509999,
+          23543.21098769999,
+          20000.651947580005,
+          16179.717259970002,
+          4694.8313077699995,
+          12610.936098590006,
+          6011.0566206700005,
+          11312.96293133,
+          19367.360451859982,
+          4530.458610330001,
+          9168.07679515,
+          15795.79411779005,
+          13299.569917950002
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          "Fishery Related",
+          558.38518293,
+          1360.9567991899987,
+          688.3375261400001,
+          854.7632989100003,
+          0,
+          279.4055636999999,
+          44.76718751999999,
+          164.05684023,
+          2327.571235940001,
+          201.78958262999993,
+          750.6098858200002,
+          759.0045267199996,
+          742.70865717
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          "Mining Related",
+          4276.257664680001,
+          122.66101048,
+          319.40841148,
+          1022.8230537300004,
+          0,
+          504.04697167999996,
+          221.70636062,
+          0,
+          0,
+          228.29902850000002,
+          1038.8270461299999,
+          30.998498230000017,
+          799.0015764500001
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          "Agriculture, Forestry, Bevarage & Non Food Production Related*",
+          36254.748847220006,
+          40804.275125329994,
+          85215.92479663799,
+          98858.25806775445,
+          9051.268314168898,
+          90803.27820801002,
+          46549.90740720951,
+          57716.09569597,
+          11870.351590499999,
+          42326.25325816999,
+          53662.77747905,
+          47157.51973737001,
+          38206.755604000005
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          "Construction",
+          3423.1936568800006,
+          4503.73900672,
+          28121.677076780008,
+          8190.661024510001,
+          8361.573250610005,
+          2481.4961263700006,
+          1034.0918442,
+          4870.317389510001,
+          20507.269095759995,
+          15357.169918920004,
+          15292.567317459992,
+          26639.241350310072,
+          4528.14135202
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          "Electricity,Gas and Water",
+          17836.1601748,
+          27175.894908469993,
+          57903.73256314997,
+          36100.82376664999,
+          5441.20954601,
+          19255.43740194,
+          12426.015001009997,
+          32528.29918838,
+          3544.8429438499993,
+          17318.483036390004,
+          54900.830184019986,
+          35775.946214699994,
+          23253.716245760002
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          "Metal Products, Mach. & Ele. Eqp.",
+          1899.7850915400004,
+          4428.0049357399985,
+          6830.766329712,
+          4466.46718578,
+          1543.4002317600002,
+          8230.646219220002,
+          2636.000337,
+          3631.4225614700003,
+          1057.81070017,
+          1504.41623024,
+          4592.633614870001,
+          12152.710551900002,
+          3770.77617974
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          "Tras., Com. and Public Utilities",
+          1375.3317427499999,
+          3615.710527189999,
+          5376.566492830002,
+          6528.749549457501,
+          1322.63754405,
+          7888.36817758,
+          234.55499001,
+          2166.7766855400005,
+          997.0395971899999,
+          1878.1902788799998,
+          6734.990041360001,
+          6063.0061151600075,
+          5129.14541465
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          "Wholesaler & Retailer ",
+          41547.347341950015,
+          65691.41547935011,
+          110811.99453245121,
+          65670.99300371003,
+          18154.0828673,
+          44584.64077999996,
+          32371.387077139996,
+          50484.13372521001,
+          48365.91564865993,
+          29330.564278929996,
+          49459.678413570036,
+          55679.87644047996,
+          55354.43229105
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C11",
+    "sheet_index": 11,
+    "max_row": 92,
+    "max_column": 11,
+    "nonempty_rows": 90,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__11__C11.csv",
+    "preview": [
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "Major Financial Indicators of Microfinance Financial Institutions"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "Amt in Mn of Rs"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "Liabilities",
+          null,
+          "Mid-July",
+          null,
+          null,
+          "Mid-Oct",
+          "Mid-Nov",
+          "% change"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          null,
+          null,
+          2024,
+          2025,
+          2026,
+          2026,
+          2026
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          null,
+          null,
+          1,
+          2,
+          3,
+          4,
+          5,
+          "2/1",
+          "3/2",
+          "5/4"
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          1,
+          "CAPITAL FUND",
+          63015.37542985548,
+          69039.71054956829,
+          73501.96660451942,
+          84656.13785811048,
+          83667.63946547762,
+          9.56010351222727,
+          6.463318022962117,
+          -1.1676629924810038
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          " ",
+          "a. Paid-up Capital",
+          35835.09486489,
+          38429.23179726999,
+          41583.40341967,
+          41583.40341967,
+          41583.40341967,
+          7.239096037448012,
+          8.207740500875909,
+          0
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          " ",
+          "b. Statutory Reserves",
+          12274.432980125572,
+          13619.91520115787,
+          15097.350329034949,
+          16055.408053541016,
+          16019.754501972542,
+          10.961664976385194,
+          10.847608858471292,
+          -0.22206568309928598
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          null,
+          "c. Retained Earning",
+          4075.813677946445,
+          2639.335258871869,
+          499.45902540140776,
+          10234.04276657093,
+          9422.188883377878,
+          -35.2439667899228,
+          -81.07633262115812,
+          -7.932875616319871
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          null,
+          "d. Others Reserves",
+          10830.033906893454,
+          14351.228292268555,
+          16321.753830413061,
+          16783.283618328544,
+          16642.292660457228,
+          32.51323509831134,
+          13.730709999269457,
+          -0.8400677786160018
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          2,
+          "BORROWINGS",
+          230745.9270399,
+          239468.38781458832,
+          244580.6640027751,
+          226906.74190153496,
+          217729.81432309494,
+          3.7801147290370354,
+          2.1348438659657356,
+          -4.044360913005531
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          " ",
+          "a. NRB",
+          6220.778981350001,
+          543.92904994,
+          92.24754154,
+          6731.0390625499995,
+          6617.665316380001,
+          -91.25625501933587,
+          -83.04051942984555,
+          -1.6843424190001313
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C12",
+    "sheet_index": 12,
+    "max_row": 95,
+    "max_column": 4,
+    "nonempty_rows": 94,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__12__C12.csv",
+    "preview": [
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          null,
+          "Amt in Mn of Rs"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          "S.N.",
+          "Infrastructure Development Bank Name",
+          "NIFRA"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          null,
+          "Liabilities"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          1,
+          "CAPITAL FUND",
+          24107.11103433
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          " ",
+          "a. Paid-up Capital",
+          21600
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          null,
+          "b. Calls in Advance",
+          0
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          null,
+          "c. Proposed Bonus Share",
+          0
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          " ",
+          "d. General Reserves",
+          1748.94639691
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          null,
+          "e. Share Premium",
+          0
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          null,
+          "f. Retained Earning",
+          433.3377734
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          null,
+          "g. Others Reserves Fund",
+          324.82686402
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          2,
+          "BORROWINGS",
+          7289.813
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C13",
+    "sheet_index": 13,
+    "max_row": 56,
+    "max_column": 3,
+    "nonempty_rows": 54,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__13__C13.csv",
+    "preview": [
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "Amt in Mn of Rs"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          "Infrastructure Development Bank Name",
+          "NIFRA"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "Expenses"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "1.   Interest Expense",
+          339.11104598
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          "     1.1  On Deposit Liabilities",
+          179.81541019999997
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          "     1.2  On Borrowing",
+          159.29563578000003
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          "2.   Commission Expense",
+          0.02846273
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          "3.   Staff Expense",
+          22.67674694
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          "4.   Office Operating Expenses",
+          44.209801569999996
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          "5.   Foreign Exchange Loss",
+          0
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          "     5.1  Due to Change in Exchange Rates",
+          0
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          "     5.2  Due to Foreign Currency Transaction",
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C14",
+    "sheet_index": 14,
+    "max_row": 110,
+    "max_column": 10,
+    "nonempty_rows": 105,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__14__C14.csv",
+    "preview": [
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "Districtwise List of Banks and Financial Institutions Branches ( Kartik, 2083)"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          "S.No.",
+          "Province",
+          "District",
+          "Class 'A'",
+          "Class 'B'",
+          "Class 'C'",
+          "Total",
+          "Population",
+          "Pop. Per Branch"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          1,
+          "Koshi",
+          "Taplejung",
+          24,
+          0,
+          0,
+          24,
+          120590,
+          5024.583333333333
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          2,
+          "Koshi",
+          "Panchthar",
+          27,
+          3,
+          2,
+          32,
+          172400,
+          5387.5
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          3,
+          "Koshi",
+          "Ilam",
+          39,
+          9,
+          1,
+          49,
+          279534,
+          5704.775510204082
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          4,
+          "Koshi",
+          "Jhapa",
+          140,
+          54,
+          11,
+          205,
+          998054,
+          4868.556097560976
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          5,
+          "Koshi",
+          "Sankhuwasabha",
+          32,
+          1,
+          0,
+          33,
+          158041,
+          4789.121212121212
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          6,
+          "Koshi",
+          "Bhojpur",
+          24,
+          0,
+          1,
+          25,
+          157923,
+          6316.92
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          7,
+          "Koshi",
+          "Terhathum",
+          21,
+          3,
+          0,
+          24,
+          88731,
+          3697.125
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          8,
+          "Koshi",
+          "Dhankuta",
+          28,
+          9,
+          1,
+          38,
+          150599,
+          3963.1315789473683
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          9,
+          "Koshi",
+          "Morang",
+          170,
+          57,
+          5,
+          232,
+          1148156,
+          4948.948275862069
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          10,
+          "Koshi",
+          "Sunsari",
+          131,
+          39,
+          13,
+          183,
+          926962,
+          5065.366120218579
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C15",
+    "sheet_index": 15,
+    "max_row": 59,
+    "max_column": 263,
+    "nonempty_rows": 55,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__15__C15.csv",
+    "preview": [
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "Weighted Average Interest Rate Structure of Commercial Banks"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          null,
+          "Amt in Mn of Rs"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "Overall Summary of Interest Rate on LCY Deposit",
+          null,
+          "Asar, 2070 (Mid Jul, 2013)",
+          null,
+          "Asar, 2071 (Mid Jul, 2014)",
+          null,
+          "Asar, 2072 (Mid Jul, 2015)",
+          null,
+          "Asar, 2073 (Mid Jul, 2016)",
+          null,
+          "Asar, 2074 (Mid Jul, 2017)",
+          null,
+          "Asar, 2075 (Mid Jly, 2018)",
+          null
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "S.N.",
+          "Description",
+          "Wt. avg. (%)",
+          "Amount",
+          "Wt. avg. (%)",
+          "Amount",
+          "Wt. avg. (%)",
+          "Amount",
+          "Wt. avg. (%)",
+          "Amount",
+          "Wt. avg. (%)",
+          "Amount",
+          "Wt. avg. (%)",
+          "Amount"
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          1,
+          "Saving",
+          3.8550499552211575,
+          284221.7965913362,
+          3.1921394005148276,
+          400747.31620983605,
+          2.9088469094018947,
+          548126.6885161672,
+          2.237481397707692,
+          677491.7748325065,
+          4.0093728878442105,
+          689423.3043773279,
+          4.362671782518535,
+          801284.3724515267
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          2,
+          "Fixed:",
+          8.101545079803698,
+          252197.92240287998,
+          6.668164367735973,
+          327493.281658079,
+          6.448317167963847,
+          394658.425493794,
+          5.57324105561515,
+          491833.0255404528,
+          10.084446670447926,
+          835554.73863992,
+          10.239494648633544,
+          1036410.0988121202
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          2.1,
+          "up to 1 month",
+          6.445530561051906,
+          4615.73397911,
+          6.195760507404765,
+          5725.180876989999,
+          5.704866323278898,
+          5133.97451313,
+          5.239938258759986,
+          3299.7574078400007,
+          9.125020062588371,
+          16437.81402120999,
+          10.541144367817495,
+          31931.417553599997
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          2.2,
+          "1-3 months",
+          7.076488657453998,
+          12768.780762875433,
+          6.730436087348379,
+          18052.571258085693,
+          5.094103388903101,
+          17077.258044790004,
+          5.007607965010226,
+          18238.170892020007,
+          8.915438984613068,
+          39944.80925118999,
+          10.013235575315004,
+          71592.91951636
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          2.3,
+          "3-6 months",
+          6.915459426990274,
+          19791.123703664663,
+          6.137540580341406,
+          18317.823797376892,
+          5.527240231818841,
+          27069.180090800004,
+          4.482429412400877,
+          45190.74334038401,
+          9.569455800040632,
+          57925.543990889964,
+          9.920602294379567,
+          107135.83409669003
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          2.4,
+          "6-12 months",
+          8.133065218655862,
+          140261.63645599698,
+          6.484719857077209,
+          182218.93202327678,
+          6.468048912968421,
+          184288.48799934404,
+          5.76061949969244,
+          277140.7357547968,
+          10.390633550172854,
+          471888.4970711601,
+          10.423332971746545,
+          488484.55088917
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          2.5,
+          "1-2 yrs",
+          8.374466300702107,
+          53449.106284966045,
+          6.896711317227596,
+          78274.01684112177,
+          6.521910941639806,
+          133408.988563144,
+          5.390942012318363,
+          124298.94624213397,
+          10.232898893121343,
+          190857.4062408605,
+          10.20005473105489,
+          234054.8865761771
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          2.6,
+          "2 yrs and above",
+          9.283906751021316,
+          21311.54121626685,
+          7.7457930764092415,
+          24904.756861227856,
+          7.836350569767346,
+          27680.536282585996,
+          6.901799490647805,
+          23664.671903278002,
+          8.708026813362084,
+          58500.66806460951,
+          9.853488997955125,
+          103210.49018012303
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C16",
+    "sheet_index": 16,
+    "max_row": 79,
+    "max_column": 7,
+    "nonempty_rows": 69,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__16__C16.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          null,
+          "Name list of Banks and Financial Institutions"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "(Mid-Nov, 2026)"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "SN",
+          "Full Name of Bank",
+          "Short Name",
+          "SN",
+          "Full Name of Bank",
+          "Short Name"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "       A. Commercial Banks"
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          1,
+          "Nepal Bank Limited",
+          "NBL",
+          2,
+          "Rastriya Banijya Bank",
+          "RBB"
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          3,
+          "Nabil Bank Limited",
+          "NABIL",
+          4,
+          "Nepal Investment Mega Bank Limited",
+          "NIMB"
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          5,
+          "Standard Chartered Bank Nepal Limited",
+          "SCBNL",
+          6,
+          "Himalayan Bank Limited",
+          "HBL"
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          7,
+          "Nepal SBI Bank Limited",
+          "NSBI",
+          8,
+          "Everest Bank Limited",
+          "EBL"
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          9,
+          "NIC ASIA Bank Limited",
+          "NIC",
+          10,
+          "Machhapuchchhre Bank Limited",
+          "MBL"
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          11,
+          "Kumari Bank Limited",
+          "Kumari",
+          12,
+          "Laxmi Sunrise Limited",
+          "Laxmi"
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          13,
+          "Siddhartha Bank Limited",
+          "SBL",
+          14,
+          "Agriculture Development Bank",
+          "ADBNL"
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          15,
+          "Global IME Bank Limited",
+          "Global",
+          16,
+          "Citizens Bank International Limited",
+          "Citizen"
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C17",
+    "sheet_index": 17,
+    "max_row": 129,
+    "max_column": 12,
+    "nonempty_rows": 127,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__17__C17.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          " "
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "Table B : Liquidity & Capital Adequacy Ratios of A, B, C Class Banks & Financial Institutions"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          "Fiscal Year",
+          "Mid- Month",
+          "Cash & Bank Balance/Total Deposit",
+          "Total Liquid Assets/Total Deposit",
+          "Core Capital/RWA",
+          "Total Capital/RWA"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "2016/17",
+          "August",
+          13.16,
+          26.32,
+          11.819339813075151,
+          13.21914276785206
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          null,
+          "September",
+          11.816951431680724,
+          25.006617957047045,
+          11.819339813075151,
+          13.21914276785206
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          null,
+          "October",
+          13.363292441443274,
+          25.73666035639911,
+          11.819953361764302,
+          13.222448472761426
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          null,
+          "November",
+          12.318284521778926,
+          24.609603428122195,
+          11.819953361764302,
+          13.222448472761426
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          null,
+          "December",
+          12.929596634805135,
+          24.718235375371478,
+          11.819953361764302,
+          13.222448472761426
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          null,
+          "January",
+          11.951736161531082,
+          24.181674148504612,
+          12.002470922651838,
+          13.380715734342058
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          null,
+          "February",
+          12.612714646290307,
+          23.566561135287632,
+          12.002470922651838,
+          13.380715734342058
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          null,
+          "March",
+          13.728236982312392,
+          23.950689239714208,
+          12.002470922651838,
+          13.380715734342058
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          null,
+          "April",
+          13.721815808372343,
+          23.68594552050772,
+          12.53037783914536,
+          14.145685684631289
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C18",
+    "sheet_index": 18,
+    "max_row": 133,
+    "max_column": 12,
+    "nonempty_rows": 127,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__18__C18.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          " "
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "Table A : Credit, Deposit Ratios ( A, B, C Class Banks & Financial Institutions)"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          "Fiscal Year",
+          "Mid-Month",
+          "Total Deposit/GDP",
+          "Total Credit/GDP",
+          "Total Credit/Total Deposit",
+          "NPL/ Total Loan",
+          "Deprived Sector Loan/ Total Loan"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "2016/17",
+          "August",
+          93.93,
+          75.21,
+          80.06,
+          2.194949599669821,
+          5.654542728178255
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          null,
+          "September",
+          94.75287062836748,
+          77.22524361890434,
+          81.50174565348142,
+          2.194949599669821,
+          5.654542728178255
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          null,
+          "October",
+          97.20876680757875,
+          79.09032123990785,
+          81.36130499059234,
+          2.2511032862247493,
+          5.733330123721501
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          null,
+          "November",
+          96.89510213694948,
+          80.1883547093413,
+          82.75790307337185,
+          2.2511032862247493,
+          5.733330123721501
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          null,
+          "December",
+          98.22219595404066,
+          81.7376810948877,
+          83.21711839260215,
+          2.2511032862247493,
+          5.733330123721501
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          null,
+          "January",
+          100.26012041106387,
+          84.27692904468603,
+          84.05827631081316,
+          2.1255624336940513,
+          5.658151437361779
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          null,
+          "February",
+          101.11125216572756,
+          85.85689374240667,
+          84.91329293566847,
+          2.1255624336940513,
+          5.658151437361779
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          null,
+          "March",
+          101.5397036904672,
+          86.10274672374,
+          84.79712230224237,
+          2.1255624336940513,
+          5.658151437361779
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          null,
+          "April",
+          87.8991141947393,
+          75.2775694160897,
+          85.64087375137055,
+          1.9981108005658066,
+          5.859059884132088
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C19",
+    "sheet_index": 19,
+    "max_row": 129,
+    "max_column": 14,
+    "nonempty_rows": 127,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__19__C19.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          " "
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "Table C : Financial Access  ( A, B, C Class Banks & Financial Institutions)"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          "Fiscal Year",
+          "Mid-Month",
+          "Number of Branches",
+          "Number of Deposit Accounts",
+          "Number of Loan Accounts",
+          "Mobile Banking Customers",
+          "Internet Banking Customers",
+          "Number of ATMs",
+          "Number of Debit Cards"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "2016/17",
+          "August",
+          2896,
+          16836017,
+          1096570,
+          1754566,
+          515465,
+          1908,
+          4657125
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          null,
+          "September",
+          2896,
+          16836017,
+          1096570,
+          1754566,
+          515465,
+          1908,
+          4657125
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          null,
+          "October",
+          2903,
+          17519287,
+          1101240,
+          1924946,
+          534372,
+          1938,
+          4671227
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          null,
+          "November",
+          2903,
+          17519287,
+          1101240,
+          1924946,
+          534372,
+          1938,
+          4671227
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          null,
+          "December",
+          2949,
+          17519287,
+          1101240,
+          1754566,
+          515465,
+          1938,
+          4671227
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          null,
+          "January",
+          2979,
+          18206724,
+          1156841,
+          2236074,
+          564128,
+          1985,
+          4848053
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          null,
+          "February",
+          2994,
+          18206724,
+          1156841,
+          2236074,
+          564128,
+          1985,
+          4848053
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          null,
+          "March",
+          3003,
+          18206724,
+          1156841,
+          2236074,
+          564128,
+          1985,
+          4848053
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          null,
+          "April",
+          3023,
+          18843605,
+          1183632,
+          2426681,
+          734924,
+          2047,
+          4848053
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C20",
+    "sheet_index": 20,
+    "max_row": 129,
+    "max_column": 12,
+    "nonempty_rows": 127,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__20__C20.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          " "
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "Table D : Interest Rate of Commercial Banks"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          "Fiscal Year",
+          "Mid-Month",
+          "Weighted Average Interest Rate on Deposit",
+          "Saving Deposit",
+          "Fixed Deposit",
+          "Call Deposit",
+          "Weighted Average Interest Rate on Credit"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "2016/17",
+          "August",
+          3.29,
+          2.12,
+          5.61,
+          3.95,
+          8.862739079669385
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          null,
+          "September",
+          3.270802528808003,
+          2.12544498000223,
+          5.654629768372669,
+          3.7862375122081193,
+          8.770936414635047
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          null,
+          "October",
+          3.3,
+          2.06,
+          5.67,
+          4.16,
+          8.62
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          null,
+          "November",
+          3.4557359685252953,
+          2.038264619381632,
+          5.922071690126491,
+          4.378483692231479,
+          8.883100570678279
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          null,
+          "December",
+          3.4557359685252953,
+          2.038264619381632,
+          5.922071690126491,
+          4.378483692231479,
+          8.883100570678279
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          null,
+          "January",
+          4.018242849344134,
+          2.1055608337301126,
+          6.721365827439543,
+          5.547860246426337,
+          9.284188580244146
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          null,
+          "February",
+          4.702043156180661,
+          2.164574335253264,
+          7.369002389309612,
+          7.238153685486927,
+          10.051970280863683
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          null,
+          "March",
+          5.0350209042423275,
+          2.2566570560332173,
+          7.940050287439785,
+          7.2828117251209,
+          10.6
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          null,
+          "April",
+          5.08,
+          2.66,
+          8.64,
+          4.5,
+          10.78
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C21",
+    "sheet_index": 21,
+    "max_row": 175,
+    "max_column": 10,
+    "nonempty_rows": 172,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__21__C21.csv",
+    "preview": [
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "Table E : Deposits of A, B, C Class Banks and Financial Institutions"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          "Fiscal Year",
+          "Total Deposits",
+          "Savings",
+          "Fixed",
+          "Call"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "2012-09",
+          1073862.3498990745,
+          415228.73216933163,
+          366890.9148529671,
+          191363.10486399083
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          "2012-10",
+          1093696.4332949587,
+          429829.1162177056,
+          369037.907445082,
+          189185.5466707813
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          "2012-11",
+          1094454.6896440089,
+          434269.4938582664,
+          364807.9740878295,
+          191506.00753694942
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          "2012-12",
+          1110002.9320596694,
+          441142.28292338643,
+          367078.0369144191,
+          200660.68366933925
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          "2013-01",
+          1125005.9294111256,
+          449158.9117582458,
+          378134.3298173564,
+          192754.34926737743
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          "2013-02",
+          1114165.3602003215,
+          451130.79747574806,
+          376224.88898006,
+          184844.8354527185
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          "2013-03",
+          1130813.212769603,
+          454214.6175594156,
+          377872.51102299796,
+          192022.42104064053
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          "2013-04",
+          1152656.3572817517,
+          461550.08107515116,
+          392006.815877081,
+          188809.90327452906
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          "2013-05",
+          1147393.3482975042,
+          457243.20855613827,
+          385673.76970636303,
+          199101.31674344064
+        ]
+      },
+      {
+        "excel_row": 14,
+        "values": [
+          null,
+          "2013-06",
+          1164171.1531015525,
+          453828.71350546536,
+          400733.1861309608,
+          200361.8434302627
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C22",
+    "sheet_index": 22,
+    "max_row": 175,
+    "max_column": 5,
+    "nonempty_rows": 173,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__22__C22.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          " "
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "Table F : Paid-Up Capital of Commercial Banks"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          "Fiscal Year",
+          "Paid-Up Capital"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "2012-09",
+          65366.41666364999
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          "2012-10",
+          66389.37176365
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          "2012-11",
+          67021.73091864999
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          "2012-12",
+          67343.46551864999
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          "2013-01",
+          73854.64011864999
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          "2013-02",
+          73920.02174015
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          "2013-03",
+          73920.02174015
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          "2013-04",
+          77524.81174015
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          "2013-05",
+          77524.81174015
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C23",
+    "sheet_index": 23,
+    "max_row": 106,
+    "max_column": 5,
+    "nonempty_rows": 103,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__23__C23.csv",
+    "preview": [
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "Table G : Base Rate of Commercial Banks"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          "Fiscal Year",
+          "Base Rate"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "2017-07",
+          0.10890959690492319
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          "2017-10",
+          0.09873195496683977
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          "2018-01",
+          0.10076338550982096
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          "2018-04",
+          0.10565490951169909
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          "2018-07",
+          0.11077476693216233
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          "2018-10",
+          0.10076116650777502
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          "2019-01",
+          0.09777108230894872
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          "2019-02",
+          0.09584816399679132
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          "2019-03",
+          0.0966209941737972
+        ]
+      },
+      {
+        "excel_row": 14,
+        "values": [
+          null,
+          "2019-04",
+          0.09339405296024288
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C24",
+    "sheet_index": 24,
+    "max_row": 85,
+    "max_column": 4,
+    "nonempty_rows": 82,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__24__C24.csv",
+    "preview": [
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "Table H : Spread Rate of Commercial Banks"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          "Fiscal Year",
+          "Spread Rate"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "2020-04",
+          0.046
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          "2020-05",
+          0.04460096396232591
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          "2020-06",
+          0.042556001391515816
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          "2020-07",
+          0.04097444984779299
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          "2020-08",
+          0.04699485288125361
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          "2020-09",
+          0.045730960923937025
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          "2020-10",
+          0.043674976563321026
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          "2020-11",
+          0.04209362951300725
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          "2020-12",
+          0.04226364691183733
+        ]
+      },
+      {
+        "excel_row": 14,
+        "values": [
+          null,
+          "2021-01",
+          0.04093238642706616
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "monthly_statistics",
+    "source_file": "Kartik_2083_Publish.xlsx",
+    "sheet": "C25",
+    "sheet_index": 25,
+    "max_row": 51,
+    "max_column": 8,
+    "nonempty_rows": 49,
+    "extracted_csv": "data/nrb/extracted/monthly_statistics__25__C25.csv",
+    "preview": [
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "Table I : NPL of A, B and C class BFIs"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          "Fiscal Year",
+          "A",
+          "B",
+          "C",
+          "Aggregate"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "2071-03",
+          0.029287790207422285,
+          0.04157562127807533,
+          0.13748898618913644,
+          0.03762802531912612
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "2072-03",
+          0.024889552081382167,
+          0.029746853954040853,
+          0.1438228848928463,
+          0.031411991597525314
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          "2072-06",
+          0.02409207374607376,
+          0.029888041688937664,
+          0.1439326052071616,
+          0.030527652221520426
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          "2072-09",
+          0.024515168303207262,
+          0.023960145289768704,
+          0.1213969297604475,
+          0.028439620582029677
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          "2072-12",
+          0.022174301140382463,
+          0.025111283495264772,
+          0.13972175825830604,
+          0.02781848690919489
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          "2073-03",
+          0.018150434973481913,
+          0.014781469423929716,
+          0.1442181202235984,
+          0.021949495996698213
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          "2073-06",
+          0.018082760306751194,
+          0.021837138299198294,
+          0.15272677368975543,
+          0.022511032862247492
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          "2073-09",
+          0.017076044015209003,
+          0.01782751889743933,
+          0.13455916478028254,
+          0.020481894768287767
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          "2073-12",
+          0.01674057489381954,
+          0.0167599443649624,
+          0.1314998848979228,
+          0.019981108005658065
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          "2074-03",
+          0.015420927343815227,
+          0.013567167203395404,
+          0.13366198918442765,
+          0.018139693787462524
+        ]
+      }
+    ]
+  },
+  {
     "dataset": "quarterly_gdp_new",
     "source_file": "Quarterly-GDP-2081-82Q2.xlsx",
     "sheet": "Growth_rate",
