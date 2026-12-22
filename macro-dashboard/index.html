@@ -53,7 +53,48 @@ function analytics(){var a=all(),pick=function(re){return a.find(function(s){ret
 function render(){overview();real();monetary();fiscal();external();highfreq();analytics();renderCatalog();$("updated").textContent="Updated "+DB.generated_utc.slice(0,10);$("generated").textContent=DB.generated_utc;$("status").textContent=DB.catalog.length+" indicators loaded";$("dbStatus").innerHTML="<p class='sub'>"+DB.catalog.length+" indicators · "+DB.catalog.reduce(function(a,x){return a+x.observations},0).toLocaleString()+" observations<br>Build: "+DB.generated_utc+"<br>Sources: Nepal Rastra Bank<br>Warnings: "+(DB.warnings||[]).length+"</p>";if(DB.warnings&&DB.warnings.length)$("notice").innerHTML='<div class="notice error">'+DB.warnings.join("<br>")+"</div>"}
 const SUPABASE_URL="https://subseknorsuwopwozgkv.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_VvyuK_B289x8jSJyBCkyUA_8RWSlyYo";
-function load(){ $("status").textContent="Loading data from Supabase…";$("notice").innerHTML="";fetch(SUPABASE_URL+"/rest/v1/rpc/get_macro_dashboard",{method:"POST",headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Content-Type":"application/json"},body:"{}",cache:"no-store"}).then(function(r){if(!r.ok)return r.text().then(function(t){throw Error("Supabase request failed ("+r.status+"): "+t)});return r.json()}).then(function(d){if(!d||!d.series||!d.catalog)throw Error("Supabase returned an incomplete macro dataset");DB=d;setup();render()}).catch(function(e){$("status").textContent="Data unavailable";$("notice").innerHTML='<div class="notice error">Unable to load macroeconomic data from Supabase. '+String(e.message).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})+"</div>"})}
+async function load(){
+  const status=$("status"), notice=$("notice");
+  status.textContent="Connecting to macroeconomic database…";
+  notice.innerHTML="";
+  const escapeHtml=function(value){return String(value).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})};
+  const validate=function(d){
+    if(!d||!d.series||!d.catalog||!Object.keys(d.series).length) throw Error("The server returned an incomplete or empty macroeconomic dataset.");
+    return d;
+  };
+  let supabaseError=null;
+  try{
+    const controller=new AbortController();
+    const timeout=setTimeout(function(){controller.abort()},15000);
+    let response;
+    try{
+      response=await fetch(SUPABASE_URL+"/rest/v1/rpc/get_macro_dashboard",{
+        method:"POST",
+        headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Content-Type":"application/json","Accept":"application/json"},
+        body:"{}",
+        cache:"no-store",
+        signal:controller.signal
+      });
+    }finally{clearTimeout(timeout)}
+    if(!response.ok) throw Error("Supabase returned HTTP "+response.status+": "+(await response.text()).slice(0,300));
+    DB=validate(await response.json());
+    setup();render();
+    status.textContent=DB.catalog.length+" indicators loaded · Supabase";
+    return;
+  }catch(e){supabaseError=e}
+  try{
+    status.textContent="Supabase unavailable. Loading cached database…";
+    const response=await fetch("../data/nrb/macro_database.json?fallback="+Date.now(),{cache:"no-store"});
+    if(!response.ok) throw Error("Cached database returned HTTP "+response.status);
+    DB=validate(await response.json());
+    setup();render();
+    status.textContent=DB.catalog.length+" indicators loaded · cached copy";
+    notice.innerHTML='<div class="notice">Live database connection is unavailable. Showing the latest database file published with this dashboard. '+escapeHtml(supabaseError&&supabaseError.message||"")+'</div>';
+  }catch(fallbackError){
+    status.textContent="Data unavailable";
+    notice.innerHTML='<div class="notice error"><b>Unable to load the macroeconomic database.</b><br>Supabase: '+escapeHtml(supabaseError&&supabaseError.message||"Unknown error")+'<br>Backup: '+escapeHtml(fallbackError.message)+'<br>Please use Refresh to try again.</div>';
+  }
+}
 var pages={overview:"Macroeconomic overview",real:"Real sector",monetary:"Monetary sector",fiscal:"Fiscal sector",external:"External sector",prices:"Prices & rates",analytics:"Macroeconomic analytics",explorer:"Data explorer",method:"Sources & methodology"};
 document.querySelectorAll("[data-page]").forEach(function(b){b.addEventListener("click",function(){var p=b.dataset.page;document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("active",v.id==="page-"+p)});document.querySelectorAll("[data-page]").forEach(function(x){x.classList.toggle("active",x===b)});$("crumb").textContent=pages[p]})});
 $("highfreqMetric").onchange=highfreq;$("highfreqGroup").onchange=highfreq;$("exportHighfreq").onclick=function(){exportGroup("highfreq")};$("exportHighfreqSelected").onclick=function(){var s=series($("highfreqMetric").value);if(s)exportCsv(s.id+".csv",s.observations)};$("refresh").onclick=load;$("fy").onchange=render;$("frequency").onchange=render;$("gdpSector").onchange=real;$("gdpMeasure").onchange=real;$("gdpDisplay").onchange=real;$("moneyMetric").onchange=monetary;$("moneyMeasure").onchange=monetary;$("fiscalMetric").onchange=fiscal;$("fiscalView").onchange=fiscal;$("bopMetric").onchange=external;$("bopMeasure").onchange=external;$("search").oninput=renderCatalog;$("catFrequency").onchange=renderCatalog;
