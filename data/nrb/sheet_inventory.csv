@@ -1,0 +1,27 @@
+﻿dataset,source_file,sheet,sheet_index,max_row,max_column,nonempty_rows,extracted_csv
+quarterly_gdp_new,Quarterly-GDP-2081-82Q2.xlsx,Growth_rate,1,50,60,46,data/nrb/extracted/quarterly_gdp_new__01__Growth_rate.csv
+quarterly_gdp_new,Quarterly-GDP-2081-82Q2.xlsx,label,2,49,60,46,data/nrb/extracted/quarterly_gdp_new__02__label.csv
+monetary_survey,Monetary-survey-DDD.xlsx,MA,1,354,31,352,data/nrb/extracted/monetary_survey__01__MA.csv
+monetary_survey,Monetary-survey-DDD.xlsx,DCS,2,1206,298,40,data/nrb/extracted/monetary_survey__02__DCS.csv
+monetary_survey,Monetary-survey-DDD.xlsx,CBS,3,1092,269,53,data/nrb/extracted/monetary_survey__03__CBS.csv
+monetary_survey,Monetary-survey-DDD.xlsx,ODC,4,1120,298,57,data/nrb/extracted/monetary_survey__04__ODC.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 1997-98 to 2000-01,1,29,49,25,data/nrb/extracted/government_budgetary_operation__01__GBO_1997-98_to_2000-01.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2001-02 to 2003-04,2,31,37,28,data/nrb/extracted/government_budgetary_operation__02__GBO_2001-02_to_2003-04.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2004-05,3,33,13,29,data/nrb/extracted/government_budgetary_operation__03__GBO_2004-05.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2005-06 to 2009-10,4,33,61,30,data/nrb/extracted/government_budgetary_operation__04__GBO_2005-06_to_2009-10.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2010-11,5,34,13,31,data/nrb/extracted/government_budgetary_operation__05__GBO_2010-11.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2011-12,6,36,13,35,data/nrb/extracted/government_budgetary_operation__06__GBO_2011-12.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2012-13,7,54,13,53,data/nrb/extracted/government_budgetary_operation__07__GBO_2012-13.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2013-14,8,55,13,54,data/nrb/extracted/government_budgetary_operation__08__GBO_2013-14.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2014-15,9,54,13,52,data/nrb/extracted/government_budgetary_operation__09__GBO_2014-15.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2015-16,10,48,18,47,data/nrb/extracted/government_budgetary_operation__10__GBO_2015-16.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2016-17,11,48,13,47,data/nrb/extracted/government_budgetary_operation__11__GBO_2016-17.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2017-18,12,47,13,46,data/nrb/extracted/government_budgetary_operation__12__GBO_2017-18.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2018-19,13,49,13,48,data/nrb/extracted/government_budgetary_operation__13__GBO_2018-19.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2019-20,14,57,13,56,data/nrb/extracted/government_budgetary_operation__14__GBO_2019-20.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2020-21,15,58,13,57,data/nrb/extracted/government_budgetary_operation__15__GBO_2020-21.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2021-22,16,60,13,59,data/nrb/extracted/government_budgetary_operation__16__GBO_2021-22.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2022-23,17,58,13,57,data/nrb/extracted/government_budgetary_operation__17__GBO_2022-23.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2023-2024,18,61,13,60,data/nrb/extracted/government_budgetary_operation__18__GBO_2023-2024.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2024-25,19,60,13,59,data/nrb/extracted/government_budgetary_operation__19__GBO_2024-25.csv
+balance_of_payments_bpm6,Balance-of-Payments-BPM6.xlsx,BOP BPM6,1,119,146,118,data/nrb/extracted/balance_of_payments_bpm6__01__BOP_BPM6.csv
