@@ -13,7 +13,7 @@ on:
 
 concurrency:
   group: nrb-ingest-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -184,6 +184,22 @@ jobs:
             echo "No data changes to commit."
           else
             git commit -m "Refresh NRB macroeconomic data [skip ci]"
-            git pull --rebase origin main
-            git push
+            # Another workflow (for example GitHub Pages) may update main while
+            # NRB files are being processed. Rebase our generated data commit on
+            # the latest main, preferring this run's freshly generated data files.
+            git fetch origin main
+            git rebase -X theirs origin/main
+            # Retry push if main advances again between fetch and push.
+            for attempt in 1 2 3; do
+              if git push origin HEAD:main; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "Unable to push refreshed NRB data after 3 attempts."
+                exit 1
+              fi
+              sleep $((attempt * 3))
+              git fetch origin main
+              git rebase -X theirs origin/main
+            done
           fi
