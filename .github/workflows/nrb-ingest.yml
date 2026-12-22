@@ -46,6 +46,10 @@ jobs:
           import requests
           from openpyxl import load_workbook
 
+          # Create the HTTP session before discovering the latest workbook.
+          session = requests.Session()
+          session.headers.update({"User-Agent": "Mozilla/5.0 (compatible; NepalMacroDashboard/1.0)"})
+
           # Discover the newest NRB monthly statistics workbook from the official archive.
           from bs4 import BeautifulSoup
           archive = session.get("https://www.nrb.org.np/category/monthly-statistics/", timeout=60)
@@ -73,8 +77,6 @@ jobs:
           raw_dir.mkdir(parents=True, exist_ok=True)
           extracted_dir.mkdir(parents=True, exist_ok=True)
 
-          session = requests.Session()
-          session.headers.update({"User-Agent": "Mozilla/5.0 (compatible; NepalMacroDashboard/1.0)"})
           manifest = []
           sheet_manifest = []
           failures = []
