@@ -12,7 +12,7 @@
 <script>
 (function(){
 "use strict";
-const URL="https://subseknorsuwopwozgkv.supabase.co";
+const API_URL="https://subseknorsuwopwozgkv.supabase.co";
 const KEY="sb_publishable_VvyuK_B289x8jSJyBCkyUA_8RWSlyYo";
 const $=id=>document.getElementById(id);
 let catalog=[],selected=new Map(),loaded=new Map(),palette=["#1769aa","#c18a2d","#168477","#8b5fbf","#c45b57","#55758d","#8a9b3f","#b05b91","#4b8bba","#ad704b"];
@@ -25,7 +25,7 @@ function renderResults(){let q=$("q").value.trim(),box=$("results");if(!q){box.s
 function renderChips(){let a=[...selected.values()];$("chips").innerHTML=a.length?a.map(s=>'<div class="chip">'+esc(s.indicator)+' <button title="Remove" data-remove="'+esc(s.id)+'">×</button></div>').join(""):'<div class="empty">Your selected indicators will appear here.</div>';renderResults()}
 function add(id){let s=catalog.find(x=>x.id===id);if(!s)return;selected.set(id,s);renderChips();$("q").value="";$("results").style.display="none";loadSelected()}
 function remove(id){selected.delete(id);loaded.delete(id);renderChips();draw()}
-async function api(path){let r=await fetch(URL+"/rest/v1/"+path,{headers:{apikey:KEY,Authorization:"Bearer "+KEY,Accept:"application/json"},cache:"no-store"});if(!r.ok)throw Error("Supabase HTTP "+r.status+": "+(await r.text()).slice(0,250));return r.json()}
+async function api(path){let r=await fetch(API_URL+"/rest/v1/"+path,{headers:{apikey:KEY,Authorization:"Bearer "+KEY,Accept:"application/json"},cache:"no-store"});if(!r.ok)throw Error("Supabase HTTP "+r.status+": "+(await r.text()).slice(0,250));return r.json()}
 async function loadCatalog(){ $("status").textContent="Loading indicator catalogue…";try{catalog=await api("macro_series?select=id,indicator,frequency,unit,observation_count,start_date,end_date,source&order=indicator.asc&limit=2000");if(!Array.isArray(catalog)||!catalog.length)throw Error("Supabase returned no macro indicators.");$("status").textContent=catalog.length+" indicators connected to Supabase";}catch(e){$("status").textContent="Supabase connection failed";msg("Could not load the indicator catalogue from Supabase. "+e.message,"error")}}
 async function loadSelected(){let todo=[...selected.keys()].filter(id=>!loaded.has(id));if(!todo.length){draw();return}msg("Loading "+todo.length+" selected series from Supabase…","info");for(const id of todo){try{let rows=await api("macro_observations?select=observation_date,period,fiscal_year,value&series_id=eq."+encodeURIComponent(id)+"&order=observation_date.asc&limit=3000");loaded.set(id,rows)}catch(e){msg("Could not load observations for "+(selected.get(id)?.indicator||id)+": "+e.message,"error");return}}$("message").style.display="none";draw()}
 function transformed(rows,mode,freq){let a=rows.map(o=>({date:o.observation_date,period:o.period,fy:o.fiscal_year,value:Number(o.value)}));if(mode==="index"){let base=a.find(x=>Number.isFinite(x.value)&&x.value!==0)?.value;return a.map(x=>({...x,value:base?x.value/base*100:null}))}if(mode==="yoy"){let lag=freq==="Quarterly"?4:freq==="Annual"?1:12;let map=new Map(a.map((x,i)=>[i,x]));return a.map((x,i)=>({...x,value:i>=lag&&map.get(i-lag).value!==0?100*(x.value/map.get(i-lag).value-1):null}))}return a}
