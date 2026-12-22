@@ -185,13 +185,14 @@ def read_bop():
         if not name: continue
         for c,m in month_by_col.items():
             fy=fy_by_col[c]
-            # Each month has Credit, Debit, Net columns. The row 5 header identifies the measure.
-            measure=clean(ws.cell(5,c).value).lower()
-            if measure not in {"credit","debit","net"}: continue
-            v=number(ws.cell(r,c).value)
-            if v is not None:
-                raw[(name,measure)].append({"date":date_for_fy(fy,m),"period":f"{fy}/{str(fy+1)[-2:]} {m:02d}",
-                    "fiscal_year":f"{fy}/{str(fy+1)[-2:]}","month":m,"cumulative":v})
+            # Month headers are merged across the three Credit, Debit and Net columns.
+            for cc in range(c, min(c+3, ws.max_column+1)):
+                measure=clean(ws.cell(5,cc).value).lower()
+                if measure not in {"credit","debit","net"}: continue
+                v=number(ws.cell(r,cc).value)
+                if v is not None:
+                    raw[(name,measure)].append({"date":date_for_fy(fy,m),"period":f"{fy}/{str(fy+1)[-2:]} {m:02d}",
+                        "fiscal_year":f"{fy}/{str(fy+1)[-2:]}","month":m,"cumulative":v})
     for (name,measure),obs in raw.items():
         obs.sort(key=lambda x:(x["fiscal_year"],x["month"]))
         prev={}; flows=[]
