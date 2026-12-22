@@ -44,32 +44,45 @@ jobs:
           from pathlib import Path
           from datetime import datetime, timezone
           import requests
+          from requests.adapters import HTTPAdapter
+          from urllib3.util.retry import Retry
           from openpyxl import load_workbook
 
-          # Create the HTTP session before discovering the latest workbook.
+          # Use retries because NRB occasionally closes automated connections.
           session = requests.Session()
-          session.headers.update({"User-Agent": "Mozilla/5.0 (compatible; NepalMacroDashboard/1.0)"})
+          session.headers.update({"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"})
+          retry = Retry(total=5, connect=5, read=3, backoff_factor=2,
+                        status_forcelist=[429, 500, 502, 503, 504],
+                        allowed_methods=["GET"])
+          adapter = HTTPAdapter(max_retries=retry)
+          session.mount("https://", adapter)
+          session.mount("http://", adapter)
 
-          # Discover the newest NRB monthly statistics workbook from the official archive.
+          # Discover the newest monthly workbook. This source is optional so a
+          # temporary NRB archive outage does not stop the core database build.
           from bs4 import BeautifulSoup
-          archive = session.get("https://www.nrb.org.np/category/monthly-statistics/", timeout=60)
-          archive.raise_for_status()
-          soup = BeautifulSoup(archive.text, "html.parser")
           monthly_url = None
-          for a in soup.find_all("a", href=True):
-              href = a["href"]
-              if href.lower().endswith(".xlsx") and "nrb.org.np/contents/uploads/" in href:
-                  monthly_url = href if href.startswith("http") else "https://www.nrb.org.np" + href
-                  break
-          if not monthly_url:
-              raise SystemExit("Could not discover the latest NRB Monthly Statistics XLSX.")
+          try:
+              archive = session.get("https://www.nrb.org.np/category/monthly-statistics/", timeout=(20, 90))
+              archive.raise_for_status()
+              soup = BeautifulSoup(archive.text, "html.parser")
+              for a in soup.find_all("a", href=True):
+                  href = a["href"]
+                  if href.lower().split("?")[0].endswith(".xlsx") and "nrb.org.np/contents/uploads/" in href:
+                      monthly_url = href if href.startswith("http") else "https://www.nrb.org.np" + href
+                      break
+              if not monthly_url:
+                  print("WARNING: No XLSX link found in NRB Monthly Statistics archive.")
+          except requests.RequestException as exc:
+              print(f"WARNING: NRB Monthly Statistics archive unavailable; continuing without monthly workbook: {exc}")
           sources = {
-              "monthly_statistics": monthly_url,
               "quarterly_gdp_new": "https://www.nrb.org.np/contents/uploads/2025/08/Quarterly-GDP-2081-82Q2.xlsx",
               "monetary_survey": "https://www.nrb.org.np/contents/uploads/2026/09/Monetary-survey-DDD.xlsx",
               "government_budgetary_operation": "https://www.nrb.org.np/contents/uploads/2025/07/Government-budgetary-operation.xlsx",
               "balance_of_payments_bpm6": "https://www.nrb.org.np/contents/uploads/2026/09/Balance-of-Payments-BPM6.xlsx",
           }
+          if monthly_url:
+              sources = {"monthly_statistics": monthly_url, **sources}
 
           root = Path("data/nrb")
           raw_dir = root / "raw"
