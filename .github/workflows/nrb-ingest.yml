@@ -1,0 +1,134 @@
+name: Ingest NRB macroeconomic Excel data
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/nrb-ingest.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  download-and-extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install extraction libraries
+        run: |
+          python -m pip install --upgrade pip
+          pip install openpyxl pandas requests
+
+      - name: Download and extract NRB workbooks
+        run: |
+          python - <<'PY'
+          import csv, json, re, hashlib
+          from pathlib import Path
+          from datetime import datetime, timezone
+          import requests
+          from openpyxl import load_workbook
+
+          sources = {
+              "quarterly_gdp_new": "https://www.nrb.org.np/contents/uploads/2025/08/Quarterly-GDP-2081-82Q2.xlsx",
+              "monetary_survey": "https://www.nrb.org.np/contents/uploads/2026/09/Monetary-survey-DDD.xlsx",
+              "government_budgetary_operation": "https://www.nrb.org.np/contents/uploads/2025/07/Government-budgetary-operation.xlsx",
+              "balance_of_payments_bpm6": "https://www.nrb.org.np/contents/uploads/2026/09/Balance-of-Payments-BPM6.xlsx",
+          }
+
+          root = Path("data/nrb")
+          raw_dir = root / "raw"
+          extracted_dir = root / "extracted"
+          raw_dir.mkdir(parents=True, exist_ok=True)
+          extracted_dir.mkdir(parents=True, exist_ok=True)
+
+          session = requests.Session()
+          session.headers.update({"User-Agent": "Mozilla/5.0 (compatible; NepalMacroDashboard/1.0)"})
+          manifest = []
+          sheet_manifest = []
+          failures = []
+
+          for code, url in sources.items():
+              filename = url.rsplit("/", 1)[-1]
+              path = raw_dir / filename
+              try:
+                  response = session.get(url, timeout=90)
+                  response.raise_for_status()
+                  if not response.content.startswith(b"PK"):
+                      raise ValueError(f"URL did not return an XLSX/ZIP file; content-type={response.headers.get('content-type')}")
+                  path.write_bytes(response.content)
+                  digest = hashlib.sha256(response.content).hexdigest()
+                  wb = load_workbook(path, read_only=True, data_only=True)
+                  for sheet_index, ws in enumerate(wb.worksheets, start=1):
+                      safe_sheet = re.sub(r"[^A-Za-z0-9_-]+", "_", ws.title).strip("_")[:60] or f"sheet_{sheet_index}"
+                      out = extracted_dir / f"{code}__{sheet_index:02d}__{safe_sheet}.csv"
+                      max_col = ws.max_column or 0
+                      nonempty_rows = 0
+                      preview = []
+                      with out.open("w", newline="", encoding="utf-8-sig") as f:
+                          writer = csv.writer(f)
+                          writer.writerow(["excel_row"] + [f"col_{i}" for i in range(1, max_col + 1)])
+                          for row_number, row in enumerate(ws.iter_rows(values_only=True), start=1):
+                              values = list(row)
+                              while values and values[-1] is None:
+                                  values.pop()
+                              if not any(v is not None for v in values):
+                                  continue
+                              values = [v.isoformat() if hasattr(v, "isoformat") else v for v in values]
+                              writer.writerow([row_number] + values)
+                              nonempty_rows += 1
+                              if len(preview) < 12:
+                                  preview.append({"excel_row": row_number, "values": values[:15]})
+                      sheet_manifest.append({
+                          "dataset": code, "source_file": filename, "sheet": ws.title,
+                          "sheet_index": sheet_index, "max_row": ws.max_row,
+                          "max_column": ws.max_column, "nonempty_rows": nonempty_rows,
+                          "extracted_csv": str(out), "preview": preview
+                      })
+                  wb.close()
+                  manifest.append({
+                      "dataset": code, "source_url": url, "filename": filename,
+                      "bytes": len(response.content), "sha256": digest,
+                      "downloaded_utc": datetime.now(timezone.utc).isoformat(),
+                      "status": "downloaded"
+                  })
+                  print(f"OK {code}: {len(response.content):,} bytes")
+              except Exception as exc:
+                  failures.append({"dataset": code, "url": url, "error": str(exc)})
+                  manifest.append({"dataset": code, "source_url": url, "filename": filename, "status": "failed", "error": str(exc)})
+                  print(f"FAILED {code}: {exc}")
+
+          (root / "workbook_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+          (root / "sheet_inventory.json").write_text(json.dumps(sheet_manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+          (root / "download_errors.json").write_text(json.dumps(failures, ensure_ascii=False, indent=2), encoding="utf-8")
+          with (root / "sheet_inventory.csv").open("w", newline="", encoding="utf-8-sig") as f:
+              fields = ["dataset", "source_file", "sheet", "sheet_index", "max_row", "max_column", "nonempty_rows", "extracted_csv"]
+              writer = csv.DictWriter(f, fieldnames=fields)
+              writer.writeheader()
+              for item in sheet_manifest:
+                  writer.writerow({k: item.get(k) for k in fields})
+
+          if failures:
+              raise SystemExit(f"{len(failures)} NRB workbook(s) failed to download. See data/nrb/download_errors.json")
+          PY
+
+      - name: Commit downloaded workbooks and extracted sheets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/nrb
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
+          else
+            git commit -m "Add downloaded and extracted NRB macroeconomic data"
+            git push
+          fi
