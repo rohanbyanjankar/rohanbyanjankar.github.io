@@ -119,7 +119,10 @@ jobs:
               raise SystemExit(f"{len(failures)} NRB workbook(s) failed to download. See data/nrb/download_errors.json")
           PY
 
-      - name: Commit downloaded workbooks and extracted sheets
+      - name: Build normalized macroeconomic database
+        run: python scripts/build_macro_database.py
+
+      - name: Commit downloaded workbooks, extracts and dashboard database
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
