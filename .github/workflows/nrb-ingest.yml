@@ -46,7 +46,21 @@ jobs:
           import requests
           from openpyxl import load_workbook
 
+          # Discover the newest NRB monthly statistics workbook from the official archive.
+          from bs4 import BeautifulSoup
+          archive = session.get("https://www.nrb.org.np/category/monthly-statistics/", timeout=60)
+          archive.raise_for_status()
+          soup = BeautifulSoup(archive.text, "html.parser")
+          monthly_url = None
+          for a in soup.find_all("a", href=True):
+              href = a["href"]
+              if href.lower().endswith(".xlsx") and "nrb.org.np/contents/uploads/" in href:
+                  monthly_url = href if href.startswith("http") else "https://www.nrb.org.np" + href
+                  break
+          if not monthly_url:
+              raise SystemExit("Could not discover the latest NRB Monthly Statistics XLSX.")
           sources = {
+              "monthly_statistics": monthly_url,
               "quarterly_gdp_new": "https://www.nrb.org.np/contents/uploads/2025/08/Quarterly-GDP-2081-82Q2.xlsx",
               "monetary_survey": "https://www.nrb.org.np/contents/uploads/2026/09/Monetary-survey-DDD.xlsx",
               "government_budgetary_operation": "https://www.nrb.org.np/contents/uploads/2025/07/Government-budgetary-operation.xlsx",
