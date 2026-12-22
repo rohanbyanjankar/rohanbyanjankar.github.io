@@ -3,6 +3,12 @@ name: Ingest NRB macroeconomic Excel data
 on:
   push:
     branches: [main]
+    paths:
+      - 'scripts/build_macro_database.py'
+      - '.github/workflows/nrb-ingest.yml'
+      - 'data/nrb/raw/**'
+  schedule:
+    - cron: '30 1 * * 1'
   workflow_dispatch:
 
 concurrency:
