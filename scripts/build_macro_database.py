@@ -143,7 +143,7 @@ def parse_month_date(v):
     m=re.match(r"(20\d{2}|19\d{2})[-/](\d{1,2})",s)
     if m:
         return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}-01"
-    m=re.match(r"([A-Za-z]{3,9})[- ](\d{2,4})",s)
+    m=re.match(r"(?:mid[- ]?)?([A-Za-z]{3,9})[- ,]+(\\d{2,4})",s,re.I)
     if m:
         month=MONTHS.get(m.group(1).lower()[:3])
         year=int(m.group(2))
