@@ -78,6 +78,9 @@ jobs:
           except requests.RequestException as exc:
               print(f"WARNING: NRB Monthly Statistics archive unavailable; continuing without monthly workbook: {exc}")
           sources = {
+              "annual_national_accounts": "https://www.nrb.org.np/contents/uploads/2026/09/National-Accounts.xlsx",
+              "annual_cpi": "https://www.nrb.org.np/contents/uploads/2026/09/Consumer-Price-Index-1.xlsx",
+              "monthly_prices": "https://www.nrb.org.np/contents/uploads/2026/09/Price-Monthly-1.xlsx",
               "quarterly_gdp_new": "https://www.nrb.org.np/contents/uploads/2025/08/Quarterly-GDP-2081-82Q2.xlsx",
               "monetary_survey": "https://www.nrb.org.np/contents/uploads/2026/09/Monetary-survey-DDD.xlsx",
               "government_budgetary_operation": "https://www.nrb.org.np/contents/uploads/2025/07/Government-budgetary-operation.xlsx",
