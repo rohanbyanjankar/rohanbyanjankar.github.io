@@ -24,6 +24,24 @@ monthly_statistics,Kartik_2083_Publish.xlsx,C22,22,175,5,173,data/nrb/extracted/
 monthly_statistics,Kartik_2083_Publish.xlsx,C23,23,106,5,103,data/nrb/extracted/monthly_statistics__23__C23.csv
 monthly_statistics,Kartik_2083_Publish.xlsx,C24,24,85,4,82,data/nrb/extracted/monthly_statistics__24__C24.csv
 monthly_statistics,Kartik_2083_Publish.xlsx,C25,25,51,8,49,data/nrb/extracted/monthly_statistics__25__C25.csv
+annual_national_accounts,National-Accounts.xlsx,GDP 1964-65 to 1973-74,1,21,15,20,data/nrb/extracted/annual_national_accounts__01__GDP_1964-65_to_1973-74.csv
+annual_national_accounts,National-Accounts.xlsx,GDP 1974-75 to 1986-87,2,29,18,28,data/nrb/extracted/annual_national_accounts__02__GDP_1974-75_to_1986-87.csv
+annual_national_accounts,National-Accounts.xlsx,GDP 1987-88 to 1999-00,3,26,15,22,data/nrb/extracted/annual_national_accounts__03__GDP_1987-88_to_1999-00.csv
+annual_national_accounts,National-Accounts.xlsx,NA Series ,4,48,32,44,data/nrb/extracted/annual_national_accounts__04__NA_Series.csv
+annual_national_accounts,National-Accounts.xlsx,GDP 2001-02 to 2019-20,5,308,24,293,data/nrb/extracted/annual_national_accounts__05__GDP_2001-02_to_2019-20.csv
+annual_national_accounts,National-Accounts.xlsx,GDP Series_Nominal,6,59,11,58,data/nrb/extracted/annual_national_accounts__06__GDP_Series_Nominal.csv
+annual_national_accounts,National-Accounts.xlsx,GDP Series_Real,7,62,14,61,data/nrb/extracted/annual_national_accounts__07__GDP_Series_Real.csv
+annual_national_accounts,National-Accounts.xlsx,GDP_2010_11 Onwards,8,393,18,328,data/nrb/extracted/annual_national_accounts__08__GDP_2010_11_Onwards.csv
+annual_national_accounts,National-Accounts.xlsx,Provincial GDP,9,998,66,158,data/nrb/extracted/annual_national_accounts__09__Provincial_GDP.csv
+annual_cpi,Consumer-Price-Index-1.xlsx,CPI_National,1,63,10,58,data/nrb/extracted/annual_cpi__01__CPI_National.csv
+annual_cpi,Consumer-Price-Index-1.xlsx,CPI_National_Sub-Groupwise,2,22,28,19,data/nrb/extracted/annual_cpi__02__CPI_National_Sub-Groupwise.csv
+annual_cpi,Consumer-Price-Index-1.xlsx,CPI_KTM Valley,3,60,5,57,data/nrb/extracted/annual_cpi__03__CPI_KTM_Valley.csv
+annual_cpi,Consumer-Price-Index-1.xlsx,CPI_Terai,4,60,4,57,data/nrb/extracted/annual_cpi__04__CPI_Terai.csv
+annual_cpi,Consumer-Price-Index-1.xlsx,CPI_Hills,5,60,4,57,data/nrb/extracted/annual_cpi__05__CPI_Hills.csv
+annual_cpi,Consumer-Price-Index-1.xlsx,CPI_Mountain,6,17,4,14,data/nrb/extracted/annual_cpi__06__CPI_Mountain.csv
+monthly_prices,Price-Monthly-1.xlsx,CPI,1,748,16384,696,data/nrb/extracted/monthly_prices__01__CPI.csv
+monthly_prices,Price-Monthly-1.xlsx,WPI,2,220,18,219,data/nrb/extracted/monthly_prices__02__WPI.csv
+monthly_prices,Price-Monthly-1.xlsx,SWRI,3,245,21,242,data/nrb/extracted/monthly_prices__03__SWRI.csv
 quarterly_gdp_new,Quarterly-GDP-2081-82Q2.xlsx,Growth_rate,1,50,60,46,data/nrb/extracted/quarterly_gdp_new__01__Growth_rate.csv
 quarterly_gdp_new,Quarterly-GDP-2081-82Q2.xlsx,label,2,49,60,46,data/nrb/extracted/quarterly_gdp_new__02__label.csv
 monetary_survey,Monetary-survey-DDD.xlsx,MA,1,354,31,352,data/nrb/extracted/monetary_survey__01__MA.csv
