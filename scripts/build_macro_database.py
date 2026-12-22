@@ -183,7 +183,7 @@ def read_monthly_statistics():
         warnings.append("NRB monthly statistics workbook is missing; CPI, interest-rate and remittance detail may be unavailable.")
         return
     path=candidates[0]
-    wb=load_workbook(path,read_only=False,data_only=True)
+    wb=load_workbook(path,read_only=True,data_only=True)
     imported=0
     for ws in wb.worksheets:
         # Monthly statistics tables generally place time periods in columns.
