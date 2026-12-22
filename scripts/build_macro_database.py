@@ -174,6 +174,55 @@ def read_monetary_detail():
                            f"Source worksheet: {sheet}. Values retained as published; inspect source notes and definitions.")
     wb.close()
 
+def read_monthly_statistics():
+    """Read time-series tables in NRB's latest monthly-statistics workbook.
+    The workbook is treated as a source of observations, not as a source of inferred labels.
+    """
+    candidates=sorted((ROOT/"raw").glob("*Publish.xlsx"), key=lambda p:p.stat().st_mtime, reverse=True)
+    if not candidates:
+        warnings.append("NRB monthly statistics workbook is missing; CPI, interest-rate and remittance detail may be unavailable.")
+        return
+    path=candidates[0]
+    wb=load_workbook(path,read_only=False,data_only=True)
+    imported=0
+    for ws in wb.worksheets:
+        # Monthly statistics tables generally place time periods in columns.
+        header_row=None
+        date_cols={}
+        for r in range(1,min(ws.max_row,35)+1):
+            found={}
+            for col in range(1,ws.max_column+1):
+                d=parse_month_date(ws.cell(r,col).value)
+                if d: found[col]=d
+            if len(found)>3 and len(found)>len(date_cols):
+                header_row,date_cols=r,found
+        if not header_row:
+            continue
+        for r in range(header_row+1,ws.max_row+1):
+            labels=[clean(ws.cell(r,col).value) for col in range(1,min(4,ws.max_column)+1)]
+            labels=[x for x in labels if x and number(x) is None]
+            if not labels: continue
+            label=": ".join(labels[-2:])
+            obs=[]
+            for col,date in date_cols.items():
+                v=number(ws.cell(r,col).value)
+                if v is not None:
+                    obs.append({"date":date,"period":date[:7],"value":v})
+            if len(obs)<3: continue
+            slug=re.sub(r"[^a-z0-9]+","_",label.lower()).strip("_")
+            sheet_slug=re.sub(r"[^a-z0-9]+","_",ws.title.lower()).strip("_")
+            # Keep worksheet identity in the key to avoid accidental collisions.
+            key=f"highfreq_{sheet_slug}__{slug}"
+            unit="Percent" if re.search(r"inflation|rate|percent|percentage|yield|interest",label,re.I) else "As published"
+            add_series(key,f"{ws.title}: {label}",unit,"Monthly",obs,path.name,
+                       "Imported from the latest NRB Monthly Statistics workbook. Original table labels and published units are retained; verify definitions before analytical use.")
+            imported+=1
+    wb.close()
+    if imported==0:
+        warnings.append(f"{path.name}: no horizontal monthly time-series tables were automatically recognized; workbook layout requires review.")
+    else:
+        print(f"Imported {imported} monthly-statistics series from {path.name}")
+
 def read_gbo():
     path=ROOT/"raw"/"Government-budgetary-operation.xlsx"
     if not path.exists(): warnings.append("Government budgetary operations workbook is missing."); return
@@ -267,7 +316,7 @@ def read_bop():
 
 def main():
     for p in [ROOT/"raw"]: p.mkdir(parents=True,exist_ok=True)
-    read_gdp(); read_monetary(); read_monetary_detail(); read_gbo(); read_bop()
+    read_gdp(); read_monetary(); read_monetary_detail(); read_monthly_statistics(); read_gbo(); read_bop()
     payload={"title":"Nepal Macroeconomic Database","version":1,
         "generated_utc":datetime.now(timezone.utc).isoformat(),
         "sources":[{"name":"Nepal Rastra Bank","url":"https://www.nrb.org.np/","workbooks":["Quarterly-GDP-2081-82Q2.xlsx","Monetary-survey-DDD.xlsx","Government-budgetary-operation.xlsx","Balance-of-Payments-BPM6.xlsx"]}],
