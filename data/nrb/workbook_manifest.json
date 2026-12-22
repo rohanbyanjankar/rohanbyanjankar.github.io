@@ -5,7 +5,7 @@
     "filename": "Quarterly-GDP-2081-82Q2.xlsx",
     "bytes": 76201,
     "sha256": "a80cb4ea9d18b4a022e927f738e32b0e83f5c232dc44312f0222d32aa29f6d96",
-    "downloaded_utc": "2026-12-22T05:58:28.630071+00:00",
+    "downloaded_utc": "2026-12-22T06:01:30.753737+00:00",
     "status": "downloaded"
   },
   {
@@ -14,7 +14,7 @@
     "filename": "Monetary-survey-DDD.xlsx",
     "bytes": 1620285,
     "sha256": "07c56cd15019b995f3bb40becceb7f7f695e2df617586c0d6ed359d7f6c3c106",
-    "downloaded_utc": "2026-12-22T05:58:33.667206+00:00",
+    "downloaded_utc": "2026-12-22T06:01:36.285795+00:00",
     "status": "downloaded"
   },
   {
@@ -23,7 +23,7 @@
     "filename": "Government-budgetary-operation.xlsx",
     "bytes": 162636,
     "sha256": "8ed67708af4324e5a5e832fce1e8f65eff0082518602739cdcfa06587d9fdced",
-    "downloaded_utc": "2026-12-22T05:58:34.689334+00:00",
+    "downloaded_utc": "2026-12-22T06:01:38.440372+00:00",
     "status": "downloaded"
   },
   {
@@ -32,7 +32,7 @@
     "filename": "Balance-of-Payments-BPM6.xlsx",
     "bytes": 159897,
     "sha256": "08fad584a74d2b4c4bcb5c0176e2dc80be8662fed1cb4d28999408d183039bde",
-    "downloaded_utc": "2026-12-22T05:58:35.286941+00:00",
+    "downloaded_utc": "2026-12-22T06:01:39.087493+00:00",
     "status": "downloaded"
   }
 ]
