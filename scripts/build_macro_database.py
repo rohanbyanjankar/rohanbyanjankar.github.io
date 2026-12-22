@@ -75,7 +75,7 @@ def add_series(key, label, unit, frequency, rows, source, note=""):
 def read_gdp():
     path=ROOT/"raw"/"Quarterly-GDP-2081-82Q2.xlsx"
     if not path.exists(): warnings.append("Quarterly GDP workbook is missing."); return
-    wb=load_workbook(path,read_only=False,data_only=True)
+    wb=load_workbook(path,read_only=True,data_only=True)
     for sheet, key, label, unit in [
         ("Growth_rate","gdp_growth_yoy","Quarterly GDP growth by economic activity","Percent"),
         ("label","gdp_level_basic_price","Quarterly GDP by economic activity at basic prices","NPR million")
