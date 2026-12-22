@@ -48,11 +48,29 @@ def date_for_fy(start, month):
 
 def add_series(key, label, unit, frequency, rows, source, note=""):
     rows=[r for r in rows if r.get("date") and r.get("value") is not None]
-    rows.sort(key=lambda x:x["date"])
     if not rows: return
-    series[key]={"label":label,"unit":unit,"frequency":frequency,"source":source,"note":note,"observations":rows}
-    catalog.append({"id":key,"indicator":label,"frequency":frequency,"unit":unit,"observations":len(rows),
-                    "start":rows[0]["date"],"end":rows[-1]["date"],"source":source,"note":note})
+    # Merge the same logical series across multiple workbook sheets and collapse duplicate dates.
+    prior=series.get(key, {})
+    combined=list(prior.get("observations", []))+rows
+    by_date={}
+    duplicates=0
+    for item in combined:
+        if item["date"] in by_date: duplicates += 1
+        by_date[item["date"]]=item
+    merged=sorted(by_date.values(), key=lambda x:x["date"])
+    series[key]={"label":prior.get("label",label),"unit":unit,"frequency":frequency,
+                 "source":source,"note":note,"observations":merged}
+    entry={"id":key,"indicator":series[key]["label"],"frequency":frequency,"unit":unit,
+           "observations":len(merged),"start":merged[0]["date"],"end":merged[-1]["date"],
+           "source":source,"note":note}
+    for i,item in enumerate(catalog):
+        if item["id"]==key:
+            catalog[i]=entry
+            break
+    else:
+        catalog.append(entry)
+    if duplicates:
+        warnings.append(f"{key}: collapsed {duplicates} duplicate date observations across source sheets.")
 
 def read_gdp():
     path=ROOT/"raw"/"Quarterly-GDP-2081-82Q2.xlsx"
@@ -159,7 +177,11 @@ def read_gbo():
             flow=v-prev.get(fy,0.0)
             prev[fy]=v
             flows.append({k:o[k] for k in ("date","period","fiscal_year")} | {"value":flow})
-        safe=re.sub(r"[^a-z0-9]+","_",label.lower()).strip("_")
+        normalized_label=label.strip()
+        if normalized_label.lower() in {"revenue","i. revenue"}:
+            safe="revenue"
+        else:
+            safe=re.sub(r"[^a-z0-9]+","_",normalized_label.lower()).strip("_")
         add_series("fiscal_"+safe,label,"NPR million","Monthly",flows,path.name,
                    "Converted from cumulative fiscal-year-to-date values by first-differencing within each fiscal year. Verify line-item accounting definitions before aggregation.")
     wb.close()
