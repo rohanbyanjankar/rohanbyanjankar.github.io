@@ -10,6 +10,7 @@ served by GitHub Pages at `/macro-dashboard/`.
 | Overview | What the database holds (indicators live, counts by frequency and sector, source publications, last update), then the latest reading, change and trend of each headline indicator |
 | Data explorer | Search or browse every series and compare up to eight. Each type of data (rupee amounts, US dollar amounts, rates, indices, exchange rates, counts) gets its own panel with its own controls: as published, change on a year earlier or the previous period, 12-month total or average, fiscal year to date, percent of GDP (rupee amounts), or rebased to 100; lines, bars or stacked bars. Frequency, preset or custom year range, data table (periods in rows or columns), summary statistics, CSV, PNG image and a shareable link |
 | Real sector, Prices, Monetary, Financial sector, Government finance, External sector | A fixed set of charts per sector, each with a table view and a link into the explorer, followed by a data table of every indicator in the sector |
+| Data releases | What NRB, NSO and the Ministry of Finance have newly published, from the daily check (`scripts/check_releases.py`, `data/releases/releases.json`), and the result of the last check of each page. New items also raise a notice on the overview and a count on the tab |
 | Administrator | Sign in with a Supabase account whose profile role is `admin` to rename, describe, flag, hide or restore series |
 
 ## Where the data comes from

@@ -61,6 +61,9 @@ h1, h2, h3, p { margin: 0; }
 .tabs a:first-child { margin-left: -14px; }
 .tabs a:hover { color: var(--navy); background: var(--band); }
 .tabs a[aria-current="page"] { color: var(--navy); border-bottom-color: var(--gold); font-weight: 680; }
+.tabs a .count { display: inline-block; margin-left: 6px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--gold); color: var(--navy); font-size: 11px; font-weight: 700; line-height: 17px; text-align: center; }
+.msg.notice { margin: 0 0 14px; line-height: 1.55; }
+.msg.notice a { color: inherit; font-weight: 600; }
 .tabs .sep { width: 1px; background: var(--line); margin: 11px 8px; flex-shrink: 0; }
 .main { outline: none; }
 .page { padding-top: 22px; padding-bottom: 10px; }

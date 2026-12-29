@@ -186,7 +186,9 @@ def fetch_nso(session):
     manifest = []
     for dataset in NSO_DATASETS:
         try:
-            response = session.get(f"{NSO_PORTAL}/api/3/action/package_show?id={dataset}", timeout=(20, 60))
+            # The portal often does not answer from outside Nepal: one short attempt, then carry on without it.
+            import requests
+            response = requests.get(f"{NSO_PORTAL}/api/3/action/package_show?id={dataset}", timeout=(12, 40), headers=session.headers)
             response.raise_for_status()
             package = response.json()["result"]
         except Exception as exc:                          # noqa: BLE001

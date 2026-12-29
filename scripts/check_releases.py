@@ -27,7 +27,7 @@ OUT = Path("data/releases/releases.json")
 NRB = "https://www.nrb.org.np"
 CME_PAGE = NRB + "/category/current-macroeconomic-situation/?department=red"
 CME_MONTHS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
-KEEP_PER_SOURCE = 80
+KEEP_GONE = 60            # items no longer on a page that are kept as history, per source
 
 # kind "links": every link on the pages whose address matches `match` (and whose text matches `words`, if given).
 # kind "cme":   NRB files its monthly situation reports by fiscal year and months covered; the newest are followed.
@@ -37,15 +37,15 @@ SOURCES = [
     {"id": "nrb_cme", "agency": "NRB", "name": "Current Macroeconomic and Financial Situation", "kind": "cme", "data": True, "home": CME_PAGE},
     {"id": "nrb_qeb", "agency": "NRB", "name": "Quarterly Economic Bulletin", "kind": "links", "data": True,
      "pages": [NRB + "/category/economic-bulletin/quarterly-economic-bulletin/"], "match": r"/red/[^\"'?]*bulletin"},
-    {"id": "nrb_database", "agency": "NRB", "name": "Database on the Nepalese Economy", "kind": "links", "data": True,
+    {"id": "nrb_database", "agency": "NRB", "name": "Database on the Nepalese Economy", "kind": "links", "data": True, "quiet": True,
      "pages": [NRB + "/database-on-nepalese-economy/real-sector/", NRB + "/database-on-nepalese-economy/fiscal-sector/",
                NRB + "/database-on-nepalese-economy/financial-sector/", NRB + "/database-on-nepalese-economy/external-sector/"],
      "match": r"/contents/uploads/[^\"'?]+\.xlsx?$"},
     {"id": "nrb_bfs", "agency": "NRB", "name": "Banking and Financial Statistics (monthly)", "kind": "links", "data": True,
-     "pages": [NRB + "/category/monthly-statistics/?department=bfr"], "match": r"/contents/uploads/[^\"'?]+\.xlsx?$|/bfr/[^\"'?]+"},
+     "pages": [NRB + "/category/monthly-statistics/?department=bfr"], "match": r"/bfr/[^\"'?]+"},
     {"id": "nso_data", "agency": "NSO", "name": "National Statistics Office data portal", "kind": "ckan", "home": "https://data.nsonepal.gov.np"},
     {"id": "nso_site", "agency": "NSO", "name": "National Statistics Office website", "kind": "links", "pages": ["https://nsonepal.gov.np/"],
-     "match": r".", "words": r"national account|gdp|gross domestic|price ind|consumer price|census|survey|statistic|estimate|quarterly|trade|"
+     "match": r"/content/\d+/", "words": r"national account|gdp|gross domestic|price ind|consumer price|census|survey|statistic|estimate|quarterly|trade|"
                              r"लेखा|तथ्याङ्क|तथ्यांक|सूचकाङ्क|गणना|सर्वेक्षण|अनुमान"},
     {"id": "mof_site", "agency": "MoF", "name": "Ministry of Finance publications", "kind": "links", "pages": ["https://mof.gov.np/"],
      "match": r"/content/\d+/", "words": r"econom|survey|budget|bulletin|review|debt|revenue|macro|fiscal|report|statistic|rating|red-book|"
@@ -63,7 +63,7 @@ def make_session():
     session = requests.Session()
     session.headers.update({"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36",
                             "Accept-Language": "en,ne;q=0.8"})
-    retry = Retry(total=3, connect=3, read=2, backoff_factor=2, status_forcelist=[429, 500, 502, 503, 504], allowed_methods=["GET"])
+    retry = Retry(total=2, connect=1, read=1, backoff_factor=2, status_forcelist=[429, 500, 502, 503, 504], allowed_methods=["GET"])
     session.mount("https://", HTTPAdapter(max_retries=retry))
     session.mount("http://", HTTPAdapter(max_retries=retry))
     return session
@@ -93,8 +93,63 @@ def name_from(url: str) -> str:
     return re.sub(r"[-_]+", " ", re.sub(r"\.(xlsx?|pdf)$", "", stem, flags=re.I)).strip().capitalize()
 
 
+_bundles: dict[str, str] = {}
+
+
+def completed_chain(host: str) -> str:
+    """A CA bundle for a server that does not send its intermediate certificates.
+
+    The missing certificates are fetched from the addresses named in the certificates themselves, and are
+    used only if they lead, signature by signature, to a root that this machine already trusts. The
+    request is then made with normal verification against that bundle.
+    """
+    if host in _bundles:
+        return _bundles[host]
+    import socket
+    import ssl
+    import tempfile
+    import urllib.request
+
+    import certifi
+    from cryptography import x509
+    from cryptography.hazmat.primitives.serialization import Encoding
+    from cryptography.x509.oid import AuthorityInformationAccessOID, ExtensionOID
+
+    loose = ssl.create_default_context()
+    loose.check_hostname, loose.verify_mode = False, ssl.CERT_NONE     # only to read the certificate that names its issuer
+    with socket.create_connection((host, 443), timeout=20) as sock, loose.wrap_socket(sock, server_hostname=host) as tls:
+        cert = x509.load_der_x509_certificate(tls.getpeercert(binary_form=True))
+    roots = x509.load_pem_x509_certificates(Path(certifi.where()).read_bytes())
+    chain = []
+    for _ in range(4):
+        anchor = next((r for r in roots if r.subject == cert.issuer), None)
+        if anchor is not None:
+            cert.verify_directly_issued_by(anchor)                     # raises if the signature is not the root's
+            break
+        access = cert.extensions.get_extension_for_oid(ExtensionOID.AUTHORITY_INFORMATION_ACCESS).value
+        address = next(d.access_location.value for d in access if d.access_method == AuthorityInformationAccessOID.CA_ISSUERS)
+        raw = urllib.request.urlopen(address, timeout=20).read()        # noqa: S310 - certificate download, checked below
+        parent = x509.load_pem_x509_certificate(raw) if raw.lstrip().startswith(b"-----") else x509.load_der_x509_certificate(raw)
+        cert.verify_directly_issued_by(parent)
+        chain.append(parent)
+        cert = parent
+    else:
+        raise ValueError("the certificate chain does not reach a trusted root")
+    bundle = tempfile.NamedTemporaryFile(delete=False, suffix=".pem")
+    bundle.write(Path(certifi.where()).read_bytes() + b"\n" + b"".join(c.public_bytes(Encoding.PEM) for c in chain))
+    bundle.close()
+    _bundles[host] = bundle.name
+    return bundle.name
+
+
 def get(session, url):
-    response = session.get(url, timeout=(20, 60))
+    import requests
+    from urllib.parse import urlsplit
+
+    try:
+        response = session.get(url, timeout=(15, 60))
+    except requests.exceptions.SSLError:
+        response = session.get(url, timeout=(15, 60), verify=completed_chain(urlsplit(url).hostname))
     response.raise_for_status()
     response.encoding = response.encoding if response.encoding and response.encoding.lower() != "iso-8859-1" else "utf-8"
     return response
@@ -109,7 +164,7 @@ def read_links(session, source):
                 continue
             if source.get("words") and not re.search(source["words"], f"{label} {url}", flags=re.I):
                 continue
-            if len(label) < 4:
+            if len(label) < 5 or label.lower() in {"download", "view", "click here", "read more"}:
                 label = name_from(url)
             seen.add(url)
             items.append({"key": url, "title": label[:220], "url": url})
@@ -188,7 +243,7 @@ def main():
     items, statuses, fresh = [], [], []
     for source in SOURCES:
         old = [i for i in previous.get("items", []) if i["source"] == source["id"]]
-        status = {"id": source["id"], "agency": source["agency"], "name": source["name"],
+        status = {"id": source["id"], "agency": source["agency"], "name": source["name"], "quiet": bool(source.get("quiet")),
                   "url": source.get("home") or source["pages"][0], "kind": source["kind"], "checked_utc": now,
                   "last_ok_utc": before.get(source["id"], {}).get("last_ok_utc"), "ok": False, "listed": 0, "error": None}
         found = None
@@ -219,9 +274,10 @@ def main():
         listed = {i["key"] for i in current}
         gone = [i for i in old if i["key"] not in listed]   # no longer on the page: keep as history
         # A "page" source keeps only its changes, not the fingerprint it started from.
-        merged = current + gone
+        gone.sort(key=lambda i: i["first_seen_utc"], reverse=True)
+        merged = current + gone[:KEEP_GONE]
         merged.sort(key=lambda i: (i["first_seen_utc"], -i.get("position", 0)), reverse=True)
-        items += merged[:KEEP_PER_SOURCE]
+        items += merged
         statuses.append(status)
         print(f"OK {source['id']}: {len(found)} listed, {sum(1 for e in fresh if e['source'] == source['id'])} new")
         for entry in current[:3]:

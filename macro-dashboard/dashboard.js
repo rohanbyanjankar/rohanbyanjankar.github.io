@@ -40,7 +40,8 @@ const SECTIONS = [
   { key: "fiscal", label: "Government finance", category: "Fiscal", range: 20,
     lead: "Federal revenue, expenditure, the budget balance and how it is financed, on a cash basis as recorded by NRB." },
   { key: "external", label: "External sector", category: "External", range: 10,
-    lead: "Balance of payments, trade by partner, remittances, the exchange rate and foreign reserves." },
+    lead: "Balance of payments, trade by partner, remittances, reserves, the exchange rate, tourism and labour migration." },
+  { key: "releases", label: "Data releases", sep: true },
 ];
 
 // ------------------------------------------------------------------ small helpers
@@ -112,6 +113,7 @@ function fmtValue(v, unit) {
   if (unit === "NPR per USD") return `Rs ${fmt(v, 2)}`;
   if (unit === "Million") return `${fmt(v, 2)} million`;
   if (unit === "Number") return a >= 1e6 ? `${fmt(v / 1e6, 2)} million` : fmt(v, 0);
+  if (unit === "Months") return `${fmt(v, 1)} months`;
   return fmt(v, a >= 1000 ? 0 : a >= 100 ? 1 : 2);
 }
 
@@ -141,6 +143,7 @@ const store = {
   session: null,
   fellBack: false,
   range: {},                // section key -> years shown
+  releases: null,
   explorer: { ids: [], freq: "auto", range: 10, from: null, to: null, panels: {}, shown: [], view: "data", pivot: false, q: "", cat: "", f: "" },
   token: 0,
 };
@@ -902,6 +905,7 @@ const CHARTS = {
     { type: "line", wide: true, title: "Consumer price inflation", ids: ["monthly_cpi__overall_inflation", "monthly_cpi__food_and_beverages_inflation", "monthly_cpi__non_food_and_services_inflation"],
       names: ["Overall", "Food and beverages", "Non-food and services"], freq: "Monthly", sub: "Percent change from a year earlier, monthly" },
     { type: "line", title: "Consumer and wholesale price inflation", ids: ["monthly_cpi__overall_inflation", "monthly_wpi__overall_inflation"], names: ["Consumer prices", "Wholesale prices"], freq: "Monthly", sub: "Percent change from a year earlier" },
+    { type: "column", title: "Consumer prices, change on the previous month", id: "cme_cpi_mom__overall", freq: "Monthly", last: 36, tick: "month", sub: "Percent" },
     { type: "line", title: "Consumer price index", ids: ["monthly_cpi__overall_index", "monthly_cpi__food_and_beverages_index", "monthly_cpi__non_food_and_services_index"],
       names: ["Overall", "Food and beverages", "Non-food and services"], freq: "Monthly", sub: "2023/24 = 100",
       note: "Observations before mid-August 2024 were published on a 2014/15 base and are rescaled so that 2023/24 averages 100." },
@@ -941,13 +945,20 @@ const CHARTS = {
       sub: "Percent of risk-weighted assets" },
     { type: "line", title: "Deposits and credit relative to GDP", ids: ["bank_ratio__deposits_to_gdp", "bank_ratio__credit_to_gdp"], names: ["Deposits", "Credit"], freq: "Monthly", sub: "Percent of GDP" },
     { type: "line", title: "Accounts and mobile banking users", ids: ["bank_access__number_of_deposit_accounts", "bank_access__mobile_banking_customers"], names: ["Deposit accounts", "Mobile banking customers"], freq: "Monthly", zero: true },
+    { type: "line", title: "Electronic payments by value", ids: ["cme_epay__mobile_banking_amount", "cme_epay__faster_payment_system_amount", "cme_epay__ips_amount", "cme_epay__qr_based_payments_amount", "cme_epay__wallet_amount"],
+      names: ["Mobile banking", "Faster payment system", "Interbank payment system (IPS)", "QR payments", "Wallets"], freq: "Monthly", zero: true, sub: "Value of transactions in the month" },
     { type: "line", title: "NEPSE index", ids: ["qeb_nepse__index_quarterly"], names: ["NEPSE index"], freq: "Quarterly", sub: "End of quarter" },
     { type: "hbar", title: "Commercial bank credit by sector", match: /^qeb_credit__(?!total).*_annual$/, strip: /^Commercial bank credit: |, annual$/g },
     { type: "line", title: "Liquidity", ids: ["bank_ratio__liquid_assets_to_deposits", "bank_ratio__cash_and_bank_balance_to_deposits"], names: ["Liquid assets", "Cash and bank balance"], freq: "Monthly", sub: "Percent of deposits" },
   ],
   fiscal: [
     { type: "profile", title: "Revenue through the fiscal year", id: "gbo__revenue" },
-    { type: "profile", title: "Expenditure through the fiscal year", id: "gbo__total_expenditure" },
+    { type: "profile", title: "Federal expenditure through the fiscal year (FCGO)", id: "cme_fcgo__total_expenditure" },
+    { type: "line", title: "Federal tax and non-tax revenue", ids: ["cme_fcgo__tax_revenue", "cme_fcgo__non_tax_revenue"], names: ["Tax revenue", "Non-tax revenue"], freq: "Monthly", mode: "roll", zero: true,
+      sub: "Sum of the latest twelve months" },
+    { type: "line", title: "Recurrent and capital spending", ids: ["cme_fcgo__recurrent_expenditure", "cme_fcgo__capital_expenditure"], names: ["Recurrent", "Capital"], freq: "Monthly", mode: "roll", zero: true,
+      sub: "Sum of the latest twelve months" },
+    { type: "line", title: "Treasury cash balance", ids: ["cme_treasury_position"], names: ["Government balance at NRB"], freq: "Monthly", zero: true, sub: "End of month" },
     { type: "line", title: "Revenue and expenditure by fiscal year", ids: ["gbo__total_expenditure", "gbo__revenue"], names: ["Expenditure", "Revenue"], freq: "Annual", zero: true,
       note: "From 2019/20 revenue includes the share transferable to provinces and local governments, and expenditure covers the federal government." },
     { type: "column", title: "Budget balance by fiscal year", id: "gbo__deficit_surplus", freq: "Annual", sub: "Deficit (−) or surplus (+)" },
@@ -969,6 +980,12 @@ const CHARTS = {
     { type: "line", title: "Gross foreign assets", ids: ["dcs__foreign_assets", "cbs__foreign_assets"], names: ["Banking system", "NRB"], freq: "Monthly", zero: true, years: 10, sub: "End of month" },
     { type: "column", title: "Services balance by month", id: "bop_services_net", freq: "Monthly", tick: "month", sub: "Receipts less payments" },
     { type: "line", title: "Exchange rate", ids: ["qeb_fx__usd_average"], names: ["Rupees per US dollar"], freq: "Monthly", sub: "Monthly average, middle rate" },
+    { type: "line", title: "Gross foreign exchange reserves", ids: ["cme_reserves__gross_usd"], names: ["NRB and banks together"], freq: "Monthly", zero: true, sub: "End of month" },
+    { type: "line", title: "Import cover of reserves", ids: ["cme_reserves__import_cover_goods", "cme_reserves__import_cover_goods_services"], names: ["Merchandise imports", "Merchandise and services imports"],
+      freq: "Monthly", zero: true, sub: "Months of imports the reserves would pay for" },
+    { type: "line", title: "Tourist arrivals", ids: ["cme_tourist_arrivals"], names: ["Arrivals"], freq: "Monthly", mode: "roll", zero: true, years: 20, sub: "Sum of the latest twelve months" },
+    { type: "line", title: "Labour permits for foreign employment", ids: ["cme_migrants_new__total", "cme_migrants_renew__total"], names: ["New", "Renewed"], freq: "Monthly", mode: "roll", zero: true,
+      sub: "Sum of the latest twelve months" },
     { type: "line", title: "International reserves of NRB", ids: ["qeb_reserves__total", "qeb_reserves__convertible", "qeb_reserves__inconvertible"],
       names: ["Total", "Convertible currencies", "Inconvertible (Indian rupee)"], freq: "Monthly", zero: true, sub: "End of month" },
     { type: "line", title: "Goods imports by partner", ids: ["qeb_trade__imports_india_annual", "qeb_trade__imports_china_annual", "qeb_trade__imports_other_annual"],
@@ -1165,18 +1182,21 @@ const BOARD = [
     ["qeb_nepse__index_quarterly", "NEPSE index", "stock"]]],
   ["Government finance", "fiscal", [
     ["gbo__revenue", "Revenue", "flow"],
-    ["gbo__total_expenditure", "Expenditure", "flow"],
-    ["gbo__deficit_surplus", "Budget balance", "flow"],
+    ["cme_fcgo__total_expenditure", "Federal expenditure (FCGO, with financing)", "flow"],
+    ["gbo__deficit_surplus", "Budget balance, NRB cash basis", "flow"],
+    ["cme_treasury_position", "Treasury cash balance", "stock"],
     ["qeb_debt__total_quarterly", "Government debt", "stock"],
     ["qeb_debt__total_share_of_gdp_quarterly", "Government debt, share of GDP", "rate"]]],
   ["External sector", "external", [
     ["bop_o_w_workers_remittances_credit", "Remittance inflows", "flow"],
-    ["bop_goods_credit", "Goods exports", "flow"],
-    ["bop_goods_debit", "Goods imports", "flow"],
+    ["qeb_trade__exports_total", "Goods exports (customs)", "flow"],
+    ["qeb_trade__imports_total", "Goods imports (customs)", "flow"],
     ["bop_current_account_net", "Current account balance", "flow"],
-    ["dcs__foreign_assets", "Gross foreign assets, banking system", "stock"],
-    ["qeb_reserves__total", "International reserves of NRB", "stock"],
-    ["qeb_fx__usd_period_end", "Rupees per US dollar", "stock"]]],
+    ["cme_reserves__gross_usd", "Gross foreign exchange reserves", "stock"],
+    ["cme_reserves__import_cover_goods_services", "Import cover of reserves, goods and services", "stock"],
+    ["qeb_fx__usd_period_end", "Rupees per US dollar", "stock"],
+    ["cme_tourist_arrivals", "Tourist arrivals", "flow"],
+    ["cme_migrants_new__total", "Labour permits for foreign employment, new", "flow"]]],
 ];
 
 function changeCell(value, unit, suffix) {
@@ -1219,7 +1239,7 @@ async function boardRow(id, name, kind) {
   return row;
 }
 
-const SOURCE_NAMES = [[/Quarterly-Economic-Bulletin/i, "Quarterly Economic Bulletin"], [/Quarterly-GDP/i, "Quarterly national accounts"],
+const SOURCE_NAMES = [[/Current-Macroeconomic/i, "Current Macroeconomic and Financial Situation"], [/Quarterly-Economic-Bulletin/i, "Quarterly Economic Bulletin"], [/Quarterly-GDP/i, "Quarterly national accounts"],
   [/National-Accounts/i, "Annual national accounts"], [/Consumer-Price-Index/i, "Annual consumer price index"], [/Price-Monthly/i, "Monthly prices and wages"],
   [/Monetary-survey/i, "Monetary survey"], [/Government-budgetary/i, "Government budgetary operations"], [/Balance-of-Payments/i, "Balance of payments (BPM6)"],
   [/_Publish|Monthly.?Statistic/i, "Banking and financial statistics"]];
@@ -1242,7 +1262,7 @@ function renderOverview() {
     freqFact("Monthly"), freqFact("Quarterly"), freqFact("Annual"),
     fact(fmt(list.reduce((n, s) => n + (s.count || 0), 0), 0), "Observations", "data points in all"),
     fact(`${(first?.start || "").slice(0, 4)}–${(last?.end || "").slice(0, 4)}`, "Years covered", `${files.size} NRB publications`),
-    fact(when(live ? store.live.generated || store.meta.generated_utc : store.meta.generated_utc) || "n/a", "Last update", "refreshed every Monday"));
+    fact(when(live ? store.live.generated || store.meta.generated_utc : store.meta.generated_utc) || "n/a", "Last update", "sources checked every day"));
 
   // What the database holds, by sector and by source publication.
   const num = (n) => el("td", { class: "num", text: n ? fmt(n, 0) : "–" });
@@ -1256,7 +1276,7 @@ function renderOverview() {
   const bySource = new Map();
   for (const s of list) { const k = sourceName(s.source); if (!bySource.has(k)) bySource.set(k, []); bySource.get(k).push(s); }
   const sources = el("section", { class: "card flush" }, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Source publications" }),
-    el("div", { class: "sub", text: "Nepal Rastra Bank workbooks read by the weekly update." }))),
+    el("div", { class: "sub", text: "Nepal Rastra Bank workbooks behind the database." }))),
     el("div", { class: "table-wrap" }, el("table", { class: "flat" }, el("thead", {}, el("tr", {}, el("th", { text: "Publication" }), el("th", { class: "num", text: "Indicators" }), el("th", { text: "Frequency" }), el("th", { text: "Latest data" }))),
       el("tbody", {}, [...bySource.entries()].sort((a, b) => b[1].length - a[1].length).map(([name, rows]) => el("tr", {}, el("td", { text: name }), num(rows.length),
         el("td", {}, Object.keys(FREQ_RANK).filter((f) => of(rows, f).length).flatMap((f) => [el("span", { class: "fq", title: f, text: FREQ_LETTER[f] }), " "])), el("td", { text: edgeLabel(newest(rows), "end") })))))));
@@ -1280,7 +1300,7 @@ function renderOverview() {
   put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Overview" }),
     el("p", { text: "What the database holds, how current it is, and the latest reading of each headline indicator for Nepal." })),
     el("a", { class: "btn primary", href: "#/explorer", text: "Open the data explorer" })),
-    facts, el("div", { class: "split" }, coverage, sources),
+    releaseNotice(), facts, el("div", { class: "split" }, coverage, sources),
     el("h2", { class: "section-title" }, "Key indicators", el("small", { text: "Latest reading, change on a year earlier and recent path. Select an indicator to chart it." })), board,
     el("h2", { class: "section-title", text: "Charts to start with" }), grid);
   for (const spec of picks) {
@@ -1729,9 +1749,76 @@ function renderAdmin() {
 }
 
 // ------------------------------------------------------------------ frame and routing
+// ------------------------------------------------------------------ data releases
+/* A daily job (scripts/check_releases.py) reads the release pages of NRB, NSO and the Ministry of Finance
+   and writes data/releases/releases.json. Items it found after it started watching a source are "new". */
+const RELEASES_URL = "../data/releases/releases.json";
+const NEW_DAYS = 14;
+async function loadReleases() {
+  try {
+    const r = await fetch(`${RELEASES_URL}?d=${new Date().toISOString().slice(0, 13)}`, { cache: "no-cache" });
+    if (r.ok) store.releases = await r.json();
+  } catch (e) { /* the notice is optional */ }
+}
+const dayText = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+function newReleases() {
+  const items = store.releases?.items || [], cut = Date.now() - NEW_DAYS * 864e5;
+  return items.filter((i) => !i.seeded && new Date(i.first_seen_utc).getTime() >= cut).sort((a, b) => (a.first_seen_utc < b.first_seen_utc ? 1 : -1));
+}
+
+/** The notice on the overview: what is new, or when the sources were last checked. */
+function releaseNotice() {
+  const rel = store.releases;
+  if (!rel) return null;
+  const fresh = newReleases();
+  if (!fresh.length) {
+    return el("p", { class: "note", style: "margin:-4px 0 14px" }, `Release check: NRB, NSO and Ministry of Finance pages were last read on ${dayText(rel.checked_utc)}; nothing new in the past ${NEW_DAYS} days. `,
+      el("a", { href: "#/releases", text: "See data releases" }), ".");
+  }
+  return el("div", { class: "msg ok notice", role: "status" }, el("b", { text: fresh.length === 1 ? "New release: " : `${fresh.length} new releases: ` }),
+    fresh.slice(0, 3).flatMap((i, n) => [n ? "; " : "", el("a", { href: i.url, rel: "noopener", target: "_blank", text: i.title }), ` (${i.agency}, ${dayText(i.first_seen_utc)})`]),
+    fresh.length > 3 ? `; and ${fresh.length - 3} more` : "", ". ", el("a", { href: "#/releases", text: "All data releases" }));
+}
+
+function renderReleases() {
+  const page = $("#page"), rel = store.releases;
+  const head = el("div", { class: "head" }, el("div", {}, el("h1", { text: "Data releases" }),
+    el("p", { text: "The publication pages of Nepal Rastra Bank, the National Statistics Office and the Ministry of Finance are read every day at about 9 am Nepal time. Anything newly published is listed here, and a new NRB data file starts the dashboard's data update on its own." })));
+  if (!rel) { put(page, head, el("div", { class: "card" }, el("div", { class: "empty", text: "The release list has not been created yet. It appears after the first daily check." }))); return; }
+  const fresh = newReleases(), freshKeys = new Set(fresh.map((i) => i.source + i.key));
+  const state = { agency: "" };
+  const tbody = el("tbody", {});
+  const quiet = new Set(rel.sources.filter((z) => z.quiet).map((z) => z.id));      // long file lists: only their new items are shown
+  const ordered = rel.items.filter((i) => !(i.seeded && quiet.has(i.source))).sort((a, b) => (Number(a.seeded) - Number(b.seeded)) || (a.seeded ? 0 : (a.first_seen_utc < b.first_seen_utc ? 1 : -1)));
+  const sourceName = (id) => rel.sources.find((s) => s.id === id)?.name || id;
+  const draw = () => {
+    const rows = ordered.filter((i) => !state.agency || i.agency === state.agency);
+    put(tbody, rows.slice(0, 250).map((i) => el("tr", {}, el("td", {}, i.seeded ? el("span", { class: "note", style: "margin:0", text: `Before ${dayText(i.first_seen_utc)}` }) : dayText(i.first_seen_utc),
+      freshKeys.has(i.source + i.key) ? el("span", { class: "flag", text: "New" }) : null), el("td", { text: i.agency }),
+      el("td", { class: "wrapcell" }, el("a", { href: i.url, rel: "noopener", target: "_blank", text: i.title })), el("td", { text: sourceName(i.source) }))));
+    if (!rows.length) tbody.append(el("tr", {}, el("td", { colspan: "4", text: "Nothing listed for this agency yet." })));
+  };
+  const agencies = ["", ...new Set(rel.sources.map((s) => s.agency))];
+  const filter = el("div", { class: "seg", role: "group", "aria-label": "Agency" }, agencies.map((a) => el("button", { type: "button", "aria-pressed": String(a === state.agency), text: a || "All",
+    onclick: (e) => { state.agency = a; filter.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); draw(); } })));
+  draw();
+  const status = (s) => (s.ok ? `Read, ${s.listed} item${s.listed === 1 ? "" : "s"} listed` : s.last_ok_utc ? `Could not be reached; last read ${dayText(s.last_ok_utc)}` : "Could not be reached yet");
+  put(page, head,
+    fresh.length ? el("div", { class: "msg ok notice" }, el("b", { text: `${fresh.length} new in the past ${NEW_DAYS} days.` }), " They are marked New below.")
+      : el("div", { class: "msg info notice", text: `Nothing new in the past ${NEW_DAYS} days. Last checked ${dayText(rel.checked_utc)}.` }),
+    el("section", { class: "card flush" }, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Releases" }),
+      el("div", { class: "sub", text: "Newest first. Items that were already on a page when watching began are dated as before that day." })), el("div", { class: "card-actions" }, filter)),
+      el("div", { class: "table-wrap", tabindex: "0", style: "max-height:560px" }, el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "First seen" }), el("th", { text: "Agency" }), el("th", { text: "Release" }), el("th", { text: "Listed on" }))), tbody))),
+    el("section", { class: "card flush", style: "margin-top:14px" }, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Pages that are watched" }),
+      el("div", { class: "sub", text: `Last check: ${dayText(rel.checked_utc)}.` }))),
+      el("div", { class: "table-wrap" }, el("table", { class: "flat" }, el("thead", {}, el("tr", {}, el("th", { text: "Agency" }), el("th", { text: "Page" }), el("th", { text: "Result of the last check" }))),
+        el("tbody", {}, rel.sources.map((s) => el("tr", {}, el("td", { text: s.agency }), el("td", {}, el("a", { href: s.url, rel: "noopener", target: "_blank", text: s.name })), el("td", { text: status(s) }))))))));
+}
+
 function renderNav(current) {
   put($("#nav"), ...SECTIONS.flatMap((s) => [s.sep ? el("span", { class: "sep", "aria-hidden": "true" }) : null,
-    el("a", { href: `#/${s.key}`, "aria-current": s.key === current ? "page" : null, text: s.label })]).filter(Boolean));
+    el("a", { href: `#/${s.key}`, "aria-current": s.key === current ? "page" : null }, s.label,
+      s.key === "releases" && newReleases().length ? el("span", { class: "count", text: String(newReleases().length) }) : null)]).filter(Boolean));
   $("#adminLink").textContent = store.session ? "Administrator" : "Administrator sign in";
 }
 
@@ -1739,7 +1826,7 @@ function renderFoot() {
   const m = store.meta.methodology || {};
   put($("#foot"), 
     el("p", {}, "Source: Nepal Rastra Bank, ", el("a", { href: "https://www.nrb.org.np/database-on-nepalese-economy/", rel: "noopener", text: "Database on the Nepalese Economy" }),
-      ", Banking and Financial Statistics and the Quarterly Economic Bulletin. The fiscal year runs from mid-July to mid-July; monthly observations are dated at the middle of the Gregorian month in which the Nepali month ends."),
+      ", Banking and Financial Statistics, the Quarterly Economic Bulletin and the monthly Current Macroeconomic and Financial Situation tables. The newest months of many series come from the monthly tables and are provisional until NRB extends its database files. The fiscal year runs from mid-July to mid-July; monthly observations are dated at the middle of the Gregorian month in which the Nepali month ends."),
     el("p", { text: [m.fiscal_and_bop, m.prices].filter(Boolean).join(" ") }),
     el("p", { text: "When data are converted to a lower frequency, flows are summed, stocks take the end-of-period value, and rates and indices are averaged; only complete periods are shown. Figures are reproduced for analysis and are not official statistics of this site." }));
 }
@@ -1753,6 +1840,7 @@ function route() {
   renderNav(section ? section.key : path === "admin" ? "admin" : "overview");
   document.title = `${section && section.key !== "overview" ? section.label + " | " : ""}Nepal Macroeconomic Dashboard`;
   if (path === "admin") renderAdmin();
+  else if (path === "releases") renderReleases();
   else if (path === "explorer") renderExplorer(params);
   else if (section && CHARTS[section.key]) renderSection(section);
   else renderOverview();
@@ -1770,6 +1858,7 @@ async function start() {
     $("#status").textContent = "Data could not be loaded.";
     return;
   }
+  await Promise.race([loadReleases(), new Promise((done) => setTimeout(done, 2500))]);
   showStatus();
   renderFoot();
   window.addEventListener("hashchange", route);

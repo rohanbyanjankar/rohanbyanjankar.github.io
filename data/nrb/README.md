@@ -7,3 +7,14 @@ Raw public Excel workbooks and cell-preserving CSV extracts are downloaded from 
 Coverage: quarterly and annual national accounts, monthly and annual consumer prices, wholesale prices, salary and wage rates, monetary aggregates and the monetary, central bank and other-depository-corporation surveys, banking and financial statistics (interest rates, ratios, access), government budgetary operations, and the balance of payments (BPM6).
 
 From the Quarterly Economic Bulletin (`raw/Quarterly-Economic-Bulletin.xlsx`, series ids starting `qeb_`): the US dollar exchange rate, international reserves of NRB in US dollars, goods trade with India, China and other countries, policy rates, Treasury bill and interbank rates, the NEPSE index and market capitalisation, the number of banks and financial institutions, commercial bank credit by sector, consumer prices by category, government debt, government revenue by head, and the annual balance of payments on the BPM5 presentation (2001/02 to 2023/24). The downloader picks up the newest bulletin listed on NRB's site each week; the tables are found by their printed number and title, so a table that NRB renumbers is reported as a build warning rather than read wrongly.
+
+## Monthly situation tables
+
+`raw/Current-Macroeconomic-Situation-Tables.xlsx` is the newest issue of NRB's "Current Macroeconomic and Financial Situation" tables. It is used in two ways:
+
+- **To carry existing monthly series forward.** The database workbooks are extended only a few times a year, while these tables come out every month. A series is carried forward only when the two sources agree on the months they share (within 2% for amounts, 0.06 percentage points for rates); otherwise it is left as it is and a build warning says so. The first carried-forward date of each series is recorded in `provisional_from` in `macro_database.json`.
+- **For tables found nowhere else** (series ids starting `cme_`): gross foreign exchange reserves and import cover, the treasury position, federal receipts and spending by month (FCGO), labour permits by destination, tourist arrivals, electronic payments and month-on-month price changes.
+
+## Release watch
+
+`scripts/check_releases.py` runs every day (`.github/workflows/release-watch.yml`). It reads the release pages of NRB, the National Statistics Office and the Ministry of Finance, writes `data/releases/releases.json`, and starts the data workflow when a new NRB data file has appeared. A page that cannot be reached keeps its earlier items and is shown as not reached on the dashboard's "Data releases" page.
