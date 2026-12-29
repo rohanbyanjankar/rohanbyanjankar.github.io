@@ -29,6 +29,8 @@ const MONEY_UNITS = ["NPR million", "NPR billion", "Number", "USD", "Million", "
 const SECTIONS = [
   { key: "overview", label: "Overview" },
   { key: "explorer", label: "Data explorer" },
+  { key: "releases", label: "Data releases" },
+  { key: "daily", label: "Daily data" },
   { key: "real", label: "Real sector", sep: true, category: "Real sector", range: 20,
     lead: "Output and income: annual and quarterly GDP, growth by activity, and how the economy is structured." },
   { key: "prices", label: "Prices", category: "Prices", range: 10,
@@ -41,7 +43,6 @@ const SECTIONS = [
     lead: "Federal revenue, expenditure, the budget balance and how it is financed, on a cash basis as recorded by NRB." },
   { key: "external", label: "External sector", category: "External", range: 10,
     lead: "Balance of payments, trade by partner, remittances, reserves, the exchange rate, tourism and labour migration." },
-  { key: "releases", label: "Data releases", sep: true },
 ];
 
 // ------------------------------------------------------------------ small helpers
@@ -144,6 +145,7 @@ const store = {
   fellBack: false,
   range: {},                // section key -> years shown
   releases: null,
+  daily: null,              // summary of the daily figures
   explorer: { ids: [], freq: "auto", range: 10, from: null, to: null, panels: {}, shown: [], view: "data", pivot: false, q: "", cat: "", f: "" },
   token: 0,
 };
@@ -560,7 +562,7 @@ function lineChart(host, cfg) {
     const floor = Y(clamp(0, scale.lo, scale.hi));
     series.forEach((x) => {
       const steps = x.points.slice(1).map((p, i) => p.k - x.points[i].k).sort((a, b) => a - b);
-      const gap = (steps[Math.floor(steps.length / 2)] || 1) * 1.6;
+      const gap = x.solid ? Infinity : (steps[Math.floor(steps.length / 2)] || 1) * 1.6;   // solid: join the points across gaps
       let d = "", segStart = null, area = "";
       x.points.forEach((p, i) => {
         const brk = i === 0 || p.k - x.points[i - 1].k > gap;
@@ -1227,36 +1229,37 @@ function changeCell(value, unit, suffix) {
   return cell;
 }
 
-async function boardRow(id, name, kind) {
+/** The latest reading of one indicator: value, period, change on a year earlier and a recent path. */
+async function reading(id, kind) {
   const s = store.series.get(id);
   if (!s || !s.active) return null;
-  const data = await prepared(id, s.frequency);
-  const pts = data.points;
+  const pts = (await prepared(id, s.frequency)).points;
   if (!pts.length) return null;
   const last = pts[pts.length - 1], lag = LAG[s.frequency], byKey = new Map(pts.map((p) => [p.k, p.value]));
-  const row = el("tr", { class: "row" });
-  const link = el("td", { class: "name" }, el("a", { href: exploreHref([id], null, kind === "flow" ? "ytd" : null), text: name }));
-  let value, period, change, spark;
+  const out = { s, last, stale: isStale(s.frequency, last), before: null, change: null };
   if (kind === "flow") {
     const cur = pts.filter((p) => p.fy === last.fy), prev = pts.filter((p) => p.fy === last.fy - 1 && p.mi <= last.mi);
     const total = cur.reduce((n, p) => n + p.value, 0), before = prev.length === cur.length ? prev.reduce((n, p) => n + p.value, 0) : null;
-    value = fmtValue(total, s.unit);
-    period = `${fyLabel(last.fy)}, ${cur.length === 12 ? "full year" : `first ${cur.length} months`}`;
-    change = before !== null && before > 0 && total > 0 ? changeCell(100 * (total / before - 1), "pct", "on a year earlier")
-      : el("td", { class: "change" }, before !== null ? el("small", { text: `${fmtValue(before, s.unit)} a year earlier` }) : null);
-    spark = transform(pts, "flow", "Monthly", "roll", s.unit).points.slice(-48);
+    Object.assign(out, { raw: total, value: fmtValue(total, s.unit), period: `${fyLabel(last.fy)}, ${cur.length === 12 ? "full year" : `first ${cur.length} months`}`,
+      unit: "pct", change: before !== null && before > 0 && total > 0 ? 100 * (total / before - 1) : null, before: before !== null ? fmtValue(before, s.unit) : null,
+      spark: transform(pts, "flow", "Monthly", "roll", s.unit).points.slice(-48) });
   } else {
     const prior = byKey.get(last.k - lag);
-    value = fmtValue(last.value, s.unit);
-    period = last.label;
-    change = prior === undefined ? el("td", { class: "change" })
-      : kind === "rate" ? changeCell(last.value - prior, "pp", "on a year earlier")
-      : changeCell(prior > 0 ? 100 * (last.value / prior - 1) : null, "pct", "on a year earlier");
-    spark = pts.slice(-(s.frequency === "Monthly" ? 60 : s.frequency === "Quarterly" ? 24 : 20));
+    Object.assign(out, { raw: last.value, value: fmtValue(last.value, s.unit), period: last.label, unit: kind === "rate" ? "pp" : "pct",
+      change: prior === undefined ? null : kind === "rate" ? last.value - prior : prior > 0 ? 100 * (last.value / prior - 1) : null,
+      spark: pts.slice(-(s.frequency === "Monthly" ? 60 : s.frequency === "Quarterly" ? 24 : 20)) });
   }
-  row.append(link, el("td", { class: "freq", text: s.frequency }), el("td", { class: "value", text: value }),
-    el("td", { class: "period" }, isStale(s.frequency, last) ? staleBadge(period) : period), change, el("td", { class: "spark" }, sparkline(spark)));
-  return row;
+  return out;
+}
+
+async function boardRow(id, name, kind) {
+  const r = await reading(id, kind);
+  if (!r) return null;
+  const change = r.change !== null ? changeCell(r.change, r.unit, "on a year earlier")
+    : el("td", { class: "change" }, r.before ? el("small", { text: `${r.before} a year earlier` }) : null);
+  return el("tr", { class: "row" }, el("td", { class: "name" }, el("a", { href: exploreHref([id], null, kind === "flow" ? "ytd" : null), text: name })),
+    el("td", { class: "freq", text: r.s.frequency }), el("td", { class: "value", text: r.value }),
+    el("td", { class: "period" }, r.stale ? staleBadge(r.period) : r.period), change, el("td", { class: "spark" }, sparkline(r.spark)));
 }
 
 const SOURCE_NAMES = [[/Current-Macroeconomic/i, "Current Macroeconomic and Financial Situation"], [/Quarterly-Economic-Bulletin/i, "Quarterly Economic Bulletin"], [/Quarterly-GDP/i, "Quarterly national accounts"],
@@ -1264,6 +1267,180 @@ const SOURCE_NAMES = [[/Current-Macroeconomic/i, "Current Macroeconomic and Fina
   [/Monetary-survey/i, "Monetary survey"], [/Government-budgetary/i, "Government budgetary operations"], [/Balance-of-Payments/i, "Balance of payments (BPM6)"],
   [/_Publish|Monthly.?Statistic/i, "Banking and financial statistics"]];
 const sourceName = (file) => (SOURCE_NAMES.find(([re]) => re.test(file || "")) || [null, (file || "Other").replace(/\.xlsx?$/i, "").replace(/[-_]+/g, " ")])[1];
+
+// ------------------------------------------------------------------ home page
+const SECTOR_COLOR = { real: "#5d9a28", prices: "#c8455a", monetary: "#1f5fae", financial: "#7a5cc7", fiscal: "#c98212", external: "#0a9d8c" };
+const NEPALI_MONTHS = ["Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra", "Baishakh", "Jestha", "Asar"];
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const LONG_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const TILES = [
+  ["monthly_cpi__overall_inflation", "Consumer price inflation", "rate", "prices"],
+  ["annual_real_gdp_growth_at_basic_prices", "Real GDP growth", "rate", "real"],
+  ["monetary_M2_growth_yoy", "Broad money growth", "rate", "monetary"],
+  ["bank_rate__weighted_average_lending_rate", "Average lending rate", "rate", "financial"],
+  ["gbo__revenue", "Government revenue", "flow", "fiscal"],
+  ["bop_o_w_workers_remittances_credit", "Remittances", "flow", "external"],
+  ["cme_reserves__gross_usd", "Foreign exchange reserves", "stock", "external"],
+  ["qeb_trade__imports_total", "Goods imports", "flow", "external"],
+];
+const nepalNow = () => new Date(Date.now() + 5.75 * 36e5);          // read it with the UTC getters
+const fullDay = (iso) => `${+iso.slice(8, 10)} ${MONTHS[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}`;
+const shortDay = (iso) => `${+iso.slice(8, 10)} ${MONTHS[+iso.slice(5, 7) - 1]}${+iso.slice(0, 4) === nepalNow().getUTCFullYear() ? "" : " " + iso.slice(0, 4)}`;
+const delta = (v, digits = 1) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v), digits)}`;
+
+/** Where today falls in the Nepali fiscal year. Nepali months turn over around the 16th of a Gregorian month. */
+function fiscalToday() {
+  const now = nepalNow(), y = now.getUTCFullYear(), m = now.getUTCMonth() + 1, d = now.getUTCDate();
+  const ends = d >= 16 ? (m % 12) + 1 : m;                                  // Gregorian month in which the current Nepali month ends
+  const index = (ends + 4) % 12, fy = (m > 7 || (m === 7 && d >= 16)) ? y : y - 1;
+  const frac = d >= 16 ? (d - 16) / 30 : (d + 15) / 30;
+  return { now, fy, index, frac: Math.min(frac, 0.97), edge: d >= 14 && d <= 17 };
+}
+
+/** A stretchable area sparkline for the tiles. */
+function sparkArea(points, color) {
+  const W = 220, H = 46, pad = 3;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", "aria-hidden": "true" });
+  if (points.length < 2) return svg;
+  const vs = points.map((p) => p.value), lo = Math.min(...vs), hi = Math.max(...vs);
+  const t0 = points[0].t, t1 = points[points.length - 1].t;
+  const X = (t) => (t - t0) * W / (t1 - t0 || 1), Y = (v) => pad + (hi - v) * (H - 2 * pad) / (hi - lo || 1);
+  const line = points.map((p, i) => `${i ? "L" : "M"}${X(p.t).toFixed(1)},${Y(p.value).toFixed(1)}`).join("");
+  svg.append(svgEl("path", { d: `${line}L${W},${H}L0,${H}Z`, fill: color, opacity: 0.12 }),
+    svgEl("path", { d: line, fill: "none", stroke: color, "stroke-width": 1.8, "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" }));
+  return svg;
+}
+
+/** The box of daily figures: market prices, the dollar, money market, bank balances, the treasury. */
+function todayBox() {
+  const d = store.daily;
+  const box = el("aside", { class: "today", "aria-label": "Daily updates" });
+  const head = el("div", { class: "today-head" }, el("h2", { text: "Daily updates" }), d ? el("span", { text: `checked ${dayText(d.checked)}` }) : null);
+  if (!d) { box.append(head, el("p", { class: "today-none", text: "Daily figures appear here after the first daily collection." })); return box; }
+  const row = (label, when, main, sub) => el("div", { class: "today-row" }, el("div", { class: "lbl" }, label, when ? el("small", { text: when }) : null),
+    el("div", { class: "val" }, main, sub ? el("small", {}, sub) : null));
+  const rows = [];
+  const k = d.kalimati || {}, n = d.nrb || {}, src = d.sources || {};
+  if (k.price_date && k.day) {
+    const top = k.day.risers[0], low = k.day.fallers[0];
+    rows.push(row("Kalimati vegetable market", shortDay(k.price_date), el("span", {}, el("b", { class: "up", text: String(k.day.up) }), " dearer, ", el("b", { class: "down", text: String(k.day.down) }), ` cheaper of ${k.day.compared} items`),
+      [top ? `${top.name} ${delta(top.change, 0)}%` : "", low ? `${low.name} ${delta(low.change, 0)}%` : ""].filter(Boolean).join(" · ")));
+  }
+  if (k.arrival_total_kg) {
+    const chg = k.arrival_previous_kg ? 100 * (k.arrival_total_kg / k.arrival_previous_kg - 1) : null;
+    rows.push(row("Produce arriving at Kalimati", shortDay(k.arrival_date), el("b", { text: `${fmt(k.arrival_total_kg / 1000, 0)} tonnes` }), chg === null ? "" : `${delta(chg, 0)}% on the day before`));
+  }
+  const fx = n.forex;
+  if (fx?.rates?.USD) {
+    const [buy, sell] = fx.rates.USD, wk = fx.week?.USD;
+    rows.push(row("US dollar", shortDay(fx.date), el("span", {}, "Rs ", el("b", { text: fmt(sell, 2) }), " selling"), `Rs ${fmt(buy, 2)} buying${wk ? ` · ${delta(sell - wk[1], 2)} in a week` : ""}`));
+  }
+  const ib = n.rates?.interbank, tb = n.rates?.tbill_91;
+  if (ib) rows.push(row("Interbank rate", shortDay(ib.date), el("b", { text: `${fmt(ib.value, 2)}%` }), tb ? `91-day Treasury bill ${fmt(tb.value, 2)}% (${shortDay(tb.date)})` : ""));
+  const ind = n.indicators;
+  if (ind?.values?.total_deposits) {
+    rows.push(row("Bank deposits and lending", shortDay(ind.date), el("span", {}, "Rs ", el("b", { text: fmt(ind.values.total_deposits, 0) }), " bn · Rs ", el("b", { text: fmt(ind.values.total_lending, 0) }), " bn"),
+      ind.values.cd_ratio ? `Credit to deposit ratio ${fmt(ind.values.cd_ratio, 2)}%` : ""));
+  }
+  const f = d.fcgo || {};
+  if (f.date && f.receipts?.tax_revenue) rows.push(row("Government receipts (FCGO)", shortDay(f.date), el("b", { text: "received" }), "See the daily page for the figures"));
+  else rows.push(row("Government receipts and payments", "FCGO", el("span", { class: "muted", text: "not available" }), src.fcgo?.ok === false ? "FCGO's site has not answered from outside Nepal" : ""));
+  box.append(head, ...rows, el("a", { class: "today-more", href: "#/daily", text: "All daily data" }));
+  return box;
+}
+
+/** The hero: today's date, the state of the economy in one sentence, and the daily box. */
+function heroBlock(list, live, token) {
+  const ft = fiscalToday(), now = ft.now;
+  const month = ft.edge ? "" : `${NEPALI_MONTHS[ft.index]}, `;      // left out on the days a Nepali month turns over
+  const line = el("p", { class: "hero-line", text: "Reading the latest figures…" });
+  const basis = el("p", { class: "hero-basis" });
+  const ridge = el("div", { class: "hero-ridge", "aria-hidden": "true" });
+  const count = (f) => list.filter((s) => s.frequency === f).length;
+  const chips = el("div", { class: "hero-chips" },
+    el("span", { class: "hchip lead" }, el("i", { class: live ? "dot live" : "dot" }), el("b", { text: fmt(list.length, 0) }), live ? " indicators live" : " indicators"),
+    ["Monthly", "Quarterly", "Annual"].map((f) => el("span", { class: "hchip" }, el("b", { text: fmt(count(f), 0) }), ` ${f.toLowerCase()}`)),
+    el("a", { class: "hchip link", href: "#/explorer", text: "Open the data explorer" }));
+  const main = el("div", { class: "hero-main" },
+    el("p", { class: "hero-date" }, `${WEEKDAYS[now.getUTCDay()]}, ${now.getUTCDate()} ${LONG_MONTHS[now.getUTCMonth()]} ${now.getUTCFullYear()}`,
+      el("span", { text: `${month}fiscal year ${ft.fy + 57}/${String(ft.fy + 58).slice(2)}` })),
+    el("h1", { class: "hero-title", text: "Nepal's economy today" }), line, basis, chips);
+
+  const fig = (text, href, title) => el("a", { class: "fig", href, title, text });
+  Promise.all([reading("annual_real_gdp_growth_at_basic_prices", "rate"), reading("monthly_cpi__overall_inflation", "rate"),
+    reading("cme_reserves__import_cover_goods_services", "rate"), reading("qeb_fx__usd_period_end", "stock")].map((p) => p.catch(() => null))).then(([gdp, cpi, cover, usd]) => {
+    if (token !== store.token) return;
+    const parts = [], notes = [];
+    if (gdp) { parts.push(["The economy grew ", fig(`${fmt(gdp.raw, 1)}%`, "#/real", gdp.period), ` in ${gdp.period}. `]); notes.push(`growth ${gdp.period}`); }
+    const tail = [];
+    if (cpi) { tail.push(["consumer prices are ", fig(`${fmt(cpi.raw, 1)}%`, "#/prices", cpi.period), " higher than a year ago"]); notes.push(`prices ${cpi.period.replace("Mid-", "mid-")}`); }
+    if (cover) { tail.push(["reserves cover ", fig(`${fmt(cover.raw, 1)} months`, "#/external", cover.period), " of imports"]); notes.push(`reserves ${cover.period.replace("Mid-", "mid-")}`); }
+    const fx = store.daily?.nrb?.forex;
+    if (fx?.rates?.USD) { tail.push(["a US dollar sells for ", fig(`Rs ${fmt(fx.rates.USD[1], 2)}`, "#/daily", fullDay(fx.date))]); notes.push(`dollar ${shortDay(fx.date)}`); }
+    else if (usd) { tail.push(["a US dollar costs ", fig(`Rs ${fmt(usd.raw, 2)}`, "#/external", usd.period)]); notes.push(`dollar ${usd.period.replace("Mid-", "mid-")}`); }
+    const joined = tail.flatMap((t, i) => [i === 0 ? "" : i === tail.length - 1 ? (tail.length > 2 ? ", and " : " and ") : ", ", ...t]);
+    if (joined.length) { const first = joined.find((x) => typeof x === "string" && x); const at = joined.indexOf(first); joined[at] = first.charAt(0).toUpperCase() + first.slice(1); joined.push("."); }
+    if (!parts.length && !joined.length) { line.textContent = "The latest figures could not be read just now."; return; }
+    put(line, ...parts.flat(), ...joined);
+    basis.textContent = `Latest available: ${notes.join(" · ")}.`;
+  });
+  // The backdrop is data too: the path of consumer price inflation, drawn as a ridge line.
+  prepared("monthly_cpi__overall_inflation", "Monthly").then((data) => {
+    if (token !== store.token) return;
+    const pts = data.points.slice(-240);
+    if (pts.length < 24) return;
+    const W = 1200, H = 120, vs = pts.map((p) => p.value), lo = Math.min(...vs), hi = Math.max(...vs);
+    const d = pts.map((p, i) => `${i ? "L" : "M"}${(i * W / (pts.length - 1)).toFixed(1)},${(8 + (hi - p.value) * (H - 16) / (hi - lo || 1)).toFixed(1)}`).join("");
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none" });
+    svg.append(svgEl("path", { d: `${d}L${W},${H}L0,${H}Z`, class: "fill" }), svgEl("path", { d, class: "line", "vector-effect": "non-scaling-stroke" }));
+    put(ridge, svg);
+    ridge.after(el("span", { class: "hero-credit", text: `Backdrop: consumer price inflation, ${pts[0].label.replace("Mid-", "")} to ${pts[pts.length - 1].label.replace("Mid-", "")}` }));
+  }).catch(() => {});
+  return el("section", { class: "hero" }, ridge, main, todayBox());
+}
+
+/** The fiscal year as a ribbon of twelve Nepali months, with how far each sector's data reaches. */
+function fiscalRibbon(list) {
+  const ft = fiscalToday(), fyText = `${ft.fy + 57}/${String(ft.fy + 58).slice(2)} (${fyLabel(ft.fy)})`;
+  const months = el("div", { class: "rib-months" }, NEPALI_MONTHS.map((name, i) => el("div", { class: "rib-month" + (i === ft.index ? " now" : i < ft.index ? " past" : "") },
+    el("b", { text: name }), el("small", { text: `to mid-${FISCAL_MONTHS[i]}` }))));
+  const rows = CATEGORIES.map((c) => {
+    const key = SECTIONS.find((z) => z.category === c).key, mine = list.filter((s) => s.category === c);
+    const newest = (f) => mine.filter((s) => s.frequency === f && s.end).reduce((best, s) => (!best || s.end > best.end ? s : best), null);
+    const m = newest("Monthly"), q = newest("Quarterly"), a = newest("Annual");
+    let span = 0, text;
+    if (m) {
+      const y = +m.end.slice(0, 4), mo = +m.end.slice(5, 7), fy = mo >= 8 ? y : y - 1, mi = (mo + 4) % 12;
+      span = fy === ft.fy ? mi + 1 : fy > ft.fy ? 12 : 0;
+      text = fy === ft.fy ? `monthly data to ${NEPALI_MONTHS[mi]} (mid-${MONTHS[mo - 1]})` : `latest monthly data: ${edgeLabel(m, "end")}`;
+    } else text = q ? `quarterly data to ${edgeLabel(q, "end")}` : a ? `annual data to ${edgeLabel(a, "end")}` : "no data";
+    return el("a", { class: "rib-row", href: `#/${key}` }, el("span", { class: "rib-name", text: catLabel(c) }),
+      el("span", { class: "rib-track" }, span ? el("i", { style: `width:${(span / 12 * 100).toFixed(2)}%;background:${SECTOR_COLOR[key]}` }) : null), el("span", { class: "rib-text", text }));
+  });
+  const body = el("div", { class: "rib-body" }, el("div", { class: "rib-grid" }, months, rows,
+    el("div", { class: "rib-now", style: `--at:${((ft.index + ft.frac) / 12).toFixed(4)}`, title: "Today" }, el("span", { text: "today" }))));
+  return el("section", { class: "card flush ribbon" }, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: `Fiscal year ${fyText}${ft.edge ? "" : `: month ${ft.index + 1} of 12`}` }),
+    el("div", { class: "sub", text: "The twelve Nepali months of the fiscal year, and how far the published monthly data of each sector has reached." }))), body);
+}
+
+function pulseTiles(token) {
+  const grid = el("div", { class: "tiles" });
+  for (const [id, name, kind, sector] of TILES) {
+    const color = SECTOR_COLOR[sector];
+    const tile = el("a", { class: "tile", href: exploreHref([id], null, kind === "flow" ? "ytd" : null), style: `--c:${color}` },
+      el("span", { class: "tile-sector", text: SECTIONS.find((z) => z.key === sector).label }), el("span", { class: "tile-name", text: name }), el("span", { class: "tile-value", text: "…" }));
+    grid.append(tile);
+    reading(id, kind).then((r) => {
+      if (token !== store.token) return;
+      if (!r) { tile.lastChild.textContent = "n/a"; return; }
+      tile.lastChild.textContent = r.value;
+      const change = r.change === null ? (r.before ? `${r.before} a year earlier` : "")
+        : `${delta(r.change, r.unit === "pp" ? 2 : 1)}${r.unit === "pp" ? " points" : "%"} on a year earlier`;
+      tile.append(el("span", { class: "tile-period", text: r.period.replace("Mid-", "mid-") }), el("span", { class: "tile-change", text: change }), el("span", { class: "tile-spark" }, sparkArea(r.spark, color)));
+    }).catch(() => { if (token === store.token) tile.lastChild.textContent = "n/a"; });
+  }
+  return grid;
+}
 
 function renderOverview() {
   const token = store.token, page = $("#page");
@@ -1317,12 +1494,12 @@ function renderOverview() {
   }
   const grid = el("div", { class: "grid" });
   const picks = [CHARTS.prices[0], CHARTS.monetary[0], CHARTS.real[1], CHARTS.financial[0]].map((spec) => ({ ...spec, wide: false, years: spec.last ? undefined : 10 }));
-  put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Overview" }),
-    el("p", { text: "What the database holds, how current it is, and the latest reading of each headline indicator for Nepal." })),
-    el("a", { class: "btn primary", href: "#/explorer", text: "Open the data explorer" })),
-    releaseNotice(), facts, el("div", { class: "split" }, coverage, sources),
-    el("h2", { class: "section-title" }, "Key indicators", el("small", { text: "Latest reading, change on a year earlier and recent path. Select an indicator to chart it." })), board,
-    el("h2", { class: "section-title", text: "Charts to start with" }), grid);
+  const title = (text, small) => el("h2", { class: "section-title" }, text, small ? el("small", { text: small }) : null);
+  put(page, heroBlock(list, live, token), releaseNotice(), fiscalRibbon(list),
+    title("The economy at a glance", "Eight readings, each with its change on a year earlier. Select one to chart it."), pulseTiles(token),
+    title("Charts to start with"), grid,
+    title("Key indicators", "Latest reading, change on a year earlier and recent path. Select an indicator to chart it."), board,
+    title("What the database holds", "How many indicators are live, at what frequency, and where they come from."), facts, el("div", { class: "split" }, coverage, sources));
   for (const spec of picks) {
     const parts = chartCard(spec);
     parts.body.append(el("div", { class: "empty", text: "Loading…" }));
@@ -1835,6 +2012,215 @@ function renderReleases() {
         el("tbody", {}, rel.sources.map((s) => el("tr", {}, el("td", { text: s.agency }), el("td", {}, el("a", { href: s.url, rel: "noopener", target: "_blank", text: s.name })), el("td", { text: status(s) }))))))));
 }
 
+// ------------------------------------------------------------------ daily data
+const DAILY_URL = "../data/daily/";
+const hourStamp = () => new Date().toISOString().slice(0, 13);
+async function loadDaily() {
+  try {
+    const r = await fetch(`${DAILY_URL}summary.json?d=${hourStamp()}`, { cache: "no-cache" });
+    if (r.ok) store.daily = await r.json();
+  } catch (e) { /* the daily box is optional */ }
+}
+const dailyFile = (name) => fetchJSON(`${DAILY_URL}${name}.json?d=${hourStamp()}`);
+const dayNo = (iso) => Math.round(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5);
+const dayPoint = (iso, value) => ({ k: dayNo(iso), t: +iso.slice(0, 4) + (dayNo(iso) - dayNo(iso.slice(0, 4) + "-01-01")) / 365.25, label: fullDay(iso), value });
+/** Tick marks for charts of daily points that span only a few months: single days, then the first of each month. */
+function monthTicks(points) {
+  if (points.length < 2) return undefined;
+  const first = points[0], last = points[points.length - 1], days = last.k - first.k;
+  if (days > 260) return undefined;
+  if (days <= 45) {
+    const step = Math.max(1, Math.ceil(points.length / 6));
+    return points.filter((_, i) => (points.length - 1 - i) % step === 0).map((p) => ({ t: p.t, label: p.label.replace(/ \d{4}$/, "") }));
+  }
+  const out = [];
+  for (let y = Math.floor(first.t); y <= Math.floor(last.t); y++) {
+    for (let m = 1; m <= 12; m++) {
+      const p = dayPoint(`${y}-${String(m).padStart(2, "0")}-01`, 0);
+      if (p.t >= first.t && p.t <= last.t) out.push({ t: p.t, label: `1 ${MONTHS[m - 1]}` });
+    }
+  }
+  return out.length ? out : undefined;
+}
+/** A rate that holds until it is changed, drawn as steps up to the given day. */
+function stepPoints(pairs, until) {
+  const out = [];
+  pairs.forEach(([d, v], i) => {
+    out.push(dayPoint(d, v));
+    const next = pairs[i + 1] ? pairs[i + 1][0] : until;
+    if (dayNo(next) - dayNo(d) > 1) { const hold = new Date((dayNo(next) - (pairs[i + 1] ? 1 : 0)) * 864e5).toISOString().slice(0, 10); out.push(dayPoint(hold, v)); }
+  });
+  return out;
+}
+const pctCell = (v) => (v === null || v === undefined ? el("td", { class: "num" }) : el("td", { class: "num move " + (v > 0 ? "up" : v < 0 ? "down" : "flat"), text: v === 0 ? "no change" : `${delta(v, 1)}%` }));
+
+function dailyPrices(host, data) {
+  const dates = Object.keys(data.days).sort(), latest = dates[dates.length - 1], now = data.days[latest];
+  const back = (n) => { const target = new Date((dayNo(latest) - n) * 864e5).toISOString().slice(0, 10); return dates.filter((d) => d <= target).pop(); };
+  const refs = [["day", "The day before", dates[dates.length - 2]], ["week", "A week earlier", back(7)], ["month", "A month earlier", back(30)]].filter((r) => r[2]);
+  const prior = refs[0] ? data.days[refs[0][2]] : {};
+  const biggest = Object.keys(now).filter((n) => prior[n]?.[2]).sort((a, b) => Math.abs(now[b][2] / prior[b][2] - 1) - Math.abs(now[a][2] / prior[a][2] - 1))[0];
+  const state = { q: "", ref: refs[0]?.[0], sort: "move", pick: biggest || Object.keys(now)[0] };
+  const summary = el("p", { class: "daily-line" }), tbody = el("tbody", {}), chart = el("div", {}), chartTitle = el("h3", {});
+  const history = (name) => dates.filter((d) => data.days[d][name]).map((d) => [d, data.days[d][name]]);
+  const drawChart = () => {
+    const h = history(state.pick), pts = (i) => h.map(([d, v]) => dayPoint(d, v[i]));
+    chartTitle.textContent = `${state.pick}: wholesale price per ${data.units[state.pick] || "kg"}`;
+    put(chart);
+    lineChart(chart, { label: `Price of ${state.pick}`, div: 1, zero: true, height: 230, xTicks: monthTicks(pts(2)), tipDigits: 2, noArea: true,
+      series: [{ name: "Average", color: PALETTE[0], points: pts(2), solid: true }, { name: "Maximum", color: PALETTE[1], points: pts(1), thin: true, solid: true }, { name: "Minimum", color: PALETTE[2], points: pts(0), thin: true, solid: true }] });
+  };
+  const draw = () => {
+    const ref = refs.find((r) => r[0] === state.ref), then = ref ? data.days[ref[2]] : {};
+    let rows = Object.entries(now).map(([name, v]) => ({ name, v, change: then[name]?.[2] ? 100 * (v[2] / then[name][2] - 1) : null }));
+    const moved = rows.filter((r) => r.change !== null);
+    summary.textContent = ref ? `Of ${moved.length} items priced on both days, ${moved.filter((r) => r.change > 0).length} cost more and ${moved.filter((r) => r.change < 0).length} cost less on ${fullDay(latest)} than on ${fullDay(ref[2])}.`
+      : `${rows.length} items were priced on ${fullDay(latest)}. Changes appear once a second day has been collected.`;
+    const q = state.q.trim().toLowerCase();
+    if (q) rows = rows.filter((r) => r.name.toLowerCase().includes(q));
+    rows.sort(state.sort === "name" ? (a, b) => a.name.localeCompare(b.name) : state.sort === "price" ? (a, b) => b.v[2] - a.v[2]
+      : (a, b) => Math.abs(b.change ?? 0) - Math.abs(a.change ?? 0) || a.name.localeCompare(b.name));
+    put(tbody, rows.map((r) => el("tr", { class: r.name === state.pick ? "picked" : null },
+      el("td", {}, el("button", { type: "button", class: "linkish", text: r.name, title: "Show the price history", onclick: () => { state.pick = r.name; drawChart(); draw(); } })),
+      el("td", { text: data.units[r.name] || "kg" }), el("td", { class: "num", text: fmt(r.v[0], 0) }), el("td", { class: "num", text: fmt(r.v[1], 0) }), el("td", { class: "num strong", text: fmt(r.v[2], 2) }),
+      pctCell(r.change === null ? null : Math.round(r.change * 10) / 10), el("td", { class: "spark" }, sparkline(history(r.name).slice(-30).map(([d, v]) => dayPoint(d, v[2])))))));
+    if (!rows.length) tbody.append(el("tr", {}, el("td", { colspan: "7", text: "No commodity matches the search." })));
+  };
+  const seg = (items, key) => { const box = el("div", { class: "seg", role: "group" }, items.map(([value, label]) => el("button", { type: "button", "aria-pressed": String(state[key] === value), text: label,
+    onclick: (e) => { state[key] = value; box.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); draw(); } }))); return box; };
+  put(host, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: `Wholesale prices at Kalimati market, ${fullDay(latest)}` }),
+      el("div", { class: "sub", text: `Rupees per unit, as collected by the market board. ${dates.length} day${dates.length === 1 ? "" : "s"} on file, from ${fullDay(dates[0])}.` })),
+      el("div", { class: "card-actions" }, el("a", { class: "btn", href: data.source + "/price", target: "_blank", rel: "noopener", text: "Source" }))),
+    el("div", { class: "daily-body" }, summary,
+      el("div", { class: "daily-controls" }, el("input", { type: "search", placeholder: "Search a commodity, e.g. tomato", "aria-label": "Search commodities", oninput: (e) => { state.q = e.target.value; draw(); } }),
+        refs.length ? el("div", { class: "field" }, el("span", { class: "lbl", text: "Compare with" }), seg(refs.map((r) => [r[0], r[1]]), "ref")) : null,
+        el("div", { class: "field" }, el("span", { class: "lbl", text: "Order by" }), seg([["move", "Largest change"], ["price", "Price"], ["name", "Name"]], "sort"))),
+      el("div", { class: "daily-split" },
+        el("div", { class: "table-wrap", tabindex: "0", style: "max-height:520px" }, el("table", { class: "zebra" }, el("thead", {}, el("tr", {}, el("th", { text: "Commodity" }), el("th", { text: "Unit" }), el("th", { class: "num", text: "Minimum" }),
+          el("th", { class: "num", text: "Maximum" }), el("th", { class: "num", text: "Average" }), el("th", { class: "num", text: "Change" }), el("th", { text: "Last 30 days" }))), tbody)),
+        el("div", { class: "daily-side" }, chartTitle, legend([{ name: "Average", color: PALETTE[0] }, { name: "Maximum", color: PALETTE[1] }, { name: "Minimum", color: PALETTE[2] }]), chart,
+          el("p", { class: "note", text: "Select a commodity in the table to see its price history." })))));
+  draw(); drawChart();
+}
+
+function dailyArrivals(host, data) {
+  const dates = Object.keys(data.totals).sort(), latest = dates[dates.length - 1];
+  const total = data.totals[latest], prev = dates.length > 1 ? data.totals[dates[dates.length - 2]] : null;
+  const bars = el("div", {}), top = el("div", {});
+  put(host, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: `Produce arriving at Kalimati market, ${fullDay(latest)}` }),
+      el("div", { class: "sub", text: `${fmt(total / 1000, 0)} tonnes arrived${prev ? `, ${delta(100 * (total / prev - 1), 0)}% on the day before` : ""}. The market reports arrivals a day after they happen.` })),
+      el("div", { class: "card-actions" }, el("a", { class: "btn", href: data.source + "/daily-arrivals", target: "_blank", rel: "noopener", text: "Source" }))),
+    el("div", { class: "daily-body daily-split even" }, el("div", {}, el("h4", { text: "Total arrivals by day, tonnes" }), bars), el("div", {}, el("h4", { text: `Largest arrivals on ${shortDay(latest)}, tonnes` }), top)));
+  columnChart(bars, { points: dates.slice(-90).map((d) => dayPoint(d, data.totals[d] / 1000)), div: 1, digits: 0, name: "Arrivals", suffix: " tonnes", height: 250, tick: (p) => p.label.replace(/ \d{4}$/, "") });
+  hbarChart(top, Object.entries(data.days[latest]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([name, v]) => ({ name, value: v / 1000 })), 1);
+}
+
+function dailyBanks(host, sum, rates) {
+  const ind = sum.nrb?.indicators, today = nepalNow().toISOString().slice(0, 10);
+  const head = (title, sub, href) => el("div", { class: "card-head" }, el("div", {}, el("h3", { text: title }), el("div", { class: "sub", text: sub })),
+    el("div", { class: "card-actions" }, el("a", { class: "btn", href, target: "_blank", rel: "noopener", text: "Source" })));
+  const cards = [];
+  if (ind) {
+    const rows = Object.keys(ind.labels).filter((k) => ind.values[k] !== undefined).map((k) => {
+      const v = ind.values[k], p = ind.previous?.[k], pct = ind.units[k] === "Percent", money = (x) => (pct ? `${fmt(x, 2)}%` : `Rs ${fmt(x, 0)} billion`);
+      return el("tr", {}, el("td", { text: ind.labels[k] }), el("td", { class: "num strong", text: money(v) }), el("td", { class: "num", text: p === undefined ? "" : money(p) }),
+        el("td", { class: "num", text: p === undefined ? "" : v === p ? "no change" : pct ? `${delta(v - p, 2)} points` : `${delta(v - p, 0)} billion` }));
+    });
+    cards.push(el("section", { class: "card flush" }, head("Deposits and lending of banks and financial institutions", "NRB shows the two latest days on its home page; a longer history builds up here day by day.", "https://www.nrb.org.np/"),
+      el("div", { class: "table-wrap" }, el("table", { class: "flat" }, el("thead", {}, el("tr", {}, el("th", { text: "Indicator" }), el("th", { class: "num", text: fullDay(ind.date) }),
+        el("th", { class: "num", text: ind.previous_date ? fullDay(ind.previous_date) : "" }), el("th", { class: "num", text: "Change" }))), el("tbody", {}, rows)))));
+  }
+  if (rates) {
+    const S = rates.series, chart = el("div", {}), state = { years: 2 };
+    const lines = [["interbank", "Interbank rate", PALETTE[0], false], ["tbill_91", "91-day Treasury bill", PALETTE[1], false], ["policy_rate", "Policy rate", PALETTE[4], true],
+      ["ceiling_rate", "Corridor ceiling", CONTEXT[0], true], ["floor_rate", "Corridor floor", CONTEXT[0], true]].filter((l) => S[l[0]]?.points.length);
+    const draw = () => {
+      const from = `${+today.slice(0, 4) - state.years}${today.slice(4)}`;
+      const series = lines.map(([key, name, color, step]) => {
+        const pairs = S[key].points, inside = pairs.filter((p) => p[0] >= from), before = pairs.filter((p) => p[0] < from).pop();
+        const use = step && before ? [[from, before[1]], ...inside] : inside;
+        return { name, color, thin: step, solid: true, points: step ? stepPoints(use, today) : use.map(([d, v]) => dayPoint(d, v)) };
+      });
+      put(chart);
+      lineChart(chart, { label: "Short-term interest rates", div: 1, zero: true, height: 280, suffix: "%", tipDigits: 2, series });
+    };
+    const seg = el("div", { class: "seg", role: "group", "aria-label": "Period" }, [[1, "1 year"], [2, "2 years"], [4, "4 years"]].map(([n, label]) => el("button", { type: "button", "aria-pressed": String(n === state.years), text: label,
+      onclick: (e) => { state.years = n; seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); draw(); } })));
+    const table = el("table", { class: "flat" }, el("thead", {}, el("tr", {}, el("th", { text: "Rate" }), el("th", { class: "num", text: "Latest" }), el("th", { text: "Date" }), el("th", { class: "num", text: "Before that" }), el("th", { text: "Date" }))),
+      el("tbody", {}, Object.values(S).filter((s) => s.points.length).map((s) => { const a = s.points[s.points.length - 1], b = s.points[s.points.length - 2];
+        return el("tr", {}, el("td", { text: s.label }), el("td", { class: "num strong", text: `${fmt(a[1], 2)}%` }), el("td", { text: fullDay(a[0]) }), el("td", { class: "num", text: b ? `${fmt(b[1], 2)}%` : "" }), el("td", { text: b ? fullDay(b[0]) : "" })); })));
+    const card = el("section", { class: "card flush" }, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Short-term interest rates" }),
+        el("div", { class: "sub", text: "Percent a year. The interbank rate is daily; Treasury bill rates are set at each auction, and the line joins the auction dates." })),
+        el("div", { class: "card-actions" }, seg, el("a", { class: "btn", href: rates.source, target: "_blank", rel: "noopener", text: "Source" }))),
+      el("div", { class: "daily-body daily-split even" }, el("div", {}, legend(lines.map(([, name, color]) => ({ name, color }))), chart), el("div", { class: "table-wrap", style: "max-height:330px" }, table)));
+    cards.push(card);
+    queueMicrotask(draw);
+  }
+  put(host, ...cards);
+}
+
+function dailyForex(host, data) {
+  const dates = Object.keys(data.days).sort(), latest = dates[dates.length - 1], now = data.days[latest];
+  const back = (n) => { const target = new Date((dayNo(latest) - n) * 864e5).toISOString().slice(0, 10); return dates.filter((d) => d <= target).pop(); };
+  const week = data.days[back(7)] || {}, year = data.days[back(365)] || {};
+  const NAMES = { USD: "US dollar", EUR: "Euro", GBP: "Pound sterling", INR: "Indian rupee", CNY: "Chinese yuan", JPY: "Japanese yen", AUD: "Australian dollar", SAR: "Saudi riyal", QAR: "Qatari riyal", AED: "UAE dirham", MYR: "Malaysian ringgit", KRW: "South Korean won" };
+  const state = { pick: "USD" }, chart = el("div", {}), title = el("h4", {}), tbody = el("tbody", {});
+  const change = (code, then) => (then[code] ? Math.round(1000 * (now[code][1] / then[code][1] - 1)) / 10 : null);
+  const drawChart = () => {
+    title.textContent = `${NAMES[state.pick] || state.pick}: selling rate, rupees per ${data.units[state.pick] > 1 ? data.units[state.pick] + " units" : "unit"}`;
+    put(chart);
+    lineChart(chart, { label: `Exchange rate of the ${NAMES[state.pick]}`, div: 1, height: 250, tipDigits: 2, series: [{ name: "Selling rate", color: PALETTE[0], solid: true, points: dates.filter((d) => data.days[d][state.pick]).map((d) => dayPoint(d, data.days[d][state.pick][1])) }] });
+  };
+  const draw = () => put(tbody, Object.keys(NAMES).filter((c) => now[c]).map((c) => el("tr", { class: c === state.pick ? "picked" : null },
+    el("td", {}, el("button", { type: "button", class: "linkish", text: NAMES[c], onclick: () => { state.pick = c; drawChart(); draw(); } }), el("small", { class: "muted", text: ` ${c}` })),
+    el("td", { class: "num", text: String(data.units[c] || 1) }), el("td", { class: "num", text: fmt(now[c][0], 2) }), el("td", { class: "num strong", text: fmt(now[c][1], 2) }), pctCell(change(c, week)), pctCell(change(c, year)))));
+  put(host, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: `Exchange rates fixed by NRB for ${fullDay(latest)}` }),
+      el("div", { class: "sub", text: "Rupees for the number of units shown. A positive change means the rupee has weakened against that currency." })),
+      el("div", { class: "card-actions" }, el("a", { class: "btn", href: data.source, target: "_blank", rel: "noopener", text: "Source" }))),
+    el("div", { class: "daily-body daily-split even" },
+      el("div", { class: "table-wrap", style: "max-height:420px" }, el("table", { class: "flat" }, el("thead", {}, el("tr", {}, el("th", { text: "Currency" }), el("th", { class: "num", text: "Units" }), el("th", { class: "num", text: "Buying" }),
+        el("th", { class: "num", text: "Selling" }), el("th", { class: "num", text: "In a week" }), el("th", { class: "num", text: "In a year" }))), tbody)),
+      el("div", {}, title, chart)));
+  draw(); drawChart();
+}
+
+function dailyFcgo(sum) {
+  const src = sum.sources?.fcgo, f = sum.fcgo || {};
+  const head = el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Government receipts and payments (FCGO)" }),
+    el("div", { class: "sub", text: "Daily receipts and payments status of the Financial Comptroller General Office." })),
+    el("div", { class: "card-actions" }, el("a", { class: "btn", href: "https://dailybudgetary.fcgo.gov.np/", target: "_blank", rel: "noopener", text: "Open FCGO's page" })));
+  if (f.date && f.receipts) {
+    const NAMES = { tax_revenue: "Tax revenue", non_tax_revenue: "Non-tax revenue", grants: "Grants", other_receipts: "Other receipts" };
+    return el("section", { class: "card flush" }, head, el("div", { class: "table-wrap" }, el("table", { class: "flat" }, el("thead", {}, el("tr", {}, el("th", { text: `Receipts, ${fullDay(f.date)}` }), el("th", { class: "num", text: "On the day" }), el("th", { class: "num", text: "Fiscal year to date" }))),
+      el("tbody", {}, Object.entries(f.receipts).map(([k, v]) => el("tr", {}, el("td", { text: NAMES[k] || k }), el("td", { class: "num", text: v.today === null ? "" : fmt(v.today, 0) }), el("td", { class: "num strong", text: v.to_date === null ? "" : fmt(v.to_date, 0) })))))),
+      el("p", { class: "note", style: "padding:0 16px 12px", text: "Amounts as FCGO reports them. Payments are stored with each day's file and are shown here once their layout has been confirmed." }));
+  }
+  return el("section", { class: "card flush" }, head, el("div", { class: "daily-body" }, el("div", { class: "msg warn", style: "margin:0" },
+    el("b", { text: "Not collected yet. " }), "FCGO's server does not answer requests from outside Nepal, so GitHub's machines cannot read it",
+    src?.checked ? ` (last attempt ${dayText(src.checked)}: ${src.error || "no answer"})` : "", ". The collector is ready and tries again on every run."),
+    el("p", { class: "note", text: "It will work from any computer in Nepal: register that computer as a self-hosted GitHub runner for this repository and set the repository variable NEPAL_RUNNER to yes. The workflow then reads FCGO from there twice a day." })));
+}
+
+function renderDaily() {
+  const token = store.token, page = $("#page"), sum = store.daily;
+  const head = el("div", { class: "head" }, el("div", {}, el("h1", { text: "Daily data" }),
+    el("p", { text: "Figures that change every day: wholesale vegetable and fruit prices and arrivals at Kalimati market, NRB's daily banking figures, interest rates and exchange rates, and FCGO's receipts and payments. Collected twice a day, at about 10 am and 5 pm Nepal time." })));
+  if (!sum) { put(page, head, el("div", { class: "card" }, el("div", { class: "empty", text: "The daily figures have not been collected yet. They appear after the first run of the daily workflow." }))); return; }
+  const status = el("div", { class: "daily-status" }, Object.values(sum.sources || {}).map((s) => el("div", { class: "src " + (s.ok ? "ok" : "bad") }, el("i", {}), el("b", { text: s.name }),
+    el("span", { text: s.ok ? `read ${dayText(s.checked)}${s.latest ? `, data to ${fullDay(s.latest)}` : ""}` : `not reached on ${dayText(s.checked)}${s.last_success ? `; last read ${dayText(s.last_success)}` : ""}` }))));
+  const slot = (text) => el("section", { class: "card flush" }, el("div", { class: "empty", text }));
+  const prices = slot("Loading market prices…"), arrivals = slot("Loading arrivals…"), banks = el("div", { class: "daily-stack" }, slot("Loading interest rates…")), forex = slot("Loading exchange rates…");
+  put(page, head, status, el("h2", { class: "section-title", text: "Kalimati fruit and vegetable market" }), prices, arrivals,
+    el("h2", { class: "section-title", text: "Banks, interest rates and the exchange rate" }), banks, forex,
+    el("h2", { class: "section-title", text: "Government treasury" }), dailyFcgo(sum));
+  const fill = (host, name, draw, label) => dailyFile(name).then((data) => { if (token === store.token) draw(host, data); })
+    .catch(() => { if (token === store.token) put(host, el("div", { class: "empty", text: `${label} could not be loaded.` })); });
+  fill(prices, "kalimati_prices", dailyPrices, "Market prices");
+  fill(arrivals, "kalimati_arrivals", dailyArrivals, "Arrivals");
+  fill(forex, "nrb_forex", dailyForex, "Exchange rates");
+  dailyFile("nrb_rates").then((rates) => { if (token === store.token) dailyBanks(banks, sum, rates); }).catch(() => { if (token === store.token) dailyBanks(banks, sum, null); });
+}
+
 function renderNav(current) {
   put($("#nav"), ...SECTIONS.flatMap((s) => [s.sep ? el("span", { class: "sep", "aria-hidden": "true" }) : null,
     el("a", { href: `#/${s.key}`, "aria-current": s.key === current ? "page" : null }, s.label,
@@ -1848,6 +2234,8 @@ function renderFoot() {
     el("p", {}, "Source: Nepal Rastra Bank, ", el("a", { href: "https://www.nrb.org.np/database-on-nepalese-economy/", rel: "noopener", text: "Database on the Nepalese Economy" }),
       ", Banking and Financial Statistics, the Quarterly Economic Bulletin and the monthly Current Macroeconomic and Financial Situation tables. The newest months of many series come from the monthly tables and are provisional until NRB extends its database files. The fiscal year runs from mid-July to mid-July; monthly observations are dated at the middle of the Gregorian month in which the Nepali month ends."),
     el("p", { text: [m.fiscal_and_bop, m.prices].filter(Boolean).join(" ") }),
+    el("p", {}, "Daily figures: ", el("a", { href: "https://kalimatimarket.gov.np/", rel: "noopener", text: "Kalimati Fruits and Vegetable Market Development Board" }),
+      " (wholesale prices and arrivals), Nepal Rastra Bank (deposits and lending, interest rates, exchange rates) and the Financial Comptroller General Office (receipts and payments). They are kept in files beside the database and are not part of the data explorer."),
     el("p", { text: "When data are converted to a lower frequency, flows are summed, stocks take the end-of-period value, and rates and indices are averaged; only complete periods are shown. Figures are reproduced for analysis and are not official statistics of this site." }));
 }
 
@@ -1861,6 +2249,7 @@ function route() {
   document.title = `${section && section.key !== "overview" ? section.label + " | " : ""}Nepal Macroeconomic Dashboard`;
   if (path === "admin") renderAdmin();
   else if (path === "releases") renderReleases();
+  else if (path === "daily") renderDaily();
   else if (path === "explorer") renderExplorer(params);
   else if (section && CHARTS[section.key]) renderSection(section);
   else renderOverview();
@@ -1878,7 +2267,7 @@ async function start() {
     $("#status").textContent = "Data could not be loaded.";
     return;
   }
-  await Promise.race([loadReleases(), new Promise((done) => setTimeout(done, 2500))]);
+  await Promise.race([Promise.all([loadReleases(), loadDaily()]), new Promise((done) => setTimeout(done, 2500))]);
   showStatus();
   renderFoot();
   window.addEventListener("hashchange", route);
