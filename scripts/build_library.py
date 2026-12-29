@@ -367,11 +367,15 @@ def collect_gov(session, site, full, known=()):
         counts[it["u"]] = counts.get(it["u"], 0) + 1
     repeated = {u for u, n in counts.items() if n >= 5}
     # A page listed under several categories is kept once, under the first: the specific categories are listed before the general ones.
-    once = {}
+    # A page that shows on every category page sits in the site's ticker of important notices; it is kept once too, from the
+    # listing that gives its date (the ticker gives none), and under the last such category, which is the general one.
+    once, ticker = {}, {}
     for it in items:
         if it["u"] not in repeated:
             once.setdefault(it["u"], it)
-    items = list(once.values())
+        elif it.get("b"):
+            ticker[it["u"]] = it
+    items = list(once.values()) + list(ticker.values())
     print(f"{site['agency']}: {len(items)} items read from {len(categories)} categories; {failed} categories failed", flush=True)
     return items, not categories or failed > len(categories) / 2 or out_of_time()
 
@@ -438,7 +442,14 @@ def collect_crossref(session, prefix, agency, group):
             parts = ((w.get("issued") or {}).get("date-parts") or [[None]])[0]
             when = f"{parts[0]:04d}-{(parts[1] if len(parts) > 1 else 1):02d}-{(parts[2] if len(parts) > 2 else 1):02d}" if parts and parts[0] else ""
             series = " ".join(w.get("container-title") or []) or str(w.get("type", "")).replace("-", " ").capitalize()
-            items.append({"t": shown[:400], "d": when, "u": "https://doi.org/" + w["DOI"], "a": agency, "g": group, "c": series or "Publication"})
+            part = w.get("type") == "component" or bool(re.search(r"\.a\d{3}$", w["DOI"]))      # a section of a report, registered on its own
+            item = {"t": shown[:400], "d": when, "u": "https://doi.org/" + re.sub(r"\.a\d{3}$", "", w["DOI"]), "a": agency, "g": group,
+                    "c": "Publications" if part else series or "Publication"}
+            if when and len(parts) < 3:
+                item["mo"] = 1                                  # dated to the month only
+            if part:
+                item["part"] = 1
+            items.append(item)
         cursor = message.get("next-cursor")
         if not works or not cursor:
             break
@@ -451,6 +462,16 @@ def collect_imf(session):
     except Exception as exc:                                    # noqa: BLE001
         print(f"IMF: could not be read ({str(exc)[:100]})")
         return [], True
+    # A report and its sections are registered separately: keep the report, and a section only where the report itself is not listed.
+    best = {}
+    for i in items:
+        if i.get("part") and re.match(r"(Statement by|Press Release|Informational Annex|Staff Report|Staff Statement|Debt Sustainability|Front Matter|Back Matter)", i["t"], re.I):
+            continue
+        k = re.sub(r"\W+", "", i["t"]).lower()
+        cur = best.get(k)
+        if cur is None or (cur.get("part") and not i.get("part")) or (bool(cur.get("part")) == bool(i.get("part")) and i.get("d", "") > cur.get("d", "")):
+            best[k] = i
+    items = [{k: v for k, v in i.items() if k != "part"} for i in best.values()]
     print(f"IMF: {len(items)} publications with Nepal in the title", flush=True)
     return items, not items
 
@@ -460,6 +481,7 @@ def collect_adb(session):
     items, sources = [], 0
     try:
         got = collect_crossref(session, "10.22617", "ADB", "adb")
+        got = [{k: v for k, v in i.items() if k != "part"} for i in got if not i.get("part")]
         items += got
         sources += bool(got)
         print(f"  ADB register: {len(got)} publications", flush=True)
@@ -528,7 +550,7 @@ def main():
         except Exception as exc:                                # noqa: BLE001
             print(f"{agency}: could not be read ({str(exc)[:120]})")
             got, bad = [], True
-        status[agency], whole[agency] = not bad, False
+        status[agency], whole[agency] = not bad, agency == "IMF"      # the IMF list is read whole each time and replaces the last
         gov += got
     known = {i.get("c") for i in previous}
     for site in GOV_SITES:

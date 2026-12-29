@@ -2308,7 +2308,7 @@ function loadLibrary() {
   }
   return libraryPromise;
 }
-const pubDate = (i) => (i.b ? `${+i.b.slice(8, 10)} ${BS_MONTH_NAMES[+i.b.slice(5, 7) - 1]} ${i.b.slice(0, 4)} BS` : i.d ? fullDay(i.d) : "");
+const pubDate = (i) => (i.b ? `${+i.b.slice(8, 10)} ${BS_MONTH_NAMES[+i.b.slice(5, 7) - 1]} ${i.b.slice(0, 4)} BS` : i.d ? (i.mo ? `${MONTHS[+i.d.slice(5, 7) - 1]} ${i.d.slice(0, 4)}` : fullDay(i.d)) : "");
 const fileSize = (n) => (n >= 1048576 ? `${fmt(n / 1048576, 1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 const fileKind = (url) => ((/\.([a-z0-9]{2,4})(?:$|\?)/i.exec(url) || [])[1] || "file").toUpperCase();
 
