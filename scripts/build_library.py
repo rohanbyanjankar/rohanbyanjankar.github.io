@@ -578,7 +578,8 @@ def main():
     had = {i["a"] for i in previous}
     for i in fresh:
         before = known.get(key(i))
-        if not i.get("d") or i["a"] in ("IMF", "ADB"):          # undated, or dated only to the month: "new" from the day it is first seen
+        register = i["a"] in ("IMF", "ADB")                     # dated to the month only; an undated entry there is a section of an old report
+        if (not i.get("d") and not register) or (register and i.get("d")):      # "new" from the day it is first seen
             if before and before.get("n"):
                 i["n"] = before["n"]
             elif not before and i["a"] in had:
