@@ -2358,7 +2358,9 @@ function renderPublications(params) {
       }
       const words = plainText(state.q).split(/\s+/).filter(Boolean);
       const phrase = words.join(" ");
-      const score = (i) => words.reduce((n, w) => n + (i.ht.includes(w) ? 3 : i.hc.includes(w) ? 2 : 0), 0) + (words.length > 1 ? (i.ht.includes(phrase) ? 4 : i.hc.includes(phrase) ? 3 : 0) : 0);
+      // A whole word in the title counts for more than the same letters inside a longer word ("plan" against "planning").
+      const whole = words.map((w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?($|[^a-z0-9])`));
+      const score = (i) => words.reduce((n, w, k) => n + (i.ht.includes(w) ? (whole[k].test(i.ht) ? 6 : 3) : i.hc.includes(w) ? 2 : 0), 0) + (words.length > 1 ? (i.ht.includes(phrase) ? 4 : i.hc.includes(phrase) ? 3 : 0) : 0);
       const hits = inAgency.filter((i) => (!state.g || i.g === state.g) && (!state.g || !state.c || i.c === state.c) && (!state.fresh || i.fresh) && (!state.y || (i.d || "").startsWith(state.y)) && words.every((w) => i.h.includes(w)));
       if (words.length) hits.forEach((i) => { i.sc = score(i); }), hits.sort((a, b) => b.sc - a.sc || ((a.d || "") < (b.d || "") ? 1 : -1));
       const rows = hits.slice(0, state.shown).map((i) => el("tr", {}, el("td", { class: "pub-date", text: pubDate(i) }),
