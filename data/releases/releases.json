@@ -1,6 +1,6 @@
 {
  "title": "Statistical releases watched for the Nepal Macroeconomic Dashboard",
- "checked_utc": "2026-12-29T11:46:53+00:00",
+ "checked_utc": "2026-12-29T11:48:52+00:00",
  "sources": [
   {
    "id": "nrb_cme",
@@ -9,8 +9,8 @@
    "quiet": false,
    "url": "https://www.nrb.org.np/category/current-macroeconomic-situation/?department=red",
    "kind": "cme",
-   "checked_utc": "2026-12-29T11:46:53+00:00",
-   "last_ok_utc": "2026-12-29T11:46:53+00:00",
+   "checked_utc": "2026-12-29T11:48:52+00:00",
+   "last_ok_utc": "2026-12-29T11:48:52+00:00",
    "ok": true,
    "listed": 9,
    "error": null
@@ -22,8 +22,8 @@
    "quiet": false,
    "url": "https://www.nrb.org.np/category/economic-bulletin/quarterly-economic-bulletin/",
    "kind": "links",
-   "checked_utc": "2026-12-29T11:46:53+00:00",
-   "last_ok_utc": "2026-12-29T11:46:53+00:00",
+   "checked_utc": "2026-12-29T11:48:52+00:00",
+   "last_ok_utc": "2026-12-29T11:48:52+00:00",
    "ok": true,
    "listed": 10,
    "error": null
@@ -35,8 +35,8 @@
    "quiet": true,
    "url": "https://www.nrb.org.np/database-on-nepalese-economy/real-sector/",
    "kind": "links",
-   "checked_utc": "2026-12-29T11:46:53+00:00",
-   "last_ok_utc": "2026-12-29T11:46:53+00:00",
+   "checked_utc": "2026-12-29T11:48:52+00:00",
+   "last_ok_utc": "2026-12-29T11:48:52+00:00",
    "ok": true,
    "listed": 97,
    "error": null
@@ -48,8 +48,8 @@
    "quiet": false,
    "url": "https://www.nrb.org.np/category/monthly-statistics/?department=bfr",
    "kind": "links",
-   "checked_utc": "2026-12-29T11:46:53+00:00",
-   "last_ok_utc": "2026-12-29T11:46:53+00:00",
+   "checked_utc": "2026-12-29T11:48:52+00:00",
+   "last_ok_utc": "2026-12-29T11:48:52+00:00",
    "ok": true,
    "listed": 10,
    "error": null
@@ -61,11 +61,11 @@
    "quiet": false,
    "url": "https://data.nsonepal.gov.np",
    "kind": "ckan",
-   "checked_utc": "2026-12-29T11:46:53+00:00",
+   "checked_utc": "2026-12-29T11:48:52+00:00",
    "last_ok_utc": null,
    "ok": false,
    "listed": 0,
-   "error": "ConnectTimeout: HTTPSConnectionPool(host='data.nsonepal.gov.np', port=443): Max retries exceeded with url: /api/3/action/package_search?rows=40&sort=metadata_modified%20desc (Caused by ConnectTimeoutError(<HTTPSConnection(host='data.nsonepal.gov.np', port=443) at 0x7fde3fa3adb0>, 'Connection to data"
+   "error": "ConnectTimeout: HTTPSConnectionPool(host='data.nsonepal.gov.np', port=443): Max retries exceeded with url: /api/3/action/package_search?rows=40&sort=metadata_modified%20desc (Caused by ConnectTimeoutError(<HTTPSConnection(host='data.nsonepal.gov.np', port=443) at 0x7f716d31bb30>, 'Connection to data"
   },
   {
    "id": "nso_site",
@@ -74,10 +74,10 @@
    "quiet": false,
    "url": "https://nsonepal.gov.np/",
    "kind": "links",
-   "checked_utc": "2026-12-29T11:46:53+00:00",
-   "last_ok_utc": "2026-12-29T11:46:53+00:00",
+   "checked_utc": "2026-12-29T11:48:52+00:00",
+   "last_ok_utc": "2026-12-29T11:48:52+00:00",
    "ok": true,
-   "listed": 61,
+   "listed": 49,
    "error": null
   },
   {
@@ -87,8 +87,8 @@
    "quiet": false,
    "url": "https://mof.gov.np/",
    "kind": "links",
-   "checked_utc": "2026-12-29T11:46:53+00:00",
-   "last_ok_utc": "2026-12-29T11:46:53+00:00",
+   "checked_utc": "2026-12-29T11:48:52+00:00",
+   "last_ok_utc": "2026-12-29T11:48:52+00:00",
    "ok": true,
    "listed": 50,
    "error": null
@@ -100,11 +100,11 @@
    "quiet": false,
    "url": "https://data.mof.gov.np/Default.aspx",
    "kind": "page",
-   "checked_utc": "2026-12-29T11:46:53+00:00",
+   "checked_utc": "2026-12-29T11:48:52+00:00",
    "last_ok_utc": null,
    "ok": false,
    "listed": 0,
-   "error": "ConnectTimeout: HTTPSConnectionPool(host='data.mof.gov.np', port=443): Max retries exceeded with url: /Default.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='data.mof.gov.np', port=443) at 0x7fde3ec2b8c0>, 'Connection to data.mof.gov.np timed out. (connect timeout=15)'))"
+   "error": "ConnectTimeout: HTTPSConnectionPool(host='data.mof.gov.np', port=443): Max retries exceeded with url: /Default.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='data.mof.gov.np', port=443) at 0x7f716c487f50>, 'Connection to data.mof.gov.np timed out. (connect timeout=15)'))"
   }
  ],
  "items": [
@@ -1640,78 +1640,12 @@
   {
    "source": "nso_site",
    "agency": "NSO",
-   "key": "https://nsonepal.gov.np/content/13514/list-of-successful-and-alternate-candidates-for/",
-   "title": "राष्ट्रिय आर्थिक गणना २०८२ को कोडर/इडिटर पदमा सफल भएका र वैकल्पिक उमेदवारहरुको नामावली",
-   "url": "https://nsonepal.gov.np/content/13514/list-of-successful-and-alternate-candidates-for/",
-   "first_seen_utc": "2026-12-29T11:42:41+00:00",
-   "seeded": true,
-   "position": 13,
-   "feeds_database": false
-  },
-  {
-   "source": "nso_site",
-   "agency": "NSO",
-   "key": "https://nsonepal.gov.np/content/13512/notification-of-publication-of-list-of-successful/",
-   "title": "राष्ट्रिय आर्थिक गणना २०८२ को कोडर/इडिटर र डाटा इन्ट्री अपरेटर पदमा सफल भएका र वैकल्पिक उमेदवारहरुको नामावली प्रकाशन भएको सूचना",
-   "url": "https://nsonepal.gov.np/content/13512/notification-of-publication-of-list-of-successful/",
-   "first_seen_utc": "2026-12-29T11:42:41+00:00",
-   "seeded": true,
-   "position": 14,
-   "feeds_database": false
-  },
-  {
-   "source": "nso_site",
-   "agency": "NSO",
-   "key": "https://nsonepal.gov.np/content/13513/notification-of-the-publication-of-the-list/",
-   "title": "राष्ट्रिय आर्थिक गणना २०८२ को डाटा इन्ट्री अपरेटर पदमा सफल भएका र वैकल्पिक उमेदवारहरुको नामावली",
-   "url": "https://nsonepal.gov.np/content/13513/notification-of-the-publication-of-the-list/",
-   "first_seen_utc": "2026-12-29T11:42:41+00:00",
-   "seeded": true,
-   "position": 15,
-   "feeds_database": false
-  },
-  {
-   "source": "nso_site",
-   "agency": "NSO",
-   "key": "https://nsonepal.gov.np/content/13511/statistics-regulations--first-amendment--2083/",
-   "title": "तथ्याङ्क नियमावली (पहिलो संशोधन),२०८३",
-   "url": "https://nsonepal.gov.np/content/13511/statistics-regulations--first-amendment--2083/",
-   "first_seen_utc": "2026-12-29T11:42:41+00:00",
-   "seeded": true,
-   "position": 16,
-   "feeds_database": false
-  },
-  {
-   "source": "nso_site",
-   "agency": "NSO",
-   "key": "https://nsonepal.gov.np/content/13372/statistics-public--compressment-and-distribution-procedure--2082/",
-   "title": "तथ्याङ्क सार्वजनिक, सम्प्रेषण तथा वितरण कार्यविधि, २०८२",
-   "url": "https://nsonepal.gov.np/content/13372/statistics-public--compressment-and-distribution-procedure--2082/",
-   "first_seen_utc": "2026-12-29T11:42:41+00:00",
-   "seeded": true,
-   "position": 17,
-   "feeds_database": false
-  },
-  {
-   "source": "nso_site",
-   "agency": "NSO",
-   "key": "https://nsonepal.gov.np/content/13507/notice-of-publication-of-short-list-of/",
-   "title": "राष्ट्रिय आर्थिक गणना २०८२ का लागि कोडर/इडिटर र डाटा इन्ट्रि अपरेटरको प्रारम्भिक सूचि (Short List) प्रकाशन गरिएको सूचना",
-   "url": "https://nsonepal.gov.np/content/13507/notice-of-publication-of-short-list-of/",
-   "first_seen_utc": "2026-12-29T11:42:41+00:00",
-   "seeded": true,
-   "position": 18,
-   "feeds_database": false
-  },
-  {
-   "source": "nso_site",
-   "agency": "NSO",
    "key": "https://nsonepal.gov.np/content/13488/national-accounts-statistics-of-nepal-2025-26/",
    "title": "National Accounts Statistics of Nepal 2025/26",
    "url": "https://nsonepal.gov.np/content/13488/national-accounts-statistics-of-nepal-2025-26/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 19,
+   "position": 13,
    "feeds_database": false
   },
   {
@@ -1722,7 +1656,7 @@
    "url": "https://nsonepal.gov.np/content/13504/nepal-socio-economic-infographics/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 20,
+   "position": 14,
    "feeds_database": false
   },
   {
@@ -1733,7 +1667,7 @@
    "url": "https://nsonepal.gov.np/content/13502/implementation-action-plan-of-national-strategy-ii/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 21,
+   "position": 15,
    "feeds_database": false
   },
   {
@@ -1744,7 +1678,7 @@
    "url": "https://nsonepal.gov.np/content/13498/nepal-labor-migrant-recruitment-cost-survey-2080/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 22,
+   "position": 16,
    "feeds_database": false
   },
   {
@@ -1755,7 +1689,7 @@
    "url": "https://nsonepal.gov.np/content/13496/industrial-production-index--mpi--third-quarter-2072-73-2082-83/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 23,
+   "position": 17,
    "feeds_database": false
   },
   {
@@ -1766,7 +1700,7 @@
    "url": "https://nsonepal.gov.np/content/13492/quarterly-national-accounts-estimates-q3-208-83/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 24,
+   "position": 18,
    "feeds_database": false
   },
   {
@@ -1777,29 +1711,7 @@
    "url": "https://nsonepal.gov.np/content/13474/nepal-domestic-tourism-survey-2025/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 25,
-   "feeds_database": false
-  },
-  {
-   "source": "nso_site",
-   "agency": "NSO",
-   "key": "https://nsonepal.gov.np/content/13477/application-form-for-the-post-of-data/",
-   "title": "राष्ट्रिय आर्थिक गणना, २०८२ को डाटा इन्ट्रि अपरेटर पदको आवेदन फाराम",
-   "url": "https://nsonepal.gov.np/content/13477/application-form-for-the-post-of-data/",
-   "first_seen_utc": "2026-12-29T11:42:41+00:00",
-   "seeded": true,
-   "position": 26,
-   "feeds_database": false
-  },
-  {
-   "source": "nso_site",
-   "agency": "NSO",
-   "key": "https://nsonepal.gov.np/content/13476/application-form-for-coding-editing-posts-of-national/",
-   "title": "राष्ट्रिय आर्थिक गणना, २०८२ को कोडिङ्/इडिटिङ पदको आवेदन फाराम",
-   "url": "https://nsonepal.gov.np/content/13476/application-form-for-coding-editing-posts-of-national/",
-   "first_seen_utc": "2026-12-29T11:42:41+00:00",
-   "seeded": true,
-   "position": 27,
+   "position": 19,
    "feeds_database": false
   },
   {
@@ -1810,7 +1722,7 @@
    "url": "https://nsonepal.gov.np/content/13472/nepal-mics-2024-25-statistical-snapshot/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 28,
+   "position": 20,
    "feeds_database": false
   },
   {
@@ -1821,18 +1733,7 @@
    "url": "https://nsonepal.gov.np/content/13470/press-release-on-consumer-price-index/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 29,
-   "feeds_database": false
-  },
-  {
-   "source": "nso_site",
-   "agency": "NSO",
-   "key": "https://nsonepal.gov.np/content/13469/decisions-of-the-sixth-meeting-of-the/",
-   "title": "राष्ट्रिय तथ्याङ्क परिषद्को छैठौं बैठकका निर्णय २०८३।०३।०८",
-   "url": "https://nsonepal.gov.np/content/13469/decisions-of-the-sixth-meeting-of-the/",
-   "first_seen_utc": "2026-12-29T11:42:41+00:00",
-   "seeded": true,
-   "position": 30,
+   "position": 21,
    "feeds_database": false
   },
   {
@@ -1843,18 +1744,7 @@
    "url": "https://nsonepal.gov.np/content/13468/economic-census-2082-press-note/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 31,
-   "feeds_database": false
-  },
-  {
-   "source": "nso_site",
-   "agency": "NSO",
-   "key": "https://nsonepal.gov.np/content/13467/memora-of-unders-national-statistics-office/",
-   "title": "राष्ट्रिय तथ्याङ्क कार्यालय र नेपाल चेम्वर अफ कमर्श वीच भएको सम्झौता पत्र",
-   "url": "https://nsonepal.gov.np/content/13467/memora-of-unders-national-statistics-office/",
-   "first_seen_utc": "2026-12-29T11:42:41+00:00",
-   "seeded": true,
-   "position": 32,
+   "position": 22,
    "feeds_database": false
   },
   {
@@ -1865,18 +1755,7 @@
    "url": "https://nsonepal.gov.np/content/13454/price-and-production-index---q2-082-83/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 33,
-   "feeds_database": false
-  },
-  {
-   "source": "nso_site",
-   "agency": "NSO",
-   "key": "https://nsonepal.gov.np/content/13450/district-economic-census-office-and-contact-phone/",
-   "title": "जिल्ला आर्थिक गणना कार्यालय र सम्पर्क फोन नम्वरहरु",
-   "url": "https://nsonepal.gov.np/content/13450/district-economic-census-office-and-contact-phone/",
-   "first_seen_utc": "2026-12-29T11:42:41+00:00",
-   "seeded": true,
-   "position": 34,
+   "position": 23,
    "feeds_database": false
   },
   {
@@ -1887,7 +1766,7 @@
    "url": "https://nsonepal.gov.np/content/13443/nepal-commercial-poultry-survey-2081-8/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 35,
+   "position": 24,
    "feeds_database": false
   },
   {
@@ -1898,7 +1777,7 @@
    "url": "https://nsonepal.gov.np/content/13441/nepal-multiple-indicator-cluster-survey-2024-25-slide/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 36,
+   "position": 25,
    "feeds_database": false
   },
   {
@@ -1909,18 +1788,7 @@
    "url": "https://nsonepal.gov.np/content/13439/nepal-multiple-indicator-cluster-survey-2024-25/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 37,
-   "feeds_database": false
-  },
-  {
-   "source": "nso_site",
-   "agency": "NSO",
-   "key": "https://nsonepal.gov.np/content/13433/decisions-of-the-fifth-meeting-of-the/",
-   "title": "राष्ट्रिय तथ्याङ्क परिषद्को पाँचौ बैठकका निर्णय",
-   "url": "https://nsonepal.gov.np/content/13433/decisions-of-the-fifth-meeting-of-the/",
-   "first_seen_utc": "2026-12-29T11:42:41+00:00",
-   "seeded": true,
-   "position": 38,
+   "position": 26,
    "feeds_database": false
   },
   {
@@ -1931,7 +1799,7 @@
    "url": "https://nsonepal.gov.np/content/13432/price-and-production-index-publ--q1-082-83/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 39,
+   "position": 27,
    "feeds_database": false
   },
   {
@@ -1942,7 +1810,7 @@
    "url": "https://nsonepal.gov.np/content/13422/national-economic-census--2082--press-release/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 40,
+   "position": 28,
    "feeds_database": false
   },
   {
@@ -1953,7 +1821,7 @@
    "url": "https://nsonepal.gov.np/content/13418/statistics-day-program---2082/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 41,
+   "position": 29,
    "feeds_database": false
   },
   {
@@ -1964,7 +1832,7 @@
    "url": "https://nsonepal.gov.np/content/13371/staty-of-tribal-various-production-of-figition/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 42,
+   "position": 30,
    "feeds_database": false
   },
   {
@@ -1975,7 +1843,7 @@
    "url": "https://nsonepal.gov.np/content/13394/fossils-of-nepal-2082/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 43,
+   "position": 31,
    "feeds_database": false
   },
   {
@@ -1986,7 +1854,7 @@
    "url": "https://nsonepal.gov.np/content/13384/quarterly-manufacturing-production-index--upto-third-quarter/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 44,
+   "position": 32,
    "feeds_database": false
   },
   {
@@ -1997,7 +1865,7 @@
    "url": "https://nsonepal.gov.np/content/13383/quarterly-manufacturing-producer-price-index--mppi---upto/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 45,
+   "position": 33,
    "feeds_database": false
   },
   {
@@ -2008,7 +1876,7 @@
    "url": "https://nsonepal.gov.np/content/13381/quarterly-agricultural-pricing/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 46,
+   "position": 34,
    "feeds_database": false
   },
   {
@@ -2019,7 +1887,7 @@
    "url": "https://nsonepal.gov.np/content/13369/figures-of-dalitable-reports/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 47,
+   "position": 35,
    "feeds_database": false
   },
   {
@@ -2030,7 +1898,7 @@
    "url": "https://nsonepal.gov.np/content/13360/books-free-from-national-statistics-office/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 48,
+   "position": 36,
    "feeds_database": false
   },
   {
@@ -2041,7 +1909,7 @@
    "url": "https://nsonepal.gov.np/content/13336/first-quarterly-industrial-producing-price-list/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 49,
+   "position": 37,
    "feeds_database": false
   },
   {
@@ -2052,7 +1920,7 @@
    "url": "https://nsonepal.gov.np/content/13337/industrial-production-index--first-quarterly-a-v-2081-0/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 50,
+   "position": 38,
    "feeds_database": false
   },
   {
@@ -2063,7 +1931,7 @@
    "url": "https://nsonepal.gov.np/content/13338/cost-deputy-inspector-cost-insociation-of-the/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 51,
+   "position": 39,
    "feeds_database": false
   },
   {
@@ -2074,7 +1942,7 @@
    "url": "https://nsonepal.gov.np/content/13334/press-disaster--national-hotel-and-depraits-survey-/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 52,
+   "position": 40,
    "feeds_database": false
   },
   {
@@ -2085,7 +1953,7 @@
    "url": "https://nsonepal.gov.np/content/13188/information-regarding-the-distribution-of-detailed-data/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 53,
+   "position": 41,
    "feeds_database": false
   },
   {
@@ -2096,7 +1964,7 @@
    "url": "https://nsonepal.gov.np/content/7701/7701-provincial-pgdp-2077078/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 54,
+   "position": 42,
    "feeds_database": false
   },
   {
@@ -2107,7 +1975,7 @@
    "url": "https://nsonepal.gov.np/content/7699/7699-provincial-gross-domestic-prod/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 55,
+   "position": 43,
    "feeds_database": false
   },
   {
@@ -2118,7 +1986,7 @@
    "url": "https://nsonepal.gov.np/content/7698/poststant-national-accounts--2019/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 56,
+   "position": 44,
    "feeds_database": false
   },
   {
@@ -2129,7 +1997,7 @@
    "url": "https://nsonepal.gov.np/content/12061/12061-nepal-living-standards-survey/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 57,
+   "position": 45,
    "feeds_database": false
   },
   {
@@ -2140,7 +2008,7 @@
    "url": "https://nsonepal.gov.np/content/11875/11875-state-level-demographic-report/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 58,
+   "position": 46,
    "feeds_database": false
   },
   {
@@ -2151,7 +2019,7 @@
    "url": "https://nsonepal.gov.np/content/11578/11578-notice-regarding-obtaining-per/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 59,
+   "position": 47,
    "feeds_database": false
   },
   {
@@ -2162,7 +2030,7 @@
    "url": "https://nsonepal.gov.np/content/11514/11514-regarding-provincial-gross-dom/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 60,
+   "position": 48,
    "feeds_database": false
   },
   {
@@ -2388,9 +2256,9 @@
   {
    "source": "mof_site",
    "agency": "MoF",
-   "key": "https://mof.gov.np/content/1692/earth-bulletin--november-issue-5--2082-/",
+   "key": "https://mof.gov.np/content/1693/earth-bulletin--november-issue-5--2082-mangsir5/",
    "title": "अर्थ बुलेटिन,मंसिर अंक ५ (२०८२)",
-   "url": "https://mof.gov.np/content/1692/earth-bulletin--november-issue-5--2082-/",
+   "url": "https://mof.gov.np/content/1693/earth-bulletin--november-issue-5--2082-mangsir5/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
    "position": 20,
@@ -2399,9 +2267,9 @@
   {
    "source": "mof_site",
    "agency": "MoF",
-   "key": "https://mof.gov.np/content/1693/earth-bulletin--november-issue-5--2082-mangsir5/",
+   "key": "https://mof.gov.np/content/1692/earth-bulletin--november-issue-5--2082-/",
    "title": "अर्थ बुलेटिन,मंसिर अंक ५ (२०८२)",
-   "url": "https://mof.gov.np/content/1693/earth-bulletin--november-issue-5--2082-mangsir5/",
+   "url": "https://mof.gov.np/content/1692/earth-bulletin--november-issue-5--2082-/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
    "position": 21,
