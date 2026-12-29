@@ -2266,7 +2266,8 @@ const PUB_SHORTCUTS = [["Budget speeches", "g=budget"], ["Economic survey", "g=s
   ["Economic activities by province", "g=activity"], ["Directives and circulars", "g=directives"]];
 /** Whether a publication came out, or (if undated) was first seen, in the last NEW_DAYS days. */
 const freshDay = (day) => !!day && (Date.now() - Date.parse(day + "T00:00:00Z")) / 864e5 <= NEW_DAYS + 1 && Date.parse(day + "T00:00:00Z") - Date.now() < 3 * 864e5;
-const isNewPub = (i) => freshDay(i.d) || freshDay(i.n);
+/* New: dated in the last NEW_DAYS days; or first seen in them, if undated or dated only to a recent month. */
+const isNewPub = (i) => freshDay(i.d) || (freshDay(i.n) && (!i.d || (!!i.mo && (Date.now() - Date.parse(i.d + "T00:00:00Z")) / 864e5 <= 62)));
 const newBadge = () => el("span", { class: "new-badge", title: `Published in the last ${NEW_DAYS} days`, text: "New" });
 /* A second check on machine-translated names: one that reads like a sentence from elsewhere is not shown (the index applies stricter checks). */
 const NOT_A_TITLE = /^(in the meantime|in addition|in fact|however|in the past|in the united|this article|it is |there (is|are) |as a result|for example|in recent years)|\b(we|my|our|you|your)\b|united states|united kingdom|bank of england|jehovah|bathroom/i;
