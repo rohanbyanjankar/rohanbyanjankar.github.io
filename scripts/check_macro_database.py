@@ -23,6 +23,14 @@ HEADLINES = [
     "bop_current_account_net", "bop_goods_credit", "bop_goods_debit", "bop_o_w_workers_remittances_credit",
     "bop_services_net", "bop_changes_in_reserve_net_net",
 ]
+# Series from the Quarterly Economic Bulletin. The bulletin is an optional download, so these are only
+# required when the workbook is present.
+BULLETIN_HEADLINES = [
+    "qeb_fx__usd_average", "qeb_fx__usd_period_end", "qeb_reserves__total", "qeb_trade__imports_total", "qeb_trade__exports_india_annual",
+    "qeb_rates__repo_rate", "qeb_rates__interbank_rate", "qeb_rates__tbill_91_day", "qeb_nepse__index_quarterly",
+    "qeb_debt__total_quarterly", "qeb_debt__total_share_of_gdp_annual", "qeb_revenue__total_revenue_annual", "qeb_revenue__value_added_tax_annual",
+    "qeb_bop5__remittances_annual", "qeb_cpi__vegetables", "qeb_credit__total_annual",
+]
 errors: list[str] = []
 notes: list[str] = []
 
@@ -62,6 +70,25 @@ def main():
     for sid in HEADLINES:
         if sid not in series:
             errors.append(f"headline series missing: {sid}")
+    if any(Path("data/nrb/raw").glob("Quarterly-Economic-Bulletin.xlsx")):
+        for sid in BULLETIN_HEADLINES:
+            if sid not in series:
+                errors.append(f"Quarterly Economic Bulletin series missing: {sid}")
+        trade = {k: by_date(series[k]) for k in ("qeb_trade__imports_total", "qeb_trade__imports_india", "qeb_trade__imports_china", "qeb_trade__imports_other") if k in series}
+        if len(trade) == 4:
+            gap = max((abs(trade["qeb_trade__imports_india"][d] + trade["qeb_trade__imports_china"][d] + trade["qeb_trade__imports_other"][d] - v) / max(1.0, abs(v))
+                       for d, v in trade["qeb_trade__imports_total"].items()
+                       if all(d in trade[k] for k in trade)), default=0)
+            notes.append(f"Bulletin trade: imports by partner add up to the total within {gap:.4%}")
+            if gap > 0.005:
+                errors.append("Quarterly Economic Bulletin: imports by partner do not add up to total imports")
+        debt = {k: by_date(series[k]) for k in ("qeb_debt__total_annual", "qeb_debt__domestic_annual", "qeb_debt__external_annual") if k in series}
+        if len(debt) == 3:
+            gap = max((abs(debt["qeb_debt__domestic_annual"][d] + debt["qeb_debt__external_annual"][d] - v) / max(1.0, abs(v))
+                       for d, v in debt["qeb_debt__total_annual"].items() if d in debt["qeb_debt__domestic_annual"] and d in debt["qeb_debt__external_annual"]), default=0)
+            notes.append(f"Bulletin debt: domestic plus external equals total within {gap:.4%}")
+            if gap > 0.01:
+                errors.append("Quarterly Economic Bulletin: domestic plus external debt does not equal total debt")
 
     def get(sid):
         return by_date(series[sid]) if sid in series else {}

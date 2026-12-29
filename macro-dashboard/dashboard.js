@@ -15,7 +15,7 @@ const API = "https://subseknorsuwopwozgkv.supabase.co";
 const KEY = "sb_publishable_VvyuK_B289x8jSJyBCkyUA_8RWSlyYo";
 const CATALOG_URL = "../data/nrb/macro_catalog.json";
 const SNAPSHOT_URL = "../data/nrb/macro_database.json";
-const CURRENT_MARKERS = ["monthly_cpi__overall_inflation", "gbo__revenue", "dcs__broad_money_m2"];
+const CURRENT_MARKERS = ["monthly_cpi__overall_inflation", "gbo__revenue", "dcs__broad_money_m2", "qeb_fx__usd_period_end"];
 const PALETTE = ["#1f5fae", "#c98212", "#0a9d8c", "#7a5cc7", "#c8455a", "#2f89d1", "#5d9a28", "#c2569a"];
 const CONTEXT = ["#9aa7b6", "#c3ccd6"];
 const MAX_SELECTED = 8;
@@ -24,6 +24,7 @@ const FISCAL_MONTHS = ["Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "
 const FREQ_RANK = { Monthly: 0, Quarterly: 1, Annual: 2 };
 const LAG = { Monthly: 12, Quarterly: 4, Annual: 1 };
 const CATEGORIES = ["Real sector", "Prices", "Monetary", "Financial sector", "Fiscal", "External"];
+const MONEY_UNITS = ["NPR million", "NPR billion", "Number", "USD", "Million", "USD million", "NPR per USD"];
 
 const SECTIONS = [
   { key: "overview", label: "Overview" },
@@ -37,8 +38,8 @@ const SECTIONS = [
     lead: "Interest rates, loan quality, capital and liquidity of banks and financial institutions, and access to banking." },
   { key: "fiscal", label: "Government finance", category: "Fiscal", range: 20,
     lead: "Federal revenue, expenditure, the budget balance and how it is financed, on a cash basis as recorded by NRB." },
-  { key: "external", label: "External sector", category: "External", range: 0,
-    lead: "Balance of payments (BPM6): trade, remittances, the current account and foreign assets." },
+  { key: "external", label: "External sector", category: "External", range: 10,
+    lead: "Balance of payments, trade by partner, remittances, the exchange rate and foreign reserves." },
   { key: "explorer", label: "Data explorer", gap: true },
 ];
 
@@ -92,6 +93,8 @@ function scaleOf(unit, maxAbs) {
   if (unit === "NPR billion") return maxAbs >= 2e3 ? { div: 1e3, label: "Rs trillion" } : { div: 1, label: "Rs billion" };
   if (unit === "Number") return maxAbs >= 2e6 ? { div: 1e6, label: "Million" } : maxAbs >= 2e4 ? { div: 1e3, label: "Thousand" } : { div: 1, label: "Number" };
   if (unit === "USD") return { div: 1, label: "US dollars" };
+  if (unit === "USD million") return maxAbs >= 2e3 ? { div: 1e3, label: "US$ billion" } : { div: 1, label: "US$ million" };
+  if (unit === "NPR per USD") return { div: 1, label: "Rupees per US dollar" };
   if (unit === "Million") return { div: 1, label: "Million people" };
   return { div: 1, label: unit || "" };
 }
@@ -105,6 +108,8 @@ function fmtValue(v, unit) {
   if (unit === "Percent" || unit === "pct") return `${fmt(v, a >= 100 ? 1 : 2)}%`;
   if (unit === "pp") return `${fmt(v, 2)} pp`;
   if (unit === "USD") return `US$${fmt(v, 0)}`;
+  if (unit === "USD million") return a >= 1e3 ? `US$${fmt(v / 1e3, 2)} billion` : `US$${fmt(v, 1)} million`;
+  if (unit === "NPR per USD") return `Rs ${fmt(v, 2)}`;
   if (unit === "Million") return `${fmt(v, 2)} million`;
   if (unit === "Number") return a >= 1e6 ? `${fmt(v / 1e6, 2)} million` : fmt(v, 0);
   return fmt(v, a >= 1000 ? 0 : a >= 100 ? 1 : 2);
@@ -236,6 +241,14 @@ function synonyms(s) {
   if (/deficit/.test(z)) out += " fiscal deficit budget balance";
   if (/private sector/.test(z)) out += " credit loans lending";
   if (/travel/.test(z)) out += " tourism";
+  if (/^qeb fx/.test(z)) out += " dollar usd forex currency exchange rate";
+  if (/^qeb reserves/.test(z)) out += " forex reserves foreign exchange reserves";
+  if (/^qeb trade/.test(z)) out += " export import trade india china customs";
+  if (/^qeb rates/.test(z)) out += " interest rate policy rate monetary policy corridor";
+  if (/^qeb nepse/.test(z)) out += " stock market share market shares equity";
+  if (/^qeb debt/.test(z)) out += " public debt government debt borrowing";
+  if (/^qeb revenue/.test(z)) out += " tax revenue vat customs excise income tax";
+  if (/^qeb cpi/.test(z)) out += " inflation prices cpi category";
   return out;
 }
 
@@ -711,6 +724,8 @@ const CHARTS = {
     { type: "column", title: "Annual average inflation", id: "annual_cpi_national__overall_cpi_inflation", freq: "Annual", sub: "Percent, national CPI" },
     { type: "line", title: "Inflation by region", ids: ["annual_cpi_kathmandu_valley__overall_cpi", "annual_cpi_terai__overall_cpi", "annual_cpi_hills__overall_cpi", "annual_cpi_mountain__overall_cpi"],
       names: ["Kathmandu Valley", "Terai", "Hills", "Mountain"], freq: "Annual", mode: "yoy", sub: "Percent change in the annual average CPI" },
+    { type: "hbar", title: "Price change by category", match: /^qeb_cpi__(?!.*_annual$)/, strip: /^Consumer price index: /, freq: "Monthly", mode: "yoy",
+      sub: "Percent change from a year earlier" },
     { type: "line", title: "Wholesale price index", ids: ["monthly_wpi__overall_index"], names: ["Wholesale price index"], freq: "Monthly", sub: "2017/18 = 100" },
     { type: "line", title: "Salary and wage rate growth", ids: ["monthly_swri__overall_salary_and_wage_rate_index_change", "monthly_swri__salary_index_change", "monthly_swri__wage_rate_index_change"],
       names: ["Overall", "Salaries", "Wage rates"], freq: "Monthly", sub: "Percent change from a year earlier, 2004/05-base index",
@@ -719,6 +734,9 @@ const CHARTS = {
   monetary: [
     { type: "line", wide: true, title: "Growth of money, credit and deposits", ids: ["monetary_M2_growth_yoy", "monetary_private_credit_growth_yoy", "monetary_bfi_deposits_growth_yoy"],
       names: ["Broad money (M2)", "Private sector credit", "Deposits"], freq: "Monthly", sub: "Percent change from a year earlier" },
+    { type: "line", title: "Policy and money market rates", ids: ["qeb_rates__repo_rate", "qeb_rates__interbank_rate", "qeb_rates__tbill_91_day", "qeb_rates__bank_rate"],
+      names: ["Policy rate (repo)", "Interbank rate", "91-day Treasury bill", "Bank rate"], freq: "Monthly", sub: "Percent",
+      note: "Months without a Treasury bill auction or an interbank transaction are left blank." },
     { type: "line", title: "Money supply", ids: ["monetary_M2", "monetary_M1"], names: ["Broad money (M2)", "Narrow money (M1)"], freq: "Monthly", zero: true },
     { type: "line", title: "Net foreign and net domestic assets", ids: ["dcs__foreign_assets_net", "dcs__net_domestic_assets"], names: ["Net foreign assets", "Net domestic assets"], freq: "Monthly", zero: true, from: 2012,
       sub: "The two counterparts of broad money" },
@@ -739,6 +757,8 @@ const CHARTS = {
       sub: "Percent of risk-weighted assets" },
     { type: "line", title: "Deposits and credit relative to GDP", ids: ["bank_ratio__deposits_to_gdp", "bank_ratio__credit_to_gdp"], names: ["Deposits", "Credit"], freq: "Monthly", sub: "Percent of GDP" },
     { type: "line", title: "Accounts and mobile banking users", ids: ["bank_access__number_of_deposit_accounts", "bank_access__mobile_banking_customers"], names: ["Deposit accounts", "Mobile banking customers"], freq: "Monthly", zero: true },
+    { type: "line", title: "NEPSE index", ids: ["qeb_nepse__index_quarterly"], names: ["NEPSE index"], freq: "Quarterly", sub: "End of quarter" },
+    { type: "hbar", title: "Commercial bank credit by sector", match: /^qeb_credit__(?!total).*_annual$/, strip: /^Commercial bank credit: |, annual$/g },
     { type: "line", title: "Liquidity", ids: ["bank_ratio__liquid_assets_to_deposits", "bank_ratio__cash_and_bank_balance_to_deposits"], names: ["Liquid assets", "Cash and bank balance"], freq: "Monthly", sub: "Percent of deposits" },
   ],
   fiscal: [
@@ -750,6 +770,10 @@ const CHARTS = {
     { type: "line", title: "Recurrent, capital and financial expenditure", ids: ["gbo__recurrent_expenditure", "gbo__capital_expenditure", "gbo__financial_expenditure"], names: ["Recurrent", "Capital", "Financial"], freq: "Annual", zero: true,
       note: "Only fiscal years for which NRB published a monthly breakdown are shown." },
     { type: "line", title: "Financing of the budget", ids: ["gbo__domestic_borrowing", "gbo__foreign_loans", "gbo__foreign_grants"], names: ["Domestic borrowing", "Foreign loans", "Foreign grants"], freq: "Annual", zero: true },
+    { type: "line", title: "Government debt as a share of GDP", ids: ["qeb_debt__total_share_of_gdp_annual", "qeb_debt__external_share_of_gdp_annual", "qeb_debt__domestic_share_of_gdp_annual"],
+      names: ["Total", "External", "Domestic"], freq: "Annual", zero: true, sub: "Percent of GDP, end of fiscal year" },
+    { type: "line", title: "Revenue by main head", ids: ["qeb_revenue__value_added_tax_annual", "qeb_revenue__income_tax_annual", "qeb_revenue__customs_annual", "qeb_revenue__excise_duties_annual", "qeb_revenue__non_tax_revenue_annual"],
+      names: ["Value added tax", "Income tax", "Customs", "Excise", "Non-tax revenue"], freq: "Annual", zero: true, years: 0 },
   ],
   external: [
     { type: "column", wide: true, title: "Current account balance by month", id: "bop_current_account_net", freq: "Monthly", tick: "month" },
@@ -760,6 +784,16 @@ const CHARTS = {
     { type: "line", title: "Travel receipts and payments", ids: ["bop_travel_debit", "bop_travel_credit"], names: ["Payments (Nepalis abroad)", "Receipts (visitors to Nepal)"], freq: "Monthly", zero: true },
     { type: "line", title: "Gross foreign assets", ids: ["dcs__foreign_assets", "cbs__foreign_assets"], names: ["Banking system", "NRB"], freq: "Monthly", zero: true, years: 10, sub: "End of month" },
     { type: "column", title: "Services balance by month", id: "bop_services_net", freq: "Monthly", tick: "month", sub: "Receipts less payments" },
+    { type: "line", title: "Exchange rate", ids: ["qeb_fx__usd_average"], names: ["Rupees per US dollar"], freq: "Monthly", sub: "Monthly average, middle rate" },
+    { type: "line", title: "International reserves of NRB", ids: ["qeb_reserves__total", "qeb_reserves__convertible", "qeb_reserves__inconvertible"],
+      names: ["Total", "Convertible currencies", "Inconvertible (Indian rupee)"], freq: "Monthly", zero: true, sub: "End of month" },
+    { type: "line", title: "Goods imports by partner", ids: ["qeb_trade__imports_india_annual", "qeb_trade__imports_china_annual", "qeb_trade__imports_other_annual"],
+      names: ["India", "China", "Other countries"], freq: "Annual", zero: true, years: 20, sub: "By fiscal year, customs data" },
+    { type: "line", title: "Goods exports by partner", ids: ["qeb_trade__exports_india_annual", "qeb_trade__exports_china_annual", "qeb_trade__exports_other_annual"],
+      names: ["India", "China", "Other countries"], freq: "Annual", zero: true, years: 20, sub: "By fiscal year, customs data" },
+    { type: "line", title: "Remittances and the current account since 2001/02", ids: ["qeb_bop5__remittances_annual", "qeb_bop5__current_account_annual"],
+      names: ["Workers' remittances", "Current account balance"], freq: "Annual", years: 0, sub: "By fiscal year, BPM5 presentation",
+      note: "NRB stopped the BPM5 presentation after 2023/24; later years are in the BPM6 charts on this page." },
   ],
 };
 
@@ -803,7 +837,7 @@ async function fillChart(spec, section, parts, token) {
       if (!sets.length) throw new Error("empty");
       const unit = sets[0].unit, maxAbs = Math.max(...sets.flatMap((x) => x.points.map((p) => Math.abs(p.value))));
       const sc = unit === "pct" || unit === "pp" ? { div: 1, label: UNIT_TEXT[unit] } : scaleOf(unit, maxAbs);
-      const money = ["NPR million", "NPR billion", "Number", "USD", "Million"].includes(unit);
+      const money = MONEY_UNITS.includes(unit);
       if (!spec.sub) sub.textContent = sc.label + (spec.freq === "Annual" ? ", by fiscal year" : "");
       else if (money) sub.textContent = `${sc.label}; ${spec.sub[0].toLowerCase()}${spec.sub.slice(1)}`;
       const node = el("div", {});
@@ -811,7 +845,7 @@ async function fillChart(spec, section, parts, token) {
       finish(node, sets.length > 1 ? legend(sets) : null, dataTable(sets, sc.div, digitsFor(maxAbs / sc.div)), spec.ids, spec.freq, spec.mode,
         isStale(spec.freq, last) ? `Latest: ${last.label}` : null);
       lineChart(node, { series: sets, div: sc.div, zero: spec.zero, label: spec.title, suffix: unit === "Percent" || unit === "pct" ? "%" : unit === "pp" ? " pp" : "",
-        tipValue: unit === "NPR million" || unit === "NPR billion" || unit === "Number" || unit === "USD" ? (v) => fmtValue(v, unit) : null, tipDigits: 2 });
+        tipValue: MONEY_UNITS.includes(unit) ? (v) => fmtValue(v, unit) : null, tipDigits: 2 });
     } else if (spec.type === "column") {
       const data = await prepared(spec.id, spec.freq, spec.mode || "level");
       if (!data) throw new Error("empty");
@@ -825,17 +859,24 @@ async function fillChart(spec, section, parts, token) {
         isStale(spec.freq, last) ? `Latest: ${last.label}` : null);
       columnChart(node, { points: pts, div: sc.div, label: spec.title, name: data.s.name, suffix: data.unit === "Percent" ? "%" : "", digits: data.unit === "Percent" ? 1 : undefined,
         tick: spec.tick === "month" ? (p) => p.label.replace("Mid-", "").replace(/ \d\d(\d\d)$/, " $1") : spec.freq === "Quarterly" ? (p) => p.label.replace(/^\d\d(\d\d\/\d\d) /, "$1 ") : null,
-        tipValue: data.unit === "NPR million" ? (v) => fmtValue(v, data.unit) : null });
+        tipValue: MONEY_UNITS.includes(data.unit) ? (v) => fmtValue(v, data.unit) : null });
     } else if (spec.type === "hbar") {
-      const ids = [...store.series.values()].filter((s) => spec.match.test(s.id) && s.active).map((s) => s.id);
-      const sets = (await Promise.all(ids.map((id) => prepared(id, "Annual")))).filter((x) => x && x.points.length);
+      const ids = [...store.series.values()].filter((x) => spec.match.test(x.id) && x.active).map((x) => x.id);
+      const sets = (await Promise.all(ids.map((id) => prepared(id, spec.freq || "Annual", spec.mode || "level")))).filter((x) => x && x.points.length);
       if (!sets.length) throw new Error("empty");
       const latest = Math.max(...sets.map((x) => x.points[x.points.length - 1].k));
-      const rows = sets.map((x) => ({ name: x.s.name.replace(spec.strip, ""), value: x.points.find((p) => p.k === latest)?.value })).filter((r) => r.value !== undefined).sort((a, b) => b.value - a.value);
-      sub.textContent = `${spec.sub}, ${fyLabel(latest)}`;
+      const lastPoint = sets.map((x) => x.points.find((p) => p.k === latest)).find(Boolean);
+      const unit = sets[0].unit, pct = unit === "Percent" || unit === "pct";
+      const maxAbs = Math.max(...sets.map((x) => Math.abs(x.points.find((p) => p.k === latest)?.value ?? 0)));
+      const sc = pct ? { div: 1, label: unit === "pct" ? "Percent change from a year earlier" : "Percent" } : scaleOf(unit, maxAbs);
+      const short = (x) => x.s.name.replace(spec.strip, "").replace(/^./, (c) => c.toUpperCase());
+      const rows = sets.map((x) => ({ name: short(x), value: x.points.find((p) => p.k === latest)?.value })).filter((r) => r.value !== undefined)
+        .map((r) => ({ ...r, value: r.value / sc.div })).sort((a, b) => b.value - a.value);
+      sub.textContent = `${spec.sub || sc.label}, ${lastPoint.label.replace("Mid-", "mid-")}`;
       const node = el("div", {});
-      hbarChart(node, rows, 1, "%");
-      finish(node, null, dataTable(sets.map((x) => ({ name: x.s.name.replace(spec.strip, ""), points: x.points.slice(-8) })), 1, 1), ids.slice(0, MAX_SELECTED), "Annual", "level", null);
+      hbarChart(node, rows, pct ? 1 : digitsFor(maxAbs / sc.div) > 1 ? 1 : 0, pct ? "%" : "");
+      finish(node, null, dataTable(sets.map((x) => ({ name: short(x), points: x.points.slice(-8) })), sc.div, pct ? 1 : digitsFor(maxAbs / sc.div)),
+        ids.slice(0, MAX_SELECTED), spec.freq || "Annual", spec.mode || "level", isStale(spec.freq || "Annual", lastPoint) ? `Latest: ${lastPoint.label}` : null);
     } else if (spec.type === "profile") {
       const data = await prepared(spec.id, "Monthly", "ytd");
       if (!data || !data.points.length) throw new Error("empty");
@@ -857,7 +898,7 @@ async function fillChart(spec, section, parts, token) {
 
 function rangeControl(section, rerender) {
   const years = store.range[section.key] ?? section.range;
-  const options = section.key === "external" ? [[3, "3 years"], [0, "All"]] : [[5, "5 years"], [10, "10 years"], [20, "20 years"], [0, "All"]];
+  const options = [[5, "5 years"], [10, "10 years"], [20, "20 years"], [0, "All"]];
   return el("div", { class: "toolbar" }, el("label", { text: "Period shown" }),
     el("div", { class: "seg", role: "group", "aria-label": "Period shown" }, options.map(([n, text]) =>
       el("button", { type: "button", "aria-pressed": String(n === years), text, onclick: () => { store.range[section.key] = n; rerender(); } }))));
@@ -894,22 +935,29 @@ const BOARD = [
     ["monetary_M2", "Broad money (M2)", "stock"],
     ["monetary_private_credit", "Private sector credit", "stock"],
     ["monetary_bfi_deposits", "Deposits at banks and financial institutions", "stock"],
-    ["cbs__reserve_money", "Reserve money", "stock"]]],
+    ["cbs__reserve_money", "Reserve money", "stock"],
+    ["qeb_rates__repo_rate", "Policy rate (repo)", "rate"],
+    ["qeb_rates__interbank_rate", "Interbank rate", "rate"]]],
   ["Financial sector", "financial", [
     ["bank_rate__weighted_average_lending_rate", "Average lending rate", "rate"],
     ["bank_rate__weighted_average_deposit_rate", "Average deposit rate", "rate"],
     ["bank_ratio__credit_to_deposit_ratio", "Credit to deposit ratio", "rate"],
-    ["bank_ratio__non_performing_loans_to_total_loans", "Non-performing loans", "rate"]]],
+    ["bank_ratio__non_performing_loans_to_total_loans", "Non-performing loans", "rate"],
+    ["qeb_nepse__index_quarterly", "NEPSE index", "stock"]]],
   ["Government finance", "fiscal", [
     ["gbo__revenue", "Revenue", "flow"],
     ["gbo__total_expenditure", "Expenditure", "flow"],
-    ["gbo__deficit_surplus", "Budget balance", "flow"]]],
+    ["gbo__deficit_surplus", "Budget balance", "flow"],
+    ["qeb_debt__total_quarterly", "Government debt", "stock"],
+    ["qeb_debt__total_share_of_gdp_quarterly", "Government debt, share of GDP", "rate"]]],
   ["External sector", "external", [
     ["bop_o_w_workers_remittances_credit", "Remittance inflows", "flow"],
     ["bop_goods_credit", "Goods exports", "flow"],
     ["bop_goods_debit", "Goods imports", "flow"],
     ["bop_current_account_net", "Current account balance", "flow"],
-    ["dcs__foreign_assets", "Gross foreign assets, banking system", "stock"]]],
+    ["dcs__foreign_assets", "Gross foreign assets, banking system", "stock"],
+    ["qeb_reserves__total", "International reserves of NRB", "stock"],
+    ["qeb_fx__usd_period_end", "Rupees per US dollar", "stock"]]],
 ];
 
 function changeCell(value, unit, suffix) {
@@ -1025,7 +1073,7 @@ function renderExplorer(params) {
   if (params.has("c")) { x.cat = CATEGORIES.includes(params.get("c")) ? params.get("c") : ""; x.q = ""; }
 
   const list = el("div", { class: "picker-list" });
-  const search = el("input", { class: "input", type: "search", placeholder: "Search 600+ indicators, e.g. inflation, remittances", "aria-label": "Search indicators", value: x.q });
+  const search = el("input", { class: "input", type: "search", placeholder: `Search ${Math.floor(store.series.size / 100) * 100}+ indicators, e.g. inflation, remittances`, "aria-label": "Search indicators", value: x.q });
   const catSel = el("select", { "aria-label": "Sector" }, el("option", { value: "", text: "All sectors" }), CATEGORIES.map((c) => el("option", { value: c, text: c === "Fiscal" ? "Government finance" : c, selected: c === x.cat })));
   const freqSel = el("select", { "aria-label": "Frequency published" }, el("option", { value: "", text: "Any frequency" }), Object.keys(FREQ_RANK).map((f) => el("option", { value: f, text: f, selected: f === x.f })));
   const out = el("div", {});
@@ -1137,7 +1185,7 @@ function renderExplorer(params) {
       panels.append(el("div", { class: "panel-unit", text: sc.label + (mode === "roll" ? `, ${freq === "Quarterly" ? "four-quarter" : "12-month"} total` : mode === "ytd" ? ", fiscal year to date" : "") }), legend(group), node);
       lineChart(node, { series: group, div: sc.div, height: byUnit.size > 1 ? 220 : 320, xDomain: shown.length ? [t0, t1] : null, label: group.map((d) => d.name).join(", "),
         suffix: unit === "Percent" || unit === "pct" ? "%" : unit === "pp" ? " pp" : "", tipDigits: 2,
-        tipValue: ["NPR million", "NPR billion", "Number", "USD"].includes(unit) ? (v) => fmtValue(v, unit) : null });
+        tipValue: MONEY_UNITS.includes(unit) ? (v) => fmtValue(v, unit) : null });
     }
     // Table: one column per series, in the units of its chart.
     const periods = new Map();
@@ -1293,7 +1341,7 @@ function renderFoot() {
   const m = store.meta.methodology || {};
   put($("#foot"), 
     el("p", {}, "Source: Nepal Rastra Bank, ", el("a", { href: "https://www.nrb.org.np/database-on-nepalese-economy/", rel: "noopener", text: "Database on the Nepalese Economy" }),
-      " and Banking and Financial Statistics. The fiscal year runs from mid-July to mid-July; monthly observations are dated at the middle of the Gregorian month in which the Nepali month ends."),
+      ", Banking and Financial Statistics and the Quarterly Economic Bulletin. The fiscal year runs from mid-July to mid-July; monthly observations are dated at the middle of the Gregorian month in which the Nepali month ends."),
     el("p", { text: [m.fiscal_and_bop, m.prices].filter(Boolean).join(" ") }),
     el("p", { text: "When data are converted to a lower frequency, flows are summed, stocks take the end-of-period value, and rates and indices are averaged; only complete periods are shown. Figures are reproduced for analysis and are not official statistics of this site." }));
 }

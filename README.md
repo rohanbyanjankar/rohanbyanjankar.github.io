@@ -74,7 +74,8 @@ See [calendar engine documentation](calendar_engine/README.md) and
 ## Macroeconomic dashboard
 
 `/macro-dashboard/` charts Nepal Rastra Bank statistics: national accounts, prices, money, banking,
-government finance and the balance of payments. The weekly `Ingest NRB macroeconomic Excel data` workflow
+government finance, the balance of payments and the Quarterly Economic Bulletin (exchange rate, reserves,
+trade by partner, policy rates, the stock market, government debt). The weekly `Ingest NRB macroeconomic Excel data` workflow
 downloads the workbooks, builds `data/nrb/macro_database.json`, checks it, and publishes it to the
 `macro_series` and `macro_observations` tables in Supabase. See
 [`macro-dashboard/README.md`](macro-dashboard/README.md) for the data flow, conventions and how to change the charts.

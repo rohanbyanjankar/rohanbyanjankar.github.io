@@ -1045,6 +1045,352 @@ def read_bop():
     wb.close()
 
 
+# --------------------------------------------------------------------------- quarterly economic bulletin
+# NRB's Quarterly Economic Bulletin is one workbook of about a hundred numbered tables. The tables loaded
+# here are the ones that add something to the other sources: exchange rates, reserves, trade by partner,
+# policy and market interest rates, the stock market, government debt and revenue by head, CPI by
+# category, credit by sector and the long annual balance of payments on the BPM5 presentation.
+QEB_NOTE = "NRB Quarterly Economic Bulletin, Table {n}."
+BULLETIN_TITLES = {
+    "22": r"sectorwise outstanding credit of commercial", "36": r"structure of interest", "37": r"treasury bills rate \(28",
+    "38": r"treasury bills rate \(91", "39": r"treasury bills rate \(182", "40": r"treasury bills rate \(364",
+    "41": r"interbank rate", "49": r"number of banks", "55": r"nepal stock exchange", "59A": r"government revenue",
+    "63a": r"national consumer price", "69": r"direction of foreign trade", "84": r"summary of balance of payments",
+    "88": r"outstanding debt", "89": r"exchange rate", "91": r"international reserves",
+}
+
+
+def bulletin_tables(wb):
+    """Locate the wanted tables by their printed number and title: table id -> rows from the title down."""
+    found = {}
+    any_title = re.compile(r"^\s*\d{1,2}\s*\(?[A-Za-z]?\)?\.\s+\S")
+    for ws in wb.worksheets:
+        rows = sheet_rows(ws)
+        starts = []
+        for i, r in enumerate(rows):
+            head = clean(cell(r, 1))
+            if not head or not any_title.match(head):
+                continue
+            hit = next((k for k, kw in BULLETIN_TITLES.items()
+                        if re.match(rf"^\s*{re.escape(k)}\.\s", head, re.I) and re.search(kw, head, re.I)), None)
+            starts.append((i, hit))
+        for n, (i, key) in enumerate(starts):
+            if key and key not in found:
+                end = starts[n + 1][0] if n + 1 < len(starts) else len(rows)
+                found[key] = rows[i:end]
+    return found
+
+
+def bulletin_time_rows(rows, label_col=1):
+    """Classify data rows by their time label: ('A', fy, None), ('M', fy, month) or ('P', year, month)."""
+    out, fy = [], None
+    for r in rows:
+        v = cell(r, label_col)
+        if isinstance(v, (datetime, date)):
+            out.append(("P", v.year, v.month, r))
+            continue
+        text = clean(v)
+        m = re.match(r"^((?:19|20)\d{2})\s*/\s*\d{2}", text)
+        if m:
+            fy = int(m.group(1))
+            out.append(("A", fy, None, r))
+            continue
+        m = re.match(r"^((?:19|20)\d{2})\s*([A-Za-z]{3,9})", text)
+        if m and MONTHS.get(m.group(2).lower()[:3]):
+            out.append(("P", int(m.group(1)), MONTHS[m.group(2).lower()[:3]], r))
+            continue
+        month = nepali_month_end(text)
+        if month and fy is not None:
+            out.append(("M", fy, month, r))
+    # A point-in-time label whose year breaks an otherwise unbroken month sequence is a typing slip in the source.
+    points = [i for i, item in enumerate(out) if item[0] == "P"]
+    for a, b in zip(points, points[1:]):
+        (_, y0, m0, _), (_, y1, m1, row) = out[a], out[b]
+        ey, em = (y0 + 1, 1) if m0 == 12 else (y0, m0 + 1)
+        if m1 == em and y1 != ey and abs(y1 - ey) == 1:
+            out[b] = ("P", ey, em, row)
+            warnings.append(f"Quarterly Economic Bulletin: the row labelled {y1} {list(MONTHS)[m1 - 1].title()} was read as {ey}.")
+    return out
+
+
+def emit_time_table(table, prefix, rows, cols, *, category, group, source, label_col=1, drop_zero=False):
+    """One series per column and frequency. cols: (column, slug, label, unit, nature)."""
+    timed = bulletin_time_rows(rows, label_col)
+    replaced = set()
+    for order, (col, key, label, unit, nature) in enumerate(cols):
+        annual, monthly, points = [], [], []
+        for kind, y, m, r in timed:
+            v = number(cell(r, col))
+            if v is None or (drop_zero and v == 0):
+                continue
+            if kind == "A":
+                annual.append({"date": annual_date(fy_label(y)), "period": fy_label(y), "fiscal_year": fy_label(y), "value": v})
+            elif kind == "M":
+                d = fy_month_date(y, m)
+                monthly.append({"date": d, "period": d[:7], "fiscal_year": fy_label(y), "value": v})
+            else:
+                points.append((y * 12 + m - 1, y, m, v))
+        # Point-in-time tables give mid-July figures for early years and monthly or quarterly ones later.
+        for _, y, m, v in points:
+            if m == 7 and not any(o["period"] == fy_label(y - 1) for o in annual):
+                annual.append({"date": annual_date(fy_label(y - 1)), "period": fy_label(y - 1), "fiscal_year": fy_label(y - 1), "value": v})
+        quarterly = []
+        for step, bucket in ((1, monthly), (3, quarterly)):
+            run = []
+            for item in reversed(points):
+                if run and run[-1][0] - item[0] != step:
+                    break
+                run.append(item)
+            if len(run) >= (12 if step == 1 else 8) and not (step == 3 and monthly):
+                for _, y, m, v in reversed(run):
+                    d = mid_month(y, m)
+                    fy0 = y if m >= 8 else y - 1
+                    bucket.append({"date": d, "period": d[:7] if step == 1 else f"{fy_label(fy0)} Q{fiscal_quarter(m)}",
+                                   "fiscal_year": fy_label(fy0), "value": v})
+        # Fiscal years that have all twelve months: fill a missing annual figure, and replace a published one
+        # that disagrees with its own months (the bulletin sometimes leaves a part-year total in the latest row).
+        by_year = defaultdict(list)
+        for o in monthly:
+            by_year[o["fiscal_year"]].append(o["value"])
+        published = {o["period"]: o for o in annual}
+        for fy, vals in by_year.items():
+            if len(vals) != 12:
+                if fy in published and published[fy]["date"] >= monthly[0]["date"]:
+                    annual.remove(published[fy])        # a part-year figure is not an annual one
+                continue
+            value = sum(vals) if nature == "flow" else vals[-1] if nature == "stock" else sum(vals) / 12
+            if fy not in published:
+                annual.append({"date": annual_date(fy), "period": fy, "fiscal_year": fy, "value": round(value, 4)})
+            elif nature == "flow" and abs(published[fy]["value"] - value) > 0.01 * max(1.0, abs(value)):
+                replaced.add(fy)
+                published[fy]["value"] = round(value, 4)
+        note = QEB_NOTE.format(n=table)
+        common = dict(category=category, group=group, nature=nature)
+        add_series(f"qeb_{prefix}__{key}", label, unit, "Monthly", monthly, source, note, order=order, **common)
+        add_series(f"qeb_{prefix}__{key}_quarterly", label + ", quarterly", unit, "Quarterly", quarterly, source, note, order=100 + order, **common)
+        add_series(f"qeb_{prefix}__{key}_annual", label + ", annual", unit, "Annual", annual, source,
+                   note + (" Fiscal-year figure." if nature in {"flow", "rate"} else " Mid-July (fiscal year end) figure."), order=200 + order, **common)
+    if replaced:
+        warnings.append(f"Quarterly Economic Bulletin, Table {table}: the annual row for {', '.join(sorted(replaced))} does not equal the "
+                        "sum of its months; the sum of the months was used.")
+
+
+CPI_GROUPS = [(4, "Cereal", "Cereal grains and their products"), (5, "Pulses", "Pulses and legumes"), (6, "Vegetable", "Vegetables"),
+              (7, "Meat", "Meat and fish"), (8, "Milk", "Milk products and eggs"), (9, "Ghee", "Ghee and oil"), (10, "Fruit", "Fruit"),
+              (11, "Sugar", "Sugar and sugar products"), (12, "Spices", "Spices"), (13, "alcoholic", "Non-alcoholic drinks"),
+              (16, "Alcoholic", "Alcoholic drinks"), (17, "Tobacco", "Tobacco products"), (18, "Clothes", "Clothes and footwear"),
+              (19, "Housing", "Housing and utilities"), (20, "Furnishing", "Furnishing and household equipment"), (21, "Health", "Health"),
+              (22, "Transpor", "Transportation"), (23, "Commu", "Communication"), (24, "Recreation", "Recreation and culture"),
+              (25, "Educatio", "Education"), (26, "Restaurant", "Restaurant and hotel"), (27, "Insurance", "Insurance and financial services"),
+              (28, "Miscellaneous", "Miscellaneous goods and services")]
+CREDIT_SECTORS = ["Agriculture", "Mines", "Production", "Construction", "Metal products, machinery and electrical tools",
+                  "Transportation equipment production and fitting", "Transportation, communications and public services",
+                  "Wholesalers and retailers", "Finance, insurance and fixed assets", "Service industries", "Consumable loans",
+                  "Local government", "Others", "Total"]
+BPM5_ROWS = [  # (parent label or None, label start, id, shown)
+    (None, "A. Current Account", "current_account", "Current account balance"),
+    (None, "Goods: exports", "goods_exports", "Goods exports, f.o.b."), (None, "Goods: imports", "goods_imports", "Goods imports, f.o.b."),
+    ("Goods: imports", "Oil", "oil_imports", "Goods imports: oil"), (None, "Balance on Goods", "goods_balance", "Balance on goods"),
+    (None, "Service: Net", "services_net", "Services, net"), ("Services: credit", "Travel", "travel_receipts", "Travel receipts"),
+    ("Services: debit", "Travel", "travel_payments", "Travel payments"), (None, "Income : Net", "income_net", "Income, net"),
+    (None, "Transfers: Net", "transfers_net", "Current transfers, net"), ("Current transfers: credit", "Workers' remittances", "remittances", "Workers' remittances"),
+    ("Current transfers: credit", "Pensions", "pensions", "Pensions received"), ("Current transfers: credit", "Grants", "grants", "Grants received"),
+    (None, "B. Capital Account", "capital_account", "Capital account"), (None, "C. Financial Account", "financial_account", "Financial account"),
+    ("C. Financial Account", "Direct investment in Nepal", "direct_investment", "Foreign direct investment in Nepal"),
+    ("E. Reserves and Related Items", "Reserve assets", "reserve_assets", "Reserve assets (minus sign = increase)"),
+]
+
+
+def read_bulletin():
+    wb, path = open_workbook("quarterly_economic_bulletin", "Quarterly-Economic-Bulletin*.xls*", title="Quarterly Economic Bulletin")
+    if not wb:
+        return
+    if path.suffix.lower() != ".xlsx":
+        warnings.append(f"{path.name}: only .xlsx bulletins can be read; its tables were not loaded.")
+        return
+    tables = bulletin_tables(wb)
+    wb.close()
+    src = path.name
+    for key in BULLETIN_TITLES:
+        if key not in tables:
+            warnings.append(f"{src}: Table {key} was not found; its series were not built.")
+    T = lambda key: tables.get(key) or []           # noqa: E731
+
+    emit_time_table("89", "fx", T("89"), [
+        (4, "usd_average", "Exchange rate: rupees per US dollar, period average", "NPR per USD", "rate"),
+        (7, "usd_period_end", "Exchange rate: rupees per US dollar, end of period", "NPR per USD", "stock"),
+    ], category="External", group="Exchange rate and reserves", source=src)
+    emit_time_table("91", "reserves", T("91"), [
+        (8, "total", "International reserves of NRB: total", "USD million", "stock"),
+        (5, "foreign_exchange", "International reserves of NRB: foreign exchange", "USD million", "stock"),
+        (6, "convertible", "International reserves of NRB: convertible currencies", "USD million", "stock"),
+        (7, "inconvertible", "International reserves of NRB: inconvertible currencies", "USD million", "stock"),
+        (2, "gold", "International reserves of NRB: gold", "USD million", "stock"),
+    ], category="External", group="Exchange rate and reserves", source=src)
+    trade = [(2, "exports_total", "Goods exports: total"), (3, "exports_india", "Goods exports: India"), (4, "exports_china", "Goods exports: China"),
+             (5, "exports_other", "Goods exports: other countries"), (6, "imports_total", "Goods imports: total"),
+             (7, "imports_india", "Goods imports: India"), (8, "imports_china", "Goods imports: China"),
+             (9, "imports_other", "Goods imports: other countries"), (10, "balance_total", "Trade balance: total"),
+             (11, "balance_india", "Trade balance: India"), (12, "balance_china", "Trade balance: China"),
+             (13, "balance_other", "Trade balance: other countries")]
+    emit_time_table("69", "trade", T("69"), [(c, k, f"{label} (customs data)", "NPR million", "flow") for c, k, label in trade],
+                    category="External", group="Merchandise trade by partner", source=src)
+
+    rates = [(2, "repo_rate", "Policy rate (repo rate)"), (3, "deposit_collection_rate", "Deposit collection rate (corridor floor)"),
+             (4, "standing_liquidity_facility_rate", "Standing liquidity facility rate"), (5, "bank_rate", "Bank rate"),
+             (10, "crr_commercial_banks", "Cash reserve ratio: commercial banks")]
+    emit_time_table("36", "rates", T("36"), [(c, k, label, "Percent", "rate") for c, k, label in rates],
+                    category="Monetary", group="Policy and market interest rates", source=src)
+    for key, slug_, label in [("37", "tbill_28_day", "Treasury bill rate, 28-day"), ("38", "tbill_91_day", "Treasury bill rate, 91-day"),
+                              ("39", "tbill_182_day", "Treasury bill rate, 182-day"), ("40", "tbill_364_day", "Treasury bill rate, 364-day"),
+                              ("41", "interbank_rate", "Interbank rate among commercial banks")]:
+        rows = T(key)
+        head = next((i for i, r in enumerate(rows[:10]) if sum(1 for v in r if month_num(v)) >= 6), None)
+        obs = []
+        if head is not None:
+            months = {c: month_num(v) for c, v in enumerate(rows[head], start=1) if month_num(v) and "annual" not in clean(v).lower()}
+            for r in rows[head + 1:]:
+                fy = fy_start(cell(r, 1))
+                if not fy:
+                    continue
+                for c, m in months.items():
+                    v = number(cell(r, c))
+                    if v:                               # zero means no auction or no transaction that month
+                        d = fy_month_date(fy, m)
+                        obs.append({"date": d, "period": d[:7], "fiscal_year": fy_label(fy), "value": v})
+        add_series(f"qeb_rates__{slug_}", label, "Percent", "Monthly", obs, src,
+                   QEB_NOTE.format(n=key) + " Weighted average, annualised. Months without an auction or transaction are left out.",
+                   category="Monetary", group="Policy and market interest rates", nature="rate", order=20 + int(key))
+
+    emit_time_table("55", "nepse", T("55"), [
+        (6, "index", "NEPSE index", "Index", "index"), (4, "market_capitalisation", "Stock market capitalisation", "NPR million", "stock"),
+        (2, "listed_companies", "Companies listed on NEPSE", "Number", "stock"),
+    ], category="Financial sector", group="Stock market", source=src)
+    emit_time_table("49", "institutions", T("49"), [
+        (2, "commercial_banks", "Number of commercial banks", "Number", "stock"), (3, "development_banks", "Number of development banks", "Number", "stock"),
+        (4, "finance_companies", "Number of finance companies", "Number", "stock"),
+        (5, "microfinance_institutions", "Number of microfinance institutions", "Number", "stock"),
+        (6, "total", "Number of banks and financial institutions", "Number", "stock"),
+    ], category="Financial sector", group="Number of institutions", source=src)
+    emit_time_table("22", "credit", T("22"), [(c, slug(name), f"Commercial bank credit: {name[:1].lower() + name[1:]}", "NPR million", "stock")
+                                              for c, name in enumerate(CREDIT_SECTORS, start=2)],
+                    category="Financial sector", group="Commercial bank credit by sector", source=src)
+
+    # CPI by category: check that each column is where it is expected before trusting it.
+    rows = T("63a")
+    first = next((i for i, r in enumerate(rows) if fy_start(cell(r, 1)) and number(cell(r, 2)) is not None), None)
+    if first is not None:
+        header = [" ".join(clean(cell(r, c)) for r in rows[:first]) for c in range(1, 30)]
+        good = [(c, k, name) for c, k, name in CPI_GROUPS if k.lower() in header[c - 1].lower()]
+        if len(good) != len(CPI_GROUPS):
+            warnings.append(f"{src}: Table 63a has moved columns; {len(CPI_GROUPS) - len(good)} CPI categories were skipped.")
+        emit_time_table("63a", "cpi", rows[first:], [(c, slug(name), f"Consumer price index: {name}", "Index", "index") for c, _, name in good],
+                        category="Prices", group="Consumer prices by category", source=src)
+
+    # Government debt: quarter rows precede the fiscal-year row that closes them.
+    rows, debt = T("88"), [(4, "domestic", "Government debt: domestic", "NPR million"), (5, "external", "Government debt: external", "NPR million"),
+                           (6, "total", "Government debt: total", "NPR million"), (7, "domestic_share_of_gdp", "Government debt: domestic, share of GDP", "Percent"),
+                           (8, "external_share_of_gdp", "Government debt: external, share of GDP", "Percent"),
+                           (9, "total_share_of_gdp", "Government debt: total, share of GDP", "Percent")]
+    annual = {k: [] for _, k, _, _ in debt}
+    quarterly = {k: [] for _, k, _, _ in debt}
+    last_fy, pending = None, []
+    for r in rows:
+        text = clean(cell(r, 1))
+        fy = fy_start(text) if re.match(r"^(19|20)\d{2}\s*/", text) else None
+        q = {"i qtr": 1, "ii qtr": 2, "iii qtr": 3}.get(text.lower())
+        if q:
+            pending.append((q, r))
+        elif fy:
+            for qn, qr in pending + [(4, r)]:
+                if not pending and last_fy is None:
+                    break
+                month = {1: 10, 2: 1, 3: 4, 4: 7}[qn]
+                for c, k, _, _ in debt:
+                    v = number(cell(qr, c))
+                    if v is not None and (pending or quarterly[k]):
+                        quarterly[k].append({"date": fy_month_date(fy, month), "period": f"{fy_label(fy)} Q{qn}", "fiscal_year": fy_label(fy), "value": v})
+            for c, k, _, _ in debt:
+                v = number(cell(r, c))
+                if v is not None:
+                    annual[k].append({"date": annual_date(fy_label(fy)), "period": fy_label(fy), "fiscal_year": fy_label(fy), "value": v})
+            last_fy, pending = fy, []
+    for n, (c, k, label, unit) in enumerate(debt):
+        nature = "rate" if unit == "Percent" else "stock"
+        add_series(f"qeb_debt__{k}_annual", label + ", annual", unit, "Annual", annual[k], src, QEB_NOTE.format(n="88") + " Outstanding at the end of the fiscal year.",
+                   category="Fiscal", group="Government debt", nature=nature, order=n)
+        add_series(f"qeb_debt__{k}_quarterly", label + ", quarterly", unit, "Quarterly", quarterly[k], src, QEB_NOTE.format(n="88") + " Outstanding at the end of the quarter.",
+                   category="Fiscal", group="Government debt", nature="stock" if nature == "stock" else "rate", order=10 + n)
+
+    # Government revenue by head: fiscal years across the columns, with cumulative quarters for recent years.
+    rows = T("59A")
+    head = next((i for i, r in enumerate(rows[:10]) if sum(1 for v in r if is_ad_fiscal_year(v)) >= 3), None)
+    if head is not None:
+        columns, fy, previous = [], None, None
+        for c in range(3, max(len(rows[head]), len(rows[head + 1])) + 1):
+            label, quarter = cell(rows[head], c), clean(cell(rows[head + 1], c)).lower()
+            if is_ad_fiscal_year(label):
+                fy = fy_start(label)
+            elif not quarter and previous is not None and fy == previous[0]:
+                fy = fy + 1                              # an unlabelled annual column between two labelled years
+            if fy is None:
+                continue
+            qn = {"i qtr": 1, "ii qtr": 2, "iii qtr": 3, "iv qtr": 4}.get(quarter)
+            columns.append((c, fy, qn))
+            previous = (fy, qn)
+        parent, order = "", 0
+        for r in rows[head + 2:]:
+            name = clean(cell(r, 2))
+            if not name or name.lower().startswith("source"):
+                continue
+            name = re.sub(r"\s*\([\d+\s]+\)\s*$", "", name)
+            numbered = number(cell(r, 1)) is not None or name.lower().startswith("total")
+            if numbered:
+                parent = name
+            shown = tidy(name) if numbered else f"{tidy(parent)}: {lower_first(tidy(name))}"
+            sid = slug(name) if numbered else slug(parent + " " + name)
+            annual, quarterly, prev = [], [], {}
+            for c, fy, qn in columns:
+                v = number(cell(r, c))
+                if v is None:
+                    continue
+                if qn is None or qn == 4:
+                    annual.append({"date": annual_date(fy_label(fy)), "period": fy_label(fy), "fiscal_year": fy_label(fy), "value": v})
+                if qn:
+                    quarterly.append({"date": fy_month_date(fy, {1: 10, 2: 1, 3: 4, 4: 7}[qn]), "period": f"{fy_label(fy)} Q{qn}",
+                                      "fiscal_year": fy_label(fy), "value": round(v - prev.get(fy, 0.0), 4)})
+                    prev[fy] = v
+            add_series(f"qeb_revenue__{sid}_annual", f"Government revenue: {lower_first(shown)}, annual", "NPR million", "Annual", annual, src,
+                       QEB_NOTE.format(n="59A") + " Fiscal-year total (new series, from 2018/19).", category="Fiscal", group="Revenue by head", nature="flow", order=order)
+            add_series(f"qeb_revenue__{sid}_quarterly", f"Government revenue: {lower_first(shown)}, quarterly", "NPR million", "Quarterly", quarterly, src,
+                       QEB_NOTE.format(n="59A") + " Quarterly flow obtained by differencing the published cumulative figures.",
+                       category="Fiscal", group="Revenue by head", nature="flow", order=100 + order)
+            order += 1
+
+    # Balance of payments on the BPM5 presentation: a long annual history that the BPM6 file does not have.
+    rows = T("84")
+    head = next((i for i, r in enumerate(rows[:10]) if sum(1 for v in r if is_ad_fiscal_year(v)) >= 5), None)
+    if head is not None:
+        years = {c: fy_start(v) for c, v in enumerate(rows[head], start=1) if is_ad_fiscal_year(v)}
+        parent, done = "", set()
+        for r in rows[head + 1:]:
+            top, sub = clean(cell(r, 1)), clean(cell(r, 2)) or clean(cell(r, 3))
+            if top:
+                parent = top
+            name = top or sub
+            for want_parent, start, key, shown in BPM5_ROWS:
+                if key in done or not name.lower().startswith(start.lower()):
+                    continue
+                if (want_parent is None) != bool(top) or (want_parent and not parent.lower().startswith(want_parent.lower())):
+                    continue
+                obs = [{"date": annual_date(fy_label(fy)), "period": fy_label(fy), "fiscal_year": fy_label(fy), "value": number(cell(r, c))} for c, fy in years.items()]
+                if add_series(f"qeb_bop5__{key}_annual", f"{shown} (BPM5 presentation), annual", "NPR million", "Annual", obs, src,
+                              QEB_NOTE.format(n="84") + " Balance of payments on the BPM5 presentation, fiscal-year totals; discontinued after 2023/24.",
+                              category="External", group="Balance of payments, annual (BPM5)", nature="flow", order=len(done)):
+                    done.add(key)
+                break
+
+
 # --------------------------------------------------------------------------- output
 METHODOLOGY = {
     "dates": "Monthly observations are dated on the 15th of the Gregorian month in which the Nepali month ends "
@@ -1073,6 +1419,7 @@ def main():
     read_banking_statistics()
     read_gbo()
     read_bop()
+    read_bulletin()
     catalog = [{"id": k, "indicator": v["label"], "frequency": v["frequency"], "unit": v["unit"], "category": v["category"],
                 "group": v["group"], "nature": v["nature"], "order": v["order"], "observations": len(v["observations"]),
                 "start": v["observations"][0]["date"], "end": v["observations"][-1]["date"], "source": v["source"],

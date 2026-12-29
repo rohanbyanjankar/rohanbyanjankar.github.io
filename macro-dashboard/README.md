@@ -46,7 +46,7 @@ The status line at the bottom of the side bar says which source is in use.
 
 Sector charts are declared in the `CHARTS` object in `dashboard.js`, and the overview rows in `BOARD`.
 Each entry names series ids from `data/nrb/macro_catalog.json`. Chart types are `line`, `column`,
-`hbar` (ranked bars for the latest year) and `profile` (cumulative within the fiscal year, latest three years).
+`hbar` (ranked bars for the latest period of every series matching `match`; add `freq` and `mode: "yoy"` to rank year-on-year changes) and `profile` (cumulative within the fiscal year, latest three years).
 
 ## Running locally
 
