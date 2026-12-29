@@ -462,16 +462,17 @@ def collect_imf(session):
     except Exception as exc:                                    # noqa: BLE001
         print(f"IMF: could not be read ({str(exc)[:100]})")
         return [], True
-    # A report and its sections are registered separately: keep the report, and a section only where the report itself is not listed.
-    best = {}
+    # A report and its sections are registered separately (the section's number ends in .a001, .a002, ...): every report is kept,
+    # and a section only where the report it belongs to is not itself in the list.
+    whole_reports = {i["u"] for i in items if not i.get("part")}
+    kept, orphans = [i for i in items if not i.get("part")], {}
     for i in items:
-        if i.get("part") and re.match(r"(Statement by|Press Release|Informational Annex|Staff Report|Staff Statement|Debt Sustainability|Front Matter|Back Matter)", i["t"], re.I):
+        if not i.get("part") or i["u"] in whole_reports:
             continue
-        k = re.sub(r"\W+", "", i["t"]).lower()
-        cur = best.get(k)
-        if cur is None or (cur.get("part") and not i.get("part")) or (bool(cur.get("part")) == bool(i.get("part")) and i.get("d", "") > cur.get("d", "")):
-            best[k] = i
-    items = [{k: v for k, v in i.items() if k != "part"} for i in best.values()]
+        if re.match(r"(Statement by|Press Release|Informational Annex|Staff Report|Staff Statement|Debt Sustainability|Front Matter|Back Matter)", i["t"], re.I):
+            continue
+        orphans.setdefault(i["u"], i)
+    items = [{k: v for k, v in i.items() if k != "part"} for i in kept + list(orphans.values())]
     print(f"IMF: {len(items)} publications with Nepal in the title", flush=True)
     return items, not items
 
