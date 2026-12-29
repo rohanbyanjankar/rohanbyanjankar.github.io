@@ -1,4 +1,0 @@
-rates_62.json: 200 6195 bytes application/json; charset=UTF-8 3.3s final=https://www.nrb.org.np/wp-admin/admin-ajax.php
-rates_59.json: 200 6941 bytes application/json; charset=UTF-8 0.9s final=https://www.nrb.org.np/wp-admin/admin-ajax.php
-nrb_lending_87.html: 200 117669 bytes text/html; charset=UTF-8 0.6s final=https://www.nrb.org.np/cmfm_rates/lending_rates/87
-nrb_policy_76.html: 200 118019 bytes text/html; charset=UTF-8 0.3s final=https://www.nrb.org.np/cmfm_rates/policy_rates/76
