@@ -175,6 +175,43 @@ def discover(session):
     return found
 
 
+NSO_PORTAL = "https://data.nsonepal.gov.np"
+NSO_DATASETS = ["quarterly_natioanl_accounts"]          # spelled as on the portal
+
+
+def fetch_nso(session):
+    """Best effort: the CSV tables of National Statistics Office datasets (a CKAN portal) into data/nso/raw."""
+    out = Path("data/nso/raw")
+    out.mkdir(parents=True, exist_ok=True)
+    manifest = []
+    for dataset in NSO_DATASETS:
+        try:
+            response = session.get(f"{NSO_PORTAL}/api/3/action/package_show?id={dataset}", timeout=(20, 60))
+            response.raise_for_status()
+            package = response.json()["result"]
+        except Exception as exc:                          # noqa: BLE001
+            print(f"WARNING: NSO dataset {dataset} could not be read: {exc}")
+            continue
+        entry = {"dataset": dataset, "title": package.get("title"), "metadata_modified": package.get("metadata_modified"), "resources": []}
+        for resource in package.get("resources", []):
+            if (resource.get("format") or "").lower() != "csv" or not resource.get("url"):
+                continue
+            name = re.sub(r"[^A-Za-z0-9._-]+", "_", (resource.get("name") or resource["url"].rsplit("/", 1)[-1])).strip("_")
+            name = name if name.lower().endswith(".csv") else name + ".csv"
+            try:
+                data = session.get(resource["url"], timeout=(20, 120))
+                data.raise_for_status()
+                (out / f"{dataset}__{name}").write_bytes(data.content)
+                entry["resources"].append({"name": resource.get("name"), "file": f"{dataset}__{name}", "url": resource["url"], "bytes": len(data.content),
+                                           "sha256": hashlib.sha256(data.content).hexdigest(), "last_modified": resource.get("last_modified")})
+                print(f"OK NSO {dataset}: {name} ({len(data.content):,} bytes)")
+            except Exception as exc:                      # noqa: BLE001
+                print(f"WARNING: NSO resource {name} could not be downloaded: {exc}")
+        manifest.append(entry)
+    if manifest:
+        Path("data/nso/manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
 def sheets_of(path: Path):
     """Yield (title, rows) for every worksheet of an .xlsx or legacy .xls workbook."""
     if path.suffix.lower() == ".xls":
@@ -252,6 +289,9 @@ def main():
     else:
         session = make_session()
         targets = discover(session)
+
+    if session is not None:
+        fetch_nso(session)
 
     for dataset in DATASETS:
         url, how = targets.get(dataset, (None, None))

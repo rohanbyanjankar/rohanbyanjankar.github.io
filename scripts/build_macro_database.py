@@ -1391,6 +1391,397 @@ def read_bulletin():
                 break
 
 
+# --------------------------------------------------------------------------- current macroeconomic situation
+# NRB's monthly "Current Macroeconomic and Financial Situation" tables come out weeks before the database
+# workbooks are extended. They are used in two ways: to carry existing series forward by the newest
+# months (only where the two sources agree on the months they share), and for a few tables found nowhere
+# else (electronic payments, tourist arrivals, month-on-month price changes).
+CME_TITLE = "Current Macroeconomic and Financial Situation"
+NEPALI_MONTHS = [(r"shr|sra|saun|sawan", 8), (r"bhad", 9), (r"aso|asw|ashw|asau|asho", 10), (r"kart", 11), (r"man|marg", 12), (r"pou|pau|pus", 1),
+                 (r"magh", 2), (r"fal|fag|phal", 3), (r"chai", 4), (r"bai|vai", 5), (r"je", 6), (r"asa|asha|ashad", 7)]
+cme_extended: dict[str, int] = {}
+provisional_from: dict[str, str] = {}      # series id -> first observation date taken from the monthly situation tables
+
+
+def month_obs(year: int, month: int, value):
+    d = mid_month(year, month)
+    return {"date": d, "period": d[:7], "fiscal_year": fy_label(year if month >= 8 else year - 1), "value": value}
+
+
+def span_end(v):
+    """Month in which a Nepali month written as a Gregorian span ends: 'Oct-Nov' or 'June-July' -> 11, 7."""
+    parts = re.split(r"\s*[-/]\s*", clean(v))
+    return MONTHS.get(parts[1].lower()[:3]) if len(parts) == 2 and parts[0][:3].lower() in MONTHS else None
+
+
+def extend_series(key, new, table, *, tol, absolute=False, need=3):
+    """Append observations newer than the series' last one, provided both sources agree where they overlap."""
+    s = series.get(key)
+    new = sorted({o["date"]: o for o in new if o["value"] is not None}.values(), key=lambda o: o["date"])
+    if s is None or not new:
+        return None
+    have = {o["date"]: o["value"] for o in s["observations"]}
+    last = s["observations"][-1]["date"]
+    fresh = [o for o in new if o["date"] > last]
+    if not fresh:
+        return 0
+    pairs = [(have[o["date"]], o["value"]) for o in new if o["date"] in have][-12:]
+    if len(pairs) < need:
+        warnings.append(f"{CME_TITLE}, {table}: too few months in common with {key} to check it; the series was not carried forward.")
+        return None
+    gaps = sorted(abs(a - b) if absolute else abs(a - b) / max(abs(a), 1e-9) for a, b in pairs)
+    if gaps[len(gaps) // 2] > tol:
+        warnings.append(f"{CME_TITLE}, {table}: differs from {key} on the months they share (median gap {gaps[len(gaps) // 2]:.4f}); the series was not carried forward.")
+        return None
+    keys = set(s["observations"][-1])
+    s["observations"] += [{k: v for k, v in o.items() if k in keys} for o in fresh]
+    provisional_from[key] = fresh[0]["date"]
+    s["note"] = (s["note"] + " " if s["note"] else "") + (f"Observations after {last[:7]} are from NRB's {CME_TITLE} tables ({table}) and are provisional.")
+    cme_extended[key] = len(fresh)
+    return len(fresh)
+
+
+def extend_growth(stock_key, growth_key):
+    """Carry a year-on-year growth series forward from the stock it describes."""
+    s, g = series.get(stock_key), series.get(growth_key)
+    if not s or not g:
+        return
+    by = {o["date"]: o["value"] for o in s["observations"]}
+    last, keys = g["observations"][-1]["date"], set(g["observations"][-1])
+    for o in s["observations"]:
+        prior = by.get(f"{int(o['date'][:4]) - 1}{o['date'][4:]}")
+        if o["date"] > last and prior and prior > 0:
+            g["observations"].append({k: v for k, v in (o | {"value": 100 * (o["value"] / prior - 1)}).items() if k in keys})
+
+
+def read_cme():
+    wb, path = open_workbook("current_macroeconomic_situation", "Current-Macroeconomic-Situation-Tables*.xlsx", title=CME_TITLE)
+    if not wb:
+        return
+    src = path.name
+    sheets = {}
+    for ws in wb.worksheets:
+        m = re.match(r"\s*(A?\d+)(?:[^0-9]|$)", ws.title)
+        if m and m.group(1) not in sheets:
+            sheets[m.group(1)] = ws
+    grab = lambda n: sheet_rows(sheets[n]) if n in sheets else []      # noqa: E731
+    missing = [n for n in ("65", "A2", "A7", "A10", "A13", "A14", "A19", "A20", "A21", "A22", "27", "64", "32", "57", "31", "37") if n not in sheets]
+    if missing:
+        warnings.append(f"{src}: table(s) {', '.join(missing)} were not found; what depends on them was skipped.")
+    note = lambda n: f"NRB {CME_TITLE}, Table {n}."                     # noqa: E731
+
+    def annex(n, fy_col, month_col, first_value_col, rows=None):
+        """Rows of a monthly annex as (year, month, row); the fiscal year is carried down from its first month."""
+        fy, seen, out = None, set(), []
+        for r in (grab(n) if rows is None else rows):
+            label = clean(cell(r, month_col))
+            m = month_num(label) or next((v for k, v in NEPALI_MONTHS if re.match(k, label.lower())), None)
+            named = fy_start(cell(r, fy_col))
+            if named:
+                fy, seen = named, set()
+            elif fy and m in seen:                              # a new year that NRB left unlabelled
+                fy, seen = fy + 1, set()
+            if fy and m and "average" not in label.lower() and number(cell(r, first_value_col)) is not None:
+                seen.add(m)
+                start = fy - 57 if fy > 2040 else fy            # Bikram Sambat fiscal years
+                out.append((int(fy_month_date(start, m)[:4]), m, r))
+        return out
+
+    def flows(table, c):
+        """Monthly amounts from a column that accumulates within the fiscal year."""
+        out, run, year = [], 0.0, None
+        for y, m, r in table:
+            fy0 = y if m >= 8 else y - 1
+            v = number(cell(r, c))
+            if v is None:
+                continue
+            if fy0 != year:
+                run, year = 0.0, fy0
+            out.append(month_obs(y, m, round(v - run, 4)))
+            run = v
+        return out
+
+    # Annexes 20 to 22: money, credit and interest rates for every month.
+    for n, cols in [("A20", [(3, ["monetary_M2", "dcs__broad_money_m2"]), (5, ["dcs__money_supply_m1_plus"]), (7, ["dcs__currency"]),
+                             (9, ["dcs__saving_and_call_deposits"]), (11, ["dcs__time_deposits"])]),
+                    ("A21", [(3, ["dcs__foreign_assets_net"]), (5, ["dcs__net_domestic_assets"]), (7, ["dcs__domestic_credit"]),
+                             (11, ["dcs__government_deposits"]), (13, ["dcs__claims_on_private_sector", "monetary_private_credit"])])]:
+        table = annex(n, 1, 2, 3)
+        for c, keys in cols:
+            for key in keys:
+                extend_series(key, [month_obs(y, m, number(cell(r, c))) for y, m, r in table], f"Annex {n[1:]}", tol=0.005)
+    rates = annex("A22", 1, 2, 3)
+    for c, key in [(3, "qeb_rates__interbank_rate"), (4, "qeb_rates__tbill_91_day")]:
+        extend_series(key, [month_obs(y, m, number(cell(r, c)) or None) for y, m, r in rates], "Annex 22", tol=0.06, absolute=True)
+    for stock, growth in [("monetary_M2", "monetary_M2_growth_yoy"), ("monetary_private_credit", "monetary_private_credit_growth_yoy")]:
+        if stock in cme_extended:
+            extend_growth(stock, growth)
+
+    # Annexes found nowhere else: reserves and import cover, the treasury, federal receipts and spending, labour migration.
+    table = annex("A10", 2, 3, 4)
+    for c, key, label, unit, f in [(5, "gross_usd", "Gross foreign exchange reserves of the banking system", "USD million", 1),
+                                   (4, "gross_npr", "Gross foreign exchange reserves of the banking system, in rupees", "NPR million", 1000),
+                                   (6, "import_cover_goods", "Import cover of reserves: merchandise imports", "Months", 1),
+                                   (7, "import_cover_goods_services", "Import cover of reserves: merchandise and services imports", "Months", 1)]:
+        add_series(f"cme_reserves__{key}", label, unit, "Monthly", [month_obs(y, m, (number(cell(r, c)) or 0) * f or None) for y, m, r in table], src,
+                   note("Annex 10") + " End of month; NRB and banks and financial institutions together.", category="External", group="Exchange rate and reserves",
+                   nature="stock" if unit != "Months" else "rate")
+    add_series("cme_treasury_position", "Government treasury position (cash balance at NRB)", "NPR million", "Monthly",
+               [month_obs(y, m, number(cell(r, 4))) for y, m, r in annex("A14", 2, 3, 4)], src, note("Annex 14") + " End of month, banking transactions basis.",
+               category="Fiscal", group="Sub-national and cash position", nature="stock")
+    table = annex("A19", 2, 3, 4)
+    for n_, (c, key, label, target) in enumerate([(4, "tax_revenue", "Tax revenue", None), (5, "non_tax_revenue", "Non-tax revenue", None),
+                                                 (6, "total_revenue", "Total revenue", "gbo__revenue"), (7, "other_receipts", "Other receipts", None),
+                                                 (8, "grants", "Grants", None), (9, "total_receipts", "Total receipts", None),
+                                                 (10, "recurrent_expenditure", "Recurrent expenditure", "gbo__recurrent_expenditure"),
+                                                 (11, "capital_expenditure", "Capital expenditure", "gbo__capital_expenditure"),
+                                                 (12, "financing_expenditure", "Financing expenditure", "gbo__financial_expenditure"),
+                                                 (13, "total_expenditure", "Total expenditure", "gbo__total_expenditure")]):
+        obs = flows(table, c)
+        add_series(f"cme_fcgo__{key}", f"Federal government, monthly: {label.lower()}", "NPR million", "Monthly", obs, src,
+                   note("Annex 19") + " Monthly amount, from the cumulative figures of the Financial Comptroller General Office.", category="Fiscal",
+                   group="Federal receipts and spending by month (FCGO)", nature="flow", order=n_)
+        if target:
+            before = len(warnings)
+            if extend_series(target, obs, "Annex 19", tol=0.02) is None:
+                del warnings[before:]                      # a different accounting basis; the FCGO series stands on its own
+    rows = grab("A13")
+    starts = [i for i, r in enumerate(rows) if clean(cell(r, 2)).lower() == "month"]
+    for n_block, head in enumerate(starts):
+        end = starts[n_block + 1] if n_block + 1 < len(starts) else len(rows)
+        title = " ".join(clean(v) for r in rows[max(0, head - 3):head] for v in r).lower()
+        kind, words = ("renew", "renewed approvals") if "renew" in title else ("new", "new approvals")
+        table = annex("A13", 1, 2, 3, rows[head + 1:end])
+        names = [(c, clean(v)) for c, v in enumerate(rows[head], start=1) if c > 2 and clean(v)]
+        for n_, (c, name) in enumerate(sorted(names, key=lambda z: z[1].lower() != "total")):
+            add_series(f"cme_migrants_{kind}__{slug(name)}", f"Labour permits for foreign employment, {words}: {'all countries' if name.lower() == 'total' else name}",
+                       "Number", "Monthly", [month_obs(y, m, number(cell(r, c))) for y, m, r in table], src,
+                       note("Annex 13") + " Permits issued in the Nepali month.", category="External", group="Labour migration", nature="flow", order=n_block * 100 + n_)
+
+    # Table 65: monthly path of the main indicators, in Rs billion.
+    rows = grab("65")
+    head = next((i for i, r in enumerate(rows[:12]) if sum(1 for v in r if span_end(v)) >= 10), None)
+    mei = {}
+    if head is not None:
+        year, cols = None, {}
+        years = next((r for r in rows[:head] if sum(1 for v in r if re.fullmatch(r"(19|20)\d{2}", clean(v))) >= 3), [])
+        for c, label in enumerate(rows[head], start=1):
+            if re.fullmatch(r"(19|20)\d{2}", clean(cell(years, c))):
+                year = int(clean(cell(years, c)))
+            end = span_end(label)
+            if end and year:
+                cols[c] = (year + 1 if end == 1 else year, end)
+        for r in rows[head + 1:]:
+            name = clean(cell(r, 1))
+            if name and not name.lower().startswith("source"):
+                mei[name.lower()] = [month_obs(y, m, number(cell(r, c))) for c, (y, m) in cols.items()]
+    pick = lambda start: next((v for k, v in mei.items() if k.startswith(start)), [])      # noqa: E731
+    scaled = lambda obs, f: [o | {"value": o["value"] * f} for o in obs if o["value"] is not None]   # noqa: E731
+    for start, targets in [("exports", ["qeb_trade__exports_total", "bop_goods_credit"]), ("imports", ["qeb_trade__imports_total", "bop_goods_debit"]),
+                           ("travel income", ["bop_travel_credit"]), ("travel spending", ["bop_travel_debit"]),
+                           ("remittance", ["bop_o_w_workers_remittances_credit"]), ("government expenditure", ["gbo__total_expenditure"]),
+                           ("current expenditure", ["gbo__recurrent_expenditure"]), ("capital expenditure", ["gbo__capital_expenditure"]),
+                           ("revenue", ["gbo__revenue"])]:
+        obs = scaled(pick(start), 1000)
+        for key in targets:
+            before = len(warnings)
+            if extend_series(key, obs, "Table 65", tol=0.02) is not None:
+                del warnings[before:]
+                break
+            if key != targets[-1]:
+                del warnings[before:]              # the next candidate may be the matching definition
+    for start, key, label in [("consumer price inflation (compared", "overall", "Overall"), ("food and beverage", "food_and_beverages", "Food and beverages"),
+                              ("non food", "non_food_and_services", "Non-food and services")]:
+        add_series(f"cme_cpi_mom__{key}", f"Consumer prices, change on the previous month: {label}", "Percent", "Monthly", pick(start), src,
+                   note("65") + " Percent change of the index from the previous month.", category="Prices", group="Consumer prices, month-on-month", nature="rate")
+    for start, key, label, stock, growth in [("deposit mobil", "deposit_mobilisation", "Deposit mobilisation of banks and financial institutions, monthly change", "monetary_bfi_deposits", "monetary_bfi_deposits_growth_yoy"),
+                                             ("private sector credit", "private_sector_credit", "Private sector credit of banks and financial institutions, monthly change", "monetary_private_credit", "monetary_private_credit_growth_yoy")]:
+        flow = scaled(pick(start), 1000)
+        add_series(f"cme_flow__{key}", label, "NPR million", "Monthly", flow, src, note("65") + " Change in the outstanding amount during the month.",
+                   category="Monetary", group="Monetary aggregates", nature="flow")
+        s = series.get(stock)
+        if s and flow and stock not in cme_extended:
+            # Build the level forward from the last published one, if the published levels moved by these changes before.
+            level = {o["date"]: o["value"] for o in s["observations"]}
+            dates = sorted(level)
+            checks = [abs((level[d] - level[p]) - f["value"]) / abs(level[d]) for p, d in zip(dates, dates[1:]) for f in flow if f["date"] == d][-12:]
+            if len(checks) >= 6 and sorted(checks)[len(checks) // 2] <= 0.003:
+                run, out = level[dates[-1]], []
+                for f in flow:
+                    if f["date"] > dates[-1]:
+                        run += f["value"]
+                        out.append(f | {"value": run})
+                contiguous = all((int(b["date"][:4]) * 12 + int(b["date"][5:7])) - (int(a["date"][:4]) * 12 + int(a["date"][5:7])) == 1
+                                 for a, b in zip([{"date": dates[-1]}] + out, out))
+                if out and contiguous:
+                    keys = set(s["observations"][-1])
+                    s["observations"] += [{k: v for k, v in o.items() if k in keys} for o in out]
+                    s["note"] = (s["note"] + " " if s["note"] else "") + f"Levels after {dates[-1][:7]} add the monthly changes in NRB's {CME_TITLE} tables (Table 65) to the last published level and are provisional."
+                    cme_extended[stock] = len(out)
+                    provisional_from[stock] = out[0]["date"]
+                    extend_growth(stock, growth)
+            else:
+                warnings.append(f"{CME_TITLE}, Table 65: monthly changes do not reproduce {stock}; its level was not carried forward.")
+
+    # Annex 2: consumer and wholesale price indices with year-on-year changes.
+    fy = None
+    price = defaultdict(list)
+    for r in grab("A2"):
+        fy = fy_start(cell(r, 1)) or fy
+        m = month_num(cell(r, 2))
+        if fy and m and number(cell(r, 3)) is not None:
+            for c, key in [(3, "monthly_cpi__overall_index"), (4, "monthly_cpi__overall_inflation"), (5, "monthly_cpi__food_and_beverages_index"),
+                           (6, "monthly_cpi__food_and_beverages_inflation"), (7, "monthly_cpi__non_food_and_services_index"),
+                           (8, "monthly_cpi__non_food_and_services_inflation"), (9, "monthly_wpi__overall_index"), (10, "monthly_wpi__overall_inflation")]:
+                d = fy_month_date(fy, m)
+                price[key].append(month_obs(int(d[:4]), m, number(cell(r, c))))
+    for key, obs in price.items():
+        extend_series(key, obs, "Annex 2", tol=0.06 if key.endswith("inflation") else 0.005, absolute=key.endswith("inflation"))
+
+    # Annex 7: balance of payments, cumulative within the fiscal year; monthly flows by differencing.
+    fy, prev, bop = None, {}, defaultdict(list)
+    for r in grab("A7"):
+        if fy_start(cell(r, 2)):
+            fy, prev = fy_start(cell(r, 2)), {}
+        m = month_num(cell(r, 3))
+        if not (fy and m):
+            continue
+        for c, key in [(4, "bop_current_account_net"), (5, "bop_goods_net"), (6, "bop_services_net"), (7, "bop_o_w_workers_remittances_credit")]:
+            v = number(cell(r, c))
+            if v is None:
+                continue
+            d = fy_month_date(fy, m)
+            bop[key].append(month_obs(int(d[:4]), m, v - prev.get(c, 0.0)))
+            prev[c] = v
+    for key, obs in bop.items():
+        if key not in cme_extended:
+            extend_series(key, obs, "Annex 7", tol=0.03)
+
+    # Table 32: US dollar exchange rate, month end and monthly average (middle rates).
+    fy, fx = None, defaultdict(list)
+    for r in grab("32"):
+        fy = fy_start(cell(r, 2)) or fy
+        m = month_num(cell(r, 3))
+        if fy and m and "average" not in clean(cell(r, 3)).lower():
+            d = fy_month_date(fy, m)
+            fx["qeb_fx__usd_period_end"].append(month_obs(int(d[:4]), m, number(cell(r, 6))))
+            fx["qeb_fx__usd_average"].append(month_obs(int(d[:4]), m, number(cell(r, 9))))
+    for key, obs in fx.items():
+        extend_series(key, obs, "Table 32", tol=0.003)
+
+    # Table 57: Treasury bill rates, fiscal years across the columns in a 91-day and a 364-day block.
+    rows = grab("57")
+    head = next((i for i, r in enumerate(rows[:10]) if sum(1 for v in r if is_ad_fiscal_year(v)) >= 4), None)
+    if head is not None:
+        block, cols = None, {}
+        for c in range(1, len(rows[head]) + 1):
+            tag = clean(cell(rows[head - 1], c)).lower()
+            block = "qeb_rates__tbill_91_day" if "91" in tag else "qeb_rates__tbill_364_day" if "364" in tag else block
+            if block and is_ad_fiscal_year(cell(rows[head], c)):
+                cols[c] = (block, fy_start(cell(rows[head], c)))
+        bills = defaultdict(list)
+        for r in rows[head + 1:]:
+            m = month_num(cell(r, 2)) if "average" not in clean(cell(r, 2)).lower() else None
+            if m:
+                for c, (key, fy0) in cols.items():
+                    v = number(cell(r, c))
+                    if v:                               # zero: no auction that month
+                        d = fy_month_date(fy0, m)
+                        bills[key].append(month_obs(int(d[:4]), m, v))
+        for key, obs in bills.items():
+            extend_series(key, obs, "Table 57", tol=0.06, absolute=True)
+
+    # Table 56: interbank rate among commercial banks, last and current fiscal year.
+    rows = grab("56")
+    head = next((i for i, r in enumerate(rows[:10]) if sum(1 for v in r if is_ad_fiscal_year(v)) >= 2), None)
+    if head is not None:
+        rate_cols = [(c + 1, fy_start(cell(rows[head], c))) for c in range(2, 6) if is_ad_fiscal_year(cell(rows[head], c))][:2]
+        inter = []
+        for r in rows[head + 2:]:
+            m = month_num(cell(r, 1))
+            if m and "total" not in clean(cell(r, 1)).lower():
+                for c, fy0 in rate_cols:
+                    v = number(cell(r, c))
+                    if v:
+                        d = fy_month_date(fy0, m)
+                        inter.append(month_obs(int(d[:4]), m, v))
+        extend_series("qeb_rates__interbank_rate", inter, "Table 56", tol=0.06, absolute=True)
+
+    # Tables 31 and 37: reserves and money at the latest month (the months in between are not in this issue).
+    def endpoints(rows, wanted, table, tol=0.005):
+        head = next((i for i, r in enumerate(rows[:10]) if sum(1 for v in r if month_num(v)) >= 3), None)
+        if head is None:
+            return
+        cols = {}
+        for c, label in enumerate(rows[head], start=1):
+            y, m = clean(cell(rows[head - 1], c)), month_num(label)
+            if m and re.fullmatch(r"(19|20)\d{2}", y):
+                cols[c] = (int(y), m)
+        section = ""
+        for r in rows[head + 1:]:
+            name = (clean(cell(r, 1)) or clean(cell(r, 2)) or clean(cell(r, 3))).lower()
+            if re.match(r"^[a-z0-9]+\.", name):
+                section = name
+            for test, key in wanted:
+                if test(name, section) and key not in cme_extended:
+                    extend_series(key, [month_obs(y, m, number(cell(r, c))) for c, (y, m) in cols.items()], table, tol=tol, need=1)
+    endpoints(grab("31"), [(lambda n, s: n.startswith("a. nepal rastra bank"), "qeb_reserves__total"),
+                           (lambda n, s: n.startswith("2. foreign exchange"), "qeb_reserves__foreign_exchange"),
+                           (lambda n, s: n == "convertible" and s.startswith("2. foreign exchange"), "qeb_reserves__convertible"),
+                           (lambda n, s: n == "inconvertible" and s.startswith("2. foreign exchange"), "qeb_reserves__inconvertible")], "Table 31")
+    endpoints(grab("37"), [(lambda n, s: bool(re.match(r"^(\d+\.\s*)?broad money( \(m2\))?$", n)), "monetary_M2"),
+                           (lambda n, s: bool(re.match(r"^(\d+(\.\d+)?\.?\s*)?(narrow )?money( supply)? \(m1\)$", n)), "monetary_M1")], "Table 37")
+    extend_growth("monetary_M2", "monetary_M2_growth_yoy")
+    extend_growth("monetary_M1", "monetary_M1_growth_yoy")
+
+    # Table 64: electronic payments, number and value of transactions by instrument.
+    rows, block = grab("64"), None
+    i = 0
+    while i < len(rows):
+        text = " ".join(clean(v) for v in rows[i]).lower()
+        if "no. of transaction" in text or "number of transaction" in text:
+            block = ("count", "number of transactions", "Number")
+        elif "total amount" in text or "amount (rs" in text:
+            block = ("amount", "value of transactions", "NPR million")
+        if block and sum(1 for v in rows[i] if span_end(v)) >= 6:
+            fy, cols = None, {}
+            for c, label in enumerate(rows[i], start=1):
+                fy = fy_start(cell(rows[i - 1], c)) or fy
+                end = span_end(label)
+                if end and fy:
+                    d = fy_month_date(fy, end)
+                    cols[c] = (int(d[:4]), end)
+            i += 1
+            while i < len(rows) and clean(cell(rows[i], 2)) and not clean(cell(rows[i], 2)).lower().startswith("particular"):
+                name = re.sub(r"[*†#]+", "", clean(cell(rows[i], 2))).strip()
+                if name and not name.startswith("("):
+                    add_series(f"cme_epay__{slug(name)}_{block[0]}", f"Electronic payments: {name}, {block[1]}", block[2], "Monthly",
+                               [month_obs(y, m, number(cell(rows[i], c))) for c, (y, m) in cols.items()], src, note("64"),
+                               category="Financial sector", group="Electronic payments", nature="flow")
+                i += 1
+            block = None
+            continue
+        i += 1
+
+    # Table 27: tourist arrivals by calendar month.
+    rows = grab("27")
+    head = next((i for i, r in enumerate(rows[:10]) if sum(1 for v in r if re.fullmatch(r"(19|20)\d{2}\s*[A-Za-z]?", clean(v))) >= 8), None)
+    if head is not None:
+        years = {c: int(clean(v)[:4]) for c, v in enumerate(rows[head], start=1) if re.fullmatch(r"(19|20)\d{2}\s*[A-Za-z]?", clean(v))}
+        obs = []
+        for r in rows[head + 1:]:
+            m = month_num(cell(r, 2))
+            if m and "total" not in clean(cell(r, 2)).lower():
+                obs += [{"date": mid_month(y, m), "period": f"{y:04d}-{m:02d}", "value": number(cell(r, c))} for c, y in years.items()]
+        add_series("cme_tourist_arrivals", "Tourist arrivals", "Number", "Monthly", [o for o in obs if o["value"]], src,
+                   note("27") + " Arrivals in the calendar month (January is 1 to 31 January), shown at the middle of that month.",
+                   category="External", group="Tourism", nature="flow")
+    wb.close()
+    if cme_extended:
+        newest = max(series[k]["observations"][-1]["date"] for k in cme_extended)
+        print(f"{CME_TITLE}: carried {len(cme_extended)} series forward to {newest[:7]}")
+
+
 # --------------------------------------------------------------------------- output
 METHODOLOGY = {
     "dates": "Monthly observations are dated on the 15th of the Gregorian month in which the Nepali month ends "
@@ -1420,6 +1811,7 @@ def main():
     read_gbo()
     read_bop()
     read_bulletin()
+    read_cme()
     catalog = [{"id": k, "indicator": v["label"], "frequency": v["frequency"], "unit": v["unit"], "category": v["category"],
                 "group": v["group"], "nature": v["nature"], "order": v["order"], "observations": len(v["observations"]),
                 "start": v["observations"][0]["date"], "end": v["observations"][-1]["date"], "source": v["source"],
@@ -1428,7 +1820,8 @@ def main():
                "generated_utc": datetime.now(timezone.utc).isoformat(),
                "sources": [{"name": "Nepal Rastra Bank", "url": "https://www.nrb.org.np/database-on-nepalese-economy/",
                             "workbooks": used_workbooks}],
-               "series": series, "catalog": catalog, "warnings": warnings, "methodology": METHODOLOGY}
+               "series": series, "catalog": catalog, "warnings": warnings, "methodology": METHODOLOGY,
+               "provisional_from": provisional_from}
     OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     # A small companion file (no observations) that the dashboard loads first for navigation and search.
     CATALOG_OUT.write_text(json.dumps({k: v for k, v in payload.items() if k != "series"}, ensure_ascii=False,

@@ -1,0 +1,71 @@
+name: Watch NRB, NSO and MoF for new statistical releases
+
+# Every day: read the release pages of Nepal Rastra Bank, the National Statistics Office and the
+# Ministry of Finance, record what is new in data/releases/releases.json (the dashboard shows it as a
+# notice), and start the data workflow when a new NRB data file has appeared.
+
+on:
+  schedule:
+    - cron: '17 3 * * *'        # 09:02 Nepal time
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/check_releases.py'
+      - '.github/workflows/release-watch.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: release-watch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install requests
+        run: python -m pip install --upgrade pip requests
+
+      - name: Check the release pages
+        id: check
+        run: python scripts/check_releases.py
+
+      - name: Commit the release list
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/releases
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+          else
+            git commit -m "Update the list of statistical releases [skip ci]"
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase -X theirs origin/main
+              if git push origin HEAD:main; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "Unable to push the release list after 3 attempts."
+                exit 1
+              fi
+              sleep $((attempt * 3))
+            done
+          fi
+
+      - name: Start the data workflow when NRB has published new data
+        if: ${{ steps.check.outputs.new_data == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run nrb-ingest.yml --ref main

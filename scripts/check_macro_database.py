@@ -25,6 +25,8 @@ HEADLINES = [
 ]
 # Series from the Quarterly Economic Bulletin. The bulletin is an optional download, so these are only
 # required when the workbook is present.
+CME_HEADLINES = ["cme_reserves__gross_usd", "cme_reserves__import_cover_goods_services", "cme_tourist_arrivals", "cme_migrants_new__total",
+                 "cme_fcgo__total_revenue", "cme_fcgo__total_expenditure", "cme_treasury_position", "cme_cpi_mom__overall", "cme_epay__wallet_amount"]
 BULLETIN_HEADLINES = [
     "qeb_fx__usd_average", "qeb_fx__usd_period_end", "qeb_reserves__total", "qeb_trade__imports_total", "qeb_trade__exports_india_annual",
     "qeb_rates__repo_rate", "qeb_rates__interbank_rate", "qeb_rates__tbill_91_day", "qeb_nepse__index_quarterly",
@@ -106,10 +108,29 @@ def main():
     if recent and gap > 0.01:
         errors.append("broad money in the survey sheet departs from the aggregates sheet by more than 1%")
     parts = [get("dcs__foreign_assets_net"), get("dcs__net_domestic_assets")]
-    gap = max((abs((parts[0][d] + parts[1][d]) / m2_survey[d] - 1) for d in m2_survey if d in parts[0] and d in parts[1] and d >= "2015-01-01"), default=0)
+    # Months carried forward from the monthly situation tables are provisional: NRB revises their columns at
+    # different times, so they are reported, and only fail the check when they are far apart.
+    provisional = db.get("provisional_from", {}).get("dcs__broad_money_m2", "9999")
+    gaps = {d: abs((parts[0][d] + parts[1][d]) / m2_survey[d] - 1) for d in m2_survey if d in parts[0] and d in parts[1] and d >= "2015-01-01"}
+    gap = max((v for d, v in gaps.items() if d < provisional), default=0)
     notes.append(f"Monetary survey: NFA + NDA equals M2 within {gap:.4%} since 2015")
     if gap > 0.005:
         errors.append("monetary survey: net foreign assets plus net domestic assets does not equal broad money")
+    late = {d: v for d, v in gaps.items() if d >= provisional}
+    if late:
+        notes.append(f"Monetary survey, provisional months: NFA + NDA within {max(late.values()):.4%} of M2 ({len(late)} months from {min(late)[:7]})")
+        if max(late.values()) > 0.03:
+            errors.append("monetary survey: provisional net foreign and net domestic assets are more than 3% away from broad money")
+    for sid in CME_HEADLINES if any(Path("data/nrb/raw").glob("Current-Macroeconomic-Situation-Tables.xlsx")) else []:
+        if sid not in series:
+            errors.append(f"Current Macroeconomic and Financial Situation series missing: {sid}")
+    carried = db.get("provisional_from", {})
+    if carried:
+        notes.append(f"Monthly situation tables: {len(carried)} series carried forward, to {max(max(get(k)) for k in carried)[:7]}")
+        for sid, start in carried.items():
+            dates = sorted(get(sid))
+            if dates != sorted(set(dates)) or start not in dates:
+                errors.append(f"{sid}: carried-forward observations are out of order")
     revenue, expenditure, balance = get("gbo__revenue"), get("gbo__total_expenditure"), get("gbo__deficit_surplus")
     notes.append(f"Fiscal: {len(revenue)} months of revenue, {len(expenditure)} of expenditure, {len(balance)} of balance; "
                  f"latest {max(revenue) if revenue else 'n/a'}")
