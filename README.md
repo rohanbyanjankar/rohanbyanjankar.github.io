@@ -71,6 +71,15 @@ See [calendar engine documentation](calendar_engine/README.md) and
 [official calendar input schema](calendar_engine/data/official_calendar/README.md).
 
 
+## Macroeconomic dashboard
+
+`/macro-dashboard/` charts Nepal Rastra Bank statistics: national accounts, prices, money, banking,
+government finance and the balance of payments. The weekly `Ingest NRB macroeconomic Excel data` workflow
+downloads the workbooks, builds `data/nrb/macro_database.json`, checks it, and publishes it to the
+`macro_series` and `macro_observations` tables in Supabase. See
+[`macro-dashboard/README.md`](macro-dashboard/README.md) for the data flow, conventions and how to change the charts.
+
+
 ## Complete technical documentation
 
 A structured documentation set is available in [`docs/`](docs/README.md). It covers the system architecture, repository inventory, database schema and migration considerations, operating procedures, FCGO integration, Nepali fiscal calendar, security, production acceptance tests and the proposed migration to Ministry of Finance infrastructure.

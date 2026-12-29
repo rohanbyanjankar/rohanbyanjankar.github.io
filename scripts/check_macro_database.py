@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Consistency checks for data/nrb/macro_database.json. Exits non-zero when a hard check fails.
+
+Run after scripts/build_macro_database.py:  python scripts/check_macro_database.py
+"""
+from __future__ import annotations
+
+import json
+import math
+import re
+import sys
+from pathlib import Path
+
+DATA = Path("data/nrb/macro_database.json")
+HEADLINES = [
+    "gdp_growth_yoy__aggregate", "annual_real_gdp_growth_at_basic_prices", "annual_nominal_gdp",
+    "monthly_cpi__overall_inflation", "monthly_cpi__overall_index", "monthly_wpi__overall_inflation",
+    "monetary_M2", "monetary_M2_growth_yoy", "monetary_private_credit_growth_yoy", "monetary_bfi_deposits_growth_yoy",
+    "dcs__broad_money_m2", "dcs__foreign_assets_net", "cbs__reserve_money", "cbs__foreign_assets",
+    "bank_rate__weighted_average_lending_rate", "bank_rate__weighted_average_deposit_rate", "bank_rate__base_rate",
+    "bank_ratio__non_performing_loans_to_total_loans", "bank_ratio__credit_to_deposit_ratio",
+    "gbo__revenue", "gbo__total_expenditure", "gbo__deficit_surplus", "gbo__foreign_loans", "gbo__domestic_borrowing",
+    "bop_current_account_net", "bop_goods_credit", "bop_goods_debit", "bop_o_w_workers_remittances_credit",
+    "bop_services_net", "bop_changes_in_reserve_net_net",
+]
+errors: list[str] = []
+notes: list[str] = []
+
+
+def by_date(item):
+    return {o["date"]: o["value"] for o in item["observations"]}
+
+
+def main():
+    db = json.loads(DATA.read_text(encoding="utf-8"))
+    series = db["series"]
+
+    # 1. Structure: ids, dates, values, ordering.
+    for sid, item in series.items():
+        if not re.fullmatch(r"[A-Za-z0-9_]+", sid):
+            errors.append(f"{sid}: id has characters other than letters, digits and underscore")
+        obs = item["observations"]
+        dates = [o["date"] for o in obs]
+        if dates != sorted(dates) or len(set(dates)) != len(dates):
+            errors.append(f"{sid}: observation dates are not strictly increasing")
+        if any(not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) or not ("1960" <= d[:4] <= "2060") for d in dates):
+            errors.append(f"{sid}: a date is malformed or outside 1960-2060")
+        if any(not isinstance(o["value"], (int, float)) or not math.isfinite(o["value"]) for o in obs):
+            errors.append(f"{sid}: a value is not a finite number")
+        for field in ("label", "unit", "frequency", "category", "group", "nature"):
+            if not item.get(field):
+                errors.append(f"{sid}: missing {field}")
+        if item.get("nature") not in {"flow", "stock", "rate", "index"}:
+            errors.append(f"{sid}: unknown nature {item.get('nature')!r}")
+    if len({v["label"] for v in series.values()}) != len(series):
+        seen, dup = set(), set()
+        for v in series.values():
+            (dup if v["label"] in seen else seen).add(v["label"])
+        errors.append("labels are not unique: " + "; ".join(sorted(dup))[:400])
+
+    # 2. Headline series the dashboard depends on.
+    for sid in HEADLINES:
+        if sid not in series:
+            errors.append(f"headline series missing: {sid}")
+
+    def get(sid):
+        return by_date(series[sid]) if sid in series else {}
+
+    # 3. Accounting identities.
+    credit, debit, net = get("bop_current_account_credit"), get("bop_current_account_debit"), get("bop_current_account_net")
+    worst = max((abs(credit[d] - debit[d] - net[d]) for d in net if d in credit and d in debit), default=0)
+    notes.append(f"BoP current account: credit - debit - net differs by at most {worst:,.2f} NPR million")
+    if worst > 5:
+        errors.append("balance of payments: current account credit - debit does not equal net")
+    m2_survey, m2_ma = get("dcs__broad_money_m2"), get("monetary_M2")
+    recent = [d for d in sorted(m2_survey) if d in m2_ma and d >= "2016-01-01"]
+    gap = max((abs(m2_survey[d] / m2_ma[d] - 1) for d in recent), default=0)
+    notes.append(f"Broad money: survey and aggregates sheets agree within {gap:.4%} over {len(recent)} months since 2016")
+    if recent and gap > 0.01:
+        errors.append("broad money in the survey sheet departs from the aggregates sheet by more than 1%")
+    parts = [get("dcs__foreign_assets_net"), get("dcs__net_domestic_assets")]
+    gap = max((abs((parts[0][d] + parts[1][d]) / m2_survey[d] - 1) for d in m2_survey if d in parts[0] and d in parts[1] and d >= "2015-01-01"), default=0)
+    notes.append(f"Monetary survey: NFA + NDA equals M2 within {gap:.4%} since 2015")
+    if gap > 0.005:
+        errors.append("monetary survey: net foreign assets plus net domestic assets does not equal broad money")
+    revenue, expenditure, balance = get("gbo__revenue"), get("gbo__total_expenditure"), get("gbo__deficit_surplus")
+    notes.append(f"Fiscal: {len(revenue)} months of revenue, {len(expenditure)} of expenditure, {len(balance)} of balance; "
+                 f"latest {max(revenue) if revenue else 'n/a'}")
+
+    # 4. The spliced CPI index should reproduce the published inflation rate.
+    index, published = get("monthly_cpi__overall_index"), get("monthly_cpi__overall_inflation")
+    diffs = []
+    for d, rate in published.items():
+        prior = f"{int(d[:4]) - 1}{d[4:]}"
+        if d in index and prior in index and d >= "1990-01-01":
+            diffs.append((abs(100 * (index[d] / index[prior] - 1) - rate), d))
+    if diffs:
+        worst, when = max(diffs)
+        typical = sorted(x for x, _ in diffs)[len(diffs) // 2]
+        notes.append(f"CPI: index-implied inflation matches the published rate (median gap {typical:.2f} pp, largest {worst:.2f} pp at {when})")
+        if typical > 0.15:
+            errors.append("CPI: the spliced index does not reproduce published inflation (median gap above 0.15 pp)")
+
+    # 5. Freshness summary by category.
+    latest = {}
+    for item in series.values():
+        end = item["observations"][-1]["date"]
+        latest[item["category"]] = max(latest.get(item["category"], ""), end)
+    notes.append("Latest observation by category: " + ", ".join(f"{k} {v[:7]}" for k, v in sorted(latest.items())))
+
+    print(f"{len(series)} series, {sum(len(v['observations']) for v in series.values()):,} observations")
+    for n in notes:
+        print("  ok:", n)
+    for w in db.get("warnings", []):
+        print("  build warning:", w)
+    for e in errors:
+        print("  FAILED:", e)
+    if errors:
+        sys.exit(1)
+    print("All checks passed.")
+
+
+if __name__ == "__main__":
+    main()
