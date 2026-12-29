@@ -1,7 +1,0 @@
-kal_arr_post_np.html: 200 17829 bytes text/html; charset=UTF-8 1.5s final=https://kalimatimarket.gov.np/daily-arrivals
-kal_arr_post_en.html: 200 13647 bytes text/html; charset=UTF-8 1.6s final=https://kalimatimarket.gov.np/daily-arrivals
-kal_price_post_en.html: 200 22533 bytes text/html; charset=UTF-8 0.8s final=https://kalimatimarket.gov.np/price
-nrb_short_term.html: 404 155341 bytes text/html; charset=UTF-8 3.8s final=https://www.nrb.org.np/cmfm_rates/short_term_rates
-nrb_policy.html: 404 125881 bytes text/html; charset=UTF-8 1.8s final=https://www.nrb.org.np/cmfm_rates/policy_rates
-nrb_lending.html: 404 121586 bytes text/html; charset=UTF-8 1.7s final=https://www.nrb.org.np/cmfm_rates/lending_rates
-nrb_forex.json: 200 10862 bytes application/json; charset=UTF-8 0.9s final=https://www.nrb.org.np/api/forex/v1/rates?page=1&per_page=5&from=2026-12-22&to=2026-12-29
