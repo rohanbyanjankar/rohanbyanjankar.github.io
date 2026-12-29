@@ -69,3 +69,130 @@ government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2023-2024
 government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2024-25,19,60,13,59,data/nrb/extracted/government_budgetary_operation__19__GBO_2024-25.csv
 government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2025-26,20,59,13,59,data/nrb/extracted/government_budgetary_operation__20__GBO_2025-26.csv
 balance_of_payments_bpm6,Balance-of-Payments-BPM6.xlsx,BOP BPM6,1,118,146,118,data/nrb/extracted/balance_of_payments_bpm6__01__BOP_BPM6.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Cover,1,41,1,3,data/nrb/extracted/quarterly_economic_bulletin__01__Cover.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Address,2,59,3,10,data/nrb/extracted/quarterly_economic_bulletin__02__Address.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Contents,3,167,3,152,data/nrb/extracted/quarterly_economic_bulletin__03__Contents.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Notes,4,26,4,19,data/nrb/extracted/quarterly_economic_bulletin__04__Notes.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Table 1,5,100,21,97,data/nrb/extracted/quarterly_economic_bulletin__05__Table_1.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Table 1 (a),6,82,23,75,data/nrb/extracted/quarterly_economic_bulletin__06__Table_1_a.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Table 2,7,149,11,140,data/nrb/extracted/quarterly_economic_bulletin__07__Table_2.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Table 3,8,138,8,130,data/nrb/extracted/quarterly_economic_bulletin__08__Table_3.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Table 4,9,141,15,134,data/nrb/extracted/quarterly_economic_bulletin__09__Table_4.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Table 4B,10,141,12,134,data/nrb/extracted/quarterly_economic_bulletin__10__Table_4B.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Table 5,11,140,28,133,data/nrb/extracted/quarterly_economic_bulletin__11__Table_5.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Table 5B,12,130,16,124,data/nrb/extracted/quarterly_economic_bulletin__12__Table_5B.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,6A,13,76,20,70,data/nrb/extracted/quarterly_economic_bulletin__13__6A.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,6B,14,56,18,52,data/nrb/extracted/quarterly_economic_bulletin__14__6B.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,6B (a),15,76,18,69,data/nrb/extracted/quarterly_economic_bulletin__15__6B_a.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,7,16,132,15,126,data/nrb/extracted/quarterly_economic_bulletin__16__7.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,8,17,127,14,116,data/nrb/extracted/quarterly_economic_bulletin__17__8.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,9,18,115,14,105,data/nrb/extracted/quarterly_economic_bulletin__18__9.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,10A,19,144,20,137,data/nrb/extracted/quarterly_economic_bulletin__19__10A.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,10B,20,141,23,134,data/nrb/extracted/quarterly_economic_bulletin__20__10B.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,11A,21,112,20,104,data/nrb/extracted/quarterly_economic_bulletin__21__11A.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,11B,22,112,23,103,data/nrb/extracted/quarterly_economic_bulletin__22__11B.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,12A,23,126,20,116,data/nrb/extracted/quarterly_economic_bulletin__23__12A.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,12B,24,112,23,103,data/nrb/extracted/quarterly_economic_bulletin__24__12B.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,13,25,95,11,89,data/nrb/extracted/quarterly_economic_bulletin__25__13.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,13 (a),26,77,13,69,data/nrb/extracted/quarterly_economic_bulletin__26__13_a.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,14,27,92,11,90,data/nrb/extracted/quarterly_economic_bulletin__27__14.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,14 (a),28,78,13,69,data/nrb/extracted/quarterly_economic_bulletin__28__14_a.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,15,29,91,11,89,data/nrb/extracted/quarterly_economic_bulletin__29__15.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,15 (a),30,78,13,69,data/nrb/extracted/quarterly_economic_bulletin__30__15_a.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,16,31,95,10,91,data/nrb/extracted/quarterly_economic_bulletin__31__16.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,16 (a),32,77,12,72,data/nrb/extracted/quarterly_economic_bulletin__32__16_a.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,17,33,92,10,90,data/nrb/extracted/quarterly_economic_bulletin__33__17.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,17 (a),34,77,12,72,data/nrb/extracted/quarterly_economic_bulletin__34__17_a.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,18,35,91,11,89,data/nrb/extracted/quarterly_economic_bulletin__35__18.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,18 (a),36,76,12,72,data/nrb/extracted/quarterly_economic_bulletin__36__18_a.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,19,37,95,10,93,data/nrb/extracted/quarterly_economic_bulletin__37__19.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,19 (a),38,79,12,74,data/nrb/extracted/quarterly_economic_bulletin__38__19_a.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,20,39,91,10,89,data/nrb/extracted/quarterly_economic_bulletin__39__20.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,20 (a),40,77,12,72,data/nrb/extracted/quarterly_economic_bulletin__40__20_a.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,21,41,91,10,85,data/nrb/extracted/quarterly_economic_bulletin__41__21.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,21 (a),42,77,12,72,data/nrb/extracted/quarterly_economic_bulletin__42__21_a.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,22,43,83,15,76,data/nrb/extracted/quarterly_economic_bulletin__43__22.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,23,44,70,15,64,data/nrb/extracted/quarterly_economic_bulletin__44__23.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,24,45,70,15,64,data/nrb/extracted/quarterly_economic_bulletin__45__24.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,25,46,134,22,120,data/nrb/extracted/quarterly_economic_bulletin__46__25.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,26,47,112,21,103,data/nrb/extracted/quarterly_economic_bulletin__47__26.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,27,48,118,21,108,data/nrb/extracted/quarterly_economic_bulletin__48__27.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,28,49,41,22,35,data/nrb/extracted/quarterly_economic_bulletin__49__28.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,29,50,80,24,64,data/nrb/extracted/quarterly_economic_bulletin__50__29.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,30,51,71,30,58,data/nrb/extracted/quarterly_economic_bulletin__51__30.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,31,52,120,26,105,data/nrb/extracted/quarterly_economic_bulletin__52__31.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,32,53,64,16,52,data/nrb/extracted/quarterly_economic_bulletin__53__32.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,33,54,86,27,81,data/nrb/extracted/quarterly_economic_bulletin__54__33.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,34,55,79,16,68,data/nrb/extracted/quarterly_economic_bulletin__55__34.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,35,56,83,29,72,data/nrb/extracted/quarterly_economic_bulletin__56__35.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,36,57,134,22,124,data/nrb/extracted/quarterly_economic_bulletin__57__36.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,37.38,58,76,14,69,data/nrb/extracted/quarterly_economic_bulletin__58__37_38.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,39.40,59,67,14,60,data/nrb/extracted/quarterly_economic_bulletin__59__39_40.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,41.42.43,60,100,14,90,data/nrb/extracted/quarterly_economic_bulletin__60__41_42_43.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,44.45AB,61,89,14,81,data/nrb/extracted/quarterly_economic_bulletin__61__44_45AB.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,46,62,100,14,99,data/nrb/extracted/quarterly_economic_bulletin__62__46.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,47.48,63,92,14,81,data/nrb/extracted/quarterly_economic_bulletin__63__47_48.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,49,64,97,9,83,data/nrb/extracted/quarterly_economic_bulletin__64__49.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,50,65,98,34,87,data/nrb/extracted/quarterly_economic_bulletin__65__50.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,50A,66,91,38,89,data/nrb/extracted/quarterly_economic_bulletin__66__50A.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,51,67,108,46,103,data/nrb/extracted/quarterly_economic_bulletin__67__51.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,52,68,87,17,82,data/nrb/extracted/quarterly_economic_bulletin__68__52.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,52A,69,92,35,89,data/nrb/extracted/quarterly_economic_bulletin__69__52A.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,53,70,108,46,103,data/nrb/extracted/quarterly_economic_bulletin__70__53.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,54,71,88,17,82,data/nrb/extracted/quarterly_economic_bulletin__71__54.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,54A,72,91,38,89,data/nrb/extracted/quarterly_economic_bulletin__72__54A.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,55,73,100,8,85,data/nrb/extracted/quarterly_economic_bulletin__73__55.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Govt. Fin. 56,74,94,13,43,data/nrb/extracted/quarterly_economic_bulletin__74__Govt_Fin_56.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,57,75,42,7,39,data/nrb/extracted/quarterly_economic_bulletin__75__57.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,57(A),76,49,19,47,data/nrb/extracted/quarterly_economic_bulletin__76__57_A.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,58,77,63,11,61,data/nrb/extracted/quarterly_economic_bulletin__77__58.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,59,78,61,11,60,data/nrb/extracted/quarterly_economic_bulletin__78__59.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,59(A),79,33,19,31,data/nrb/extracted/quarterly_economic_bulletin__79__59_A.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,60,80,58,46,55,data/nrb/extracted/quarterly_economic_bulletin__80__60.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,61,81,856,7,426,data/nrb/extracted/quarterly_economic_bulletin__81__61.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,62,82,136,5,131,data/nrb/extracted/quarterly_economic_bulletin__82__62.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Price 63,83,60,7,58,data/nrb/extracted/quarterly_economic_bulletin__83__Price_63.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,63a National,84,120,28,104,data/nrb/extracted/quarterly_economic_bulletin__84__63a_National.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,64 Province,85,10,69,8,data/nrb/extracted/quarterly_economic_bulletin__85__64_Province.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,64a Province,86,49,69,40,data/nrb/extracted/quarterly_economic_bulletin__86__64a_Province.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,65 Ecological Belt,87,119,13,99,data/nrb/extracted/quarterly_economic_bulletin__87__65_Ecological_Belt.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,65a (Kath),88,59,4,57,data/nrb/extracted/quarterly_economic_bulletin__88__65a_Kath.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,65b Hills,89,59,4,57,data/nrb/extracted/quarterly_economic_bulletin__89__65b_Hills.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,65c Terai,90,59,4,57,data/nrb/extracted/quarterly_economic_bulletin__90__65c_Terai.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,65d Mountain,91,16,4,14,data/nrb/extracted/quarterly_economic_bulletin__91__65d_Mountain.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,66 Settlement,92,8,7,6,data/nrb/extracted/quarterly_economic_bulletin__92__66_Settlement.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,66a Rural,93,50,28,40,data/nrb/extracted/quarterly_economic_bulletin__93__66a_Rural.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,66b Urban,94,50,28,40,data/nrb/extracted/quarterly_economic_bulletin__94__66b_Urban.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,67 WPI,95,215,24,177,data/nrb/extracted/quarterly_economic_bulletin__95__67_WPI.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,68 SWI,96,72,5,60,data/nrb/extracted/quarterly_economic_bulletin__96__68_SWI.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,68a SWI Province,97,18,8,14,data/nrb/extracted/quarterly_economic_bulletin__97__68a_SWI_Province.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,68b SWI NSIC,98,18,12,14,data/nrb/extracted/quarterly_economic_bulletin__98__68b_SWI_NSIC.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,68c SWI NSCO,99,18,11,14,data/nrb/extracted/quarterly_economic_bulletin__99__68c_SWI_NSCO.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,BOP 69,100,142,13,124,data/nrb/extracted/quarterly_economic_bulletin__100__BOP_69.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,70,101,145,12,127,data/nrb/extracted/quarterly_economic_bulletin__101__70.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,71,102,167,12,144,data/nrb/extracted/quarterly_economic_bulletin__102__71.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,72,103,127,12,105,data/nrb/extracted/quarterly_economic_bulletin__103__72.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,73,104,147,12,129,data/nrb/extracted/quarterly_economic_bulletin__104__73.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,74,105,146,12,128,data/nrb/extracted/quarterly_economic_bulletin__105__74.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,75,106,147,12,129,data/nrb/extracted/quarterly_economic_bulletin__106__75.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,76,107,163,12,134,data/nrb/extracted/quarterly_economic_bulletin__107__76.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,77,108,167,12,146,data/nrb/extracted/quarterly_economic_bulletin__108__77.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,78,109,69,35,66,data/nrb/extracted/quarterly_economic_bulletin__109__78.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,79,110,89,25,30,data/nrb/extracted/quarterly_economic_bulletin__110__79.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,80,111,25,32,21,data/nrb/extracted/quarterly_economic_bulletin__111__80.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,81,112,117,33,59,data/nrb/extracted/quarterly_economic_bulletin__112__81.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,82,113,109,25,49,data/nrb/extracted/quarterly_economic_bulletin__113__82.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,83,114,77,33,74,data/nrb/extracted/quarterly_economic_bulletin__114__83.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,84,115,69,29,65,data/nrb/extracted/quarterly_economic_bulletin__115__84.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,84(a),116,289,18,288,data/nrb/extracted/quarterly_economic_bulletin__116__84_a.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,85,117,143,23,125,data/nrb/extracted/quarterly_economic_bulletin__117__85.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,86Go.fin,118,125,43,119,data/nrb/extracted/quarterly_economic_bulletin__118__86Go_fin.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,87,119,25,28,16,data/nrb/extracted/quarterly_economic_bulletin__119__87.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,88 Outstanding Debt,120,94,11,83,data/nrb/extracted/quarterly_economic_bulletin__120__88_Outstanding_Debt.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,89,121,130,7,124,data/nrb/extracted/quarterly_economic_bulletin__121__89.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,90,122,156,45,150,data/nrb/extracted/quarterly_economic_bulletin__122__90.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,91,123,134,8,128,data/nrb/extracted/quarterly_economic_bulletin__123__91.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,92,124,121,16,115,data/nrb/extracted/quarterly_economic_bulletin__124__92.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,93,125,60,11,57,data/nrb/extracted/quarterly_economic_bulletin__125__93.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,93a,126,62,12,59,data/nrb/extracted/quarterly_economic_bulletin__126__93a.csv
+quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Board (2),127,116,4,102,data/nrb/extracted/quarterly_economic_bulletin__127__Board_2.csv

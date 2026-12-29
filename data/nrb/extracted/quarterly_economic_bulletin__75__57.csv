@@ -1,0 +1,40 @@
+﻿excel_row,col_1,col_2,col_3,col_4,col_5,col_6,col_7
+1,57. Government Budgetary Operations
+2,      New Series
+4,In Million Rupees
+5,Heads  \  Fiscal Year,2011/12,2012/13,2013/14,2014/15,2015/16,2016/17
+7,Total Expenditure,319850.1,359040.69999999995,417465.9,509213.9,581704.3910000001,815703
+8,     Recurrent,236270.2,243651.7,296552.2,334881.5,364469.233,513674.8
+9,     Capital,45447.3,51203.6,61360,81030.3,115677.41900000001,199191.7
+10,     Financial,33310.5,52069.8,59415.3,93302.1,101557.739,102836.5
+11,     Other (Freeze Account),4822.1,12115.6,138.39999999999998,0,0,0
+12,Total Resources,290945.3,322368.60000000003,399295.70000000007,440907.4,525022.2,627008.4000000001
+13,     Revenue and Grants,290945.3,320444.2,393560.30000000005,434795.2,521761.3,623594.1000000001
+14,             Revenue,244371.8,296015.7,356619.60000000003,405846.60000000003,481978.1,609117.3
+15,             Foreign Grants,46573.5,24428.5,36940.7,28948.599999999995,39783.2,14476.8
+16,     Previous Year's Cash Balance & Beruju,0,1924.4,5735.4,6112.2,3260.9,3414.3
+17,Deficits(-) Surplus(+),-28904.79999999999,-36672.09999999992,-18170.199999999953,-68306.5,-56682.19100000011,-188694.59999999986
+18,Sources of Financing,28904.799999999996,36672.100000000006,18170.215000000004,68306.5,56682.200000000004,188694.60000000003
+19,     Internal Loans,22968.499999999996,26375.000000000004,2517.515000000002,54481.3,13214.700000000006,137947.90000000002
+20,          Domestic Borrowings,36418.7,19042.8,19982.815000000002,42423.1,87774.5,88337.70000000001
+21,               (i) Treasury Bills,17283.4,19000,10000,10000,20500,33000
+22,               (ii) Development Bonds,14000,0,9000,30000,62000,55000
+23,               (iii) National Savings Certificates,5000,0,906.4,0,0,0
+24,               (iv) Citizen Saving Certificates,126.6,0,0,2339.4,5000,285.6
+25,               (v) Foreign Employment Bond,8.7,42.8,76.415,83.7,274.5,52.1
+26,          Overdrafts++,-16564,7640.1,-18897,12113.7,-74373.4,50418.5
+27,          Others,3113.8,-307.8999999999978,1431.7,-55.5,-186.4,-808.3
+28,     Principal Refund and Share Divestment,187.1,755.3,569.8,11224,13694,2940.2
+29,     Foreign Loans,5749.2,9541.8,15082.9,2601.199999999999,29773.5,47806.5
+30,Balance of Govt. Office Account,3946.7999999999997,5464.5,4419.299999999999,22426,6848.8,41672.1
+31,     V. A. T. Fund Account,75,-42.8,-44.7,1129.6,-3.1,-853.5
+32,     Customs Fund Account,253.9,80.2,136.6,832.9,216,225.2
+33,     Reconstruction Fund Account,0,0,0,10000,0,17038.6
+34,     Local Authorities' Accounts (LAA)#,822.5,305.90000000000055,2041.8,5497.4,3086.9,13323.8
+35,     Others*,2795.3999999999996,5121.2,2285.6,4966.1,3549,11938
+36,Current Balance (-Surplus),23125.1,-2175.6,23316.3,10312.3,81222.3,-8746.4
+38,"+  Based on data reported by banking office of NRB, commercial banks conducting government transactions and release report from 81 DTCOs and payment centres."
+39, ++ Minus (-) indicates surplus.
+40, #  Change in outstanding amount disbursed to VDC/DDC remaining unspent.
+41,"* Others includes Guarantee deposits, Operational funds (Imprest) & Emergency funds and Conditional and unconditional grant from government to local bodies."
+42, P indicates Provisional.
