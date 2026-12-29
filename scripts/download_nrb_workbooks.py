@@ -34,6 +34,7 @@ PAGES = {
     "financial": [DATABASE + "financial-sector/"],
     "external": [DATABASE + "external-sector/"],
     "banking": [BASE + "/category/monthly-statistics/?department=bfr", BASE + "/category/monthly-statistics/"],
+    "bulletin": [BASE + "/category/economic-bulletin/quarterly-economic-bulletin/"],
 }
 # dataset -> (page, file-name pattern, last known address)
 DATASETS = {
@@ -53,7 +54,12 @@ DATASETS = {
     "balance_of_payments_bpm6": ("external", r"^Balance-of-Payments-BPM6.*\.xlsx$",
                                  BASE + "/contents/uploads/2026/09/Balance-of-Payments-BPM6.xlsx"),
 }
-OPTIONAL = {"monthly_statistics"}
+OPTIONAL = {"monthly_statistics", "quarterly_economic_bulletin"}
+# Datasets whose archive links to a post that serves the workbook, rather than to the file itself.
+# They are saved under a fixed name so that each new issue replaces the previous one in the repository.
+POSTS = {"quarterly_economic_bulletin": (r"/red/economic-bulletin[^\"'/]*/?$", "Quarterly-Economic-Bulletin")}
+DATASETS["quarterly_economic_bulletin"] = ("bulletin", None, None)
+XLSX_MAGIC, XLS_MAGIC = b"PK", b"\xd0\xcf\x11\xe0"
 
 
 def pick_link(html: str, pattern: str, page_url: str = BASE):
@@ -62,6 +68,14 @@ def pick_link(html: str, pattern: str, page_url: str = BASE):
         if "/contents/uploads/" not in href:
             continue
         if re.match(pattern, href.rsplit("/", 1)[-1], flags=re.I):
+            return urljoin(page_url, href)
+    return None
+
+
+def pick_post(html: str, pattern: str, page_url: str = BASE):
+    """First link on the page, in document order, whose address matches the pattern (newest issue first)."""
+    for href in re.findall(r"""href\s*=\s*["']([^"']+)["']""", html, flags=re.I):
+        if re.search(pattern, href.split("?")[0], flags=re.I):
             return urljoin(page_url, href)
     return None
 
@@ -96,7 +110,10 @@ def discover(session):
     found = {}
     for dataset, (page, pattern, fallback) in DATASETS.items():
         html, page_url = pages.get(page, ("", BASE))
-        url = pick_link(html, pattern, page_url) if html else None
+        if dataset in POSTS:
+            url = pick_post(html, POSTS[dataset][0], page_url) if html else None
+        else:
+            url = pick_link(html, pattern, page_url) if html else None
         if url:
             found[dataset] = (url, "listed on NRB page")
         elif fallback:
@@ -107,15 +124,45 @@ def discover(session):
     return found
 
 
+def sheets_of(path: Path):
+    """Yield (title, rows) for every worksheet of an .xlsx or legacy .xls workbook."""
+    if path.suffix.lower() == ".xls":
+        import xlrd
+        book = xlrd.open_workbook(str(path))
+        for sheet in book.sheets():
+            def rows(sheet=sheet):
+                for r in range(sheet.nrows):
+                    out = []
+                    for c in range(sheet.ncols):
+                        cell = sheet.cell(r, c)
+                        if cell.ctype == xlrd.XL_CELL_EMPTY or cell.value == "":
+                            out.append(None)
+                        elif cell.ctype == xlrd.XL_CELL_DATE:
+                            try:
+                                out.append(xlrd.xldate_as_datetime(cell.value, book.datemode))
+                            except Exception:           # noqa: BLE001
+                                out.append(cell.value)
+                        else:
+                            out.append(cell.value)
+                    yield out
+            yield sheet.name, rows()
+        return
+    wb = load_workbook(path, read_only=True, data_only=True)
+    for ws in wb.worksheets:
+        yield ws.title, ws.iter_rows(values_only=True)
+    wb.close()
+
+
 def extract(dataset: str, path: Path):
     """Write one CSV per worksheet and return the inventory entries."""
     entries = []
-    wb = load_workbook(path, read_only=True, data_only=True)
-    for index, ws in enumerate(wb.worksheets, start=1):
-        safe = re.sub(r"[^A-Za-z0-9_-]+", "_", ws.title).strip("_")[:60] or f"sheet_{index}"
+    for stale in EXTRACTED.glob(f"{dataset}__*.csv"):
+        stale.unlink()          # sheets are renumbered when NRB adds or removes one
+    for index, (title, sheet_rows) in enumerate(sheets_of(path), start=1):
+        safe = re.sub(r"[^A-Za-z0-9_-]+", "_", title).strip("_")[:60] or f"sheet_{index}"
         out = EXTRACTED / f"{dataset}__{index:02d}__{safe}.csv"
         rows, width = [], 0
-        for number, row in enumerate(ws.iter_rows(values_only=True), start=1):
+        for number, row in enumerate(sheet_rows, start=1):
             values = list(row)
             while values and values[-1] is None:
                 values.pop()
@@ -128,11 +175,10 @@ def extract(dataset: str, path: Path):
             writer.writerow(["excel_row"] + [f"col_{i}" for i in range(1, width + 1)])
             for number, values in rows:
                 writer.writerow([number] + values)
-        entries.append({"dataset": dataset, "source_file": path.name, "sheet": ws.title, "sheet_index": index,
+        entries.append({"dataset": dataset, "source_file": path.name, "sheet": title, "sheet_index": index,
                         "max_row": rows[-1][0] if rows else 0, "max_column": width, "nonempty_rows": len(rows),
                         "extracted_csv": str(out),
                         "preview": [{"excel_row": n, "values": v[:15]} for n, v in rows[:12]]})
-    wb.close()
     return entries
 
 
@@ -163,12 +209,18 @@ def main():
         if url and not offline:
             filename = url.rsplit("/", 1)[-1].split("?")[0]
             try:
-                response = session.get(url, timeout=(20, 120))
+                response = session.get(url, timeout=(20, 300))
                 response.raise_for_status()
-                if not response.content.startswith(b"PK"):
-                    raise ValueError(f"not an XLSX file (content-type {response.headers.get('content-type')})")
+                legacy = response.content.startswith(XLS_MAGIC)
+                if not response.content.startswith(XLSX_MAGIC) and not (legacy and dataset in POSTS):
+                    raise ValueError(f"not an Excel workbook (content-type {response.headers.get('content-type')})")
+                if dataset in POSTS:
+                    filename = POSTS[dataset][1] + (".xls" if legacy else ".xlsx")
+                    for other in RAW.glob(POSTS[dataset][1] + ".xls*"):
+                        if other.name != filename:
+                            other.unlink()
                 (RAW / filename).write_bytes(response.content)
-                entry = {"dataset": dataset, "source_url": url, "found": how, "filename": filename,
+                entry = {"dataset": dataset, "source_url": url, "served_from": response.url, "found": how, "filename": filename,
                          "bytes": len(response.content), "sha256": hashlib.sha256(response.content).hexdigest(),
                          "downloaded_utc": datetime.now(timezone.utc).isoformat(), "status": "downloaded"}
                 print(f"OK {dataset}: {filename} ({len(response.content):,} bytes, {how})")
