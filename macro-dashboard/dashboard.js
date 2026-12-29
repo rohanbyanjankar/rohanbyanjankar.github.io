@@ -28,7 +28,8 @@ const MONEY_UNITS = ["NPR million", "NPR billion", "Number", "USD", "Million", "
 
 const SECTIONS = [
   { key: "overview", label: "Overview" },
-  { key: "real", label: "Real sector", category: "Real sector", range: 20,
+  { key: "explorer", label: "Data explorer" },
+  { key: "real", label: "Real sector", sep: true, category: "Real sector", range: 20,
     lead: "Output and income: annual and quarterly GDP, growth by activity, and how the economy is structured." },
   { key: "prices", label: "Prices", category: "Prices", range: 10,
     lead: "Consumer and wholesale price inflation, the price indices behind them, and salary and wage rates." },
@@ -40,7 +41,6 @@ const SECTIONS = [
     lead: "Federal revenue, expenditure, the budget balance and how it is financed, on a cash basis as recorded by NRB." },
   { key: "external", label: "External sector", category: "External", range: 10,
     lead: "Balance of payments, trade by partner, remittances, the exchange rate and foreign reserves." },
-  { key: "explorer", label: "Data explorer", gap: true },
 ];
 
 // ------------------------------------------------------------------ small helpers
@@ -141,7 +141,7 @@ const store = {
   session: null,
   fellBack: false,
   range: {},                // section key -> years shown
-  explorer: { ids: [], freq: "auto", mode: "level", range: 10, q: "", cat: "", f: "" },
+  explorer: { ids: [], freq: "auto", range: 10, from: null, to: null, panels: {}, shown: [], view: "data", pivot: false, q: "", cat: "", f: "" },
   token: 0,
 };
 
@@ -298,12 +298,11 @@ function showStatus() {
   put(host);
   const when = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
   const live = store.live.current && !store.fellBack;
-  host.append(el("span", { class: "dot" + (live ? "" : " snap"), "aria-hidden": "true" }),
-    el("b", { text: live ? "Live database" : "Repository snapshot" }), el("br"));
   const stamp = when(live ? store.live.generated || store.meta.generated_utc : store.meta.generated_utc);
-  const reason = live ? "" : store.live.reachable && !store.live.current ? "The database has not been republished by the current pipeline yet. "
-    : store.fellBack ? "Some database requests failed. " : "The database could not be reached. ";
-  host.append(reason + (stamp ? `Data built ${stamp}.` : ""));
+  const reason = live ? "" : store.live.reachable && !store.live.current ? "The database has not been republished by the current pipeline yet."
+    : store.fellBack ? "Some database requests failed." : "The database could not be reached.";
+  host.append(el("span", { class: "dot" + (live ? "" : " snap"), "aria-hidden": "true" }), el("b", { text: live ? "Live database" : "Repository snapshot" }),
+    stamp ? `, data built ${stamp}` : "", reason ? el("small", { text: reason }) : "");
 }
 
 // ------------------------------------------------------------------ time, aggregation and transformations
@@ -362,38 +361,68 @@ function aggregate(points, nature, from, to) {
 const MODES = {
   level: "As published",
   yoy: "Change from a year earlier",
+  pop: "Change from the previous period",
   roll: "12-month total",
   ytd: "Fiscal year to date",
+  ma: "12-month average",
+  gdp: "Percent of GDP",
   index: "Index, first period = 100",
 };
+const GDP_ID = "annual_nominal_gdp";
+
+/** Nominal GDP by fiscal year, in NPR million, for ratios to GDP. */
+let gdpTask = null;
+function gdpByYear() {
+  if (!gdpTask) gdpTask = (async () => {
+    const g = store.series.get(GDP_ID);
+    if (!g) return null;
+    const pts = toPoints(g, await getObs(GDP_ID)), f = g.unit === "NPR billion" ? 1000 : 1;
+    return pts.length ? { map: new Map(pts.map((p) => [p.fy, p.value * f])), last: pts[pts.length - 1].fy } : null;
+  })();
+  return gdpTask;
+}
 
 /** Apply a transformation; returns the points and the unit they are now in. */
-function transform(points, nature, freq, mode, unit) {
-  const lag = LAG[freq];
-  if (mode === "yoy") {
+function transform(points, nature, freq, mode, unit, gdp) {
+  const lag = LAG[freq], diff = nature === "rate" && unit !== "NPR per USD";
+  if (mode === "yoy" || mode === "pop") {
+    const back = mode === "yoy" ? lag : 1;
     const byKey = new Map(points.map((p) => [p.k, p.value]));
     const out = [];
     for (const p of points) {
-      const prior = byKey.get(p.k - lag);
+      const prior = byKey.get(p.k - back);
       if (prior === undefined) continue;
-      if (nature === "rate") out.push({ ...p, value: p.value - prior });
+      if (diff) out.push({ ...p, value: p.value - prior });
       else if (prior > 0) out.push({ ...p, value: 100 * (p.value / prior - 1) });
     }
-    return { points: out, unit: nature === "rate" ? "pp" : "pct" };
+    return { points: out, unit: (diff ? "pp" : "pct") + (mode === "pop" ? "p" : "") };
   }
-  if (mode === "roll" && nature === "flow" && freq !== "Annual") {
+  if (((mode === "roll" && nature === "flow") || mode === "ma") && freq !== "Annual") {
     const out = [];
     for (let i = lag - 1; i < points.length; i++) {
       if (points[i].k - points[i - lag + 1].k !== lag - 1) continue;
       let sum = 0;
       for (let j = i - lag + 1; j <= i; j++) sum += points[j].value;
-      out.push({ ...points[i], value: sum });
+      out.push({ ...points[i], value: mode === "ma" ? sum / lag : sum });
     }
     return { points: out, unit };
   }
   if (mode === "ytd" && nature === "flow" && freq !== "Annual") {
     let run = 0, fy = null;
     return { points: points.map((p) => { run = p.fy === fy ? run + p.value : p.value; fy = p.fy; return { ...p, value: run }; }), unit };
+  }
+  if (mode === "gdp") {
+    // Stocks: the level over GDP of the fiscal year it falls in. Flows below annual frequency: the latest
+    // twelve months (four quarters) over that GDP. Periods after the last GDP estimate use that estimate.
+    if (!gdp || !/^NPR (million|billion)$/.test(unit)) return { points: [], unit: "gdp" };
+    const f = unit === "NPR billion" ? 1000 : 1;
+    const src = nature === "flow" && freq !== "Annual" ? transform(points, nature, freq, "roll", unit).points : points;
+    const out = [];
+    for (const p of src) {
+      const base = gdp.map.get(Math.min(p.fy, gdp.last));
+      if (base > 0) out.push({ ...p, value: 100 * p.value * f / base });
+    }
+    return { points: out, unit: "gdp" };
   }
   if (mode === "index") {
     const base = points.find((p) => p.value > 0)?.value;
@@ -402,10 +431,12 @@ function transform(points, nature, freq, mode, unit) {
   return { points, unit };
 }
 
-const UNIT_TEXT = { pct: "% change from a year earlier", pp: "Percentage points, change from a year earlier", idx: "Index, first period shown = 100" };
+const UNIT_TEXT = { pct: "% change from a year earlier", pp: "Percentage points, change from a year earlier", pctp: "% change from the previous period",
+  ppp: "Percentage points, change from the previous period", idx: "Index, first period shown = 100", gdp: "Percent of GDP" };
+const suffixOf = (unit) => (["Percent", "pct", "pctp", "gdp"].includes(unit) ? "%" : unit === "pp" || unit === "ppp" ? " pp" : "");
 
 /** Fetch a series and bring it to the requested frequency and transformation. */
-async function prepared(id, freq, mode = "level", years = 0) {
+async function prepared(id, freq, mode = "level", years = 0, win = null) {
   const s = store.series.get(id);
   if (!s) return null;
   const obs = await getObs(id);
@@ -413,8 +444,12 @@ async function prepared(id, freq, mode = "level", years = 0) {
   if (nature === "cumulative") { points = decumulate(points); nature = "flow"; }
   const target = freq && freq !== "auto" ? freq : s.frequency;
   points = aggregate(points, nature, s.frequency, target);
-  if (mode === "index" && years && points.length) { const end = points[points.length - 1].t; points = points.filter((p) => p.t >= end - years - 1e-6); }
-  const result = transform(points, nature, target, mode, s.unit);
+  if (mode === "index" && points.length) {
+    if (win) points = points.filter((p) => (!win.from || p.t >= win.from) && (!win.to || p.t < win.to + 1));
+    else if (years) { const end = points[points.length - 1].t; points = points.filter((p) => p.t >= end - years - 1e-6); }
+  }
+  const gdp = mode === "gdp" ? await gdpByYear() : null;
+  const result = transform(points, nature, target, mode, s.unit, gdp);
   return { s, nature, freq: target, points: result.points, unit: result.unit };
 }
 
@@ -685,6 +720,155 @@ function sparkline(points, color = PALETTE[0]) {
   return svg;
 }
 
+/** Grouped or stacked columns for several series; one tooltip per period. */
+function barChart(host, cfg) {
+  host.classList.add("chart");
+  host.tabIndex = 0;
+  host.setAttribute("role", "img");
+  host.setAttribute("aria-label", cfg.label || "Bar chart");
+  const series = cfg.series.filter((x) => x.points.length);
+  if (!series.length) { put(host, el("div", { class: "empty", text: "No observations for this period." })); return; }
+  const periods = new Map();
+  series.forEach((x, i) => x.points.forEach((p) => {
+    if (!periods.has(p.k)) periods.set(p.k, { k: p.k, t: p.t, label: p.label, vals: [] });
+    periods.get(p.k).vals[i] = p.value / cfg.div;
+  }));
+  const xs = [...periods.values()].sort((a, b) => a.t - b.t);
+  const short = (l) => l.replace(/^Mid-/, "").replace(/ \d\d(\d\d)$/, " $1").replace(/^\d\d(\d\d\/\d\d) /, "$1 ");
+  let marks = [], geom = null, current = -1;
+
+  const draw = () => {
+    const W = Math.max(260, host.clientWidth), H = cfg.height || 300;
+    let lo = 0, hi = 0;
+    for (const p of xs) {
+      if (cfg.stacked) {
+        let pos = 0, neg = 0;
+        p.vals.forEach((v) => { if (v > 0) pos += v; else if (v < 0) neg += v; });
+        hi = Math.max(hi, pos); lo = Math.min(lo, neg);
+      } else p.vals.forEach((v) => { if (v !== undefined) { hi = Math.max(hi, v); lo = Math.min(lo, v); } });
+    }
+    const scale = niceTicks(lo, hi > 0 ? hi * 1.04 : 0, 5), dg = tickDigits(scale.step);
+    const left = Math.max(30, Math.max(...scale.ticks.map((v) => fmt(v, dg).length)) * 6.6 + 12), right = 10, top = 12, bottom = 26;
+    const band = (W - left - right) / xs.length, m = series.length;
+    const groupW = clamp(band * 0.78, 1, cfg.stacked ? 30 : 22 * m), bw = cfg.stacked ? groupW : groupW / m;
+    const Y = (v) => top + (scale.hi - v) * (H - top - bottom) / (scale.hi - scale.lo);
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, height: H, "aria-hidden": "true" });
+    for (const v of scale.ticks) {
+      if (v !== 0) svg.append(svgEl("line", { class: "gridline", x1: left, x2: W - right, y1: Y(v), y2: Y(v) }));
+      svg.append(svgEl("text", { x: left - 8, y: Y(v) + 4, "text-anchor": "end" }, fmt(v, dg)));
+    }
+    const labelW = Math.max(...xs.map((p) => short(p.label).length)) * 6.4 + 12, every = Math.max(1, Math.ceil(labelW / band));
+    marks = [];
+    xs.forEach((p, i) => {
+      const cx = left + band * (i + 0.5), rects = [];
+      let pos = 0, neg = 0;
+      series.forEach((s, n) => {
+        const v = p.vals[n];
+        if (v === undefined || v === 0) return;
+        let x, y0, y1;
+        if (cfg.stacked) {
+          x = cx - bw / 2;
+          if (v > 0) { y0 = Y(pos); pos += v; y1 = Y(pos); } else { y0 = Y(neg); neg += v; y1 = Y(neg); }
+        } else { x = cx - groupW / 2 + bw * n; y0 = Y(0); y1 = Y(v); }
+        const gap = !cfg.stacked && bw > 4 ? 1 : 0;
+        const rect = svgEl("rect", { x: x + gap / 2, y: Math.min(y0, y1), width: Math.max(0.6, bw - gap), height: Math.max(0.6, Math.abs(y1 - y0)), fill: s.color });
+        if (cfg.stacked && bw > 3) { rect.setAttribute("stroke", "#fff"); rect.setAttribute("stroke-width", 1); }
+        svg.append(rect);
+        rects.push(rect);
+      });
+      marks.push({ cx, rects });
+      if ((xs.length - 1 - i) % every === 0) {
+        const half = short(p.label).length * 3.3;
+        svg.append(svgEl("text", { x: clamp(cx, left + half - 6, W - half - 2), y: H - 7, "text-anchor": "middle" }, short(p.label)));
+      }
+    });
+    svg.append(svgEl("line", { class: "baseline", x1: left, x2: W - right, y1: Y(0), y2: Y(0) }));
+    const hit = svgEl("rect", { x: left, y: 0, width: W - left - right, height: H - bottom, fill: "transparent" });
+    svg.append(hit);
+    hit.addEventListener("pointermove", (e) => {
+      const box = svg.getBoundingClientRect(), px = (e.clientX - box.left) * W / box.width;
+      point(clamp(Math.floor((px - left) / band), 0, xs.length - 1), e.clientX, e.clientY);
+    });
+    hit.addEventListener("pointerleave", clear);
+    put(host, svg);
+    geom = { svg, W, top, dg };
+    current = -1;
+  };
+  function point(i, cx, cy) {
+    if (!geom) return;
+    current = i;
+    marks.forEach((mk, n) => mk.rects.forEach((r) => r.setAttribute("opacity", n === i ? 1 : 0.45)));
+    const rows = [];
+    series.forEach((s, n) => {
+      const v = xs[i].vals[n];
+      if (v !== undefined) rows.push({ color: s.color, value: cfg.tipValue ? cfg.tipValue(v * cfg.div) : fmt(v, cfg.tipDigits ?? Math.max(geom.dg, 1)) + (cfg.suffix || ""), name: s.name, v });
+    });
+    if (!cfg.stacked) rows.sort((a, b) => b.v - a.v);
+    if (cx === undefined) { const box = geom.svg.getBoundingClientRect(); cx = box.left + marks[i].cx * box.width / geom.W; cy = box.top + geom.top + 30; }
+    tip.show(cx, cy, xs[i].label, rows);
+  }
+  function clear() { marks.forEach((mk) => mk.rects.forEach((r) => r.removeAttribute("opacity"))); tip.hide(); current = -1; }
+  host.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); point(clamp((current < 0 ? xs.length - 1 : current) + (e.key === "ArrowLeft" ? -1 : 1), 0, xs.length - 1)); }
+    else if (e.key === "Escape") clear();
+  });
+  host.addEventListener("focus", () => { if (host.matches(":focus-visible")) point(xs.length - 1); });
+  host.addEventListener("blur", clear);
+  draw();
+  observeResize(host, draw);
+}
+
+/** Save charts as one PNG with a title, legend and source line. blocks: [{ caption, series, node }]. */
+function exportImage(title, blocks, file) {
+  const FONT = "Arial, Helvetica, sans-serif", W = 1100, pad = 28;
+  const root = svgEl("svg", { xmlns: "http://www.w3.org/2000/svg", width: W });
+  const text = (s, x, y, size, weight, fill) => root.append(svgEl("text", { x, y, "font-size": size, "font-weight": weight, fill, "font-family": FONT }, s));
+  let y = pad;
+  text(title, pad, y + 14, 20, 700, "#10213a");
+  y += 34;
+  for (const b of blocks) {
+    const src = b.node.querySelector("svg");
+    if (!src) continue;
+    text(b.caption, pad, y + 10, 13, 700, "#5a6a7e");
+    y += 24;
+    let lx = pad;
+    for (const s of b.series) {
+      const w = 22 + s.name.length * 6.9;
+      if (lx + w > W - pad && lx > pad) { lx = pad; y += 19; }
+      root.append(svgEl("rect", { x: lx, y: y + 2, width: 14, height: 4, fill: s.color }));
+      text(s.name, lx + 20, y + 9, 12.5, 400, "#1b2a3f");
+      lx += w + 16;
+    }
+    y += 22;
+    const vb = src.viewBox.baseVal, k = (W - 2 * pad) / vb.width;
+    const clone = src.cloneNode(true), from = src.querySelectorAll("*"), to = clone.querySelectorAll("*");
+    from.forEach((node, i) => {
+      const cs = getComputedStyle(node);
+      for (const prop of ["fill", "stroke", "stroke-width", "opacity", "font-size", "font-weight", "paint-order", "stroke-linejoin"]) to[i].style.setProperty(prop, cs.getPropertyValue(prop));
+      to[i].style.setProperty("font-family", FONT);
+    });
+    const g = svgEl("g", { transform: `translate(${pad},${y}) scale(${k})` });
+    g.append(...clone.childNodes);
+    root.append(g);
+    y += vb.height * k + 18;
+  }
+  text(`Source: Nepal Rastra Bank. Nepal Macroeconomic Dashboard, ${location.host}${location.pathname}`, pad, y + 8, 11.5, 400, "#5a6a7e");
+  y += 8 + pad;
+  root.setAttribute("height", y);
+  root.setAttribute("viewBox", `0 0 ${W} ${y}`);
+  root.prepend(svgEl("rect", { width: W, height: y, fill: "#ffffff" }));
+  const img = new Image();
+  img.onload = () => {
+    const canvas = el("canvas", { width: W * 2, height: y * 2 });
+    canvas.getContext("2d").drawImage(img, 0, 0, W * 2, y * 2);
+    canvas.toBlob((blob) => {
+      const a = el("a", { href: URL.createObjectURL(blob), download: file });
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }, "image/png");
+  };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(root));
+}
+
 /** The table twin of a chart: one row per period, newest first. */
 function dataTable(series, div, digits, limit = 0) {
   const periods = new Map();
@@ -904,13 +1088,48 @@ function rangeControl(section, rerender) {
       el("button", { type: "button", "aria-pressed": String(n === years), text, onclick: () => { store.range[section.key] = n; rerender(); } }))));
 }
 
+const catLabel = (c) => (c === "Fiscal" ? "Government finance" : c);
+const FREQ_LETTER = { Monthly: "M", Quarterly: "Q", Annual: "A" };
+/** First and latest period of a series, from its coverage dates. */
+function edgeLabel(s, which) {
+  const d = (which === "start" ? s.start : s.end) || "", y = +d.slice(0, 4), m = +d.slice(5, 7);
+  if (!y) return "";
+  return s.frequency === "Annual" ? fyLabel(y - 1) : `${MONTHS[m - 1]} ${y}`;
+}
+
+/** Every indicator of a sector as a data table that opens the explorer. */
+function catalogueCard(section) {
+  const all = [...store.series.values()].filter((s) => s.active && s.category === section.category).sort((a, b) => a.group.localeCompare(b.group) || a.order - b.order);
+  const filter = el("input", { class: "input", type: "search", placeholder: "Filter this list", "aria-label": "Filter the indicators of this section", style: "width:200px;padding:5px 9px" });
+  const tbody = el("tbody", {});
+  const draw = () => {
+    const terms = norm(filter.value).split(" ").filter(Boolean);
+    const list = terms.length ? all.filter((s) => terms.every((t) => s.search.includes(t))) : all;
+    put(tbody);
+    let group = null;
+    for (const s of list) {
+      if (s.group !== group) { group = s.group; tbody.append(el("tr", { class: "grp" }, el("td", { colspan: "5", text: group }))); }
+      tbody.append(el("tr", {}, el("td", { class: "wrapcell" }, el("a", { href: exploreHref([s.id]), text: s.name })), el("td", { text: s.frequency }),
+        el("td", { text: scaleOf(s.unit, 0).label || s.unit }), el("td", { text: `${edgeLabel(s, "start")} to ${edgeLabel(s, "end")}` }), el("td", { class: "num", text: fmt(s.count || 0, 0) })));
+    }
+    if (!list.length) tbody.append(el("tr", {}, el("td", { colspan: "5", text: "No indicator matches this filter." })));
+  };
+  filter.addEventListener("input", draw);
+  draw();
+  return el("section", { class: "card flush", style: "margin-top:14px" },
+    el("div", { class: "card-head" }, el("div", {}, el("h3", { text: `Data tables: all ${all.length} indicators in this section` }),
+      el("div", { class: "sub", text: "Select an indicator to open it in the data explorer." })), el("div", { class: "card-actions" }, filter)),
+    el("div", { class: "table-wrap", tabindex: "0", style: "max-height:440px" }, el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Indicator" }), el("th", { text: "Frequency" }),
+      el("th", { text: "Unit" }), el("th", { text: "Coverage" }), el("th", { class: "num", text: "Observations" }))), tbody)));
+}
+
 function renderSection(section) {
   const token = store.token, page = $("#page");
   const grid = el("div", { class: "grid" });
-  put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: section.label }), el("p", { text: section.lead })),
-    rangeControl(section, () => { store.token++; renderSection(section); })), grid,
-    el("p", { class: "note", style: "margin-top:14px" }, "Every series behind these charts, and many more, can be compared and downloaded in the ",
-      el("a", { href: `#/explorer?c=${encodeURIComponent(section.category)}`, text: `data explorer` }), "."));
+  const n = [...store.series.values()].filter((s) => s.active && s.category === section.category).length;
+  put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: section.label }), el("p", { text: `${section.lead} ${n} indicators.` })),
+    el("div", { class: "toolbar" }, rangeControl(section, () => { store.token++; renderSection(section); }),
+      el("a", { class: "btn", href: `#/explorer?c=${encodeURIComponent(section.category)}`, text: "Open in data explorer" }))), grid, catalogueCard(section));
   for (const spec of CHARTS[section.key]) {
     const parts = chartCard(spec);
     parts.body.append(el("div", { class: "empty", text: "Loading…" }));
@@ -995,26 +1214,60 @@ async function boardRow(id, name, kind) {
       : changeCell(prior > 0 ? 100 * (last.value / prior - 1) : null, "pct", "on a year earlier");
     spark = pts.slice(-(s.frequency === "Monthly" ? 60 : s.frequency === "Quarterly" ? 24 : 20));
   }
-  row.append(link, el("td", { class: "value", text: value }),
+  row.append(link, el("td", { class: "freq", text: s.frequency }), el("td", { class: "value", text: value }),
     el("td", { class: "period" }, isStale(s.frequency, last) ? staleBadge(period) : period), change, el("td", { class: "spark" }, sparkline(spark)));
   return row;
 }
 
+const SOURCE_NAMES = [[/Quarterly-Economic-Bulletin/i, "Quarterly Economic Bulletin"], [/Quarterly-GDP/i, "Quarterly national accounts"],
+  [/National-Accounts/i, "Annual national accounts"], [/Consumer-Price-Index/i, "Annual consumer price index"], [/Price-Monthly/i, "Monthly prices and wages"],
+  [/Monetary-survey/i, "Monetary survey"], [/Government-budgetary/i, "Government budgetary operations"], [/Balance-of-Payments/i, "Balance of payments (BPM6)"],
+  [/_Publish|Monthly.?Statistic/i, "Banking and financial statistics"]];
+const sourceName = (file) => (SOURCE_NAMES.find(([re]) => re.test(file || "")) || [null, (file || "Other").replace(/\.xlsx?$/i, "").replace(/[-_]+/g, " ")])[1];
+
 function renderOverview() {
   const token = store.token, page = $("#page");
-  const coverage = el("div", { class: "coverage" });
-  const latest = {};
-  for (const s of store.series.values()) if (s.active && (!latest[s.category] || s.end > latest[s.category])) latest[s.category] = s.end;
-  const nice = (d) => (d ? `mid-${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}` : "");
-  coverage.append(el("span", { text: "Latest monthly data:" }), ...["Prices", "Monetary", "Financial sector", "External", "Fiscal"].map((c) =>
-    el("span", {}, el("b", { text: c === "Fiscal" ? "Government finance" : c }), ` to ${nice(latest[c])}`)));
+  const list = [...store.series.values()].filter((s) => s.active);
+  const live = store.live.current && !store.fellBack;
+  const of = (rows, f) => rows.filter((s) => s.frequency === f);
+  const newest = (rows) => rows.reduce((best, s) => (!best || (s.end || "") > (best.end || "") ? s : best), null);
+  const oldest = (rows) => rows.reduce((best, s) => (!best || (s.start && s.start < best.start) ? s : best), null);
+  const when = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+  const fact = (value, label, sub, lead) => el("div", { class: "fact" + (lead ? " lead" : "") }, el("b", { text: value }), el("span", { text: label }), sub ? el("small", { text: sub }) : null);
+  const freqFact = (f) => { const rows = of(list, f); return fact(fmt(rows.length, 0), `${f} indicators`, rows.length ? `latest ${edgeLabel(newest(rows), "end")}` : ""); };
+  const first = oldest(list), last = newest(list);
+  const files = new Set(list.map((s) => s.source).filter(Boolean));
+  const facts = el("div", { class: "facts" },
+    fact(fmt(list.length, 0), live ? "Indicators live" : "Indicators", live ? "served from the live database" : "read from the repository snapshot", true),
+    freqFact("Monthly"), freqFact("Quarterly"), freqFact("Annual"),
+    fact(fmt(list.reduce((n, s) => n + (s.count || 0), 0), 0), "Observations", "data points in all"),
+    fact(`${(first?.start || "").slice(0, 4)}–${(last?.end || "").slice(0, 4)}`, "Years covered", `${files.size} NRB publications`),
+    fact(when(live ? store.live.generated || store.meta.generated_utc : store.meta.generated_utc) || "n/a", "Last update", "refreshed every Monday"));
+
+  // What the database holds, by sector and by source publication.
+  const num = (n) => el("td", { class: "num", text: n ? fmt(n, 0) : "–" });
+  const coverRow = (name, rows, href, cls) => el("tr", { class: cls || null }, el("td", {}, href ? el("a", { href, text: name }) : name), num(rows.length), num(of(rows, "Monthly").length),
+    num(of(rows, "Quarterly").length), num(of(rows, "Annual").length), el("td", { text: (oldest(rows)?.start || "").slice(0, 4) }), el("td", { text: rows.length ? edgeLabel(newest(rows), "end") : "" }));
+  const coverage = el("section", { class: "card flush" }, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Indicators by sector and frequency" }),
+    el("div", { class: "sub", text: "Select a sector for its charts and data tables." }))),
+    el("div", { class: "table-wrap" }, el("table", { class: "flat" }, el("thead", {}, el("tr", {}, el("th", { text: "Sector" }), el("th", { class: "num", text: "Indicators" }), el("th", { class: "num", text: "Monthly" }),
+      el("th", { class: "num", text: "Quarterly" }), el("th", { class: "num", text: "Annual" }), el("th", { text: "Data from" }), el("th", { text: "Latest data" }))),
+      el("tbody", {}, CATEGORIES.map((c) => coverRow(catLabel(c), list.filter((s) => s.category === c), `#/${SECTIONS.find((z) => z.category === c).key}`)), coverRow("All sectors", list, null, "total")))));
+  const bySource = new Map();
+  for (const s of list) { const k = sourceName(s.source); if (!bySource.has(k)) bySource.set(k, []); bySource.get(k).push(s); }
+  const sources = el("section", { class: "card flush" }, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Source publications" }),
+    el("div", { class: "sub", text: "Nepal Rastra Bank workbooks read by the weekly update." }))),
+    el("div", { class: "table-wrap" }, el("table", { class: "flat" }, el("thead", {}, el("tr", {}, el("th", { text: "Publication" }), el("th", { class: "num", text: "Indicators" }), el("th", { text: "Frequency" }), el("th", { text: "Latest data" }))),
+      el("tbody", {}, [...bySource.entries()].sort((a, b) => b[1].length - a[1].length).map(([name, rows]) => el("tr", {}, el("td", { text: name }), num(rows.length),
+        el("td", {}, Object.keys(FREQ_RANK).filter((f) => of(rows, f).length).flatMap((f) => [el("span", { class: "fq", title: f, text: FREQ_LETTER[f] }), " "])), el("td", { text: edgeLabel(newest(rows), "end") })))))));
+
   const tbody = el("tbody", {});
-  const board = el("section", { class: "card board" }, el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Indicator" }), el("th", { class: "num", text: "Latest" }),
-    el("th", { class: "hide-sm", text: "Period" }), el("th", { text: "Change" }), el("th", { class: "hide-sm", text: "Recent trend" }))), tbody));
+  const board = el("section", { class: "card flush board" }, el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Indicator" }), el("th", { class: "c-freq", text: "Frequency" }), el("th", { class: "num", text: "Latest" }),
+    el("th", { class: "c-period", text: "Period" }), el("th", { text: "Change" }), el("th", { class: "c-spark", text: "Recent trend" }))), tbody));
   for (const [title, key, rows] of BOARD) {
-    tbody.append(el("tr", { class: "group" }, el("th", { colspan: "5", scope: "colgroup" }, title, el("a", { href: `#/${key}`, text: "See charts" }))));
+    tbody.append(el("tr", { class: "group" }, el("th", { colspan: "6", scope: "colgroup" }, title, el("a", { href: `#/${key}`, text: "Charts and data tables" }))));
     for (const [id, name, kind] of rows) {
-      const holder = el("tr", { class: "row" }, el("td", { class: "name", text: name }), el("td", { colspan: "4", class: "period", text: "Loading…" }));
+      const holder = el("tr", { class: "row" }, el("td", { class: "name", text: name }), el("td", { colspan: "5", class: "period", text: "Loading…" }));
       tbody.append(holder);
       boardRow(id, name, kind).then((row) => {
         if (token !== store.token) return;
@@ -1024,9 +1277,12 @@ function renderOverview() {
   }
   const grid = el("div", { class: "grid" });
   const picks = [CHARTS.prices[0], CHARTS.monetary[0], CHARTS.real[1], CHARTS.financial[0]].map((spec) => ({ ...spec, wide: false, years: spec.last ? undefined : 10 }));
-  put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Nepal's economy at a glance" }),
-    el("p", { text: "The latest reading of each headline indicator, how it compares with a year earlier, and its recent path. Select an indicator to chart it." }))),
-    coverage, board, el("h2", { class: "section-title", text: "Four charts to start with" }), grid);
+  put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Overview" }),
+    el("p", { text: "What the database holds, how current it is, and the latest reading of each headline indicator for Nepal." })),
+    el("a", { class: "btn primary", href: "#/explorer", text: "Open the data explorer" })),
+    facts, el("div", { class: "split" }, coverage, sources),
+    el("h2", { class: "section-title" }, "Key indicators", el("small", { text: "Latest reading, change on a year earlier and recent path. Select an indicator to chart it." })), board,
+    el("h2", { class: "section-title", text: "Charts to start with" }), grid);
   for (const spec of picks) {
     const parts = chartCard(spec);
     parts.body.append(el("div", { class: "empty", text: "Loading…" }));
@@ -1036,6 +1292,38 @@ function renderOverview() {
 }
 
 // ------------------------------------------------------------------ data explorer
+/* Indicators are charted by type of data: each type gets its own panel, its own controls and its own
+   y-axis, so that amounts, rates and indices are never forced onto one scale or one transformation. */
+const TYPES = [
+  { key: "npr", label: "Amounts in rupees", test: (u) => u === "NPR million" || u === "NPR billion", modes: ["level", "yoy", "pop", "roll", "ytd", "ma", "gdp", "index"] },
+  { key: "usd", label: "Amounts in US dollars", test: (u) => u === "USD million" || u === "USD", modes: ["level", "yoy", "pop", "roll", "ytd", "ma", "index"] },
+  { key: "pct", label: "Rates and ratios", test: (u) => u === "Percent", modes: ["level", "yoy", "pop", "ma"] },
+  { key: "idx", label: "Indices", test: (u) => u === "Index", modes: ["level", "yoy", "pop", "ma", "index"] },
+  { key: "fx", label: "Exchange rates", test: (u) => u === "NPR per USD", modes: ["level", "yoy", "pop", "ma", "index"] },
+  { key: "num", label: "Counts and other units", test: () => true, modes: ["level", "yoy", "pop", "ma", "index"] },
+];
+const typeOf = (unit) => TYPES.find((t) => t.test(unit));
+const CHART_KINDS = { line: "Lines", bar: "Bars", stack: "Stacked" };
+const isFlow = (s) => s.natureNow === "flow" || s.natureNow === "cumulative";
+const spanWord = (freq) => (freq === "Quarterly" ? "four-quarter" : "12-month");
+const signed = (v, digits) => `${v >= 0 ? "+" : "−"}${fmt(Math.abs(v), digits)}`;
+
+function modeText(mode, freq, type) {
+  const step = { Monthly: "month", Quarterly: "quarter", Annual: "year" }[freq], points = type.key === "pct";
+  if (mode === "yoy") return points ? "Change from a year earlier (percentage points)" : "Percent change from a year earlier";
+  if (mode === "pop") return points ? `Change from the previous ${step} (percentage points)` : `Percent change from the previous ${step}`;
+  if (mode === "roll") return `${spanWord(freq)[0].toUpperCase()}${spanWord(freq).slice(1)} total`;
+  if (mode === "ma") return `${spanWord(freq)[0].toUpperCase()}${spanWord(freq).slice(1)} average`;
+  if (mode === "index") return "Index, first period shown = 100";
+  return MODES[mode];
+}
+
+function unitCaption(unit, freq) {
+  const step = { Monthly: "month", Quarterly: "quarter", Annual: "year" }[freq];
+  return { pct: "Percent change from a year earlier", pp: "Change from a year earlier, percentage points", pctp: `Percent change from the previous ${step}`,
+    ppp: `Change from the previous ${step}, percentage points`, idx: "Index, first period shown = 100", gdp: "Percent of GDP" }[unit];
+}
+
 function searchSeries(q, cat, freq) {
   const terms = norm(q).split(" ").filter(Boolean);
   let list = [...store.series.values()].filter((s) => s.active && (!cat || s.category === cat) && (!freq || s.frequency === freq));
@@ -1049,51 +1337,57 @@ function searchSeries(q, cat, freq) {
   return list;
 }
 
-function coverageText(s) {
-  const y = (d) => (d || "").slice(0, 4);
-  return `${s.frequency}, ${y(s.start)}–${y(s.end)}`;
-}
-
 function setExplorerHash() {
   const x = store.explorer, parts = [];
   if (x.ids.length) parts.push("s=" + x.ids.join(","));
   if (x.freq !== "auto") parts.push("f=" + x.freq);
-  if (x.mode !== "level") parts.push("t=" + x.mode);
-  if (x.range !== 10) parts.push("r=" + x.range);
+  if (x.from || x.to) parts.push(`a=${x.from || ""}`, `b=${x.to || ""}`);
+  else if (x.range !== 10) parts.push("r=" + x.range);
+  const panels = (x.shown || []).map((k) => [k, x.panels[k]]).filter(([, st]) => st && (st.mode !== "level" || st.chart !== "line" || st.zero))
+    .map(([k, st]) => `${k}.${st.mode}.${st.chart}${st.zero ? ".z" : ""}`);
+  if (panels.length) parts.push("p=" + panels.join(","));
   const hash = "#/explorer" + (parts.length ? "?" + parts.join("&") : "");
   if (location.hash !== hash) history.replaceState(null, "", hash);
 }
 
 function renderExplorer(params) {
   const x = store.explorer, page = $("#page");
-  if (params.has("s")) x.ids = params.get("s").split(",").filter((id) => store.series.has(id)).slice(0, MAX_SELECTED);
+  if (params.has("s")) { x.ids = params.get("s").split(",").filter((id) => store.series.has(id)).slice(0, MAX_SELECTED); x.panels = {}; }
   if (params.has("f") && FREQ_RANK[params.get("f")] !== undefined) x.freq = params.get("f"); else if (params.has("s")) x.freq = "auto";
-  if (params.has("t") && MODES[params.get("t")]) x.mode = params.get("t"); else if (params.has("s")) x.mode = "level";
-  if (params.has("r")) x.range = +params.get("r") || 0;
+  if (params.has("t") && MODES[params.get("t")]) for (const type of TYPES) x.panels[type.key] = { mode: params.get("t"), chart: "line", zero: false };
+  if (params.has("p")) for (const part of params.get("p").split(",")) {
+    const [k, mode, chart, z] = part.split(".");
+    if (TYPES.some((type) => type.key === k) && MODES[mode]) x.panels[k] = { mode, chart: CHART_KINDS[chart] ? chart : "line", zero: z === "z" };
+  }
+  if (params.has("r")) { x.range = +params.get("r") || 0; x.from = x.to = null; }
+  if (params.has("a") || params.has("b")) { x.from = +params.get("a") || null; x.to = +params.get("b") || null; }
   if (params.has("c")) { x.cat = CATEGORIES.includes(params.get("c")) ? params.get("c") : ""; x.q = ""; }
 
   const list = el("div", { class: "picker-list" });
-  const search = el("input", { class: "input", type: "search", placeholder: `Search ${Math.floor(store.series.size / 100) * 100}+ indicators, e.g. inflation, remittances`, "aria-label": "Search indicators", value: x.q });
-  const catSel = el("select", { "aria-label": "Sector" }, el("option", { value: "", text: "All sectors" }), CATEGORIES.map((c) => el("option", { value: c, text: c === "Fiscal" ? "Government finance" : c, selected: c === x.cat })));
+  const search = el("input", { class: "input", type: "search", placeholder: "Search, e.g. inflation, remittances, debt", "aria-label": "Search indicators", value: x.q });
+  const catSel = el("select", { "aria-label": "Sector" }, el("option", { value: "", text: "All sectors" }), CATEGORIES.map((c) => el("option", { value: c, text: catLabel(c), selected: c === x.cat })));
   const freqSel = el("select", { "aria-label": "Frequency published" }, el("option", { value: "", text: "Any frequency" }), Object.keys(FREQ_RANK).map((f) => el("option", { value: f, text: f, selected: f === x.f })));
+  const found = el("div", { class: "sub" });
   const out = el("div", {});
 
   const pick = (s) => {
     const on = x.ids.includes(s.id);
-    return el("button", { class: "pick", type: "button", "aria-pressed": String(on), onclick: () => toggle(s.id) },
-      el("span", { class: "box", "aria-hidden": "true", text: on ? "✓" : "" }), el("span", {}, s.name, el("span", { class: "meta", text: `${coverageText(s)} (${scaleOf(s.unit, 0).label || s.unit})` })));
+    return el("button", { class: "pick", type: "button", "aria-pressed": String(on), title: s.note || null, onclick: () => toggle(s.id) },
+      el("span", { class: "box", "aria-hidden": "true", text: on ? "✓" : "" }), el("span", {}, s.name,
+        el("span", { class: "meta" }, el("span", { class: "fq", title: s.frequency, text: FREQ_LETTER[s.frequency] }), `${scaleOf(s.unit, 0).label || s.unit}, ${edgeLabel(s, "start")} to ${edgeLabel(s, "end")}`)));
   };
   const drawList = () => {
-    const found = searchSeries(x.q, x.cat, x.f);
+    const hits = searchSeries(x.q, x.cat, x.f);
+    found.textContent = `${fmt(hits.length, 0)} of ${fmt([...store.series.values()].filter((s) => s.active).length, 0)} indicators`;
     put(list);
-    if (!found.length) { list.append(el("div", { class: "empty", text: "No indicator matches. Try a shorter word, or clear the sector filter." })); return; }
-    if (x.q.trim()) { list.append(...found.slice(0, 80).map(pick)); if (found.length > 80) list.append(el("div", { class: "note", text: `${found.length - 80} more. Add a word to narrow the search.` })); return; }
+    if (!hits.length) { list.append(el("div", { class: "empty", text: "No indicator matches. Try a shorter word, or clear the filters." })); return; }
+    if (x.q.trim()) { list.append(...hits.slice(0, 80).map(pick)); if (hits.length > 80) list.append(el("div", { class: "note", text: `${hits.length - 80} more. Add a word to narrow the search.` })); return; }
     let cat = null, group = null, box = null;
-    for (const s of found) {
-      if (s.category !== cat) { cat = s.category; group = null; list.append(el("div", { class: "cat", text: cat === "Fiscal" ? "Government finance" : cat })); }
+    for (const s of hits) {
+      if (s.category !== cat) { cat = s.category; group = null; list.append(el("div", { class: "cat", text: catLabel(cat) })); }
       if (s.group !== group) {
         group = s.group;
-        const count = found.filter((z) => z.category === cat && z.group === group).length;
+        const count = hits.filter((z) => z.category === cat && z.group === group).length;
         box = el("details", { open: x.ids.some((id) => { const z = store.series.get(id); return z && z.category === cat && z.group === group; }) },
           el("summary", {}, el("span", { class: "g", text: group }), el("small", { text: String(count) })));
         list.append(box);
@@ -1109,122 +1403,226 @@ function renderExplorer(params) {
     drawList();
     list.querySelectorAll("details").forEach((d) => { if (open.has(d.querySelector(".g").textContent)) d.open = true; });
     list.scrollTop = top;
-    setExplorerHash();
     drawOut();
   };
   let flashNode = null;
   const flash = (text) => { flashNode = el("div", { class: "msg warn", role: "alert", text }); drawOut(); };
 
+  const starters = () => {
+    const items = [
+      ["Government debt and revenue as a percent of GDP", "Two rupee amounts, shown against the size of the economy", "#/explorer?s=qeb_debt__total_quarterly,gbo__revenue&f=Quarterly&r=0&p=npr.gdp.line"],
+      ["Inflation against the lending rate and the policy rate", "Three rates on one axis, monthly", exploreHref(["monthly_cpi__overall_inflation", "bank_rate__weighted_average_lending_rate", "qeb_rates__repo_rate"])],
+      ["Remittances and goods imports", "12-month totals, with the exchange rate in its own panel", "#/explorer?s=bop_o_w_workers_remittances_credit,bop_goods_debit,qeb_fx__usd_average&p=npr.roll.line"],
+      ["Imports by trading partner", "India, China and other countries as stacked annual bars", "#/explorer?s=qeb_trade__imports_india_annual,qeb_trade__imports_china_annual,qeb_trade__imports_other_annual&r=20&p=npr.level.stack"],
+      ["Money and credit growth", "Broad money, private credit and deposits, percent change on a year earlier", "#/explorer?s=monetary_M2,monetary_private_credit,monetary_bfi_deposits&p=npr.yoy.line"],
+      ["Reserves in US dollars and the NEPSE index", "Different kinds of data, each with its own controls", exploreHref(["qeb_reserves__total", "qeb_nepse__index_quarterly"], "Quarterly")],
+    ];
+    return el("section", { class: "card" }, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Start a comparison" }),
+      el("div", { class: "sub", text: "Choose up to eight indicators from the list, or open one of these." }))),
+      el("div", { class: "starters", style: "margin-top:0" }, items.map(([title, text, href]) => el("a", { class: "starter", href }, el("b", { text: title }), el("span", { text })))),
+      el("p", { class: "note", text: "Each type of data (rupee amounts, rates, indices, US dollar amounts) is charted in its own panel with its own choices: as published, change on a year earlier or on the previous period, 12-month totals and averages, fiscal year to date, percent of GDP, or rebased to 100. Results can be viewed as a table or summary statistics and saved as CSV or as an image." }));
+  };
+
   const drawOut = async () => {
     const token = ++store.token;
     const chosen = x.ids.map((id) => store.series.get(id)).filter(Boolean);
     const notice = flashNode; flashNode = null;
-    if (!chosen.length) {
-      const starters = [["Inflation: consumer and wholesale prices", ["monthly_cpi__overall_inflation", "monthly_wpi__overall_inflation"]],
-        ["Money and credit growth", ["monetary_M2_growth_yoy", "monetary_private_credit_growth_yoy"]],
-        ["Remittances and goods imports, 12-month totals", ["bop_o_w_workers_remittances_credit", "bop_goods_debit"], "roll"],
-        ["Lending rate and inflation", ["bank_rate__weighted_average_lending_rate", "monthly_cpi__overall_inflation"]]];
-      put(out, notice, el("section", { class: "card" }, el("div", { class: "empty" }, el("p", { text: "Choose indicators from the list to chart them together, change their frequency, and download the numbers." }),
-        el("p", { style: "margin-top:14px", text: "Or start from one of these:" }),
-        el("div", { class: "row-gap", style: "justify-content:center;margin-top:10px" }, starters.map(([text, ids, mode]) => el("a", { class: "btn", href: exploreHref(ids, null, mode), text }))))));
-      return;
-    }
+    if (!chosen.length) { x.shown = []; setExplorerHash(); put(out, notice, starters()); return; }
     // Frequency: the coarsest published frequency among the selection is the finest one all can share.
     const coarsest = chosen.reduce((m, s) => Math.max(m, FREQ_RANK[s.frequency]), 0);
     const allowed = Object.keys(FREQ_RANK).filter((f) => FREQ_RANK[f] >= coarsest);
     const freq = x.freq !== "auto" && allowed.includes(x.freq) ? x.freq : allowed[0];
-    const anyFlow = chosen.some((s) => s.natureNow === "flow" || s.natureNow === "cumulative");
-    const modes = Object.keys(MODES).filter((m) => (m !== "roll" && m !== "ytd") || (anyFlow && freq !== "Annual"));
-    const mode = modes.includes(x.mode) ? x.mode : "level";
-    const freqSelect = el("select", { id: "exFreq", onchange: (e) => { x.freq = e.target.value; setExplorerHash(); drawOut(); } }, allowed.map((f) => el("option", { value: f, text: f === "Annual" ? "Annual (fiscal year)" : f, selected: f === freq })));
-    const modeSelect = el("select", { id: "exMode", onchange: (e) => { x.mode = e.target.value; setExplorerHash(); drawOut(); } }, modes.map((m) => el("option", { value: m, text: m === "roll" && freq === "Quarterly" ? "Four-quarter total" : MODES[m], selected: m === mode })));
-    const ranges = [[5, "5 years"], [10, "10 years"], [20, "20 years"], [0, "All"]];
+    const groups = [];
+    for (const s of chosen) {
+      const type = typeOf(s.unit);
+      let g = groups.find((z) => z.type === type);
+      if (!g) groups.push(g = { type, items: [] });
+      g.items.push(s);
+    }
+    for (const g of groups) {
+      const flows = g.items.some(isFlow);
+      g.modes = g.type.modes.filter((m) => ((m !== "roll" && m !== "ytd") || (flows && freq !== "Annual")) && ((m !== "ma" && m !== "pop") || freq !== "Annual") && (m !== "gdp" || store.series.has(GDP_ID)));
+      g.st = x.panels[g.type.key] || (x.panels[g.type.key] = { mode: "level", chart: "line", zero: false });
+      if (!g.modes.includes(g.st.mode)) g.st.mode = "level";
+    }
+    x.shown = groups.map((g) => g.type.key);
+    setExplorerHash();
+    const redraw = () => drawOut();
+
+    const custom = !!(x.from || x.to);
+    const freqSelect = el("select", { id: "exFreq", onchange: (e) => { x.freq = e.target.value; redraw(); } }, allowed.map((f) => el("option", { value: f, text: f === "Annual" ? "Annual (fiscal year)" : f, selected: f === freq })));
+    const fromIn = el("input", { class: "input", type: "number", min: "1950", max: "2100", placeholder: "From", "aria-label": "From year", value: x.from || "" });
+    const toIn = el("input", { class: "input", type: "number", min: "1950", max: "2100", placeholder: "To", "aria-label": "To year", value: x.to || "" });
+    const applyYears = () => { const a = Math.round(+fromIn.value), b = Math.round(+toIn.value); x.from = a >= 1900 && a <= 2200 ? a : null; x.to = b >= 1900 && b <= 2200 ? b : null; redraw(); };
+    fromIn.addEventListener("change", applyYears);
+    toIn.addEventListener("change", applyYears);
     const csvBtn = el("button", { class: "btn", type: "button", text: "Download CSV", disabled: true });
     const linkBtn = el("button", { class: "btn", type: "button", text: "Copy link", onclick: () => {
       navigator.clipboard?.writeText(location.href).then(() => { linkBtn.textContent = "Link copied"; setTimeout(() => { linkBtn.textContent = "Copy link"; }, 1800); }, () => { linkBtn.textContent = "Copy the address bar"; });
     } });
-    const chips = el("div", { class: "chips" }, chosen.map((s, i) => el("span", { class: "chip" }, el("i", { class: "key", style: `border-color:${PALETTE[x.ids.indexOf(s.id) % PALETTE.length]}` }),
-      el("span", { class: "nm", text: s.name }), el("button", { type: "button", "aria-label": `Remove ${s.name}`, text: "×", onclick: () => toggle(s.id) }))),
-      chosen.length > 1 ? el("button", { class: "btn quiet", type: "button", text: "Clear all", onclick: () => { x.ids = []; drawList(); setExplorerHash(); drawOut(); } }) : null);
-    const controls = el("div", { class: "controls" },
+    const chips = el("div", { class: "chips" }, chosen.map((s) => el("span", { class: "chip" }, el("i", { class: "key", style: `border-color:${PALETTE[x.ids.indexOf(s.id) % PALETTE.length]}` }),
+      el("span", { class: "nm", text: s.name }), el("button", { type: "button", "aria-label": `Remove ${s.name}`, text: "×", onclick: () => toggle(s.id) }))));
+    const controls = el("div", { class: "controls ex-bar" },
       el("div", { class: "field" }, el("label", { for: "exFreq", text: "Frequency" }), freqSelect),
-      el("div", { class: "field" }, el("label", { for: "exMode", text: "Show" }), modeSelect),
-      el("div", { class: "field" }, el("label", { text: "Period shown" }), el("div", { class: "seg", role: "group", "aria-label": "Period shown" }, ranges.map(([n, text]) =>
-        el("button", { type: "button", "aria-pressed": String(n === x.range), text, onclick: () => { x.range = n; setExplorerHash(); drawOut(); } })))),
-      el("div", { class: "spacer" }), linkBtn, csvBtn);
-    const panels = el("div", {}, el("div", { class: "empty", text: "Loading…" }));
-    const card = el("section", { class: "card" }, chips, controls, panels);
-    const tableCard = el("section", { class: "card", style: "margin-top:16px" });
-    const details = el("section", { class: "card", style: "margin-top:16px" });
-    put(out, notice, card, tableCard, details);
+      el("div", { class: "field" }, el("span", { class: "lbl", text: "Period" }), el("div", { class: "seg", role: "group", "aria-label": "Period shown" }, [[5, "5 years"], [10, "10 years"], [20, "20 years"], [0, "All"]].map(([n, text]) =>
+        el("button", { type: "button", "aria-pressed": String(!custom && n === x.range), text, onclick: () => { x.range = n; x.from = x.to = null; redraw(); } })))),
+      el("div", { class: "field" }, el("span", { class: "lbl", text: "Or choose years" }), el("div", { class: "years" }, fromIn, "to", toIn)));
+    const panels = el("div", {}, el("div", { class: "card", style: "margin-top:14px" }, el("div", { class: "empty", text: "Loading…" })));
+    const card = el("section", { class: "card" }, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Selected indicators" }),
+      el("div", { class: "sub", text: `${chosen.length} of ${MAX_SELECTED}${groups.length > 1 ? `, in ${groups.length} types of data, each with its own controls below` : ""}` })),
+      el("div", { class: "card-actions", style: "gap:6px" }, linkBtn, csvBtn, el("button", { class: "btn", type: "button", text: "Clear", onclick: () => { x.ids = []; drawList(); drawOut(); } }))), chips, controls);
+    const tableCard = el("section", { class: "card", style: "margin-top:14px" });
+    put(out, notice, card, panels, tableCard);
 
-    let sets;
+    const win = custom ? { from: x.from, to: x.to } : null;
+    let sets, gdp = null;
     try {
-      sets = await Promise.all(chosen.map((s) => prepared(s.id, freq, mode, x.range)));
+      sets = await Promise.all(chosen.map((s) => prepared(s.id, freq, groups.find((g) => g.items.includes(s)).st.mode, x.range, win)));
+      if (groups.some((g) => g.st.mode === "gdp")) gdp = await gdpByYear();
     } catch (e) {
       if (token === store.token) put(panels, el("div", { class: "msg error", text: `The observations could not be loaded. ${e.message}` }));
       return;
     }
     if (token !== store.token) return;
-    sets = withinRange(sets.map((d) => ({ ...d, name: d.s.name, color: PALETTE[x.ids.indexOf(d.s.id) % PALETTE.length] })), x.range);
-    const empty = sets.filter((d) => !d.points.length), shown = sets.filter((d) => d.points.length);
+    sets = sets.map((d) => {
+      const big = d.unit === "NPR billion";          // one rupee scale for every amount
+      return { ...d, points: big ? d.points.map((p) => ({ ...p, value: p.value * 1000 })) : d.points, unit: big ? "NPR million" : d.unit, name: d.s.name,
+        color: PALETTE[x.ids.indexOf(d.s.id) % PALETTE.length], type: typeOf(d.s.unit) };
+    });
+    sets = win ? sets.map((d) => ({ ...d, points: d.points.filter((p) => (!win.from || p.t >= win.from) && (!win.to || p.t < win.to + 1)) })) : withinRange(sets, x.range);
+    const shown = sets.filter((d) => d.points.length), empty = sets.filter((d) => !d.points.length);
     put(panels);
-    if (mode === "yoy" && shown.some((d) => d.unit === "pct") && shown.some((d) => d.unit === "pp"))
-      panels.append(el("div", { class: "msg info", text: "Rates and ratios are shown as a change in percentage points; amounts and indices as a percent change. They are charted separately." }));
-    if (empty.length) panels.append(el("div", { class: "msg warn", text: `No complete ${freq.toLowerCase()} periods in this view for: ${empty.map((d) => d.name).join("; ")}.` }));
-    // One chart per unit: series in different units never share a y-axis.
-    const byUnit = new Map();
-    for (const d of shown) { if (!byUnit.has(d.unit)) byUnit.set(d.unit, []); byUnit.get(d.unit).push(d); }
-    const t0 = Math.min(...shown.flatMap((d) => d.points.map((p) => p.t))), t1 = Math.max(...shown.flatMap((d) => d.points.map((p) => p.t)));
-    const scales = new Map();
-    for (const [unit, group] of byUnit) {
-      const maxAbs = Math.max(...group.flatMap((d) => d.points.map((p) => Math.abs(p.value))));
-      const sc = UNIT_TEXT[unit] ? { div: 1, label: UNIT_TEXT[unit] } : scaleOf(unit, maxAbs);
-      scales.set(unit, { ...sc, digits: Math.max(1, digitsFor(maxAbs / sc.div)) });
-      const node = el("div", {});
-      panels.append(el("div", { class: "panel-unit", text: sc.label + (mode === "roll" ? `, ${freq === "Quarterly" ? "four-quarter" : "12-month"} total` : mode === "ytd" ? ", fiscal year to date" : "") }), legend(group), node);
-      lineChart(node, { series: group, div: sc.div, height: byUnit.size > 1 ? 220 : 320, xDomain: shown.length ? [t0, t1] : null, label: group.map((d) => d.name).join(", "),
-        suffix: unit === "Percent" || unit === "pct" ? "%" : unit === "pp" ? " pp" : "", tipDigits: 2,
-        tipValue: MONEY_UNITS.includes(unit) ? (v) => fmtValue(v, unit) : null });
+    if (empty.length) panels.append(el("div", { class: "msg warn", text: `Nothing to show in this view for: ${empty.map((d) => d.name).join("; ")}. Try a longer period, another frequency or “As published”.` }));
+    const single = groups.length === 1;
+
+    for (const g of groups) {
+      const st = g.st, mine = shown.filter((d) => d.type === g.type), body = el("div", { class: "panel-body" }), blocks = [];
+      const modeSel = el("select", { "aria-label": `Show ${g.type.label.toLowerCase()} as`, onchange: (e) => { st.mode = e.target.value; redraw(); } },
+        g.modes.map((m) => el("option", { value: m, text: modeText(m, freq, g.type), selected: m === st.mode })));
+      const kinds = el("div", { class: "seg", role: "group", "aria-label": `Chart type for ${g.type.label.toLowerCase()}` }, Object.entries(CHART_KINDS).map(([k, text]) =>
+        el("button", { type: "button", "aria-pressed": String(k === st.chart), text, onclick: () => { st.chart = k; redraw(); } })));
+      const zero = st.chart === "line" ? el("label", { class: "check" }, el("input", { type: "checkbox", checked: st.zero, onchange: (e) => { st.zero = e.target.checked; redraw(); } }), "Axis from zero") : null;
+      const imgBtn = el("button", { class: "btn", type: "button", text: "Save image", disabled: !mine.length,
+        onclick: () => exportImage(mine.length === 1 ? mine[0].name : `Nepal: ${g.type.label.toLowerCase()}`, blocks, `nepal-${g.type.key}-chart.png`) });
+      panels.append(el("section", { class: "panel", "data-type": g.type.key }, el("div", { class: "panel-head" },
+        el("div", { class: "panel-title" }, el("b", { text: g.type.label }), el("span", { text: `${g.items.length} indicator${g.items.length === 1 ? "" : "s"}` })),
+        el("div", { class: "field" }, el("span", { class: "lbl", text: "Show as" }), modeSel),
+        el("div", { class: "field" }, el("span", { class: "lbl", text: "Chart" }), kinds), zero, imgBtn), body));
+      if (!mine.length) { body.append(el("div", { class: "empty", text: "No observations in this view." })); continue; }
+      const byUnit = new Map();
+      for (const d of mine) { if (!byUnit.has(d.unit)) byUnit.set(d.unit, []); byUnit.get(d.unit).push(d); }
+      for (const [unit, rows] of byUnit) {
+        const maxAbs = Math.max(...rows.flatMap((d) => d.points.map((p) => Math.abs(p.value))));
+        const derived = unitCaption(unit, freq), base = derived ? { div: 1, label: derived } : scaleOf(unit, maxAbs);
+        const extra = st.mode === "roll" ? `, ${spanWord(freq)} total` : st.mode === "ytd" ? ", fiscal year to date" : st.mode === "ma" ? `, ${spanWord(freq)} average`
+          : st.mode === "gdp" && freq !== "Annual" && rows.some((d) => isFlow(d.s)) ? `; flows as ${spanWord(freq)} totals` : "";
+        const sc = { div: base.div, label: base.label + extra, raw: (derived || unit) + extra, digits: Math.max(1, digitsFor(maxAbs / base.div)) };
+        rows.forEach((d) => { d.sc = sc; });
+        const node = el("div", {});
+        let kind = st.chart;
+        const cells = new Set(rows.flatMap((d) => d.points.map((p) => p.k))).size * (kind === "stack" ? 1 : rows.length);
+        body.append(el("div", { class: "panel-unit", text: sc.label }), legend(rows, kind !== "line"));
+        if (kind !== "line" && cells > 420) {
+          kind = "line";
+          body.append(el("div", { class: "msg info", text: "There are too many periods to draw as bars, so lines are shown. Shorten the period or choose a lower frequency for bars." }));
+        }
+        body.append(node);
+        const cfg = { series: rows, div: sc.div, height: single && byUnit.size === 1 ? 340 : 250, label: rows.map((d) => d.name).join(", "), suffix: suffixOf(unit), tipDigits: 2,
+          tipValue: MONEY_UNITS.includes(unit) ? (v) => fmtValue(v, unit) : null };
+        if (kind === "line") lineChart(node, { ...cfg, zero: st.zero }); else barChart(node, { ...cfg, stacked: kind === "stack" });
+        blocks.push({ caption: sc.label, series: rows, node });
+      }
+      if (st.mode === "gdp" && gdp) body.append(el("p", { class: "note", text: `Each figure is divided by nominal GDP of the fiscal year it falls in${freq !== "Annual" ? `; flows are first summed over the latest ${spanWord(freq).replace("-", " ")}s` : ""}. Periods after ${fyLabel(gdp.last)} use ${fyLabel(gdp.last)} GDP until NRB publishes a new estimate.` }));
     }
-    // Table: one column per series, in the units of its chart.
+
+    // Table, statistics and definitions for everything shown, in the units of the charts.
     const periods = new Map();
     shown.forEach((d, i) => d.points.forEach((p) => { if (!periods.has(p.k)) periods.set(p.k, { t: p.t, label: p.label, vals: [] }); periods.get(p.k).vals[i] = p.value; }));
     const rows = [...periods.values()].sort((a, b) => b.t - a.t);
+    const cell = (d, v) => (v === undefined ? "" : fmt(v / d.sc.div, d.sc.digits));
+    const how = { flow: "a flow, summed over longer periods", stock: "an end-of-period level", rate: "a rate or ratio, averaged over longer periods", index: "an index, averaged over longer periods" };
+    const tabBody = el("div", {});
+    const drawTab = () => {
+      if (x.view === "about" || !shown.length) {
+        put(tabBody, el("dl", { class: "details" }, chosen.flatMap((s) => [
+          el("dt", {}, el("i", { class: "key", style: `border-color:${PALETTE[x.ids.indexOf(s.id) % PALETTE.length]}` }), s.name),
+          el("dd", { text: `${catLabel(s.category)}, ${s.group}. Published ${s.frequency.toLowerCase()} in ${s.unit}, ${edgeLabel(s, "start")} to ${edgeLabel(s, "end")}; treated as ${how[s.natureNow === "cumulative" ? "flow" : s.natureNow]}. Source: ${sourceName(s.source)} (${s.source}).` }),
+          s.description ? el("dd", { text: s.description }) : null,
+          s.note ? el("dd", { text: s.note }) : null,
+        ])));
+        return;
+      }
+      if (x.view === "stats") {
+        const ratey = (u) => ["Percent", "pp", "ppp", "pct", "pctp", "gdp"].includes(u);
+        const line = (d) => {
+          const v = d.points.map((p) => p.value / d.sc.div), n = v.length, lag = LAG[freq], byKey = new Map(d.points.map((p) => [p.k, p.value / d.sc.div]));
+          const change = (prior) => (prior === undefined ? "" : ratey(d.unit) ? `${signed(v[n - 1] - prior, 2)} pts` : prior > 0 ? `${signed(100 * (v[n - 1] / prior - 1), 1)}%` : "");
+          const lo = Math.min(...v), hi = Math.max(...v), mean = v.reduce((a, b) => a + b, 0) / n, sd = Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, n - 1));
+          const at = (val) => d.points[v.indexOf(val)].label.replace("Mid-", "");
+          const k = d.points[n - 1].k;
+          return el("tr", {}, el("td", { class: "wrapcell" }, el("i", { class: "key", style: `border-color:${d.color};margin-right:7px;vertical-align:middle` }), d.name), el("td", { text: d.sc.label }),
+            el("td", { class: "num", text: fmt(v[n - 1], d.sc.digits) }), el("td", { text: d.points[n - 1].label.replace("Mid-", "") }), el("td", { class: "num", text: change(byKey.get(k - 1)) }),
+            el("td", { class: "num", text: lag > 1 ? change(byKey.get(k - lag)) : "" }), el("td", { class: "num", text: `${fmt(lo, d.sc.digits)} (${at(lo)})` }), el("td", { class: "num", text: `${fmt(hi, d.sc.digits)} (${at(hi)})` }),
+            el("td", { class: "num", text: fmt(mean, d.sc.digits) }), el("td", { class: "num", text: fmt(sd, d.sc.digits) }), el("td", { class: "num", text: String(n) }));
+        };
+        put(tabBody, el("div", { class: "table-wrap", tabindex: "0", style: "max-height:none" }, el("table", {}, el("thead", {}, el("tr", {}, ["Indicator", "Unit shown"].map((h) => el("th", { text: h })),
+          el("th", { class: "num", text: "Latest" }), el("th", { text: "Period" }), ["On previous period", "On a year earlier", "Lowest", "Highest", "Average", "Std. deviation", "Periods"].map((h) => el("th", { class: "num", text: h })))),
+          el("tbody", {}, shown.map(line)))),
+          el("p", { class: "note", text: "Statistics describe the periods and the transformation shown in the charts. Changes are in percent for amounts and indices, and in percentage points for rates and ratios." }));
+        return;
+      }
+      const wrap = el("div", { class: "table-wrap", tabindex: "0", style: "max-height:440px" });
+      const more = el("div", {});
+      const matrix = () => (x.pivot
+        ? [["Indicator", "Unit", ...[...rows].reverse().map((r) => r.label)], ...shown.map((d, i) => [d.name, d.sc.label, ...[...rows].reverse().map((r) => cell(d, r.vals[i]))])]
+        : [["Period", ...shown.map((d) => `${d.name} (${d.sc.label})`)], ...rows.map((r) => [r.label, ...shown.map((d, i) => cell(d, r.vals[i]))])]);
+      const build = (limit) => {
+        if (x.pivot) {
+          const cols = [...rows].reverse().slice(-limit);
+          put(wrap, el("table", { class: "pivot" }, el("thead", {}, el("tr", {}, el("th", { text: "Indicator" }), cols.map((r) => el("th", { class: "num", text: r.label.replace("Mid-", "") })))),
+            el("tbody", {}, shown.map((d, i) => el("tr", {}, el("td", {}, d.name, el("div", { class: "note", style: "margin:0", text: d.sc.label })), cols.map((r) => el("td", { class: "num", text: cell(d, r.vals[i]) })))))));
+          requestAnimationFrame(() => { wrap.scrollLeft = wrap.scrollWidth; });
+        } else {
+          put(wrap, el("table", { class: "zebra" }, el("thead", {}, el("tr", {}, el("th", { text: "Period" }), shown.map((d) => el("th", { class: "num", text: `${d.name} (${d.sc.label})` })))),
+            el("tbody", {}, rows.slice(0, limit).map((r) => el("tr", {}, el("td", { text: r.label }), shown.map((d, i) => el("td", { class: "num", text: cell(d, r.vals[i]) })))))));
+        }
+        put(more, rows.length > limit ? el("button", { class: "btn quiet", type: "button", style: "margin-top:8px", text: `Show all ${rows.length} periods`, onclick: () => build(rows.length) }) : null);
+      };
+      const copyBtn = el("button", { class: "btn", type: "button", text: "Copy table", onclick: () => {
+        const text = matrix().map((r) => r.map((c) => String(c).replace(/,/g, "").replace("−", "-")).join("\t")).join("\n");
+        navigator.clipboard?.writeText(text).then(() => { copyBtn.textContent = "Copied, paste into a spreadsheet"; setTimeout(() => { copyBtn.textContent = "Copy table"; }, 2200); }, () => { copyBtn.textContent = "Copying is blocked here"; });
+      } });
+      put(tabBody, el("div", { class: "tabrow" }, el("div", { class: "seg", role: "group", "aria-label": "Table layout" }, [[false, "Periods in rows"], [true, "Periods in columns"]].map(([v, text]) =>
+        el("button", { type: "button", "aria-pressed": String(x.pivot === v), text, onclick: () => { x.pivot = v; drawTab(); } }))),
+        el("div", { class: "row-gap" }, el("span", { class: "note", style: "margin:0", text: `${rows.length} ${freq.toLowerCase()} periods${x.pivot ? ", oldest to newest" : ", newest first"}` }), copyBtn)), wrap, more);
+      build(120);
+    };
+    const tabs = el("div", { class: "seg", role: "group", "aria-label": "View" }, [["data", "Data table"], ["stats", "Summary statistics"], ["about", "About the indicators"]].map(([k, text]) =>
+      el("button", { type: "button", "data-view": k, "aria-pressed": String(x.view === k), text, onclick: () => { x.view = k; tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === k))); drawTab(); } })));
+    put(tableCard, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Numbers behind the charts" })), el("div", { class: "card-actions" }, tabs)), tabBody);
+    drawTab();
+
     if (shown.length) {
-      const head = shown.map((d) => `${d.name} (${scales.get(d.unit).label})`);
-      const build = (n) => el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Period" }), head.map((h) => el("th", { class: "num", text: h })))),
-        el("tbody", {}, rows.slice(0, n).map((r) => el("tr", {}, el("td", { text: r.label }), shown.map((d, i) => el("td", { class: "num", text: r.vals[i] === undefined ? "" : fmt(r.vals[i] / scales.get(d.unit).div, scales.get(d.unit).digits) }))))));
-      const wrap = el("div", { class: "table-wrap", tabindex: "0", style: "max-height:420px" }, build(120));
-      put(tableCard, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Observations" }), el("div", { class: "sub", text: `${rows.length} ${freq.toLowerCase()} periods, newest first` }))), wrap,
-        rows.length > 120 ? el("button", { class: "btn quiet", type: "button", style: "margin-top:8px", text: `Show all ${rows.length} periods`, onclick: (e) => { put(wrap, build(rows.length)); e.target.remove(); } }) : null);
       csvBtn.disabled = false;
       csvBtn.onclick = () => {
         const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-        const lines = [["period", ...shown.map((d) => `${d.name} [${scales.get(d.unit).div === 1 ? scales.get(d.unit).label : UNIT_TEXT[d.unit] || d.s.unit}]`)].map(q).join(",")];
+        const lines = [["period", ...shown.map((d) => `${d.name} [${d.sc.raw}]`)].map(q).join(",")];
         for (const r of [...rows].reverse()) lines.push([q(r.label), ...shown.map((_, i) => (r.vals[i] === undefined ? "" : String(+r.vals[i].toPrecision(12))))].join(","));
-        lines.push("", q(`Source: Nepal Rastra Bank. ${freq} data; ${MODES[mode].toLowerCase()}. Downloaded from the Nepal Macroeconomic Dashboard.`));
-        lines.push(...shown.map((d) => q(`${d.name}: series ${d.s.id}; published ${d.s.frequency.toLowerCase()} in ${d.s.unit}; source file ${d.s.source}.`)));
+        lines.push("", q(`Source: Nepal Rastra Bank. ${freq} data. Downloaded from the Nepal Macroeconomic Dashboard.`));
+        lines.push(...shown.map((d) => q(`${d.name}: series ${d.s.id}; shown as ${modeText(groups.find((g) => g.type === d.type).st.mode, freq, d.type).toLowerCase()}; published ${d.s.frequency.toLowerCase()} in ${d.s.unit}; source file ${d.s.source}.`)));
         const a = el("a", { href: URL.createObjectURL(new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" })), download: "nepal-macro-data.csv" });
         document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       };
-    } else put(tableCard, el("div", { class: "empty", text: "Nothing to tabulate for this selection." }));
-    const how = { flow: "a flow, summed over longer periods", stock: "an end-of-period level", rate: "a rate or ratio, averaged over longer periods", index: "an index, averaged over longer periods" };
-    put(details, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "About these indicators" }))),
-      el("dl", { class: "details" }, chosen.flatMap((s) => [
-        el("dt", {}, el("i", { class: "key", style: `border-color:${PALETTE[x.ids.indexOf(s.id) % PALETTE.length]}` }), s.name),
-        el("dd", { text: `${s.category === "Fiscal" ? "Government finance" : s.category}, ${s.group}. Published ${s.frequency.toLowerCase()} in ${s.unit}, ${(s.start || "").slice(0, 7)} to ${(s.end || "").slice(0, 7)}; treated as ${how[s.natureNow === "cumulative" ? "flow" : s.natureNow]}. Source file: ${s.source}.` }),
-        s.description ? el("dd", { text: s.description }) : null,
-        s.note ? el("dd", { text: s.note }) : null,
-      ])));
+    }
   };
 
   search.addEventListener("input", () => { x.q = search.value; drawList(); });
   catSel.addEventListener("change", () => { x.cat = catSel.value; drawList(); });
   freqSel.addEventListener("change", () => { x.f = freqSel.value; drawList(); });
   put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Data explorer" }),
-    el("p", { text: "Compare any indicators on a common frequency, switch between levels and changes, and download the result." }))),
-    el("div", { class: "explorer" }, el("aside", { class: "card picker", "aria-label": "Indicators" }, el("h3", { text: "Indicators" }), search, el("div", { class: "filters" }, catSel, freqSel), list), out));
+    el("p", { text: "Build your own comparison: choose indicators, set the frequency and period, pick how each type of data is shown, then save the chart or the numbers." }))),
+    el("div", { class: "explorer" }, el("aside", { class: "card picker", "aria-label": "Indicators" }, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Indicators" }), found)),
+      el("div", { class: "picker-tools" }, search, el("div", { class: "filters" }, catSel, freqSel)), list), out));
   drawList();
   drawOut();
 }
@@ -1332,7 +1730,7 @@ function renderAdmin() {
 
 // ------------------------------------------------------------------ frame and routing
 function renderNav(current) {
-  put($("#nav"), ...SECTIONS.flatMap((s) => [s.gap ? el("div", { class: "nav-gap" }) : null,
+  put($("#nav"), ...SECTIONS.flatMap((s) => [s.sep ? el("span", { class: "sep", "aria-hidden": "true" }) : null,
     el("a", { href: `#/${s.key}`, "aria-current": s.key === current ? "page" : null, text: s.label })]).filter(Boolean));
   $("#adminLink").textContent = store.session ? "Administrator" : "Administrator sign in";
 }

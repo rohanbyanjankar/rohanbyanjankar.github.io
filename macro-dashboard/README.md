@@ -7,9 +7,9 @@ served by GitHub Pages at `/macro-dashboard/`.
 
 | Page | What it shows |
 |---|---|
-| Overview | The latest reading, year-on-year change and recent trend of each headline indicator |
-| Real sector, Prices, Monetary, Financial sector, Government finance, External sector | A fixed set of charts per sector, each with a table view and a link into the explorer |
-| Data explorer | Search or browse every series, compare up to eight, change frequency and transformation, download CSV, copy a link to the view |
+| Overview | What the database holds (indicators live, counts by frequency and sector, source publications, last update), then the latest reading, change and trend of each headline indicator |
+| Data explorer | Search or browse every series and compare up to eight. Each type of data (rupee amounts, US dollar amounts, rates, indices, exchange rates, counts) gets its own panel with its own controls: as published, change on a year earlier or the previous period, 12-month total or average, fiscal year to date, percent of GDP (rupee amounts), or rebased to 100; lines, bars or stacked bars. Frequency, preset or custom year range, data table (periods in rows or columns), summary statistics, CSV, PNG image and a shareable link |
+| Real sector, Prices, Monetary, Financial sector, Government finance, External sector | A fixed set of charts per sector, each with a table view and a link into the explorer, followed by a data table of every indicator in the sector |
 | Administrator | Sign in with a Supabase account whose profile role is `admin` to rename, describe, flag, hide or restore series |
 
 ## Where the data comes from
@@ -55,3 +55,12 @@ python scripts/build_macro_database.py     # rebuild from the workbooks in data/
 python scripts/check_macro_database.py
 python -m http.server 8000                 # then open http://localhost:8000/macro-dashboard/
 ```
+
+## Explorer links
+
+`#/explorer?s=<ids>&f=<Monthly|Quarterly|Annual>&r=<years, 0 = all>&a=<from year>&b=<to year>&p=<type>.<mode>.<chart>[.z],...`
+
+Types: `npr`, `usd`, `pct`, `idx`, `fx`, `num`. Modes: `level`, `yoy`, `pop`, `roll`, `ytd`, `ma`, `gdp`, `index`. Charts: `line`, `bar`, `stack`; `.z` starts the axis at zero.
+The older `t=<mode>` applies one mode to every panel and still works.
+
+Percent of GDP divides by annual nominal GDP (`annual_nominal_gdp`) of the fiscal year a period falls in; flows below annual frequency are first summed over the latest twelve months or four quarters, and periods after the last GDP estimate use that estimate.
