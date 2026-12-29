@@ -1,0 +1,10 @@
+kal_prices.json: 200 11492 bytes application/json 1.0s final=https://kalimatimarket.gov.np/api/daily-prices/en
+kal_arrivals.html: 200 13455 bytes text/html; charset=UTF-8 0.4s final=https://kalimatimarket.gov.np/daily-arrivals
+kal_price.html: 200 33309 bytes text/html; charset=UTF-8 0.4s final=https://kalimatimarket.gov.np/price
+kal_arrival_history.html: 200 20127 bytes text/html; charset=UTF-8 0.4s final=https://kalimatimarket.gov.np/arrival-history
+fcgo_home.html: FAILED ConnectTimeout HTTPSConnectionPool(host='dailybudgetary.fcgo.gov.np', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='dailybu 15.0s
+fcgo_api.json: FAILED ConnectTimeout HTTPSConnectionPool(host='dailybudgetary.fcgo.gov.np', port=443): Max retries exceeded with url: /api/report?date=2026-12-28 (Caused by ConnectTimeoutError(<HTT 15.1s
+fcgo_http.html: FAILED ConnectTimeout HTTPConnectionPool(host='dailybudgetary.fcgo.gov.np', port=80): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPConnection(host='dailybudge 15.0s
+nrb_home.html: 200 213296 bytes text/html; charset=UTF-8 2.8s final=https://www.nrb.org.np/
+nrb_short.html: 404 112301 bytes text/html; charset=UTF-8 1.6s final=https://www.nrb.org.np/category/short-term-interest-rates/
+nrb_stats.html: 200 132411 bytes text/html; charset=UTF-8 1.1s final=https://www.nrb.org.np/departments/statistics-data-links/
