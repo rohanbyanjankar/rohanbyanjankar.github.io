@@ -46,7 +46,8 @@ SOURCES = [
     {"id": "nso_data", "agency": "NSO", "name": "National Statistics Office data portal", "kind": "ckan", "home": "https://data.nsonepal.gov.np"},
     {"id": "nso_site", "agency": "NSO", "name": "National Statistics Office website", "kind": "links", "pages": ["https://nsonepal.gov.np/"],
      "match": r"/content/\d+/", "words": r"national account|gdp|gross domestic|price ind|consumer price|census|survey|statistic|estimate|quarterly|trade|"
-                             r"लेखा|तथ्याङ्क|तथ्यांक|सूचकाङ्क|गणना|सर्वेक्षण|अनुमान"},
+                             r"लेखा|तथ्याङ्क|तथ्यांक|सूचकाङ्क|गणना|सर्वेक्षण|अनुमान",
+     "skip": r"उमेदवार|आवेदन|पदमा|पदको|नामावली|सम्झौता|बैठक|कार्यविधि|नियमावली|सम्पर्क|candidate|application|short.?list|vacancy|tender|बोलपत्र"},
     {"id": "mof_site", "agency": "MoF", "name": "Ministry of Finance publications", "kind": "links", "pages": ["https://mof.gov.np/"],
      "match": r"/content/\d+/", "words": r"econom|survey|budget|bulletin|review|debt|revenue|macro|fiscal|report|statistic|rating|red-book|"
                                          r"white-paper|आर्थिक|बजेट|बुलेटिन|सर्वेक्षण|ऋण|राजस्व|प्रतिवेदन",
