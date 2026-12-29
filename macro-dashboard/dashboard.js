@@ -2254,12 +2254,15 @@ const PUB_SHORTCUTS = [["Budget speeches", "g=budget"], ["Economic survey", "g=s
 /** Whether a publication came out, or (if undated) was first seen, in the last NEW_DAYS days. */
 const isNewPub = (i) => { const day = i.d || i.n; return !!day && (Date.now() - Date.parse(day + "T00:00:00Z")) / 864e5 <= NEW_DAYS + 1 && Date.parse(day + "T00:00:00Z") - Date.now() < 3 * 864e5; };
 const newBadge = () => el("span", { class: "new-badge", title: `Published in the last ${NEW_DAYS} days`, text: "New" });
+/* A second check on machine-translated names: one that reads like a sentence from elsewhere is not shown (the index applies stricter checks). */
+const NOT_A_TITLE = /^(in the meantime|in addition|in fact|however|in the past|in the united|this article|it is |there (is|are) |as a result|for example|in recent years)|\b(I|I'm|I've)\b|\b(we|my|our|you|your)\b|United States|United Kingdom|Bank of England|Jehovah|bathroom/;
+const cleanName = (i) => { if (i.m && i.e && (NOT_A_TITLE.test(i.e) || /^(we|my|our|you|your)\b/i.test(i.e) || i.e.length > 2.3 * i.t.length + 10)) { delete i.e; delete i.m; } return i; };
 /** A publication's title, with its English name beneath when the title is in Nepali. */
 const pubName = (i) => (i.e ? el("span", { class: "pub-en", title: i.m ? "English name by machine translation; it may be imperfect" : "English name" }, i.e, i.m ? el("i", { text: " (machine translation)" }) : null) : null);
 async function loadRecent() {
   try {
     const r = await fetch(`../data/library/recent.json?d=${hourStamp()}`, { cache: "no-cache" });
-    if (r.ok) store.recent = await r.json();
+    if (r.ok) { store.recent = await r.json(); (store.recent.items || []).forEach(cleanName); }
   } catch (e) { /* the box of new publications is optional */ }
 }
 const newPubs = () => ((store.recent || {}).items || []).filter(isNewPub);
@@ -2280,6 +2283,7 @@ function loadLibrary() {
     libraryPromise = fetchJSON(`${LIBRARY_URL}?d=${hourStamp()}`, {}, 60000).then((lib) => {
       const labels = Object.fromEntries(lib.groups.map((g) => [g.key, g.label]));
       for (const i of lib.items) {            // searched in three layers: the title, the collection, and where it came from
+        cleanName(i);
         i.ht = plainText(`${i.t} ${i.e || ""} ${i.k || ""}`);
         i.hc = plainText(`${i.c} ${i.ce || ""} ${labels[i.g] || ""}`);
         i.fresh = isNewPub(i);
