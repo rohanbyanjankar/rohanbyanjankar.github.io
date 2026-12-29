@@ -7,38 +7,37 @@ def show(title, fn):
     print("\n=====", title)
     try: fn()
     except Exception as e: print("FAILED", type(e).__name__, str(e)[:200])
-def types():
-    d = get(s, API + "types").json()
-    print({k: v.get("name") for k, v in d.items() if "category" in v.get("taxonomies", [])})
-def cat(cid):
-    def run():
-        d = get(s, API + "types").json()
-        for k, v in d.items():
-            if "category" not in v.get("taxonomies", []): continue
-            try:
-                r = s.get(f"{API}{v['rest_base']}?categories={cid}&per_page=4&_fields=id,date,link,title", timeout=(15, 40))
-            except Exception as e: print(k, "ERR"); continue
-            if r.status_code == 200 and r.json():
-                print(f" {k}: total {r.headers.get('X-WP-Total')}")
-                for p in r.json()[:4]: print("     ", p["date"][:10], html.unescape(p["title"]["rendered"])[:80], "|", p["link"].replace("https://www.nrb.org.np", "")[:70])
-    return run
 def files(url):
-    def run():
-        page = get(s, url).text
-        for u, t in anchors(page, url):
-            if re.search(r"\.(pdf|xlsx?|docx?|zip)(\?|$)", u, re.I): print("   FILE", t[:60], "->", u.replace("https://www.nrb.org.np", "")[:120])
-    return run
-def mof(slug):
-    def run():
+    page = get(s, url).text
+    out = [(t, u) for u, t in anchors(page, url) if re.search(r"\.(pdf|xlsx?|docx?|zip|rar)(\?|$)", u, re.I)]
+    for t, u in out[:8]: print("       FILE", t[:50], "->", u.replace("https://www.nrb.org.np", "")[:130])
+    if not out: print("       no file links;", len(page), "bytes")
+def tables():
+    r = get(s, API + "red?categories=163&per_page=100&_fields=id,date,link,title")
+    posts = r.json()
+    hits = [p for p in posts if re.search(r"तालिका|table", html.unescape(p["title"]["rendered"]), re.I)]
+    print("table posts", len(hits), "of", len(posts))
+    for p in hits[:14]: print("  ", p["date"][:10], html.unescape(p["title"]["rendered"])[:90])
+    for p in hits[:2] + [x for x in posts if x not in hits][:1]:
+        print("  >>", html.unescape(p["title"]["rendered"])[:80]); files(p["link"])
+def mof():
+    pages = {}
+    for slug in ["budget-speech", "economic-survey", "bulletin"]:
         url = f"https://mof.gov.np/category/{slug}/"
         page = get(s, url).text
-        items = [(u, t) for u, t in anchors(page, url) if re.search(r"/content/\d+/", u) and t]
-        print(len(items), "content links;", sorted(set(re.findall(r"[?&]page=(\d+)", page)))[-3:], "pages")
-        for u, t in items[:6]: print("   ", t[:70], "|", u.replace("https://mof.gov.np", "")[:80])
-        i = page.find(items[0][0].replace("https://mof.gov.np", "")) if items else -1
-        print("   MARKUP:", re.sub(r"\s+", " ", page[max(0, i - 500):i + 500])[:1000])
-    return run
-show("types", types)
-show("cat 163 economic activities study", cat(163)); show("cat 340 economic activity reports", cat(340))
-show("search posts capacity", lambda: print([(x["title"][:60], x["url"][-70:], x.get("subtype")) for x in get(s, API + "search?per_page=10&search=economic activities study report yearly").json()]))
-show("mof budget speech", mof("budget-speech")); show("mof economic survey", mof("economic-survey"))
+        pages[slug] = (page, [(u, t) for u, t in anchors(page, url) if re.search(r"/content/\d+/", u)])
+    common = set.intersection(*[set(u for u, _ in v[1]) for v in pages.values()])
+    for slug, (page, items) in pages.items():
+        own = [(u, t) for u, t in items if u not in common]
+        seen, uniq = set(), []
+        for u, t in own:
+            if u not in seen: seen.add(u); uniq.append((u, t))
+        print(slug, "own links", len(uniq), "| page params", sorted(set(re.findall(r"[?&]page=(\d+)", page)))[-2:])
+        for u, t in uniq[:5]: print("    ", t[:70], "|", u.replace("https://mof.gov.np", "")[:70])
+        if uniq:
+            i = page.find(uniq[0][0].replace("https://mof.gov.np", ""))
+            print("   MARKUP:", re.sub(r"\s+", " ", page[max(0, i - 700):i + 900]))
+    p2 = get(s, "https://mof.gov.np/category/budget-speech/?page=2").text
+    own2 = [t for u, t in anchors(p2, "https://mof.gov.np/") if re.search(r"/content/\d+/", u) and u not in common]
+    print("budget-speech page 2 own links", len(set(own2)), own2[:3])
+show("nrb economic activity tables", tables); show("mof listings", mof)
