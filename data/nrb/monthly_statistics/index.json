@@ -1,4 +1,333 @@
 {
+ "2068-03": {
+  "title": "2068 -03 (Mid July ,2011)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2068-03-Mid-July-2011.pdf",
+  "page": "https://www.nrb.org.np/bfr/2068-03-mid-july-2011/",
+  "posted": "2019-12-30",
+  "bytes": 757679
+ },
+ "2068-04": {
+  "title": "2068-04 (Mid Aug ,2011)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2068-04-Mid-Aug-2011.pdf",
+  "page": "https://www.nrb.org.np/bfr/2068-04-mid-aug-2011/",
+  "posted": "2019-12-30",
+  "bytes": 915070
+ },
+ "2068-05": {
+  "title": "2068-05 (Mid Sep ,2011)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2068-05-Mid-Sep-2011.pdf",
+  "page": "https://www.nrb.org.np/bfr/2068-05-mid-sep-2011/",
+  "posted": "2019-12-30",
+  "bytes": 913126
+ },
+ "2068-06": {
+  "title": "2068-06 (Mid Oct ,2011)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2068-06-Mid-Oct-2011.pdf",
+  "page": "https://www.nrb.org.np/bfr/2068-06-mid-oct-2011/",
+  "posted": "2019-12-30",
+  "bytes": 1038013
+ },
+ "2068-07": {
+  "title": "2068-07 (Mid Nov ,2011)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2068-07-Mid-Nov-2011.pdf",
+  "page": "https://www.nrb.org.np/bfr/2068-07-mid-nov-2011/",
+  "posted": "2019-12-30",
+  "bytes": 770355
+ },
+ "2068-08": {
+  "title": "2068-08 (Mid Dec, 2011)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2068-08-Mid-Dec-2011.pdf",
+  "page": "https://www.nrb.org.np/bfr/2068-08-mid-dec-2011/",
+  "posted": "2019-12-30",
+  "bytes": 807055
+ },
+ "2068-09": {
+  "title": "2068-09 (Mid Jan, 2012)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2068-09-Mid-Jan-2012.pdf",
+  "page": "https://www.nrb.org.np/bfr/2068-09-mid-jan-2012/",
+  "posted": "2019-12-30",
+  "bytes": 1154676
+ },
+ "2068-10": {
+  "title": "2068-10 (Mid Feb, 2012)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2068-10-Mid-Feb-2012.pdf",
+  "page": "https://www.nrb.org.np/bfr/2068-10-mid-feb-2012/",
+  "posted": "2019-12-30",
+  "bytes": 806154
+ },
+ "2068-11": {
+  "title": "2068-11 (Mid Mar, 2012)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2068-11-Mid-Mar-2012.pdf",
+  "page": "https://www.nrb.org.np/bfr/2068-11-mid-mar-2012/",
+  "posted": "2019-12-30",
+  "bytes": 3746756
+ },
+ "2068-12": {
+  "title": "2068-12 (Mid Apr, 2012)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2068-12-Mid-Apr-2012.pdf",
+  "page": "https://www.nrb.org.np/bfr/2068-12-mid-apr-2012/",
+  "posted": "2019-12-30",
+  "bytes": 3936084
+ },
+ "2069-01": {
+  "title": "2069-01 (Mid May, 2012)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2069-01-Mid-May-2012.pdf",
+  "page": "https://www.nrb.org.np/bfr/2069-01-mid-may-2012/",
+  "posted": "2019-12-30",
+  "bytes": 3841022
+ },
+ "2069-02": {
+  "title": "2069-02 (Mid June, 2012)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2069-02-Mid-June-2012.pdf",
+  "page": "https://www.nrb.org.np/bfr/2069-02-mid-june-2012/",
+  "posted": "2019-12-30",
+  "bytes": 3901411
+ },
+ "2069-03": {
+  "title": "2069-03 (Mid July, 2012)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2069-03-Mid-July-2012.pdf",
+  "page": "https://www.nrb.org.np/bfr/2069-03-mid-july-2012/",
+  "posted": "2019-12-30",
+  "bytes": 3820178
+ },
+ "2069-04": {
+  "title": "2069 -04 (Mid Aug ,2012)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2069-04-Mid-Aug-2012.pdf",
+  "page": "https://www.nrb.org.np/bfr/2069-04-mid-aug-2012/",
+  "posted": "2019-12-30",
+  "bytes": 3557262
+ },
+ "2069-05": {
+  "title": "2069-05 (Mid Sep ,2012)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2069-05-Mid-Sep-2012.pdf",
+  "page": "https://www.nrb.org.np/bfr/2069-05-mid-sep-2012/",
+  "posted": "2019-12-30",
+  "bytes": 3590732
+ },
+ "2069-06": {
+  "title": "2069-06 (Mid Oct , 2012)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2069-06-Mid-Oct-2012.pdf",
+  "page": "https://www.nrb.org.np/bfr/2069-06-mid-oct-2012/",
+  "posted": "2019-12-30",
+  "bytes": 3671217
+ },
+ "2069-07": {
+  "title": "2069-07 (Mid Nov , 2012)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2069-07-Mid-Nov-2012.pdf",
+  "page": "https://www.nrb.org.np/bfr/2069-07-mid-nov-2012/",
+  "posted": "2019-12-30",
+  "bytes": 3472442
+ },
+ "2069-08": {
+  "title": "2069-08 (Mid Dec, 2012)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2069-08-Mid-Dec-2012.pdf",
+  "page": "https://www.nrb.org.np/bfr/2069-08-mid-dec-2012/",
+  "posted": "2019-12-30",
+  "bytes": 3465396
+ },
+ "2069-09": {
+  "title": "2069-09 (Mid Jan, 2013)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2069-09-Mid-Jan-2013.pdf",
+  "page": "https://www.nrb.org.np/bfr/2069-09-mid-jan-2013/",
+  "posted": "2019-12-30",
+  "bytes": 3478734
+ },
+ "2069-10": {
+  "title": "2069-10 (Mid Feb, 2013)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2069-10-Mid-Feb-2013.pdf",
+  "page": "https://www.nrb.org.np/bfr/2069-10-mid-feb-2013/",
+  "posted": "2019-12-30",
+  "bytes": 3490241
+ },
+ "2069-11": {
+  "title": "2069-11 (Mid Mar, 2013)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2069-11-Mid-Mar-2013.pdf",
+  "page": "https://www.nrb.org.np/bfr/2069-11-mid-mar-2013/",
+  "posted": "2019-12-30",
+  "bytes": 3499289
+ },
+ "2069-12": {
+  "title": "2069-12 (Mid Apr, 2013)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2069-12-Mid-Apr-2013.pdf",
+  "page": "https://www.nrb.org.np/bfr/2069-12-mid-apr-2013/",
+  "posted": "2019-12-30",
+  "bytes": 3433343
+ },
+ "2070-01": {
+  "title": "2070-01 (Mid May,2013)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2070-01-Mid-May2013.pdf",
+  "page": "https://www.nrb.org.np/bfr/2070-01-mid-may2013/",
+  "posted": "2019-12-30",
+  "bytes": 3378944
+ },
+ "2070-02": {
+  "title": "2070-02 (Mid June,2013)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2070-02-Mid-June2013.pdf",
+  "page": "https://www.nrb.org.np/bfr/2070-02-mid-june2013/",
+  "posted": "2019-12-30",
+  "bytes": 3341185
+ },
+ "2070-03": {
+  "title": "2070-03 (Mid July, 2013)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Asar_2070.pdf",
+  "page": "https://www.nrb.org.np/bfr/2070-03-mid-july-2013/",
+  "posted": "2019-12-30",
+  "bytes": 2247683
+ },
+ "2070-04": {
+  "title": "2070-04 (Mid Aug, 2013)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2070-04-Mid-Aug-2013.pdf",
+  "page": "https://www.nrb.org.np/bfr/2070-04-mid-aug-2013/",
+  "posted": "2019-12-30",
+  "bytes": 3225386
+ },
+ "2070-05": {
+  "title": "2070-05 (Mid Sep, 2013)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2070-05-Mid-Sep-2013.pdf",
+  "page": "https://www.nrb.org.np/bfr/2070-05-mid-sep-2013/",
+  "posted": "2019-12-30",
+  "bytes": 3170574
+ },
+ "2070-06": {
+  "title": "2070-06 (Mid Oct, 2013)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2070-06-Mid-Oct-2013.pdf",
+  "page": "https://www.nrb.org.np/bfr/2070-06-mid-oct-2013/",
+  "posted": "2019-12-30",
+  "bytes": 3238049
+ },
+ "2070-07": {
+  "title": "2070-07 (Mid Nov ,2013)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2070-07-Mid-Nov-2013.pdf",
+  "page": "https://www.nrb.org.np/bfr/2070-07-mid-nov-2013/",
+  "posted": "2019-12-30",
+  "bytes": 3239274
+ },
+ "2070-08": {
+  "title": "2070-08 (Mid Dec ,2013)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2070-08-Mid-Dec-2013.pdf",
+  "page": "https://www.nrb.org.np/bfr/2070-08-mid-dec-2013/",
+  "posted": "2019-12-30",
+  "bytes": 3243229
+ },
+ "2070-09": {
+  "title": "2070-09 (Mid Jan ,2014)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2070-09-Mid-Jan-2014.pdf",
+  "page": "https://www.nrb.org.np/bfr/2070-09-mid-jan-2014/",
+  "posted": "2019-12-30",
+  "bytes": 3256492
+ },
+ "2070-10": {
+  "title": "2070-10 (Mid Feb ,2014)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2070-10-Mid-Feb-2014.pdf",
+  "page": "https://www.nrb.org.np/bfr/2070-10-mid-feb-2014/",
+  "posted": "2019-12-30",
+  "bytes": 3263692
+ },
+ "2070-11": {
+  "title": "2070-11 (Mid Mar ,2014)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2070-11-Mid-Mar-2014.pdf",
+  "page": "https://www.nrb.org.np/bfr/2070-11-mid-mar-2014/",
+  "posted": "2019-12-30",
+  "bytes": 3338288
+ },
+ "2070-12": {
+  "title": "2070-12 (Mid Apr ,2014)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2070-12-Mid-Apr-2014.pdf",
+  "page": "https://www.nrb.org.np/bfr/2070-12-mid-apr-2014/",
+  "posted": "2019-12-30",
+  "bytes": 3330584
+ },
+ "2071-01": {
+  "title": "2071-01 (Mid May ,2014)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2071-01-Mid-May-2014.pdf",
+  "page": "https://www.nrb.org.np/bfr/2071-01-mid-may-2014/",
+  "posted": "2019-12-30",
+  "bytes": 3266185
+ },
+ "2071-02": {
+  "title": "2071-02 (Mid June ,2014)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2071-02-Mid-June-2014.pdf",
+  "page": "https://www.nrb.org.np/bfr/2071-02-mid-june-2014/",
+  "posted": "2019-12-30",
+  "bytes": 3225178
+ },
+ "2071-03": {
+  "title": "2071-03 (Mid July ,2014)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2071-03-Mid-July-2014.pdf",
+  "page": "https://www.nrb.org.np/bfr/2071-03-mid-july-2014/",
+  "posted": "2019-12-30",
+  "bytes": 3295936
+ },
+ "2071-04": {
+  "title": "2071-04 (Mid Aug ,2014)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2071-04-Mid-Aug-2014.pdf",
+  "page": "https://www.nrb.org.np/bfr/2071-04-mid-aug-2014/",
+  "posted": "2019-12-30",
+  "bytes": 3000187
+ },
+ "2071-05": {
+  "title": "2071-05 (Mid Sep ,2014)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2071-05-Mid-Sep-2014.pdf",
+  "page": "https://www.nrb.org.np/bfr/2071-05-mid-sep-2014/",
+  "posted": "2019-12-30",
+  "bytes": 3050913
+ },
+ "2071-06": {
+  "title": "2071-06 (Mid Oct ,2014)-NEW",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2071-06-Mid-Oct-2014-NEW.pdf",
+  "page": "https://www.nrb.org.np/bfr/2071-06-mid-oct-2014-new/",
+  "posted": "2019-12-30",
+  "bytes": 3130164
+ },
+ "2071-07": {
+  "title": "2071-07 (Mid Nov ,2014)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2071-07-Mid-Nov-2014.pdf",
+  "page": "https://www.nrb.org.np/bfr/2071-07-mid-nov-2014/",
+  "posted": "2019-12-30",
+  "bytes": 3093239
+ },
+ "2071-08": {
+  "title": "2071-08 (Mid Dec , 2014)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2071-08-Mid-Dec-2014.pdf",
+  "page": "https://www.nrb.org.np/bfr/2071-08-mid-dec-2014/",
+  "posted": "2019-12-30",
+  "bytes": 3092227
+ },
+ "2071-09": {
+  "title": "2071-09 (Mid Jan , 2015)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2071-09-Mid-Jan-2015.pdf",
+  "page": "https://www.nrb.org.np/bfr/2071-09-mid-jan-2015/",
+  "posted": "2019-12-30",
+  "bytes": 3176267
+ },
+ "2071-10": {
+  "title": "2071-10 (Mid Feb , 2015)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2071-10-Mid-Feb-2015.pdf",
+  "page": "https://www.nrb.org.np/bfr/2071-10-mid-feb-2015/",
+  "posted": "2019-12-30",
+  "bytes": 3099522
+ },
+ "2071-11": {
+  "title": "2071-11 (Mid March ,2015)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2071-11-Mid-March-2015.pdf",
+  "page": "https://www.nrb.org.np/bfr/2071-11-mid-march-2015/",
+  "posted": "2019-12-30",
+  "bytes": 3185008
+ },
+ "2071-12": {
+  "title": "2071-12 (Mid Apr ,2015)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2071-12-Mid-Apr-2015.pdf",
+  "page": "https://www.nrb.org.np/bfr/2071-12-mid-apr-2015/",
+  "posted": "2019-12-30",
+  "bytes": 3202470
+ },
+ "2072-01": {
+  "title": "2072-01 (Mid May ,2015)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2072-01-Mid-May-2015.pdf",
+  "page": "https://www.nrb.org.np/bfr/2072-01-mid-may-2015/",
+  "posted": "2019-12-30",
+  "bytes": 3188803
+ },
  "2072-02": {
   "title": "2072-02 (Mid June ,2015)",
   "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2072-02-Mid-June-2015.pdf",
