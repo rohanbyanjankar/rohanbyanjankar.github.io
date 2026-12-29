@@ -1776,6 +1776,194 @@ def read_cme():
         add_series("cme_tourist_arrivals", "Tourist arrivals", "Number", "Monthly", [o for o in obs if o["value"]], src,
                    note("27") + " Arrivals in the calendar month (January is 1 to 31 January), shown at the middle of that month.",
                    category="External", group="Tourism", nature="flow")
+
+    # ---- Annual annexes: long fiscal-year histories (most start in 1974/75), and the quarterly wage index.
+    def fy_table(n, fy_col, first_value_col):
+        """Rows of an annual annex as (fiscal-year label, row)."""
+        out, seen = [], set()
+        for r in grab(n):
+            start = fy_start(cell(r, fy_col))
+            if start and start not in seen and any(number(cell(r, c)) is not None for c in range(first_value_col, first_value_col + 4)):
+                seen.add(start)
+                out.append((fy_label(start), r))
+        return out
+
+    def fy_obs(table, c, scale=1.0):
+        return [{"date": annual_date(fy), "period": fy, "fiscal_year": fy, "value": v * scale}
+                for fy, r in table if (v := number(cell(r, c))) is not None]
+
+    def agrees(key, obs, table, tol=0.01):
+        """Warn when an annual annex and a series already in the database disagree on the years they share."""
+        have = {o["date"]: o["value"] for o in series.get(key, {}).get("observations", [])}
+        gaps = sorted(abs(have[o["date"]] - o["value"]) / max(abs(have[o["date"]]), 1e-9) for o in obs if o["date"] in have)
+        if gaps and gaps[len(gaps) // 2] > tol:
+            warnings.append(f"{CME_TITLE}, {table}: annual figures differ from {key} (median gap {gaps[len(gaps) // 2]:.2%}).")
+
+    gdp_note = " Share of nominal GDP as published by NRB; the GDP series was rebased in 2010/11."
+
+    table = fy_table("A6", 2, 4)
+    bop_note = note("Annex 6") + " Fiscal-year totals; a minus sign is a deficit. The latest year is provisional."
+    for c, key, label in [(4, "goods_services_balance", "Net exports of goods and services"), (5, "current_account", "Current account balance"),
+                          (6, "overall_balance", "Balance of payments (overall balance)"), (7, "workers_remittances", "Workers' remittances")]:
+        add_series(f"cme_bop_annual__{key}", f"{label}, annual", "NPR million", "Annual", fy_obs(table, c), src, bop_note,
+                   category="External", group="Balance of payments, annual summary", nature="flow")
+        add_series(f"cme_bop_annual__{key}_share_of_gdp", f"{label}, share of GDP, annual", "Percent", "Annual", fy_obs(table, c + 4), src,
+                   bop_note + gdp_note, category="External", group="Balance of payments, annual summary", nature="rate")
+
+    table = fy_table("A8", 2, 4)
+    trade_note = note("Annex 8") + " Customs data, fiscal-year totals. The latest year is provisional."
+    for c, key, label in [(4, "exports", "Goods exports"), (5, "imports", "Goods imports"), (6, "balance", "Trade balance"), (7, "total", "Total goods trade")]:
+        if key == "total":
+            add_series("cme_trade_annual__total", "Total goods trade (exports plus imports), annual", "NPR million", "Annual", fy_obs(table, c), src,
+                       trade_note, category="External", group="Merchandise trade, annual", nature="flow")
+        else:
+            agrees(f"qeb_trade__{key}_total_annual", fy_obs(table, c), "Annex 8")
+        add_series(f"cme_trade_annual__{key}_share_of_gdp", f"{label}, share of GDP, annual", "Percent", "Annual", fy_obs(table, c + 8), src,
+                   trade_note + gdp_note, category="External", group="Merchandise trade, annual", nature="rate")
+
+    table = fy_table("A11", 2, 4)
+    for c, key, label, unit, f in [(5, "gross_usd", "Gross foreign exchange reserves of the banking system", "USD million", 1),
+                                   (4, "gross_npr", "Gross foreign exchange reserves of the banking system, in rupees", "NPR million", 1000),
+                                   (6, "import_cover_goods", "Import cover of reserves: merchandise imports", "Months", 1),
+                                   (7, "import_cover_goods_services", "Import cover of reserves: merchandise and services imports", "Months", 1)]:
+        add_series(f"cme_reserves__{key}_annual", label + ", annual", unit, "Annual", fy_obs(table, c, f), src,
+                   note("Annex 11") + " At mid-July, the end of the fiscal year; NRB and banks and financial institutions together.",
+                   category="External", group="Exchange rate and reserves", nature="stock" if unit != "Months" else "rate")
+
+    # Annex 12: international investment position at mid-July.
+    rows = grab("A12")
+    is_year = lambda v: re.fullmatch(r"(19|20)\d{2}\s*[A-Za-z]?", clean(v))                 # noqa: E731
+    head = next((i for i, r in enumerate(rows[:10]) if sum(1 for v in r if is_year(v)) >= 5), None)
+    if head is not None:
+        years = {c: int(clean(v)[:4]) for c, v in enumerate(rows[head], start=1) if is_year(v)}
+        side, parent, order = None, "", 0
+        for r in rows[head + 1:]:
+            sn, name = clean(cell(r, 1)), re.sub(r"\*+", "", clean(cell(r, 2))).strip()
+            if sn.lower().startswith("net iip"):
+                key, label = "net", "Net international investment position"
+            elif sn in ("A", "B"):
+                side = "assets" if sn == "A" else "liabilities"
+                key, label = side, f"International investment position: total {side}"
+            elif side and sn.isdigit() and name:
+                parent = name.lower().replace("investments", "investment")
+                key, label = f"{side}_{slug(parent)}", f"International investment position, {side}: {parent}"
+            elif side and not sn and name:
+                key = f"{side}_{slug(parent)}_{slug(re.sub(r'[(].*', '', name))}"
+                label = f"International investment position, {side}: {parent}, {name.lower().replace('special drawing right', 'special drawing rights')}"
+            else:
+                continue
+            obs = [{"date": f"{y:04d}-07-01", "period": fy_label(y - 1), "fiscal_year": fy_label(y - 1), "value": number(cell(r, c))} for c, y in years.items()]
+            order += 1
+            if not any(o["value"] for o in obs):                # a line NRB reports as nil in every year
+                continue
+            add_series(f"cme_iip__{key}", label, "NPR million", "Annual", obs, src,
+                       note("Annex 12") + " Position at mid-July, resident and non-resident basis. Direct investment is from NRB's survey; "
+                       "the latest year is an estimate.", category="External", group="International investment position", nature="stock", order=order)
+
+    # Annexes 15 and 17: the government budget on the Economic Survey basis, in rupees and as a share of GDP.
+    budget = [(3, "recurrent_expenditure", "recurrent expenditure"), (4, "capital_expenditure", "capital expenditure"),
+              (5, "financial_expenditure", "financial expenditure (financing provision)"), (6, "total_expenditure", "total expenditure"),
+              (7, "revenue", "revenue"), (8, "foreign_grants", "foreign grants"), (9, "foreign_loans", "foreign loans"),
+              (10, "foreign_assistance", "foreign assistance (grants and loans)"), (11, "domestic_borrowing", "domestic borrowing")]
+    budget_note = (" From the Economic Survey and budget speeches, so it differs from NRB's monthly cash-basis series. Reported on the Government "
+                   "Finance Statistics 2001 basis from 2009/10; before 2004/05 spending was classed as regular and development. Revenue includes "
+                   "other receipts. The latest year is a preliminary estimate and the year before a revised estimate.")
+    levels, shares = fy_table("A15", 1, 3), fy_table("A17", 1, 3)
+    for n_, (c, key, label) in enumerate(budget):
+        add_series(f"cme_budget_annual__{key}", f"Government budget: {label}, annual", "NPR million", "Annual", fy_obs(levels, c), src,
+                   note("Annex 15") + budget_note, category="Fiscal", group="Government budget, annual", nature="flow", order=n_)
+        add_series(f"cme_budget_annual__{key}_share_of_gdp", f"Government budget: {label}, share of GDP, annual", "Percent", "Annual", fy_obs(shares, c), src,
+                   note("Annex 17") + budget_note + gdp_note, category="Fiscal", group="Government budget, share of GDP", nature="rate", order=n_)
+    debt = fy_table("A18", 1, 3)
+    for c, key in [(3, "domestic"), (4, "external"), (5, "total")]:
+        agrees(f"qeb_debt__{key}_annual", fy_obs(debt, c), "Annex 18")
+    agrees("annual_cpi_national__overall_cpi", fy_obs(fy_table("A1", 1, 3), 3), "Annex 1")
+
+    # Annexes 23 to 25: money, credit and interest rates at mid-July.
+    money = [(3, "m1", "Narrow money (M1)"), (4, "m2", "Broad money (M2)"), (5, "domestic_credit", "Domestic credit"),
+             (6, "private_sector_credit", "Private sector credit"), (7, "deposits", "Deposits of banks and financial institutions")]
+    levels, shares = fy_table("A23", 1, 3), fy_table("A25", 1, 3)
+    for n_, (c, key, label) in enumerate(money):
+        add_series(f"cme_money_annual__{key}", f"{label}, annual", "NPR million", "Annual", fy_obs(levels, c), src,
+                   note("Annex 23") + " Outstanding at mid-July. Development banks and finance companies are included from 2010/11, so the series has a break there.",
+                   category="Monetary", group="Money and credit, annual", nature="stock", order=n_)
+        add_series(f"cme_money_annual__{key}_share_of_gdp", f"{label}, share of GDP, annual", "Percent", "Annual", fy_obs(shares, c), src,
+                   note("Annex 25") + " Outstanding at mid-July as a share of nominal GDP. Development banks and finance companies are included from 2010/11, and NRB has not updated the earlier ratios for the rebased GDP, so the series has a break there.",
+                   category="Monetary", group="Money and credit, annual", nature="rate", order=10 + n_)
+    rate_cols = [(7, "tbill_91_day", "91-day Treasury bill rate"), (9, "interbank_rate", "Interbank rate (commercial banks)"),
+                 (10, "weighted_average_deposit_rate", "Weighted average deposit rate (commercial banks)"),
+                 (11, "weighted_average_lending_rate", "Weighted average lending rate (commercial banks)"), (12, "base_rate", "Base rate (commercial banks)")]
+    rate_obs = {key: [] for _, key, _ in rate_cols}
+    for r in grab("A24"):
+        when = cell(r, 1)
+        if hasattr(when, "year"):
+            y = when.year if when.month == 7 else None
+        else:
+            m = re.match(r"\s*((?:19|20)\d{2})\s+Jul", clean(when))
+            y = int(m.group(1)) if m else None
+        if y:
+            for c, key, _ in rate_cols:
+                if (v := number(cell(r, c))) is not None:
+                    rate_obs[key].append({"date": f"{y:04d}-07-01", "period": fy_label(y - 1), "fiscal_year": fy_label(y - 1), "value": v})
+    for c, key, label in rate_cols:
+        add_series(f"cme_rates__{key}_annual", f"{label}, at mid-July (annual)", "Percent", "Annual", rate_obs[key], src,
+                   note("Annex 24") + " The rate for the month ending mid-July, the last month of the fiscal year.",
+                   category="Monetary", group="Policy and market interest rates", nature="rate")
+
+    # Annexes 3 to 5: the salary and wage rate index by province, industry and occupation, every quarter since 2004.
+    renames = {"agriculture, forestry & fishing": "Agriculture, forestry and fishing",
+               "wholesale and retail trade; repair of motor vehicles and motorcycles": "Wholesale and retail trade",
+               "public administartion and defence": "Public administration and defence", "others": "Other occupations",
+               "skilled agricultural, forestry & fishery workers": "Skilled agricultural, forestry and fishery workers",
+               "plant and machine operators & assemblers": "Plant and machine operators and assemblers"}
+
+    def merge_history(key, new, tol, absolute=False):
+        """Add the quarters an existing series lacks, before and after, when both sources agree where they overlap."""
+        s = series[key]
+        have = {o["date"]: o["value"] for o in s["observations"]}
+        gaps = sorted(abs(have[o["date"]] - o["value"]) / (1 if absolute else max(abs(have[o["date"]]), 1e-9)) for o in new if o["date"] in have)
+        if len(gaps) < 3 or gaps[len(gaps) // 2] > tol:
+            warnings.append(f"{CME_TITLE}, Annex 3: does not match {key} on the quarters they share; the series was left as it is.")
+            return
+        first, last = s["observations"][0]["date"], s["observations"][-1]["date"]
+        older, newer = [o for o in new if o["date"] < first], [o for o in new if o["date"] > last]
+        s["observations"] = older + s["observations"] + newer
+        s["note"] += f" Quarters before {first[:7]} and after {last[:7]} are from NRB's {CME_TITLE} tables (Annex 3)."
+        if newer:
+            provisional_from[key], cme_extended[key] = newer[0]["date"], len(newer)
+
+    for n, kind, suffix in [("A3", "province", " province"), ("A4", "industry", ""), ("A5", "occupation", "")]:
+        rows = grab(n)
+        head = next((i for i, r in enumerate(rows[:10]) if sum(1 for v in r if clean(v).lower().startswith("% growth")) >= 3), None)
+        if head is None:
+            continue
+        quarters = []
+        for r in rows[head + 1:]:
+            m = re.match(r"\s*((?:19|20)\d{2})\s+([A-Za-z]{3})", clean(cell(r, 1)))
+            mo = MONTHS.get(m.group(2).lower()) if m else None
+            if mo in (10, 1, 4, 7):
+                y = int(m.group(1))
+                start = y if mo >= 8 else y - 1
+                quarters.append(({"date": mid_month(y, mo), "fiscal_year": fy_label(start), "period": f"{fy_label(start)} Q{fiscal_quarter(mo)}"}, r))
+        for c, v in enumerate(rows[head], start=1):
+            name = clean(v)
+            if c < 3 or not name or name.lower().startswith("% growth"):
+                continue
+            index = [base | {"value": x} for base, r in quarters if (x := number(cell(r, c))) is not None]
+            change = [base | {"value": x} for base, r in quarters if (x := number(cell(r, c + 1))) is not None]
+            if name.lower().startswith("overall"):
+                if n == "A3":
+                    for key, obs, tol, absolute in [("quarterly_swri__overall_index", index, 0.005, False), ("quarterly_swri__overall_change", change, 0.06, True)]:
+                        if key in series:
+                            merge_history(key, obs, tol, absolute)
+                continue
+            shown = renames.get(name.lower(), name[:1].upper() + name[1:].lower()) + suffix
+            wage_note = (note(f"Annex {n[1:]}") + " Base year 2023/24 = 100; earlier quarters are NRB's back-linked series. "
+                         "The latest quarter is provisional.")
+            add_series(f"cme_swri_{kind}__{slug(shown.replace(' province', ''))}", f"Salary and wage rate index: {shown}", "Index", "Quarterly", index, src,
+                       wage_note, category="Prices", group=f"Salary and wage rates by {kind}", nature="index")
+            add_series(f"cme_swri_{kind}__{slug(shown.replace(' province', ''))}_change", f"Salary and wage rate growth, year-on-year: {shown}", "Percent",
+                       "Quarterly", change, src, wage_note, category="Prices", group=f"Salary and wage rates by {kind}", nature="rate")
     wb.close()
     if cme_extended:
         newest = max(series[k]["observations"][-1]["date"] for k in cme_extended)

@@ -26,7 +26,11 @@ HEADLINES = [
 # Series from the Quarterly Economic Bulletin. The bulletin is an optional download, so these are only
 # required when the workbook is present.
 CME_HEADLINES = ["cme_reserves__gross_usd", "cme_reserves__import_cover_goods_services", "cme_tourist_arrivals", "cme_migrants_new__total",
-                 "cme_fcgo__total_revenue", "cme_fcgo__total_expenditure", "cme_treasury_position", "cme_cpi_mom__overall", "cme_epay__wallet_amount"]
+                 "cme_fcgo__total_revenue", "cme_fcgo__total_expenditure", "cme_treasury_position", "cme_cpi_mom__overall", "cme_epay__wallet_amount",
+                 # annual annexes and the quarterly wage index
+                 "cme_bop_annual__current_account_share_of_gdp", "cme_trade_annual__imports_share_of_gdp", "cme_reserves__gross_usd_annual", "cme_iip__net",
+                 "cme_budget_annual__total_expenditure", "cme_budget_annual__revenue_share_of_gdp", "cme_money_annual__m2", "cme_money_annual__m2_share_of_gdp",
+                 "cme_rates__weighted_average_lending_rate_annual", "cme_swri_province__bagmati", "cme_swri_industry__construction_change"]
 BULLETIN_HEADLINES = [
     "qeb_fx__usd_average", "qeb_fx__usd_period_end", "qeb_reserves__total", "qeb_trade__imports_total", "qeb_trade__exports_india_annual",
     "qeb_rates__repo_rate", "qeb_rates__interbank_rate", "qeb_rates__tbill_91_day", "qeb_nepse__index_quarterly",
@@ -124,6 +128,28 @@ def main():
     for sid in CME_HEADLINES if any(Path("data/nrb/raw").glob("Current-Macroeconomic-Situation-Tables.xlsx")) else []:
         if sid not in series:
             errors.append(f"Current Macroeconomic and Financial Situation series missing: {sid}")
+    if "cme_budget_annual__total_expenditure" in series:
+        # Annual annexes: the parts should add up to the published totals, and agree with the monthly tables where both exist.
+        part = lambda k: get("cme_budget_annual__" + k)                                    # noqa: E731
+        total = part("total_expenditure")
+        off = [d for d, v in total.items() if abs(v - part("recurrent_expenditure").get(d, 0) - part("capital_expenditure").get(d, 0)
+                                                  - part("financial_expenditure").get(d, 0)) > 0.005 * abs(v)]
+        if off:
+            errors.append(f"annual budget: recurrent + capital + financial does not equal total expenditure in {len(off)} years (first {off[0][:4]})")
+        assets, liabilities, net = get("cme_iip__assets"), get("cme_iip__liabilities"), get("cme_iip__net")
+        if any(abs(assets[d] - liabilities[d] - net[d]) > 0.001 * max(abs(assets[d]), 1) for d in net):
+            errors.append("international investment position: assets less liabilities does not equal the net position")
+        gdp, revenue, share = get("annual_nominal_gdp"), part("revenue"), part("revenue_share_of_gdp")
+        gaps = [abs(100 * revenue[d] / (gdp[d] * 1000) - share[d]) for d in share if d in revenue and d in gdp and d >= "2011-07-01"]
+        if gaps and max(gaps) > 0.3:
+            errors.append(f"annual budget: revenue as a share of GDP is up to {max(gaps):.2f} points away from revenue divided by GDP")
+        annual, monthly = get("cme_money_annual__m2"), get("monetary_M2")
+        pairs = [(v, monthly[d[:4] + "-07-15"]) for d, v in annual.items() if d >= "2011-07-01" and d[:4] + "-07-15" in monthly]
+        if any(abs(a - b) > 0.005 * b for a, b in pairs):
+            errors.append("annual broad money does not match the mid-July figure of the monthly series")
+        wage = get("quarterly_swri__overall_index")
+        notes.append(f"Annual annexes: budget {min(total)[:4]} to {max(total)[:4]}, {len(net)} years of investment position, "
+                     f"{len(pairs)} years of broad money matched to the monthly series; wage index {min(wage)[:7]} to {max(wage)[:7]}")
     carried = db.get("provisional_from", {})
     if carried:
         notes.append(f"Monthly situation tables: {len(carried)} series carried forward, to {max(max(get(k)) for k in carried)[:7]}")
