@@ -38,7 +38,7 @@ NRB = "https://www.nrb.org.np"
 API = NRB + "/api/wp/v2/"
 PAUSE = 0.6
 STARTED = time.time()
-VERSION = 3               # raised when the collections change, so that the next run reads everything again
+VERSION = 4               # raised when the collections change, so that the next run reads everything again
 BUDGET = 30 * 60          # seconds after which reading stops and what has been read is saved
 
 
@@ -82,7 +82,7 @@ NRB_GROUPS = [
     ("debt", "Government securities and public debt", ["reports-osgs", "summary-sheet-of-domestic-debt", "issue-auction-calendar-of-government-borrowing", "pdm-issue-calander"]),
 ]
 # A post filed under one of these general categories and under a more specific one goes to the specific collection.
-NRB_GENERAL = {"reports", "annual-reports"}
+NRB_GENERAL = {"reports", "annual-reports", "banks-and-financial-institutions"}
 # Annual and other reports of the departments that supervise banks belong with the bank publications.
 SUPERVISORS = re.compile(r"(Bank|Institutions?|Company) Supervision|Problem Bank|Inst\. Regulation", re.I)
 NRB_SKIP = {"summary-sheet-of-monetary-operation"}
@@ -342,7 +342,12 @@ def collect_gov(session, site, full):
     for it in items:
         counts[it["u"]] = counts.get(it["u"], 0) + 1
     repeated = {u for u, n in counts.items() if n >= 5}
-    items = [it for it in items if it["u"] not in repeated]
+    # A page listed under several categories is kept once, under the first: the specific categories are listed before the general ones.
+    once = {}
+    for it in items:
+        if it["u"] not in repeated:
+            once.setdefault(it["u"], it)
+    items = list(once.values())
     print(f"{site['agency']}: {len(items)} items read from {len(categories)} categories; {failed} categories failed", flush=True)
     return items, not categories or failed > len(categories) / 2 or out_of_time()
 
