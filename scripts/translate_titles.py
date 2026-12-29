@@ -3,8 +3,9 @@
 
 Titles that recur are named by the rules in title_english.py. The rest are translated here with Meta's
 NLLB-200 model (facebook/nllb-200-distilled-600M, licence CC-BY-NC 4.0: non-commercial use), which runs on
-the workflow's own machine; nothing is sent to a translation service. A translation is kept only if it carries
-the same numbers as the Nepali title, so that a year or a circular number is never shown wrong.
+the workflow's own machine; nothing is sent to a translation service. A translation is shown only if it passes the
+checks in title_english.acceptable: the same numbers as the Nepali title, the English of the recurring Nepali words in it,
+and nothing that reads like a sentence from elsewhere (translation models sometimes invent one for a short title).
 
     python scripts/translate_titles.py --count             # how many titles wait
     python scripts/translate_titles.py --translate new.json   # translate them into new.json (needs torch and transformers)
@@ -16,11 +17,10 @@ import json
 import re
 import sys
 import time
-from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from title_english import CACHE, DEVANAGARI, NEPALI_DIGITS, english_name, load_cache, needs_translation, write_recent  # noqa: E402
+from title_english import CACHE, NEPALI_DIGITS, acceptable, english_name, load_cache, needs_translation, spell_out, write_recent  # noqa: E402
 
 LIBRARY = Path("data/library/library.json")
 MODEL = "facebook/nllb-200-distilled-600M"
@@ -31,25 +31,6 @@ STARTED = time.time()
 def waiting_titles(cache):
     items = json.loads(LIBRARY.read_text(encoding="utf-8")).get("items", []) if LIBRARY.exists() else []
     return needs_translation([i["t"] for i in items] + [i.get("c", "") for i in items], cache)
-
-
-def numbers(text: str) -> Counter:
-    return Counter(n.lstrip("0") or "0" for n in re.findall(r"\d+", text.translate(NEPALI_DIGITS)))
-
-
-def acceptable(nepali: str, english: str) -> bool:
-    """A translation is shown only if it is plain English text with the same numbers as the original."""
-    english = english.strip()
-    if not english or DEVANAGARI.search(english) or len(english) > 400 or re.search(r"[<>{}\\]|https?:", english):
-        return False
-    if not 0.25 <= len(english) / max(len(nepali), 1) <= 4:
-        return False
-    words = english.lower().split()
-    if any(words[n:n + 3] == words[n + 3:n + 6] for n in range(len(words) - 5)):      # a phrase said twice over: the model lost its way
-        return False
-    if len(words) >= 6 and Counter(words).most_common(1)[0][1] > max(4, len(words) // 2):
-        return False
-    return numbers(nepali) == numbers(english)
 
 
 def tidy(english: str) -> str:
@@ -77,7 +58,7 @@ def translate(out_path: Path):
                 print("the time allowed for one run ran out; the rest is translated on the next run", flush=True)
                 break
             batch = todo[start:start + 16]
-            sources = [re.sub(r"\s+", " ", t.translate(NEPALI_DIGITS).replace("।", "/")).strip()[:600] for t in batch]
+            sources = [re.sub(r"\s+", " ", spell_out(t).translate(NEPALI_DIGITS).replace("।", "/")).strip()[:600] for t in batch]
             with torch.no_grad():
                 encoded = tokenizer(sources, return_tensors="pt", padding=True, truncation=True, max_length=160)
                 made = model.generate(**encoded, forced_bos_token_id=english_id, num_beams=4, max_new_tokens=160, no_repeat_ngram_size=4)

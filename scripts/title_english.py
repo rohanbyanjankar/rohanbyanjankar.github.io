@@ -124,6 +124,100 @@ def by_rule(title: str) -> str | None:
     return s if re.search(r"[A-Za-z]{3}", s) else None
 
 
+# --------------------------------------------------------------------------- checking a machine translation
+# Nepali words that recur in titles, with the English a faithful translation must contain. A translation model sometimes
+# writes a fluent sentence that has nothing to do with the title; such a sentence lacks these words and is not shown.
+ANCHORS = [
+    ("अन्तर्राष्ट्रिय", "international"), ("मध्यमकालीन", "medium|mid-?term"), ("अर्धवार्षिक", "half|semi|mid"), ("अर्ध-वार्षिक", "half|semi|mid"), ("अर्ध वार्षिक", "half|semi|mid"),
+    ("त्रैमासिक", "quarter"), ("कार्ययोजना", "plan"), ("हातेपुस्तिका", "handbook|manual"), ("सूचकाङ्क", "index|indice"), ("इजाजतपत्र", "licen"), ("अनुमतिपत्र", "permit|licen|permission"),
+    ("जलविद्युत", "hydro"), ("विद्युतीय", "electronic|electric|digital"), ("विनियमावली", "by-?law|regulation|rule"), ("नियमावली", "rule|regulation|by-?law"),
+    ("कार्यविधि", "procedure|guideline|directive|manual|method"), ("निर्देशिका", "directive|guideline|directory|manual"), ("निर्देशन", "directive|direction|instruction|guideline"),
+    ("मार्गदर्शन", "guid"), ("तथ्याङ्क", "statistic|data"), ("तथ्यांक", "statistic|data"), ("प्रतिवेदन", "report"), ("सर्वेक्षण", "survey"), ("जनगणना", "census"), ("गणना", "census|count|enumerat"),
+    ("मूल्याङ्कन", "evaluat|assess|apprais|review"), ("मूल्यांकन", "evaluat|assess|apprais|review"), ("अनुगमन", "monitor|follow"), ("अध्ययन", "stud|research"),
+    ("सूचना", "notice|information|notif|inform"), ("जानकारी", "inform|knowledge|detail"), ("विज्ञप्ति", "release|statement|communiqu|notice|press"), ("विज्ञप्ती", "release|statement|communiqu|notice|press"),
+    ("वक्तव्य", "statement|speech|address|remark"), ("नेपाल", "nepal"), ("सरकार", "government|govt"), ("प्रदेश", "provinc|state"), ("जिल्ला", "district"), ("स्थानीय", "local"),
+    ("आर्थिक", "econom|financ|fiscal"), ("वित्तीय", "financ|fiscal"), ("मौद्रिक", "monetar"), ("राजस्व", "revenue"), ("विकास", "develop"), ("कार्यक्रम", "program"),
+    ("सम्झौता", "agreement|accord|contract|deal|treaty|memorandum"), ("अनुदान", "grant|subsid"), ("लगानी", "invest"), ("बचत", "saving"), ("बीमा", "insur"), ("विप्रेषण", "remit"),
+    ("उद्योग", "industr"), ("कृषि", "agricultur|farm"), ("पर्यटन", "touris"), ("शिक्षा", "educat"), ("स्वास्थ्य", "health"), ("रोजगार", "employ|job|labo"), ("गरिबी", "povert"), ("गरीबी", "povert"),
+    ("लेखा", "account|audit"), ("सार्वजनिक", "public"), ("संस्थान", "enterprise|corporation|institut|compan"), ("सहकारी", "co-?operative"), ("लघुवित्त", "micro"),
+    ("संस्था", "institut|organi[sz]ation|compan|entit|enterprise|corporation|agenc|bod"), ("वैदेशिक", "foreign|external|oversea|international"), ("विदेशी", "foreign|external|oversea|international"),
+    ("विनिमय", "exchange"), ("भुक्तानी", "pay"), ("प्रणाली", "system"), ("तालिका", "table|schedule"), ("परिपत्र", "circular"), ("संशोधन", "amend|revis|modif"), ("मस्यौदा", "draft"),
+    ("दिवस", "day"), ("वार्षिकोत्सव", "anniversar"), ("वार्षिक", "annual|year"), ("मासिक", "month"), ("समीक्षा", "review|assess|analys"), ("स्थिति", "situation|status|position|state|condition"),
+    ("विवरण", "detail|statement|descript|report|particular|inform|list|profile"), ("सूची", "list|index|schedule|directory|roster"), ("आवेदन", "appl"), ("दरखास्त", "appl"), ("परीक्षा", "exam|test"),
+    ("नतिजा", "result|outcome"), ("पाठ्यक्रम", "syllab|curricul|course"), ("बोलपत्र", "tender|bid"), ("तालिम", "train"), ("गभर्नर", "governor"), ("मन्त्रालय", "ministry"), ("मन्त्री", "minister"),
+    ("राष्ट्रिय", "national"), ("सम्मेलन", "conference|summit|convention"), ("गोष्ठी", "seminar|workshop|symposium|conference"), ("कार्यशाला", "workshop"),
+    ("अन्तरक्रिया", "interact|dialogue|discuss"), ("सहभागिता", "particip|attend"), ("भ्रमण", "visit|tour|trip|travel"), ("उद्घाटन", "inaugurat|open|launch"), ("पुरस्कार", "award|prize"),
+    ("वितरण", "distribut|deliver"), ("खरिद", "purchas|procure|buy"), ("बिक्री", "sale|sell"), ("खारेज", "revok|cancel|dismiss|reject|repeal|annul|withdraw"), ("कारबाही", "action|proceed|penal|sanction|enforc"),
+    ("कारवाही", "action|proceed|penal|sanction|enforc"), ("जरिवाना", "fine|penalt"), ("शेयर", "share|stock|equit"), ("पुँजी", "capital"), ("पूँजी", "capital"), ("तरलता", "liquid"), ("जोखिम", "risk"),
+    ("सम्पत्ति", "asset|propert|wealth"), ("शुद्धीकरण", "launder"), ("ग्राहक", "customer|client|consumer"), ("साक्षरता", "litera"), ("समावेश", "inclus"), ("पहुँच", "access|reach"),
+    ("शाखा", "branch"), ("कर्मचारी", "staff|employee|personnel|worker|official"), ("उपभोक्ता", "consumer"), ("आयात", "import"), ("पैठारी", "import"), ("निर्यात", "export"),
+    ("व्यापार", "trade|business|commerc"), ("पूर्वाधार", "infrastructur"), ("भूकम्प", "quake|seismic"), ("बाढी", "flood"), ("कोभिड", "covid|corona"), ("काेभीड", "covid|corona"),
+    ("प्रश्न", "question|quer"), ("कोष", "fund|treasur"), ("खाता", "account"), ("सुरक्षा", "securit|safet|protect"), ("बन्देज", "ban|prohibit|restrict"), ("प्रगति", "progress"),
+    ("दिगो", "sustain"), ("दीगो", "sustain"), ("आयोजना", "project"), ("मापदण्ड", "standard|criteri|norm|benchmark|parameter"), ("सूचक", "indicator|index|indice"), ("उत्पादन", "product|output|manufactur"),
+    ("गार्हस्थ्य", "domestic"), ("संरचना", "structur|framework|composition"), ("खर्च", "expenditure|expens|spend|cost"), ("आवधिक", "periodic|period"), ("रणनीति", "strateg"),
+    ("पुस्तिका", "book|manual|brochure"), ("झलक", "glimpse|overview|glance|snapshot|highlight|profile|outline|picture"), ("सारांश", "summar|abstract|brief|synopsis"),
+    ("परिचय", "introduc|profile|overview|about|identit"), ("आयोग", "commission"), ("समिति", "committee"), ("बैठक", "meeting|session"), ("वैठक", "meeting|session"), ("निर्णय", "decision|decid|resolution"),
+    ("बजेट", "budget"), ("योजना", "plan|scheme"), ("नीति", "polic"), ("बैंक", "bank"), ("कर्जा", "loan|credit|lend|debt"), ("ऋण", "debt|loan|credit|borrow"), ("निक्षेप", "deposit"), ("ब्याज", "interest"),
+]
+NOT_A_TITLE = re.compile(r"^(in the meantime|in addition|in fact|however|in the past|in the united|this article|it is |there (is|are) |as a result|for example|on the other hand|in other words|"
+                         r"at the same time|in recent years|in this case|in the case of the united)", re.I)
+PERSON = re.compile(r"\b(I|I'm|I've|I'll)\b|(?i:\b(we|we're|we'll|my|our|you|your|yours)\b)")
+ELSEWHERE = [("United States|America", "अमेरिका|अमेरीका"), ("United Kingdom|England|Britain|British", "बेलायत|ब्रिटि"), ("China|Chinese", "चीन|चिनियाँ"), ("India(?!n Ocean)", "भारत"), ("Japan", "जापान"),
+             ("Europe", "युरोप|यूरोप"), ("Africa", "अफ्रिका"), ("Alzheimer|Jesus|Christ|Bible|Jehovah|Kingdom Hall|\\bGod\\b|bathroom", "$^")]
+# Abbreviations spelt out before translation, and names the model gets wrong put right after it.
+SPELL_OUT = [("आ.व.", "आर्थिक वर्ष "), ("आ. व.", "आर्थिक वर्ष "), ("रा.वि.स.स.", "राष्ट्रिय विकास समस्या समाधान समिति "), ("रा‌.वि.स.स.", "राष्ट्रिय विकास समस्या समाधान समिति "),
+             ("ने.रा.बैंक", "नेपाल राष्ट्र बैंक")]
+PUT_RIGHT = [(r"\b(the )?(National Bank of Nepal|Nepal National Bank|Nepal State Bank|State Bank of Nepal|Rastra Bank of Nepal|Nepal Rashtra Bank)\b", "Nepal Rastra Bank"),
+             (r"\bA\.\s?V\.\s*", "FY "), (r"\bfinancial year\b", "fiscal year"), (r"\bFinancial year\b", "Fiscal year"), (r"\bFinancial Year\b", "Fiscal Year"),
+             (r"\bBaishaq\b", "Baishakh"), (r"\bJeth\b", "Jestha"), (r"\bNational Development Problem Solving Committee\b", "National Development Action Committee"),
+             (r"\bUdaipur\b", "Udayapur")]
+
+
+def spell_out(nepali: str) -> str:
+    for short, full in SPELL_OUT:
+        nepali = nepali.replace(short, full)
+    return nepali
+
+
+def polish(english: str) -> str:
+    for pattern, right in PUT_RIGHT:
+        english = re.sub(pattern, right, english)
+    english = re.sub(r"\s+", " ", english).strip()
+    return english[:1].upper() + english[1:]
+
+
+def numbers(text: str) -> list:
+    return sorted(n.lstrip("0") or "0" for n in re.findall(r"\d+", text.translate(NEPALI_DIGITS)))
+
+
+def acceptable(nepali: str, english: str) -> bool:
+    """Whether a machine translation may be shown: plain text of fitting length, the same numbers as the title,
+    the English of every recurring Nepali word in it, and nothing that reads like a sentence from elsewhere."""
+    english = (english or "").strip()
+    if not english or DEVANAGARI.search(english) or len(english) > 400 or re.search(r"[<>{}\\]|https?:", english):
+        return False
+    if not 0.25 <= len(english) / max(len(nepali), 1) <= 2.3 + 10 / max(len(nepali), 1):
+        return False
+    if NOT_A_TITLE.search(english) or PERSON.search(english):
+        return False
+    if any(re.search(there, english) and not re.search(here, nepali) for there, here in ELSEWHERE):
+        return False
+    words = english.lower().split()
+    if any(words[n:n + 3] == words[n + 3:n + 6] for n in range(len(words) - 5)):
+        return False
+    if numbers(nepali) != numbers(english):
+        return False
+    rest, anchored = nepali, 0
+    for word, must in ANCHORS:
+        if word in rest:
+            rest = rest.replace(word, " ")
+            if not re.search(must, english, re.I):
+                return False
+            anchored += 1
+    latin = [w.lower() for w in re.findall(r"[A-Za-z]{4,}", nepali)]
+    return bool(anchored or numbers(nepali) or (latin and all(w in english.lower() for w in latin)))
+
+
 def load_cache() -> dict:
     if CACHE.exists():
         try:
@@ -141,7 +235,7 @@ def english_name(title: str, cache: dict) -> tuple[str | None, bool]:
     if ruled:
         return ruled, False
     cached = cache.get(title)
-    return (cached, True) if cached else (None, False)
+    return (polish(cached), True) if cached and acceptable(title, cached) else (None, False)
 
 
 def needs_translation(titles, cache: dict):
