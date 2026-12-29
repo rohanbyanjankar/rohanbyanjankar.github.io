@@ -214,6 +214,15 @@ tbody tr:last-child td { border-bottom: 0; }
   .picker { position: static; max-height: 420px; }
   .admin-grid { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 1320px) {
+  /* The overview table shares the row with the sidebar: give the figures room before anything is clipped. */
+  .board th, .board td { padding: 9px 12px; }
+  .board td.change { white-space: normal; }
+  .board td.change small { display: block; }
+}
+@media (max-width: 1140px) {
+  .board td.spark, .board thead th:last-child { display: none; }
+}
 @media (max-width: 900px) {
   .shell { display: block; }
   .side { position: sticky; top: 0; z-index: 30; width: auto; height: auto; padding: 10px 12px 0; overflow: visible; }
