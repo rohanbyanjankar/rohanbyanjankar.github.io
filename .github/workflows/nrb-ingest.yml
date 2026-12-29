@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - 'scripts/build_macro_database.py'
+      - 'scripts/download_nrb_workbooks.py'
+      - 'scripts/check_macro_database.py'
+      - 'scripts/publish_macro_to_supabase.py'
       - '.github/workflows/nrb-ingest.yml'
       - 'data/nrb/raw/**'
   schedule:
@@ -40,136 +43,23 @@ jobs:
           pip install openpyxl pandas requests beautifulsoup4
 
       - name: Download and extract NRB workbooks
-        run: |
-          python - <<'PY'
-          import csv, json, re, hashlib
-          from pathlib import Path
-          from datetime import datetime, timezone
-          import requests
-          from requests.adapters import HTTPAdapter
-          from urllib3.util.retry import Retry
-          from openpyxl import load_workbook
-
-          # Use retries because NRB occasionally closes automated connections.
-          session = requests.Session()
-          session.headers.update({"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"})
-          retry = Retry(total=5, connect=5, read=3, backoff_factor=2,
-                        status_forcelist=[429, 500, 502, 503, 504],
-                        allowed_methods=["GET"])
-          adapter = HTTPAdapter(max_retries=retry)
-          session.mount("https://", adapter)
-          session.mount("http://", adapter)
-
-          # Discover the newest monthly workbook. This source is optional so a
-          # temporary NRB archive outage does not stop the core database build.
-          from bs4 import BeautifulSoup
-          monthly_url = None
-          try:
-              archive = session.get("https://www.nrb.org.np/category/monthly-statistics/", timeout=(20, 90))
-              archive.raise_for_status()
-              soup = BeautifulSoup(archive.text, "html.parser")
-              for a in soup.find_all("a", href=True):
-                  href = a["href"]
-                  if href.lower().split("?")[0].endswith(".xlsx") and "nrb.org.np/contents/uploads/" in href:
-                      monthly_url = href if href.startswith("http") else "https://www.nrb.org.np" + href
-                      break
-              if not monthly_url:
-                  print("WARNING: No XLSX link found in NRB Monthly Statistics archive.")
-          except requests.RequestException as exc:
-              print(f"WARNING: NRB Monthly Statistics archive unavailable; continuing without monthly workbook: {exc}")
-          sources = {
-              "annual_national_accounts": "https://www.nrb.org.np/contents/uploads/2026/09/National-Accounts.xlsx",
-              "annual_cpi": "https://www.nrb.org.np/contents/uploads/2026/09/Consumer-Price-Index-1.xlsx",
-              "monthly_prices": "https://www.nrb.org.np/contents/uploads/2026/09/Price-Monthly-1.xlsx",
-              "quarterly_gdp_new": "https://www.nrb.org.np/contents/uploads/2025/08/Quarterly-GDP-2081-82Q2.xlsx",
-              "monetary_survey": "https://www.nrb.org.np/contents/uploads/2026/09/Monetary-survey-DDD.xlsx",
-              "government_budgetary_operation": "https://www.nrb.org.np/contents/uploads/2025/07/Government-budgetary-operation.xlsx",
-              "balance_of_payments_bpm6": "https://www.nrb.org.np/contents/uploads/2026/09/Balance-of-Payments-BPM6.xlsx",
-          }
-          if monthly_url:
-              sources = {"monthly_statistics": monthly_url, **sources}
-
-          root = Path("data/nrb")
-          raw_dir = root / "raw"
-          extracted_dir = root / "extracted"
-          raw_dir.mkdir(parents=True, exist_ok=True)
-          extracted_dir.mkdir(parents=True, exist_ok=True)
-
-          manifest = []
-          sheet_manifest = []
-          failures = []
-
-          for code, url in sources.items():
-              filename = url.rsplit("/", 1)[-1]
-              path = raw_dir / filename
-              try:
-                  response = session.get(url, timeout=90)
-                  response.raise_for_status()
-                  if not response.content.startswith(b"PK"):
-                      raise ValueError(f"URL did not return an XLSX/ZIP file; content-type={response.headers.get('content-type')}")
-                  path.write_bytes(response.content)
-                  digest = hashlib.sha256(response.content).hexdigest()
-                  wb = load_workbook(path, read_only=True, data_only=True)
-                  for sheet_index, ws in enumerate(wb.worksheets, start=1):
-                      safe_sheet = re.sub(r"[^A-Za-z0-9_-]+", "_", ws.title).strip("_")[:60] or f"sheet_{sheet_index}"
-                      out = extracted_dir / f"{code}__{sheet_index:02d}__{safe_sheet}.csv"
-                      max_col = ws.max_column or 0
-                      nonempty_rows = 0
-                      preview = []
-                      with out.open("w", newline="", encoding="utf-8-sig") as f:
-                          writer = csv.writer(f)
-                          writer.writerow(["excel_row"] + [f"col_{i}" for i in range(1, max_col + 1)])
-                          for row_number, row in enumerate(ws.iter_rows(values_only=True), start=1):
-                              values = list(row)
-                              while values and values[-1] is None:
-                                  values.pop()
-                              if not any(v is not None for v in values):
-                                  continue
-                              values = [v.isoformat() if hasattr(v, "isoformat") else v for v in values]
-                              writer.writerow([row_number] + values)
-                              nonempty_rows += 1
-                              if len(preview) < 12:
-                                  preview.append({"excel_row": row_number, "values": values[:15]})
-                      sheet_manifest.append({
-                          "dataset": code, "source_file": filename, "sheet": ws.title,
-                          "sheet_index": sheet_index, "max_row": ws.max_row,
-                          "max_column": ws.max_column, "nonempty_rows": nonempty_rows,
-                          "extracted_csv": str(out), "preview": preview
-                      })
-                  wb.close()
-                  manifest.append({
-                      "dataset": code, "source_url": url, "filename": filename,
-                      "bytes": len(response.content), "sha256": digest,
-                      "downloaded_utc": datetime.now(timezone.utc).isoformat(),
-                      "status": "downloaded"
-                  })
-                  print(f"OK {code}: {len(response.content):,} bytes")
-              except Exception as exc:
-                  failures.append({"dataset": code, "url": url, "error": str(exc)})
-                  manifest.append({"dataset": code, "source_url": url, "filename": filename, "status": "failed", "error": str(exc)})
-                  print(f"FAILED {code}: {exc}")
-
-          (root / "workbook_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-          (root / "sheet_inventory.json").write_text(json.dumps(sheet_manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-          (root / "download_errors.json").write_text(json.dumps(failures, ensure_ascii=False, indent=2), encoding="utf-8")
-          with (root / "sheet_inventory.csv").open("w", newline="", encoding="utf-8-sig") as f:
-              fields = ["dataset", "source_file", "sheet", "sheet_index", "max_row", "max_column", "nonempty_rows", "extracted_csv"]
-              writer = csv.DictWriter(f, fieldnames=fields)
-              writer.writeheader()
-              for item in sheet_manifest:
-                  writer.writerow({k: item.get(k) for k in fields})
-
-          if failures:
-              raise SystemExit(f"{len(failures)} NRB workbook(s) failed to download. See data/nrb/download_errors.json")
-          PY
+        # Finds the current workbook addresses on NRB's database pages; keeps the earlier copy if a download fails.
+        run: python scripts/download_nrb_workbooks.py
 
       - name: Build normalized macroeconomic database
         run: python scripts/build_macro_database.py
+
+      - name: Check the database before publishing
+        run: python scripts/check_macro_database.py
 
       - name: Publish normalized data to Supabase
         if: ${{ env.SUPABASE_SERVICE_ROLE_KEY != '' }}
         env:
           SUPABASE_URL: https://subseknorsuwopwozgkv.supabase.co
+          # Removes observations the build no longer produces and hides series it no longer produces
+          # (hidden series keep their rows and can be restored in the dashboard's admin panel).
+          # Set to "false" to publish by upsert only.
+          MACRO_PRUNE_STALE: "true"
         run: |
           python -m pip install requests
           python scripts/publish_macro_to_supabase.py

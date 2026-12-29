@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Download the NRB workbooks behind the macroeconomic database and keep cell-preserving CSV extracts.
+
+The current file for each dataset is looked up on NRB's "Database on Nepalese Economy" pages, so a
+workbook that NRB re-uploads under a new month folder is picked up without editing this script. If a
+page cannot be read, the last known address is used; if a download fails, the copy already in
+data/nrb/raw is kept so that the database can still be rebuilt.
+
+Usage:
+    python scripts/download_nrb_workbooks.py            # discover, download, extract
+    python scripts/download_nrb_workbooks.py --offline  # only rebuild extracts from data/nrb/raw
+"""
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import re
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urljoin
+
+from openpyxl import load_workbook
+
+ROOT = Path("data/nrb")
+RAW = ROOT / "raw"
+EXTRACTED = ROOT / "extracted"
+BASE = "https://www.nrb.org.np"
+DATABASE = BASE + "/database-on-nepalese-economy/"
+PAGES = {
+    "real": [DATABASE + "real-sector/", BASE + "/?p=79307"],
+    "fiscal": [DATABASE + "fiscal-sector/", BASE + "/?p=79303"],
+    "financial": [DATABASE + "financial-sector/"],
+    "external": [DATABASE + "external-sector/"],
+    "banking": [BASE + "/category/monthly-statistics/?department=bfr", BASE + "/category/monthly-statistics/"],
+}
+# dataset -> (page, file-name pattern, last known address)
+DATASETS = {
+    "monthly_statistics": ("banking", r".+\.xlsx$", None),
+    "annual_national_accounts": ("real", r"^National-Accounts(-\d+)?\.xlsx$",
+                                 BASE + "/contents/uploads/2026/09/National-Accounts.xlsx"),
+    "annual_cpi": ("real", r"^Consumer-Price-Index(-\d+)?\.xlsx$",
+                   BASE + "/contents/uploads/2026/09/Consumer-Price-Index-1.xlsx"),
+    "monthly_prices": ("real", r"^Price-Monthly(-\d+)?\.xlsx$",
+                       BASE + "/contents/uploads/2026/09/Price-Monthly-1.xlsx"),
+    "quarterly_gdp_new": ("real", r"^Quarterly-GDP-\d{4}.*\.xlsx$",
+                          BASE + "/contents/uploads/2025/08/Quarterly-GDP-2081-82Q2.xlsx"),
+    "monetary_survey": ("financial", r"^Monetary-survey.*\.xlsx$",
+                        BASE + "/contents/uploads/2026/09/Monetary-survey-DDD.xlsx"),
+    "government_budgetary_operation": ("fiscal", r"^Government-budgetary-operation(-\d+)?\.xlsx$",
+                                       BASE + "/contents/uploads/2026/09/Government-budgetary-operation.xlsx"),
+    "balance_of_payments_bpm6": ("external", r"^Balance-of-Payments-BPM6.*\.xlsx$",
+                                 BASE + "/contents/uploads/2026/09/Balance-of-Payments-BPM6.xlsx"),
+}
+OPTIONAL = {"monthly_statistics"}
+
+
+def pick_link(html: str, pattern: str, page_url: str = BASE):
+    """First link on the page, in document order, whose file name matches the pattern."""
+    for href in re.findall(r"""href\s*=\s*["']([^"']+\.xlsx)(?:\?[^"']*)?["']""", html, flags=re.I):
+        if "/contents/uploads/" not in href:
+            continue
+        if re.match(pattern, href.rsplit("/", 1)[-1], flags=re.I):
+            return urljoin(page_url, href)
+    return None
+
+
+def make_session():
+    import requests
+    from requests.adapters import HTTPAdapter
+    from urllib3.util.retry import Retry
+
+    session = requests.Session()
+    session.headers.update({"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"})
+    # Retries: NRB occasionally closes automated connections.
+    retry = Retry(total=5, connect=5, read=3, backoff_factor=2, status_forcelist=[429, 500, 502, 503, 504],
+                  allowed_methods=["GET"])
+    session.mount("https://", HTTPAdapter(max_retries=retry))
+    session.mount("http://", HTTPAdapter(max_retries=retry))
+    return session
+
+
+def discover(session):
+    """dataset -> (url, how it was found)."""
+    pages = {}
+    for name, urls in PAGES.items():
+        for url in urls:
+            try:
+                response = session.get(url, timeout=(20, 90))
+                response.raise_for_status()
+                pages[name] = (response.text, response.url)
+                break
+            except Exception as exc:                      # noqa: BLE001 - any failure falls back below
+                print(f"WARNING: could not read {url}: {exc}")
+    found = {}
+    for dataset, (page, pattern, fallback) in DATASETS.items():
+        html, page_url = pages.get(page, ("", BASE))
+        url = pick_link(html, pattern, page_url) if html else None
+        if url:
+            found[dataset] = (url, "listed on NRB page")
+        elif fallback:
+            found[dataset] = (fallback, "last known address")
+            print(f"WARNING: {dataset} not found on the NRB {page} page; using the last known address.")
+        else:
+            print(f"WARNING: {dataset} not found on the NRB {page} page and no fallback address exists.")
+    return found
+
+
+def extract(dataset: str, path: Path):
+    """Write one CSV per worksheet and return the inventory entries."""
+    entries = []
+    wb = load_workbook(path, read_only=True, data_only=True)
+    for index, ws in enumerate(wb.worksheets, start=1):
+        safe = re.sub(r"[^A-Za-z0-9_-]+", "_", ws.title).strip("_")[:60] or f"sheet_{index}"
+        out = EXTRACTED / f"{dataset}__{index:02d}__{safe}.csv"
+        rows, width = [], 0
+        for number, row in enumerate(ws.iter_rows(values_only=True), start=1):
+            values = list(row)
+            while values and values[-1] is None:
+                values.pop()
+            if not values:
+                continue
+            rows.append((number, [v.isoformat() if hasattr(v, "isoformat") else v for v in values]))
+            width = max(width, len(values))
+        with out.open("w", newline="", encoding="utf-8-sig") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(["excel_row"] + [f"col_{i}" for i in range(1, width + 1)])
+            for number, values in rows:
+                writer.writerow([number] + values)
+        entries.append({"dataset": dataset, "source_file": path.name, "sheet": ws.title, "sheet_index": index,
+                        "max_row": rows[-1][0] if rows else 0, "max_column": width, "nonempty_rows": len(rows),
+                        "extracted_csv": str(out),
+                        "preview": [{"excel_row": n, "values": v[:15]} for n, v in rows[:12]]})
+    wb.close()
+    return entries
+
+
+def main():
+    offline = "--offline" in sys.argv[1:]
+    RAW.mkdir(parents=True, exist_ok=True)
+    EXTRACTED.mkdir(parents=True, exist_ok=True)
+    manifest_path = ROOT / "workbook_manifest.json"
+    previous = {}
+    if manifest_path.exists():
+        try:
+            previous = {item["dataset"]: item for item in json.loads(manifest_path.read_text(encoding="utf-8"))}
+        except (ValueError, KeyError, TypeError):
+            previous = {}
+
+    manifest, inventory, failures = [], [], []
+    if offline:
+        targets = {d: (previous[d].get("source_url"), "offline") for d in DATASETS if d in previous}
+        session = None
+    else:
+        session = make_session()
+        targets = discover(session)
+
+    for dataset in DATASETS:
+        url, how = targets.get(dataset, (None, None))
+        old = previous.get(dataset, {})
+        entry = None
+        if url and not offline:
+            filename = url.rsplit("/", 1)[-1].split("?")[0]
+            try:
+                response = session.get(url, timeout=(20, 120))
+                response.raise_for_status()
+                if not response.content.startswith(b"PK"):
+                    raise ValueError(f"not an XLSX file (content-type {response.headers.get('content-type')})")
+                (RAW / filename).write_bytes(response.content)
+                entry = {"dataset": dataset, "source_url": url, "found": how, "filename": filename,
+                         "bytes": len(response.content), "sha256": hashlib.sha256(response.content).hexdigest(),
+                         "downloaded_utc": datetime.now(timezone.utc).isoformat(), "status": "downloaded"}
+                print(f"OK {dataset}: {filename} ({len(response.content):,} bytes, {how})")
+            except Exception as exc:                      # noqa: BLE001
+                failures.append({"dataset": dataset, "url": url, "error": str(exc)})
+                print(f"FAILED {dataset}: {exc}")
+        if entry is None:
+            kept = old.get("filename")
+            if kept and (RAW / kept).exists():
+                entry = dict(old) | {"status": "downloaded" if offline else "kept_previous"}
+                if not offline:
+                    print(f"WARNING: {dataset}: keeping the earlier copy {kept}.")
+            else:
+                entry = {"dataset": dataset, "source_url": url, "filename": None, "status": "missing"}
+                if not any(f["dataset"] == dataset for f in failures):
+                    failures.append({"dataset": dataset, "url": url, "error": "no address found and no earlier copy"})
+        manifest.append(entry)
+        if entry.get("filename"):
+            try:
+                inventory.extend(extract(dataset, RAW / entry["filename"]))
+            except Exception as exc:                      # noqa: BLE001
+                failures.append({"dataset": dataset, "url": url, "error": f"could not read workbook: {exc}"})
+                print(f"FAILED {dataset}: could not read {entry['filename']}: {exc}")
+
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    (ROOT / "sheet_inventory.json").write_text(json.dumps(inventory, ensure_ascii=False, indent=2), encoding="utf-8")
+    (ROOT / "download_errors.json").write_text(json.dumps(failures, ensure_ascii=False, indent=2), encoding="utf-8")
+    fields = ["dataset", "source_file", "sheet", "sheet_index", "max_row", "max_column", "nonempty_rows", "extracted_csv"]
+    with (ROOT / "sheet_inventory.csv").open("w", newline="", encoding="utf-8-sig") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        for item in inventory:
+            writer.writerow({k: item.get(k) for k in fields})
+
+    missing = [m["dataset"] for m in manifest if m["status"] == "missing" and m["dataset"] not in OPTIONAL]
+    for failure in failures:
+        print(f"::warning::NRB download problem for {failure['dataset']}: {failure['error']}")
+    if missing:
+        raise SystemExit("No copy of these NRB workbooks is available: " + ", ".join(missing))
+
+
+if __name__ == "__main__":
+    main()
