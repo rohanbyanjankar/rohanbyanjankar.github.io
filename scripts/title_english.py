@@ -249,7 +249,11 @@ def write_recent(library: dict, days: int = 35):
     cut = (date.today() - timedelta(days=days)).isoformat()
     items = [i for i in library.get("items", []) if (i.get("d") or i.get("n") or "") >= cut]
     out = CACHE.parent / "recent.json"
-    out.write_text(json.dumps({"generated_utc": library.get("generated_utc"), "days": days, "items": items[:400]}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    by_agency = {}
+    for i in library.get("items", []):
+        by_agency[i["a"]] = by_agency.get(i["a"], 0) + 1
+    out.write_text(json.dumps({"generated_utc": library.get("generated_utc"), "days": days, "total": len(library.get("items", [])), "by_agency": by_agency,
+                               "collections": len(library.get("groups", [])), "items": items[:400]}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     return len(items)
 
 

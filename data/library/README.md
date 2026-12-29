@@ -29,3 +29,12 @@ A title in Nepali gets an English name, shown beneath it and searched with it (`
 
 `recent.json` holds the publications of the last 35 days for the home page. The page marks an item "New" for 15 days
 from its date (or, for an undated item, from the day it was first seen: `n`).
+
+## World Bank, IMF and Asian Development Bank
+
+- **World Bank**: its Documents and Reports service, filtered to Nepal. Reports and research are kept, and of the project
+  documents only the main ones (appraisal and programme documents, completion reports, country strategies).
+- **IMF**: its publications with Nepal in the title, from the DOI register (Crossref, prefix 10.5089): country reports,
+  selected issues, technical assistance reports and working papers. Dates are to the month.
+- **ADB**: its publications with Nepal in the title from the same register (prefix 10.22617), the latest items on its
+  Nepal page, and its publication and news feeds.

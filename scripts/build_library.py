@@ -115,8 +115,10 @@ GOV_SITES = [
         ("632", "npc_reports", "Industry, commerce and supplies"), ("633", "npc_reports", "Social development"),
         ("publication", "npc_other", "Publications of the Commission"), ("618", "npc_other", "Bikas (development journal)"), ("bulletin", "npc_other", "Bulletin of the Commission"),
         ("853", "npc_other", "Procedures and directives"), ("644", "npc_other", "Standards and guidance"), ("616", "npc_other", "Decisions of the Commission"),
-        ("619", "npc_other", "Formation and operation order"), ("newpress-release", "npc_other", "Press releases"), ("highlights-content", "npc_other", "Highlights"),
-    ], "drop": r"बोलपत्र|tender|सूचनाको हक|लेख रचना"},
+        ("619", "npc_other", "Formation and operation order"), ("newpress-release", "npc_other", "Press releases"), ("notices", "npc_other", "Notices of the Commission"),
+        ("614", "npc_other", "News of the Commission"), ("highlights-content", "npc_other", "Highlights"),
+    ], "home": ("npc_other", "Latest from the Commission"),
+       "drop": r"बोलपत्र|tender|\bbids?\b|सूचनाको हक|लेख रचना|लेख उपलब्ध|लिलाम|दरभाउ|सिलबन्दी|पदपूर्ति|करार सेवा|cyber security"},
     # The National Statistics Office runs the same system; its categories are read from its home page.
     {"agency": "NSO", "base": "https://nsonepal.gov.np", "discover": "nso",
      "skip": r"notice|tender|vacanc|career|press|bid|gallery|video|news|photo|audio|contact|staff|employee|act|rule|law|circular|form|download"},
@@ -124,8 +126,10 @@ GOV_SITES = [
 GOV_GROUPS = {"budget": "Budget speeches and budget documents", "survey": "Economic survey", "mof_reports": "Reports and bulletins of the Ministry of Finance",
               "mof_law": "Finance acts, rules and procedures", "mof_news": "Statements and press releases of the Ministry of Finance",
               "npc_plans": "National Planning Commission: plans, frameworks and programmes", "npc_reports": "National Planning Commission: reports and evaluations",
-              "npc_other": "National Planning Commission: journals, guidelines and decisions", "nso": "Publications of the National Statistics Office"}
-GOV_AGENCY = {"nso": "NSO", "npc_plans": "NPC", "npc_reports": "NPC", "npc_other": "NPC"}
+              "npc_other": "National Planning Commission: journals, guidelines, notices and decisions", "nso": "Publications of the National Statistics Office",
+              "wb_reports": "World Bank: reports and research on Nepal", "wb_projects": "World Bank: project documents for Nepal",
+              "imf": "International Monetary Fund: country reports and papers on Nepal", "adb": "Asian Development Bank: publications and documents on Nepal"}
+GOV_AGENCY = {"nso": "NSO", "npc_plans": "NPC", "npc_reports": "NPC", "npc_other": "NPC", "wb_reports": "WB", "wb_projects": "WB", "imf": "IMF", "adb": "ADB"}
 
 NEPALI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 BS_MONTHS = [("बैशाख", "वैशाख", "बैसाख"), ("जेठ", "जेष्ठ"), ("असार", "आषाढ", "अषाढ"), ("साउन", "श्रावण", "सावन"), ("भदौ", "भाद्र"), ("असोज", "आश्विन", "अश्विन"),
@@ -271,9 +275,14 @@ def listing(page: str, base: str):
     for m in re.finditer(r"""card__title[^>]*>\s*<a\s+href\s*=\s*["']\s*(/content/\d+/[^"'\s]*)\s*["'][^>]*>(.*?)</a>(.*?)(?=card__title|</section|$)""", page, re.S | re.I):
         when = re.search(r"post__date.*?<p[^>]*>(.*?)</p>", m.group(3), re.S | re.I)
         out.append((urljoin(base, m.group(1)), text_of(m.group(2)), text_of(when.group(1)) if when else "", None))
-    if not out:
-        # A layout not seen before: any titled link to a content page, with the Nepali date that follows it.
-        links = list(re.finditer(r"""<a\s[^>]*href\s*=\s*["']\s*(/content/(\d+)/[^"'\s]*)\s*["'][^>]*>(.*?)</a>""", page, re.S | re.I))
+    return out or listing_any(page, base)
+
+
+def listing_any(page: str, base: str):
+    """Any titled link to a content page, with the Nepali date that follows it (for a layout not seen before, and for a home page)."""
+    out = []
+    if True:
+        links = list(re.finditer(r"""<a\s[^>]*href\s*=\s*["']\s*(?:https?://[^/"'\s]+)?(/content/(\d+)/[^"'\s]*)\s*["'][^>]*>(.*?)</a>""", page, re.S | re.I))
         seen = set()
         for n, m in enumerate(links):
             title = text_of(m.group(3))
@@ -286,7 +295,7 @@ def listing(page: str, base: str):
     return out
 
 
-def collect_gov(session, site, full):
+def collect_gov(session, site, full, known=()):
     base, items, seen_in, failed = site["base"], [], {}, 0
     try:
         home = get(session, base + "/").text
@@ -307,7 +316,7 @@ def collect_gov(session, site, full):
         matches = [s for s in slugs if s.startswith(pattern[:-1])] if pattern.endswith("*") else [pattern]
         for slug in matches:
             count = len(items)
-            for page_no in range(1, 26 if full else 3):
+            for page_no in range(1, 26 if full or label not in known else 3):      # a category new to the index is read to its end
                 if out_of_time():
                     break
                 try:
@@ -337,6 +346,21 @@ def collect_gov(session, site, full):
                 if not fresh or f"page={page_no + 1}" not in page:
                     break
             print(f"  {site['agency']} {slug}: {len(items) - count} items", flush=True)
+    if site.get("home"):
+        # What the home page lists as latest and no category page carries (a report posted as a notice, say).
+        group, label = site["home"]
+        held = {it["u"] for it in items}
+        for url, title, when, _ in listing_any(home, base):
+            if clean_url(url) in held or not when or re.search(site.get("drop", "$^"), title, re.I):
+                continue
+            bs, approx = bs_date(when)
+            item = {"t": title, "d": approx or "", "u": clean_url(url), "a": site["agency"], "g": group, "c": label}
+            if bs:
+                item["b"] = bs
+            extra = keywords(title)
+            if extra:
+                item["k"] = extra
+            items.append(item)
     # A block of links that the site repeats on every category page is not part of any category.
     counts = {}
     for it in items:
@@ -350,6 +374,134 @@ def collect_gov(session, site, full):
     items = list(once.values())
     print(f"{site['agency']}: {len(items)} items read from {len(categories)} categories; {failed} categories failed", flush=True)
     return items, not categories or failed > len(categories) / 2 or out_of_time()
+
+
+# --------------------------------------------------------------------------- World Bank, IMF and ADB
+WB_API = "https://search.worldbank.org/api/v3/wds"
+WB_PROJECT_KEEP = re.compile(r"Appraisal Document|Program Document|Implementation Completion|Project Paper|Information Document|Country Partnership|Country Assistance|"
+                             r"Systematic Country Diagnostic|Country Engagement|Performance and Learning Review", re.I)
+CROSSREF = "https://api.crossref.org/works"
+MONTH_NO = {m: n for n, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], start=1)}
+
+
+def collect_worldbank(session, full):
+    """Documents the World Bank files under Nepal: its reports and research, and the main documents of its projects."""
+    items, offset, total = [], 0, None
+    while (total is None or offset < total) and (full or offset < 300) and not out_of_time():
+        try:
+            time.sleep(PAUSE)
+            r = session.get(WB_API, params={"format": "json", "countrycode_exact": "NP", "rows": 100, "os": offset, "srt": "docdt", "order": "desc",
+                                            "fl": "display_title,docdt,url,pdfurl,docty,majdocty,lang"}, timeout=(15, 90))
+            r.raise_for_status()
+            body = r.json()
+        except Exception as exc:                                # noqa: BLE001
+            print(f"World Bank: stopped at {offset} ({str(exc)[:80]})")
+            return items, True
+        total = int(body.get("total", 0))
+        docs = [d for d in (body.get("documents") or {}).values() if isinstance(d, dict) and d.get("display_title")]
+        if not docs:
+            break
+        for d in docs:
+            major, kind = d.get("majdocty", ""), d.get("docty", "")
+            research = bool(re.search(r"Publications|Economic|Sector Work|Country Focus", major))
+            if not research and not (re.search("Project", major) and WB_PROJECT_KEEP.search(kind)):
+                continue
+            title = re.sub(r"\s+", " ", d["display_title"]).strip()
+            item = {"t": title, "d": str(d.get("docdt", ""))[:10], "u": str(d.get("url", "")).replace("http://", "https://"), "a": "WB",
+                    "g": "wb_reports" if research else "wb_projects", "c": kind or major}
+            if d.get("pdfurl"):
+                item["f"] = d["pdfurl"]
+            if item["u"]:
+                items.append(item)
+        offset += 100
+    print(f"World Bank: {len(items)} documents kept of {offset if total is None else min(offset, total)} read ({total} filed under Nepal)", flush=True)
+    return items, False
+
+
+def collect_crossref(session, prefix, agency, group):
+    """Publications with Nepal in the title, from the DOI register (Crossref) of a publisher: 10.5089 is the IMF, 10.22617 is ADB."""
+    items, cursor = [], "*"
+    for _ in range(12):
+        time.sleep(PAUSE)
+        r = session.get(CROSSREF, params={"query.title": "Nepal", "filter": f"prefix:{prefix}", "rows": 200, "cursor": cursor,
+                                          "select": "DOI,title,subtitle,issued,container-title,type"}, timeout=(15, 90),
+                        headers={"User-Agent": "NepalMacroDashboard/1.0 (https://rohanbyanjankar.github.io/macro-dashboard/)"})
+        r.raise_for_status()
+        message = r.json().get("message", {})
+        works = message.get("items", [])
+        for w in works:
+            title = re.sub(r"\s+", " ", " ".join(w.get("title") or [])).strip()
+            sub = re.sub(r"\s+", " ", " ".join(w.get("subtitle") or [])).strip()
+            if not re.search(r"\bNepal", f"{title} {sub}", re.I) or not w.get("DOI"):
+                continue
+            shown = f"{title}: {sub}" if sub and sub.lower() not in title.lower() else title
+            parts = ((w.get("issued") or {}).get("date-parts") or [[None]])[0]
+            when = f"{parts[0]:04d}-{(parts[1] if len(parts) > 1 else 1):02d}-{(parts[2] if len(parts) > 2 else 1):02d}" if parts and parts[0] else ""
+            series = " ".join(w.get("container-title") or []) or str(w.get("type", "")).replace("-", " ").capitalize()
+            items.append({"t": shown[:400], "d": when, "u": "https://doi.org/" + w["DOI"], "a": agency, "g": group, "c": series or "Publication"})
+        cursor = message.get("next-cursor")
+        if not works or not cursor:
+            break
+    return items
+
+
+def collect_imf(session):
+    try:
+        items = collect_crossref(session, "10.5089", "IMF", "imf")
+    except Exception as exc:                                    # noqa: BLE001
+        print(f"IMF: could not be read ({str(exc)[:100]})")
+        return [], True
+    print(f"IMF: {len(items)} publications with Nepal in the title", flush=True)
+    return items, not items
+
+
+def collect_adb(session):
+    """ADB: its publications with Nepal in the title (DOI register), the latest items on its Nepal page, and its publications feed."""
+    items, sources = [], 0
+    try:
+        got = collect_crossref(session, "10.22617", "ADB", "adb")
+        items += got
+        sources += bool(got)
+        print(f"  ADB register: {len(got)} publications", flush=True)
+    except Exception as exc:                                    # noqa: BLE001
+        print(f"  ADB register: not read ({str(exc)[:100]})")
+    try:
+        page = get(session, "https://www.adb.org/where-we-work/nepal/knowledge").text
+        found = 0
+        for m in re.finditer(r"""<a\s[^>]*href\s*=\s*["'](?:https://www\.adb\.org)?(/(publications|documents|news)/[a-z0-9][a-z0-9\-]+)["'][^>]*>(.*?)</a>""", page, re.S | re.I):
+            title = text_of(m.group(3))
+            if len(title) < 12:
+                continue
+            near = text_of(page[max(0, m.start() - 400):m.end() + 400])
+            when = re.search(r"(?:(\d{1,2})\s+)?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(20\d\d)", near)
+            day = f"{int(when.group(3)):04d}-{MONTH_NO[when.group(2).lower()]:02d}-{int(when.group(1) or 1):02d}" if when else ""
+            kind = {"publications": "Publications", "documents": "Institutional documents", "news": "News releases"}[m.group(2).lower()]
+            items.append({"t": title, "d": day, "u": "https://www.adb.org" + m.group(1), "a": "ADB", "g": "adb", "c": kind})
+            found += 1
+        sources += bool(found)
+        print(f"  ADB Nepal page: {found} items", flush=True)
+    except Exception as exc:                                    # noqa: BLE001
+        print(f"  ADB Nepal page: not read ({str(exc)[:100]})")
+    for feed, kind in (("https://feeds.feedburner.com/adb_publications", "Publications"), ("https://feeds.feedburner.com/adb_news", "News releases")):
+        try:
+            xml = get(session, feed).text
+            found = 0
+            for entry in re.findall(r"<item>(.*?)</item>", xml, re.S | re.I):
+                title = text_of(html.unescape(re.sub(r"<!\[CDATA\[|\]\]>", "", (re.search(r"<title>(.*?)</title>", entry, re.S) or [None, ""])[1])))
+                link = re.sub(r"<!\[CDATA\[|\]\]>", "", (re.search(r"<link>(.*?)</link>", entry, re.S) or [None, ""])[1]).strip()
+                about = text_of(html.unescape(re.sub(r"<!\[CDATA\[|\]\]>", "", (re.search(r"<description>(.*?)</description>", entry, re.S) or [None, ""])[1])))
+                if not link.startswith("http") or not re.search(r"\bNepal", f"{title} {about}", re.I):
+                    continue
+                when = re.search(r"<pubDate>\s*\w+,\s*(\d{1,2})\s+(\w{3})\w*\s+(\d{4})", entry)
+                day = f"{int(when.group(3)):04d}-{MONTH_NO.get(when.group(2).lower(), 1):02d}-{int(when.group(1)):02d}" if when else ""
+                items.append({"t": title, "d": day, "u": link.split("?")[0], "a": "ADB", "g": "adb", "c": kind})
+                found += 1
+            sources += 1
+            print(f"  ADB feed ({kind.lower()}): {found} items about Nepal", flush=True)
+        except Exception as exc:                                # noqa: BLE001
+            print(f"  ADB feed ({kind.lower()}): not read ({str(exc)[:100]})")
+    print(f"ADB: {len(items)} items from {sources} of 4 sources", flush=True)
+    return items, not items
 
 
 def main():
@@ -368,13 +520,24 @@ def main():
         nrb, nrb_bad = [], True
     status["NRB"], whole["NRB"] = not nrb_bad, since is None
     gov = []
+    # The international agencies answer quickly; items are added to what is held (ADB's page and feeds give only the latest).
+    wb_all = full or not any(i["a"] == "WB" for i in previous)
+    for agency, read in (("WB", lambda: collect_worldbank(session, wb_all)), ("IMF", lambda: collect_imf(session)), ("ADB", lambda: collect_adb(session))):
+        try:
+            got, bad = read()
+        except Exception as exc:                                # noqa: BLE001
+            print(f"{agency}: could not be read ({str(exc)[:120]})")
+            got, bad = [], True
+        status[agency], whole[agency] = not bad, False
+        gov += got
+    known = {i.get("c") for i in previous}
     for site in GOV_SITES:
         everything = full or regroup or not any(i["a"] == site["agency"] for i in previous)
         if out_of_time():
             status[site["agency"]], whole[site["agency"]] = False, False
             print(f"{site['agency']}: left for the next run; the time allowed for one run ran out")
             continue
-        got, bad = collect_gov(session, site, everything)
+        got, bad = collect_gov(session, site, everything, known)
         status[site["agency"]], whole[site["agency"]] = not bad, everything
         gov += got
 
@@ -392,7 +555,7 @@ def main():
     had = {i["a"] for i in previous}
     for i in fresh:
         before = known.get(key(i))
-        if not i.get("d"):                                      # an undated item is "new" from the day it is first seen
+        if not i.get("d") or i["a"] in ("IMF", "ADB"):          # undated, or dated only to the month: "new" from the day it is first seen
             if before and before.get("n"):
                 i["n"] = before["n"]
             elif not before and i["a"] in had:
@@ -403,6 +566,12 @@ def main():
     best = {}
     for n, i in enumerate(items):
         k = (i["a"], i["g"], re.sub(r"\W+", "", i["t"].translate(NEPALI_DIGITS)).lower()) if i["g"] == "activity" else n
+        if i["a"] == "ADB":                                     # one publication can come from the register, the Nepal page and the feed
+            k = ("ADB", re.sub(r"\W+", "", i["t"]).lower())
+            cur = best.get(k)
+            if cur is None or ("doi.org" in cur["u"] and "doi.org" not in i["u"]) or (not cur.get("d") and i.get("d")):
+                best[k] = (i | {"d": i.get("d") or cur.get("d", "")}) if cur else i
+            continue
         cur = best.get(k)
         if cur is None or (("/red/" in cur["u"]) and "/red/" not in i["u"]) or (("/red/" in cur["u"]) == ("/red/" in i["u"]) and i.get("d", "") > cur.get("d", "")):
             best[k] = i
