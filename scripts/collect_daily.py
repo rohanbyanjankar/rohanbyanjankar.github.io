@@ -134,6 +134,15 @@ def trim(days: dict) -> dict:
     return {d: days[d] for d in keep}
 
 
+def brief(exc: Exception) -> str:
+    """A short reason for the summary, without the library's long connection text."""
+    if isinstance(exc, (requests.exceptions.ConnectTimeout, requests.exceptions.ReadTimeout)):
+        return "timed out"
+    if isinstance(exc, requests.exceptions.ConnectionError):
+        return "could not connect"
+    return str(exc)[:160]
+
+
 class Site:
     """One polite session per site: a pause between requests and short timeouts."""
 
@@ -149,8 +158,15 @@ class Site:
         self.last = time.time()
 
     def get(self, url, **kw):
-        self._wait()
-        return self.s.get(url, timeout=kw.pop("timeout", (15, 45)), **kw)
+        timeout = kw.pop("timeout", (15, 45))
+        for attempt in (1, 2):                                 # one more try after a slow connection
+            self._wait()
+            try:
+                return self.s.get(url, timeout=timeout, **kw)
+            except (requests.exceptions.ConnectTimeout, requests.exceptions.ConnectionError):
+                if attempt == 2:
+                    raise
+                time.sleep(8)
 
     def post(self, url, data, **kw):
         self._wait()
@@ -302,7 +318,7 @@ def collect_nrb():
         store["source"] = NRB + "/"
         save("nrb_indicators.json", store)
     except Exception as exc:                                    # noqa: BLE001
-        problems.append(f"deposits and lending: {exc}")
+        problems.append(f"deposits and lending: {brief(exc)}")
 
     # 2. Interest rates: NRB's rate pages answer a date range for each rate.
     rates = load("nrb_rates.json", {"series": {}})
@@ -319,7 +335,7 @@ def collect_nrb():
                     have[d.isoformat()] = round(float(value), 4)
             rates["series"][key] = {"label": label, "points": sorted(have.items())}
         except Exception as exc:                                # noqa: BLE001
-            problems.append(f"{label}: {exc}")
+            problems.append(f"{label}: {brief(exc)}")
     rates["series"] = {k: {"label": v["label"], "points": [list(p) for p in v["points"]]} for k, v in rates["series"].items()}
     rates["source"] = NRB + "/cmfm_rates/short_term_rates"
     rates["unit"] = "Percent"
@@ -354,7 +370,7 @@ def collect_nrb():
         forex["note"] = "Rupees for the number of units of each currency given under units: [buying rate, selling rate]."
         save("nrb_forex.json", forex)
     except Exception as exc:                                    # noqa: BLE001
-        problems.append(f"exchange rates: {exc}")
+        problems.append(f"exchange rates: {brief(exc)}")
 
     if len(problems) == 2 + len(NRB_RATES):                     # nothing at all could be read
         raise RuntimeError("; ".join(problems[:3]))
@@ -449,8 +465,7 @@ def main():
             status.update({"ok": True, "error": "", "last_success": now, "latest": result.get("latest"), "note": result.get("note", "")})
             print(f"{key}: ok, latest {result.get('latest')}{' (' + result['note'] + ')' if result.get('note') else ''}")
         except Exception as exc:                                # noqa: BLE001
-            reason = "timed out" if isinstance(exc, (requests.exceptions.ConnectTimeout, requests.exceptions.ReadTimeout)) else \
-                     "could not connect" if isinstance(exc, requests.exceptions.ConnectionError) else str(exc)[:200]
+            reason = brief(exc)
             status.update({"ok": False, "error": reason})
             print(f"{key}: FAILED, {reason}")
         summary["sources"][key] = status
