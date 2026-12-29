@@ -150,6 +150,13 @@ def main():
         wage = get("quarterly_swri__overall_index")
         notes.append(f"Annual annexes: budget {min(total)[:4]} to {max(total)[:4]}, {len(net)} years of investment position, "
                      f"{len(pairs)} years of broad money matched to the monthly series; wage index {min(wage)[:7]} to {max(wage)[:7]}")
+    if "eas_capacity__average" in series:
+        capacity = get("eas_capacity__average")
+        if not capacity or not all(0 < v < 100 for v in capacity.values()):
+            errors.append("industrial capacity utilisation: the average is missing or outside 0 to 100 percent")
+        else:
+            notes.append(f"Capacity utilisation: average {capacity[max(capacity)]:.1f}% in the fiscal year ending {max(capacity)[:4]}, "
+                         f"{sum(1 for k in series if k.startswith('eas_capacity__')) - 2} products")
     carried = db.get("provisional_from", {})
     if carried:
         notes.append(f"Monthly situation tables: {len(carried)} series carried forward, to {max(max(get(k)) for k in carried)[:7]}")

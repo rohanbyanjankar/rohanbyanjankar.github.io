@@ -79,10 +79,16 @@ GOV_SITES = [
         ("directory---procedure", "mof_law", "Directives, procedures and standards"),
         ("assembly-of-finance-minister", "mof_news", "Statements of the Finance Minister"), ("press-release-budget", "mof_news", "Press releases"),
         ("economic-policy-dialogue", "mof_reports", "Economic policy dialogue"), ("inter-government-fi*", "budget", "Inter-governmental fiscal transfers"),
-    ]},
+        ("highlights-content", "mof_news", "Highlights"),
+    ], "drop": r"सरुवा|पदस्थापन|निर्णयानुसार|सूचनाको हक|transfer list|posting|vacancy|बोलपत्र|tender"},
+    # The National Statistics Office runs the same system; its categories are read from its home page.
+    {"agency": "NSO", "base": "https://nsonepal.gov.np", "discover": "nso",
+     "skip": r"notice|tender|vacanc|career|press|bid|gallery|video|news|photo|audio|contact|staff|employee|act|rule|law|circular|form|download"},
 ]
 GOV_GROUPS = {"budget": "Budget speeches and budget documents", "survey": "Economic survey", "mof_reports": "Reports and bulletins of the Ministry of Finance",
-              "mof_law": "Finance acts, rules and procedures", "mof_news": "Statements and press releases of the Ministry of Finance"}
+              "mof_law": "Finance acts, rules and procedures", "mof_news": "Statements and press releases of the Ministry of Finance",
+              "nso": "Publications of the National Statistics Office"}
+GOV_AGENCY = {"nso": "NSO"}
 
 NEPALI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 BS_MONTHS = [("बैशाख", "वैशाख", "बैसाख"), ("जेठ", "जेष्ठ"), ("असार", "आषाढ", "अषाढ"), ("साउन", "श्रावण", "सावन"), ("भदौ", "भाद्र"), ("असोज", "आश्विन", "अश्विन"),
@@ -90,7 +96,7 @@ BS_MONTHS = [("बैशाख", "वैशाख", "बैसाख"), ("जे
 BS_START = [(4, 14), (5, 15), (6, 15), (7, 17), (8, 17), (9, 17), (10, 18), (11, 17), (12, 16), (1, 15), (2, 13), (3, 15)]   # Gregorian month and day on which each Nepali month begins, roughly
 BS_NAMES = ["Baishakh", "Jestha", "Asar", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra"]
 # English words added to the search text of items whose titles are in Nepali.
-WORDS = [("आर्थिक गतिविधि", "economic activities study"), ("अर्ध", "half-yearly"), ("वार्षिक", "annual"), ("प्रतिवेदन", "report"), ("तालिका", "tables"),
+WORDS = [("आर्थिक गतिविधि", "economic activities study industrial capacity utilisation utilization production"), ("अर्ध", "half-yearly"), ("वार्षिक", "annual"), ("प्रतिवेदन", "report"), ("तालिका", "tables"),
          ("मौद्रिक नीति", "monetary policy"), ("बजेट वक्तव्य", "budget speech"), ("आर्थिक सर्वेक्षण", "economic survey"), ("निर्देशन", "directive"),
          ("परिपत्र", "circular"), ("समीक्षा", "review"), ("बुलेटिन", "bulletin"), ("विनियोजन", "appropriation"), ("राजस्व", "revenue"), ("ऋण", "debt"),
          ("कोशी", "Koshi province"), ("मधेश", "Madhesh province"), ("बागमती", "Bagmati province"), ("गण्डकी", "Gandaki province"), ("लुम्बिनी", "Lumbini province"),
@@ -191,6 +197,8 @@ def collect_nrb(session, since):
                 if slug not in ("post",) and office:
                     item["o"] = office
                 extra = keywords(title)
+                if group_of[best] == "activity" and "capacity" not in extra:
+                    extra = (extra + " economic activities study industrial capacity utilisation utilization production").strip()
                 if extra:
                     item["k"] = extra
                 if title and item["u"]:
@@ -232,7 +240,9 @@ def collect_gov(session, site, full):
         print(f"{site['agency']}: the site could not be reached ({str(exc)[:80]})")
         return [], True
     slugs = sorted(set(re.findall(r"/category/([^/\"'?#\s]+)", home)))
-    for pattern, group, label in site["categories"]:
+    categories = site.get("categories") or [(sl, site["discover"], re.sub(r"[-_]+", " ", unquote(sl)).strip().capitalize())
+                                            for sl in slugs if not re.search(site.get("skip", "$^"), unquote(sl), re.I)]
+    for pattern, group, label in categories:
         matches = [s for s in slugs if s.startswith(pattern[:-1])] if pattern.endswith("*") else [pattern]
         for slug in matches:
             count = len(items)
@@ -249,7 +259,7 @@ def collect_gov(session, site, full):
                 fresh = 0
                 for url, title, when, file_url in rows:
                     key = (slug, url)
-                    if not title or key in seen_in:
+                    if not title or key in seen_in or re.search(site.get("drop", "$^"), title, re.I):
                         continue
                     seen_in[key] = True
                     fresh += 1
@@ -272,8 +282,8 @@ def collect_gov(session, site, full):
         counts[it["u"]] = counts.get(it["u"], 0) + 1
     repeated = {u for u, n in counts.items() if n >= 5}
     items = [it for it in items if it["u"] not in repeated]
-    print(f"{site['agency']}: {len(items)} items read from {len(site['categories'])} categories; {failed} categories failed")
-    return items, failed > len(site["categories"]) / 2
+    print(f"{site['agency']}: {len(items)} items read from {len(categories)} categories; {failed} categories failed", flush=True)
+    return items, not categories or failed > len(categories) / 2
 
 
 def main():
@@ -292,7 +302,7 @@ def main():
     status["NRB"] = not nrb_bad
     gov = []
     for site in GOV_SITES:
-        got, bad = collect_gov(session, site, full)
+        got, bad = collect_gov(session, site, full or not any(i["a"] == site["agency"] for i in previous))
         status[site["agency"]] = not bad
         gov += got
 
@@ -321,7 +331,7 @@ def main():
 
     labels = {k: label for k, label, _ in NRB_GROUPS} | GOV_GROUPS
     order = [k for k, _, _ in NRB_GROUPS] + list(GOV_GROUPS)
-    groups = [{"key": k, "label": labels[k], "agency": "NRB" if k in dict((g[0], 1) for g in NRB_GROUPS) else "MoF",
+    groups = [{"key": k, "label": labels[k], "agency": "NRB" if k in dict((g[0], 1) for g in NRB_GROUPS) else GOV_AGENCY.get(k, "MoF"),
                "count": sum(1 for i in items if i["g"] == k)} for k in order]
     payload = {"generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "read": status, "full": full,
                "note": "t title, d date (approximate for MoF, whose dates are in Bikram Sambat: b), u page, f file, s file size in bytes, a agency, g collection, c category, o NRB office or department, k added search words",

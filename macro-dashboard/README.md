@@ -12,6 +12,7 @@ served by GitHub Pages at `/macro-dashboard/`.
 | Real sector, Prices, Monetary, Financial sector, Government finance, External sector | A fixed set of charts per sector, each with a table view and a link into the explorer, followed by a data table of every indicator in the sector |
 | Data releases | What NRB, NSO and the Ministry of Finance have newly published, from the daily check (`scripts/check_releases.py`, `data/releases/releases.json`), and the result of the last check of each page. New items also raise a notice on the overview and a count on the tab |
 | Daily data | Kalimati market prices and arrivals, NRB's daily deposits and lending, interest rates and exchange rates, and FCGO receipts and payments, from the twice-daily collection (`scripts/collect_daily.py`, `data/daily/`). The home page shows the latest of each in its "Daily updates" box |
+| Publications | A searchable index of documents from Nepal Rastra Bank and the Ministry of Finance: budget speeches, economic surveys, monetary policy, macroeconomic reports, provincial economic activity studies, directives and circulars, statistics and research (`scripts/build_library.py`, `data/library/library.json`). The home page has the same search box |
 | Administrator | Sign in with a Supabase account whose profile role is `admin` to rename, describe, flag, hide or restore series |
 
 ## Where the data comes from
