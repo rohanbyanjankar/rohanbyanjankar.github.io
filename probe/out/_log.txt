@@ -1,0 +1,9 @@
+nrb_short_term_rates_57.html: 200 120409 bytes text/html; charset=UTF-8 4.3s final=https://www.nrb.org.np/cmfm_rates/short_term_rates/57/
+nrb_short_term_rates_62.html: 200 120412 bytes text/html; charset=UTF-8 2.3s final=https://www.nrb.org.np/cmfm_rates/short_term_rates/62/
+nrb_short_term_rates_63.html: 200 120399 bytes text/html; charset=UTF-8 2.2s final=https://www.nrb.org.np/cmfm_rates/short_term_rates/63/
+nrb_short_term_rates_65.html: 200 120407 bytes text/html; charset=UTF-8 2.3s final=https://www.nrb.org.np/cmfm_rates/short_term_rates/65/
+nrb_short_term_rates_67.html: 200 120420 bytes text/html; charset=UTF-8 2.1s final=https://www.nrb.org.np/cmfm_rates/short_term_rates/67/
+nrb_lending_rates_87.html: 200 117669 bytes text/html; charset=UTF-8 0.3s final=https://www.nrb.org.np/cmfm_rates/lending_rates/87
+nrb_lending_rates_90.html: 200 117669 bytes text/html; charset=UTF-8 0.3s final=https://www.nrb.org.np/cmfm_rates/lending_rates/90
+nrb_lending_rates_91.html: 200 117668 bytes text/html; charset=UTF-8 0.3s final=https://www.nrb.org.np/cmfm_rates/lending_rates/91
+nrb_lending_rates_92.html: 200 117681 bytes text/html; charset=UTF-8 0.3s final=https://www.nrb.org.np/cmfm_rates/lending_rates/92
