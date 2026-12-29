@@ -54,7 +54,7 @@ DATASETS = {
     "balance_of_payments_bpm6": ("external", r"^Balance-of-Payments-BPM6.*\.xlsx$",
                                  BASE + "/contents/uploads/2026/09/Balance-of-Payments-BPM6.xlsx"),
 }
-OPTIONAL = {"monthly_statistics", "quarterly_economic_bulletin", "current_macroeconomic_situation"}
+OPTIONAL = {"monthly_statistics", "quarterly_economic_bulletin", "current_macroeconomic_situation", "economic_activities_tables"}
 # Datasets whose archive links to a post that serves the workbook, rather than to the file itself.
 # They are saved under a fixed name so that each new issue replaces the previous one in the repository.
 POSTS = {"quarterly_economic_bulletin": (r"/red/economic-bulletin[^\"'/]*/?$", "Quarterly-Economic-Bulletin")}
@@ -124,6 +124,33 @@ def discover_cme(session):
     return None
 
 
+# The consolidated tables of NRB's Economic Activities Study (industrial capacity utilisation, production and the
+# provincial figures). The posts are found through the site's own index of posts, which names the attached file.
+ACTIVITY_POSTS = BASE + "/api/wp/v2/red?categories=163&per_page=60&_fields=date,title,acf"
+DATASETS["economic_activities_tables"] = ("activities", None, None)
+POSTS["economic_activities_tables"] = (r"$^", "Economic-Activities-Study-Tables")
+
+
+def discover_activity_tables(session):
+    """(address of the newest annual tables workbook of the Economic Activities Study, where it was found) or None."""
+    try:
+        response = session.get(ACTIVITY_POSTS, timeout=(20, 90))
+        response.raise_for_status()
+        posts = response.json()
+    except Exception as exc:                              # noqa: BLE001
+        print(f"WARNING: could not read NRB's list of economic activities study reports: {exc}")
+        return None
+    for post in sorted(posts, key=lambda p: p.get("date", ""), reverse=True):
+        title = post.get("title", {}).get("rendered", "")
+        doc = (post.get("acf") or {}).get("document_file") or {}
+        url = doc.get("url") if isinstance(doc, dict) else None
+        tables = "तालिका" in title or "table" in title.lower()
+        half = "अर्ध" in title or "half" in title.lower()
+        if url and tables and not half and re.search(r"\.xlsx?$", url, re.I):
+            return url, f"NRB post of {post.get('date', '')[:10]}"
+    return None
+
+
 def make_session():
     import requests
     from requests.adapters import HTTPAdapter
@@ -159,6 +186,13 @@ def discover(session):
                 found[dataset] = hit
             else:
                 print("WARNING: the current macroeconomic situation tables were not found on the NRB site.")
+            continue
+        if dataset == "economic_activities_tables":
+            hit = discover_activity_tables(session)
+            if hit:
+                found[dataset] = hit
+            else:
+                print("WARNING: the economic activities study tables were not found on the NRB site.")
             continue
         html, page_url = pages.get(page, ("", BASE))
         if dataset in POSTS:
