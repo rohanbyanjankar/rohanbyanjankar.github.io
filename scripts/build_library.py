@@ -39,7 +39,7 @@ API = NRB + "/api/wp/v2/"
 PAUSE = 0.6
 STARTED = time.time()
 VERSION = 4               # raised when the collections change, so that the next run reads everything again
-BUDGET = 30 * 60          # seconds after which reading stops and what has been read is saved
+BUDGET = 42 * 60          # seconds after which reading stops and what has been read is saved
 
 
 def out_of_time() -> bool:
@@ -369,7 +369,7 @@ def main():
     status["NRB"], whole["NRB"] = not nrb_bad, since is None
     gov = []
     for site in GOV_SITES:
-        everything = full or not any(i["a"] == site["agency"] for i in previous)
+        everything = full or regroup or not any(i["a"] == site["agency"] for i in previous)
         if out_of_time():
             status[site["agency"]], whole[site["agency"]] = False, False
             print(f"{site['agency']}: left for the next run; the time allowed for one run ran out")
