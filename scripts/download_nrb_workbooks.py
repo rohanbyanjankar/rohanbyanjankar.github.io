@@ -54,11 +54,17 @@ DATASETS = {
     "balance_of_payments_bpm6": ("external", r"^Balance-of-Payments-BPM6.*\.xlsx$",
                                  BASE + "/contents/uploads/2026/09/Balance-of-Payments-BPM6.xlsx"),
 }
-OPTIONAL = {"monthly_statistics", "quarterly_economic_bulletin"}
+OPTIONAL = {"monthly_statistics", "quarterly_economic_bulletin", "current_macroeconomic_situation"}
 # Datasets whose archive links to a post that serves the workbook, rather than to the file itself.
 # They are saved under a fixed name so that each new issue replaces the previous one in the repository.
 POSTS = {"quarterly_economic_bulletin": (r"/red/economic-bulletin[^\"'/]*/?$", "Quarterly-Economic-Bulletin")}
 DATASETS["quarterly_economic_bulletin"] = ("bulletin", None, None)
+# The monthly "Current Macroeconomic and Financial Situation" tables. NRB files them by Nepali fiscal
+# year and by the number of months covered, so the newest issue is looked up in two steps.
+CME_PAGE = BASE + "/category/current-macroeconomic-situation/?department=red"
+CME_MONTHS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+POSTS["current_macroeconomic_situation"] = (r"/red/current-macroeconomic[^\"'?]*tables[^\"'?]*/?$", "Current-Macroeconomic-Situation-Tables")
+DATASETS["current_macroeconomic_situation"] = ("cme", None, None)
 XLSX_MAGIC, XLS_MAGIC = b"PK", b"\xd0\xcf\x11\xe0"
 
 
@@ -77,6 +83,44 @@ def pick_post(html: str, pattern: str, page_url: str = BASE):
     for href in re.findall(r"""href\s*=\s*["']([^"']+)["']""", html, flags=re.I):
         if re.search(pattern, href.split("?")[0], flags=re.I):
             return urljoin(page_url, href)
+    return None
+
+
+def nepali_fiscal_years(today=None):
+    """The current and the previous Nepali fiscal year as NRB writes them, e.g. ['2083-84', '2082-83']."""
+    today = today or datetime.now(timezone.utc)
+    start = today.year + (57 if (today.month, today.day) >= (7, 16) else 56)
+    return [f"{y}-{str(y + 1)[-2:]}" for y in (start, start - 1)]
+
+
+def cme_rank(subcategory: str) -> int:
+    """How many months an issue covers, from its subcategory name (annual issues rank last)."""
+    for n, word in enumerate(CME_MONTHS, start=1):
+        if re.fullmatch(rf"{word}-months?", subcategory):
+            return n
+    return 13 if "annual" in subcategory else 0
+
+
+def discover_cme(session):
+    """(address of the newest tables workbook, where it was found) or None."""
+    for fy in nepali_fiscal_years():
+        try:
+            response = session.get(f"{CME_PAGE}&fy={fy}", timeout=(20, 90))
+            response.raise_for_status()
+        except Exception as exc:                          # noqa: BLE001
+            print(f"WARNING: could not read the NRB current macroeconomic situation page for {fy}: {exc}")
+            continue
+        subs = sorted({m for m in re.findall(r"subcategory=([a-z-]+)", response.text) if cme_rank(m)}, key=cme_rank, reverse=True)
+        for sub in subs:
+            try:
+                page = session.get(f"{CME_PAGE}&fy={fy}&subcategory={sub}", timeout=(20, 90))
+                page.raise_for_status()
+            except Exception as exc:                      # noqa: BLE001
+                print(f"WARNING: could not read the {sub} page of {fy}: {exc}")
+                continue
+            url = pick_post(page.text, POSTS["current_macroeconomic_situation"][0], page.url)
+            if url:
+                return url, f"listed on NRB page ({sub.replace('-', ' ')} of {fy})"
     return None
 
 
@@ -109,6 +153,13 @@ def discover(session):
                 print(f"WARNING: could not read {url}: {exc}")
     found = {}
     for dataset, (page, pattern, fallback) in DATASETS.items():
+        if dataset == "current_macroeconomic_situation":
+            hit = discover_cme(session)
+            if hit:
+                found[dataset] = hit
+            else:
+                print("WARNING: the current macroeconomic situation tables were not found on the NRB site.")
+            continue
         html, page_url = pages.get(page, ("", BASE))
         if dataset in POSTS:
             url = pick_post(html, POSTS[dataset][0], page_url) if html else None
