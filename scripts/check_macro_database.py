@@ -182,6 +182,26 @@ def main():
         if typical > 0.15:
             errors.append("CPI: the spliced index does not reproduce published inflation (median gap above 0.15 pp)")
 
+    # 4b. Monthly banking statistics read from each month's file: the sectors and the products must each add up to total loans,
+    #     and ratios must be ratios.
+    total = get("bfi_credit_sector__total")
+    if total:
+        for prefix, what in (("bfi_credit_sector__", "sectors"), ("bfi_credit_product__", "products")):
+            parts = [get(k) for k in series if k.startswith(prefix) and not k.endswith("__total")]
+            whole = get(prefix + "total")
+            worst = max((abs(sum(p.get(d, 0) for p in parts) / v - 1), d) for d, v in whole.items())
+            if worst[0] > 0.002:
+                errors.append(f"Monthly statistics: credit by {what} does not add up to the total ({100 * worst[0]:.2f}% off at {worst[1]})")
+        both = [abs(get("bfi_credit_product__total").get(d, v) / v - 1) for d, v in total.items()]
+        if max(both) > 0.0005:
+            errors.append("Monthly statistics: total loans differ between the sector and the product tables")
+        for k in series:
+            if k.startswith(("bank_a__", "bank_b__", "bank_c__")) and series[k]["unit"] == "Percent" and not all(0 <= v <= 400 for v in get(k).values()):
+                errors.append(f"{k}: a ratio outside 0 to 400 percent")
+        cd = get("bank_ratio__cd_ratio")
+        notes.append(f"Monthly statistics: {len(total)} months read from the monthly files ({min(total)[:7]} to {max(total)[:7]}); sectors and products add up to total loans; "
+                     f"latest CD ratio {cd[max(cd)]:.2f}%" if cd else f"Monthly statistics: {len(total)} months read")
+
     # 5. Freshness summary by category.
     latest = {}
     for item in series.values():

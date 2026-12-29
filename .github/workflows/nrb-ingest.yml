@@ -8,6 +8,7 @@ on:
       - 'scripts/download_nrb_workbooks.py'
       - 'scripts/check_macro_database.py'
       - 'scripts/collect_monthly_statistics.py'
+      - 'scripts/monthly_statistics.py'
       - 'scripts/publish_macro_to_supabase.py'
       - '.github/workflows/nrb-ingest.yml'
       - 'data/nrb/raw/**'

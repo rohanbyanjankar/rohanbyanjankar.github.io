@@ -8,3 +8,24 @@
 - **National Statistics Office**: every publication category linked from its home page, read the same way as the ministry's.
 
 To add a collection, add the category's address name to `NRB_GROUPS` or `GOV_SITES` in the script; the next run picks it up.
+
+## National Planning Commission
+
+Periodic plans, the medium-term expenditure framework, annual reports, evaluation reports, the Bikas journal, bulletins,
+guidelines and decisions are read from npc.gov.np, which runs the same website system as the Ministry of Finance.
+
+## English names
+
+A title in Nepali gets an English name, shown beneath it and searched with it (`e` in the index).
+
+- `scripts/title_english.py` names the titles that recur (budget speech, finance act, NRB circulars, economic activities
+  study reports, bulletins) by rule.
+- `scripts/translate_titles.py` translates the rest with Meta's NLLB-200 model (`facebook/nllb-200-distilled-600M`,
+  licence CC-BY-NC 4.0, non-commercial use). The model runs inside the workflow, in a job that can only read the
+  repository; a second job checks the result and saves it to `titles_en.json`. Items named this way carry `m: 1` and the
+  page marks them "machine translation". A translation is kept only if it has the same numbers as the Nepali title.
+
+## New publications
+
+`recent.json` holds the publications of the last 35 days for the home page. The page marks an item "New" for 15 days
+from its date (or, for an undated item, from the day it was first seen: `n`).

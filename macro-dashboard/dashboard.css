@@ -362,6 +362,27 @@ a.hchip.link:hover { background: #f0d9a6; }
 .pub-meta { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-top: 3px; font-size: 12px; color: var(--muted); }
 .pub-file { display: inline-block; border: 1px solid #c3cdd9; border-radius: 3px; padding: 0 6px; font-size: 11.5px; font-weight: 650; color: var(--navy); text-decoration: none; background: var(--band); }
 .pub-file:hover { border-color: var(--navy); }
+.pub-en { display: block; font-size: 12.5px; color: #3d4b5f; line-height: 1.4; margin-top: 1px; overflow-wrap: anywhere; }
+.pub-en i { font-style: normal; color: var(--muted); font-size: 11.5px; }
+.new-badge { display: inline-block; vertical-align: 1px; background: #c8102e; color: #fff; font-size: 10.5px; font-weight: 700; line-height: 1; padding: 3px 6px 2px; border-radius: 3px; letter-spacing: .02em; animation: blink-new 1.1s steps(1, end) infinite; }
+@keyframes blink-new { 50% { opacity: .15; } }
+.tabs .count.blink { background: #c8102e; color: #fff; animation: blink-new 1.1s steps(1, end) infinite; }
+.fresh-count { color: #c8102e; font-weight: 700; }
+.newpubs { padding: 12px 16px 10px; margin-bottom: 16px; border-left: 3px solid #c8102e; }
+.newpubs-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 4px; }
+.newpubs-head h2 { font-size: 15px; font-weight: 700; color: var(--navy); }
+.newpubs-head span { font-size: 12px; color: var(--muted); }
+.newpubs-head a, .newpubs-head button { margin-left: auto; font-size: 12.5px; }
+.newpubs ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 26px; }
+.newpubs li { padding: 6px 0; border-top: 1px solid var(--line-2); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.newpubs li a { font-weight: 600; text-decoration: none; }
+.newpubs li a:hover { text-decoration: underline; }
+.newpubs li small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 1px; }
+.pub-cats { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line-2); font-size: 12px; color: var(--muted); line-height: 1.6; }
+.pub-cats button { font-size: 12px; }
+.pub-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding-bottom: 7px; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .new-badge, .tabs .count.blink { animation: none; } }
+@media (max-width: 760px) { .newpubs ul { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---- daily data page ---- */
 #page > .card + .card, #page > .card + .daily-stack, #page > .daily-stack + .card { margin-top: 14px; }

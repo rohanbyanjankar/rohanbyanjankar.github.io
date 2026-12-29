@@ -1,7 +1,9 @@
 name: Build the publications index
 
-# Indexes publications of Nepal Rastra Bank and the Ministry of Finance for the dashboard's
-# "Publications" page. New posts are added every day; everything is read again on Sundays.
+# Indexes publications of Nepal Rastra Bank, the Ministry of Finance, the National Planning Commission and the
+# National Statistics Office for the dashboard's "Publications" page. New posts are added every day; everything
+# is read again on Sundays. Titles in Nepali get an English name: by rule, or by a translation model that runs
+# here, in a job that cannot write to the repository.
 on:
   schedule:
     - cron: "47 2 * * *"     # 08:32 in Nepal
@@ -14,10 +16,12 @@ on:
     branches: [main]
     paths:
       - scripts/build_library.py
+      - scripts/title_english.py
+      - scripts/translate_titles.py
       - .github/workflows/library.yml
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: library
@@ -26,7 +30,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
+    permissions:
+      contents: write
+    outputs:
+      waiting: ${{ steps.build.outputs.waiting }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -34,6 +42,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -q requests certifi cryptography
       - name: Build
+        id: build
         env:
           LIBRARY_FULL: ${{ inputs.full == 'yes' && '1' || '' }}
         run: python scripts/build_library.py
@@ -44,5 +53,65 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -q -m "Update the publications index [skip ci]"
+          git pull -q --rebase origin main
+          git push -q
+
+  translate:
+    # Runs the translation model. This job can only read the repository; its result is checked before it is saved.
+    needs: build
+    if: ${{ needs.build.outputs.waiting != '' && needs.build.outputs.waiting != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: nllb-200-distilled-600M
+      - run: |
+          python -m pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q "transformers>=4.44,<5" sentencepiece protobuf
+      - name: Translate
+        run: python scripts/translate_titles.py --translate new_titles.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: new-titles
+          path: new_titles.json
+          retention-days: 3
+
+  save:
+    needs: translate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: new-titles
+          path: incoming
+      - name: Check and add the English names
+        run: python scripts/translate_titles.py --merge incoming/new_titles.json
+      - name: Save
+        run: |
+          git add data/library
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Add English names to the publications index [skip ci]"
           git pull -q --rebase origin main
           git push -q

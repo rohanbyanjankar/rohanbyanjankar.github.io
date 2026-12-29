@@ -20,3 +20,11 @@ From the Quarterly Economic Bulletin (`raw/Quarterly-Economic-Bulletin.xlsx`, se
 ## Release watch
 
 `scripts/check_releases.py` runs every day (`.github/workflows/release-watch.yml`). It reads the release pages of NRB, the National Statistics Office and the Ministry of Finance, writes `data/releases/releases.json`, and starts the data workflow when a new NRB data file has appeared. A page that cannot be reached keeps its earlier items and is shown as not reached on the dashboard's "Data releases" page.
+
+## Monthly banking and financial statistics, month by month
+
+`scripts/collect_monthly_statistics.py` downloads each month's "Banking and Financial Statistics" PDF once and keeps the
+text of its opening pages in `monthly_statistics/pages/` (one small file a month; `index.json` lists the files read).
+`scripts/monthly_statistics.py` reads from that text the major financial indicators by class of institution, credit by
+sector and by product, and the main balance sheet lines by class. A month whose parts do not add up is left out.
+The files are read newest first, up to 60 a run, so the series grow backwards until every published month is held.

@@ -32,8 +32,8 @@ LIBRARY = Path("data/library/library.json")
 OUT = Path("data/nrb/monthly_statistics")
 PAGES = OUT / "pages"
 FIRST_PAGES = 16            # the indicators and the combined statements sit in the opening pages
-LIMIT = int(os.environ.get("MONTHLY_LIMIT", "24"))
-BUDGET = 9 * 60
+LIMIT = int(os.environ.get("MONTHLY_LIMIT", "60"))
+BUDGET = 13 * 60
 PAUSE = 1.5
 STARTED = time.time()
 

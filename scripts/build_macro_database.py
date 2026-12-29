@@ -770,6 +770,104 @@ def read_banking_statistics():
         warnings.append(f"{path.name}: no banking time-series tables were recognised; the workbook layout needs review.")
 
 
+def read_monthly_statistics_pages():
+    """Monthly series by class of institution, credit by sector and product, and balance sheet lines, from the text of
+    each month's Banking and Financial Statistics (kept by collect_monthly_statistics.py)."""
+    import monthly_statistics as ms
+
+    months = ms.read_all()
+    if not months:
+        return
+    # A month is used only where it is consistent with itself, so that a file laid out differently cannot put wrong figures in a series.
+    dropped = []
+    for key, got in months.items():
+        ind = got["indicators"]
+        whole = ind.get(("branches", "all"))
+        if ind and (not whole or abs(sum(ind.get(("branches", c), 0) for c in "abc") - whole) > 1):
+            got["indicators"] = {}
+            dropped.append(f"{key} indicators")
+        for part in ("sectors", "products"):
+            total = got[part].get("total")
+            if got[part] and (not total or abs(sum(v for k, v in got[part].items() if k != "total") / total - 1) > 0.002):
+                got[part] = {}
+                dropped.append(f"{key} credit by {part[:-1]}")
+        if got["sectors"] and got["products"] and abs(got["sectors"]["total"] / got["products"]["total"] - 1) > 0.0005:
+            got["sectors"], got["products"] = {}, {}
+            dropped.append(f"{key} credit tables")
+        bal = got["balance"]
+        if bal and any(bal.get((line, "all")) and abs(sum(bal.get((line, c), 0) for c in "abc") / bal[(line, "all")] - 1) > 0.005 for line in ("deposits", "total_assets")):
+            got["balance"] = {}
+            dropped.append(f"{key} balance sheet")
+    if dropped:
+        warnings.append(f"Monthly statistics: {len(dropped)} tables were left out because their parts did not add up ({', '.join(dropped[:8])}{'…' if len(dropped) > 8 else ''}).")
+    source = "Banking-and-Financial-Statistics-monthly.pdf"
+    span = f"read from each month's file, {min(months)} to {max(months)} in the Bikram Sambat calendar ({len(months)} months so far; earlier months are added as they are read)"
+    base = "NRB Banking and Financial Statistics (monthly), "
+
+    def rows(pick):
+        out = []
+        for key, got in sorted(months.items()):
+            v = pick(got)
+            if v is not None:
+                d = ms.month_date(key)
+                out.append({"date": d, "period": d[:7], "value": v})
+        return out
+
+    quarterly = " NRB updates this ratio at the end of each quarter; the months in between repeat it."
+    existing = {"deposits_to_gdp", "credit_to_gdp", "credit_to_deposit_ratio", "npl", "deprived_sector_loans", "cash_and_bank_balance_to_deposits", "liquid_assets_to_deposits",
+                "core_capital_to_rwa", "total_capital_to_rwa", "institutions", "branches", "deposit_accounts", "loan_accounts", "mobile_banking_customers",
+                "internet_banking_customers", "atms", "debit_cards"}
+    groups = {"ratio": "Credit and deposit ratios", "liquidity": "Liquidity and capital adequacy", "access": "Financial access"}
+    built = 0
+    for n, (_, key, name, unit, section) in enumerate(ms.INDICATORS):
+        for cls, who, title in ms.CLASSES:
+            data = rows(lambda got, k=(key, cls): got["indicators"].get(k))
+            if not data:
+                continue
+            note = base + "Major Financial Indicators; " + span + "." + (quarterly if key in ("npl", "deprived_sector_loans") else "")
+            nature = "rate" if unit == "Percent" else "stock"
+            if cls == "all":
+                if key in existing:
+                    continue                                    # NRB's own time-series tables already give these for all classes together
+                prefix = "bank_access" if section == "access" else "bank_ratio"
+                built += add_series(f"{prefix}__{key}", f"{name} (BFIs)", unit, "Monthly", data, source, note + " Coverage: class A, B and C banks and financial institutions.",
+                                    category="Financial sector", group=groups[section], nature=nature, order=100 + n)
+            elif key != "npl":                                  # the ratio by class is already a quarterly series
+                built += add_series(f"bank_{cls}__{key}", f"{name}: {who}", unit, "Monthly", data, source, note,
+                                    category="Financial sector", group=f"{title}: indicators", nature=nature, order=n)
+    for table, part, prefix, group, lead in ((ms.SECTORS, "sectors", "bfi_credit_sector", "Credit of banks and financial institutions by sector", "Credit by sector"),
+                                             (ms.PRODUCTS, "products", "bfi_credit_product", "Credit of banks and financial institutions by product", "Credit by product")):
+        for n, (_, key, name) in enumerate(table):
+            label = f"{lead}: {lower_first(name)} (BFIs)" if key != "total" else f"{lead}: total loans and advances (BFIs)"
+            built += add_series(f"{prefix}__{key}", label, "NPR million", "Monthly", rows(lambda got, k=key, p=part: got[p].get(k)), source,
+                                base + "Statement of Loans and Advances of class A, B and C institutions together; outstanding at the end of the month; " + span + ".",
+                                category="Financial sector", group=group, nature="stock", order=n)
+    lines = ms.LIABILITIES + ms.ASSETS
+    for n, (_, key, name) in enumerate(lines):
+        # The lines for all classes together are already monthly series with a long history (the survey of banks and
+        # financial institutions in the monetary statistics), so only the split by class is taken from the monthly files.
+        if key in ms.BY_CLASS_LINES:
+            for c, (cls, who, _) in enumerate(ms.CLASSES[:3]):
+                built += add_series(f"bfi_balance__{key}_{cls}", f"{name}: {who}", "NPR million", "Monthly", rows(lambda got, k=(key, cls): got["balance"].get(k)), source,
+                                    base + f"Statement of Assets and Liabilities of {who}; end of the month; " + span + ".",
+                                    category="Financial sector", group="Balance sheet by class of institution", nature="stock", order=n * 10 + c)
+    # The monthly files and NRB's own time-series table should tell the same story for total deposits.
+    table = {o["date"]: o["value"] for o in series.get("bank_deposits__deposits_of_bfis_total", {}).get("observations", [])}
+    gaps = [(abs(got["balance"][("deposits", "all")] / table[ms.month_date(k)] - 1), k) for k, got in months.items()
+            if ("deposits", "all") in got["balance"] and table.get(ms.month_date(k))]
+    if gaps and max(gaps)[0] > 0.01:
+        warnings.append(f"Monthly statistics: total deposits read from the monthly file differ from NRB's time-series table by {100 * max(gaps)[0]:.1f}% in {max(gaps)[1]}.")
+    for line in ("loans_and_advances", "total_assets", "deposits"):
+        off = [(abs(sum(got["balance"].get((line, c), 0) for c in "abc") / got["balance"][(line, "all")] - 1), k) for k, got in months.items() if got["balance"].get((line, "all"))]
+        if off and max(off)[0] > 0.005:
+            warnings.append(f"Monthly statistics: {line} of classes A, B and C do not add up to all institutions ({100 * max(off)[0]:.2f}% off in {max(off)[1]}).")
+    thin = [k for k, got in months.items() if len(got["indicators"]) < 60 or len(got["sectors"]) < 10 or len(got["balance"]) < 30]
+    if thin:
+        warnings.append(f"Monthly statistics: {len(thin)} monthly files gave fewer figures than expected ({', '.join(sorted(thin)[:6])}{'…' if len(thin) > 6 else ''}); their layout may differ.")
+    if not built:
+        warnings.append("Monthly statistics: the monthly files gave no series; their layout needs review.")
+
+
 # --------------------------------------------------------------------------- fiscal
 GBO_SECTIONS = [
     (r"^sanctioned expenditure$", "sanctioned"), (r"^unspent government balance$", "unspent"),
@@ -2075,6 +2173,7 @@ def main():
     read_monthly_prices()
     read_monetary()
     read_banking_statistics()
+    read_monthly_statistics_pages()
     read_gbo()
     read_bop()
     read_bulletin()

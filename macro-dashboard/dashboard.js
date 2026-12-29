@@ -968,6 +968,16 @@ const CHARTS = {
     { type: "line", title: "NEPSE index", ids: ["qeb_nepse__index_quarterly"], names: ["NEPSE index"], freq: "Quarterly", sub: "End of quarter" },
     { type: "hbar", title: "Commercial bank credit by sector", match: /^qeb_credit__(?!total).*_annual$/, strip: /^Commercial bank credit: |, annual$/g },
     { type: "line", title: "Liquidity", ids: ["bank_ratio__liquid_assets_to_deposits", "bank_ratio__cash_and_bank_balance_to_deposits"], names: ["Liquid assets", "Cash and bank balance"], freq: "Monthly", sub: "Percent of deposits" },
+    { type: "line", title: "CD ratio by class of institution", ids: ["bank_a__cd_ratio", "bank_b__cd_ratio", "bank_c__cd_ratio", "bank_ratio__cd_ratio"],
+      names: ["Commercial banks (A)", "Development banks (B)", "Finance companies (C)", "All classes"], freq: "Monthly", sub: "Credit to deposits as the regulator counts it, percent; from NRB's monthly statistics" },
+    { type: "line", title: "Capital adequacy by class of institution", ids: ["bank_a__total_capital_to_rwa", "bank_b__total_capital_to_rwa", "bank_c__total_capital_to_rwa"],
+      names: ["Commercial banks (A)", "Development banks (B)", "Finance companies (C)"], freq: "Monthly", sub: "Total capital, percent of risk-weighted assets" },
+    { type: "line", title: "What deposits are made of", ids: ["bank_ratio__saving_deposits_share", "bank_ratio__fixed_deposits_share", "bank_ratio__call_deposits_share", "bank_ratio__current_deposits_share"],
+      names: ["Saving", "Fixed", "Call", "Current"], freq: "Monthly", zero: true, sub: "Percent of total deposits, all classes" },
+    { type: "hbar", title: "Credit of banks and financial institutions by sector", match: /^bfi_credit_sector__(?!total)/, strip: /^Credit by sector: | \(BFIs\)$/g, sub: "Outstanding loans of class A, B and C institutions" },
+    { type: "hbar", title: "Credit of banks and financial institutions by product", match: /^bfi_credit_product__(?!total)/, strip: /^Credit by product: | \(BFIs\)$/g, sub: "Outstanding loans of class A, B and C institutions" },
+    { type: "line", title: "Loans by class of institution", ids: ["bfi_balance__loans_and_advances_b", "bfi_balance__loans_and_advances_c"], names: ["Development banks (B)", "Finance companies (C)"], freq: "Monthly", zero: true,
+      sub: "Loans and advances outstanding; commercial banks hold about nine tenths of the total and are left off this scale" },
   ],
   fiscal: [
     { type: "profile", title: "Revenue through the fiscal year", id: "gbo__revenue" },
@@ -1209,6 +1219,7 @@ const BOARD = [
     ["bank_rate__weighted_average_lending_rate", "Average lending rate", "rate"],
     ["bank_rate__weighted_average_deposit_rate", "Average deposit rate", "rate"],
     ["bank_ratio__credit_to_deposit_ratio", "Credit to deposit ratio", "rate"],
+    ["bank_ratio__cd_ratio", "CD ratio (regulatory)", "rate"],
     ["bank_ratio__non_performing_loans_to_total_loans", "Non-performing loans", "rate"],
     ["qeb_nepse__index_quarterly", "NEPSE index", "stock"]]],
   ["Government finance", "fiscal", [
@@ -1274,7 +1285,8 @@ async function boardRow(id, name, kind) {
 const SOURCE_NAMES = [[/Current-Macroeconomic/i, "Current Macroeconomic and Financial Situation"], [/Quarterly-Economic-Bulletin/i, "Quarterly Economic Bulletin"], [/Quarterly-GDP/i, "Quarterly national accounts"],
   [/National-Accounts/i, "Annual national accounts"], [/Consumer-Price-Index/i, "Annual consumer price index"], [/Price-Monthly/i, "Monthly prices and wages"],
   [/Monetary-survey/i, "Monetary survey"], [/Government-budgetary/i, "Government budgetary operations"], [/Balance-of-Payments/i, "Balance of payments (BPM6)"],
-  [/_Publish|Monthly.?Statistic/i, "Banking and financial statistics"]];
+  [/Banking-and-Financial-Statistics-monthly/i, "Banking and financial statistics, monthly files"], [/_Publish|Monthly.?Statistic/i, "Banking and financial statistics"],
+  [/Economic-Activities/i, "Economic activities study"]];
 const sourceName = (file) => (SOURCE_NAMES.find(([re]) => re.test(file || "")) || [null, (file || "Other").replace(/\.xlsx?$/i, "").replace(/[-_]+/g, " ")])[1];
 
 // ------------------------------------------------------------------ home page
@@ -1375,7 +1387,7 @@ function heroBlock(list, live, token) {
       el("span", { text: `${month}fiscal year ${ft.fy + 57}/${String(ft.fy + 58).slice(2)}` })),
     el("h1", { class: "hero-title", text: "Nepal's economy today" }), line, basis, chips,
     el("div", { class: "hero-find" }, pubSearchForm(""),
-      el("p", {}, "Find documents: ", PUB_SHORTCUTS.slice(0, 6).flatMap(([text, query], n) => [n ? " · " : "", el("a", { href: `#/publications?${query}`, text })]))));
+      el("p", {}, "Find documents: ", PUB_SHORTCUTS.slice(0, 8).flatMap(([text, query], n) => [n ? " · " : "", el("a", { href: `#/publications?${query}`, text })]))));
 
   const fig = (text, href, title) => el("a", { class: "fig", href, title, text });
   Promise.all([reading("annual_real_gdp_growth_at_basic_prices", "rate"), reading("monthly_cpi__overall_inflation", "rate"),
@@ -1506,7 +1518,7 @@ function renderOverview() {
   const grid = el("div", { class: "grid" });
   const picks = [CHARTS.prices[0], CHARTS.monetary[0], CHARTS.real[1], CHARTS.financial[0]].map((spec) => ({ ...spec, wide: false, years: spec.last ? undefined : 10 }));
   const title = (text, small) => el("h2", { class: "section-title" }, text, small ? el("small", { text: small }) : null);
-  put(page, heroBlock(list, live, token), releaseNotice(), fiscalRibbon(list),
+  put(page, heroBlock(list, live, token), releaseNotice(), newPublications(), fiscalRibbon(list),
     title("The economy at a glance", "Eight readings, each with its change on a year earlier. Select one to chart it."), pulseTiles(token),
     title("Charts to start with"), grid,
     title("Key indicators", "Latest reading, change on a year earlier and recent path. Select an indicator to chart it."), board,
@@ -1961,7 +1973,7 @@ function renderAdmin() {
 /* A daily job (scripts/check_releases.py) reads the release pages of NRB, NSO and the Ministry of Finance
    and writes data/releases/releases.json. Items it found after it started watching a source are "new". */
 const RELEASES_URL = "../data/releases/releases.json";
-const NEW_DAYS = 14;
+const NEW_DAYS = 15;          // a release or a publication is marked "New" for this many days
 async function loadReleases() {
   try {
     const r = await fetch(`${RELEASES_URL}?d=${new Date().toISOString().slice(0, 13)}`, { cache: "no-cache" });
@@ -2002,7 +2014,7 @@ function renderReleases() {
   const draw = () => {
     const rows = ordered.filter((i) => !state.agency || i.agency === state.agency);
     put(tbody, rows.slice(0, 250).map((i) => el("tr", {}, el("td", {}, i.seeded ? el("span", { class: "note", style: "margin:0", text: `Before ${dayText(i.first_seen_utc)}` }) : dayText(i.first_seen_utc),
-      freshKeys.has(i.source + i.key) ? el("span", { class: "flag", text: "New" }) : null), el("td", { text: i.agency }),
+      freshKeys.has(i.source + i.key) ? el("span", { class: "new-badge", text: "New" }) : null), el("td", { text: i.agency }),
       el("td", { class: "wrapcell" }, el("a", { href: i.url, rel: "noopener", target: "_blank", text: i.title })), el("td", { text: sourceName(i.source) }))));
     if (!rows.length) tbody.append(el("tr", {}, el("td", { colspan: "4", text: "Nothing listed for this agency yet." })));
   };
@@ -2235,9 +2247,32 @@ function renderDaily() {
 // ------------------------------------------------------------------ publications
 const LIBRARY_URL = "../data/library/library.json";
 const BS_MONTH_NAMES = ["Baishakh", "Jestha", "Asar", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra"];
-const AGENCY_NAMES = { NRB: "Nepal Rastra Bank", MoF: "Ministry of Finance", NSO: "National Statistics Office" };
+const AGENCY_NAMES = { NRB: "Nepal Rastra Bank", MoF: "Ministry of Finance", NPC: "National Planning Commission", NSO: "National Statistics Office" };
 const PUB_SHORTCUTS = [["Budget speeches", "g=budget"], ["Economic survey", "g=survey"], ["Monetary policy", "g=monetary_policy"], ["Macroeconomic situation", "g=macro"],
-  ["Economic activities by province", "g=activity"], ["Directives and circulars", "g=directives"], ["Banking statistics", "g=banking_stats"], ["NRB reports", "g=reports"]];
+  ["NRB study reports", "g=study_reports"], ["Key financial indicators of banks", "g=bfi_indicators"], ["Monthly statistics", "g=banking_stats&c=Monthly+Statistics"],
+  ["Periodic plans", "g=npc_plans"], ["Economic activities by province", "g=activity"], ["Directives and circulars", "g=directives"]];
+/** Whether a publication came out, or (if undated) was first seen, in the last NEW_DAYS days. */
+const isNewPub = (i) => { const day = i.d || i.n; return !!day && (Date.now() - Date.parse(day + "T00:00:00Z")) / 864e5 <= NEW_DAYS + 1 && Date.parse(day + "T00:00:00Z") - Date.now() < 3 * 864e5; };
+const newBadge = () => el("span", { class: "new-badge", title: `Published in the last ${NEW_DAYS} days`, text: "New" });
+/** A publication's title, with its English name beneath when the title is in Nepali. */
+const pubName = (i) => (i.e ? el("span", { class: "pub-en", title: i.m ? "English name by machine translation; it may be imperfect" : "English name" }, i.e, i.m ? el("i", { text: " (machine translation)" }) : null) : null);
+async function loadRecent() {
+  try {
+    const r = await fetch(`../data/library/recent.json?d=${hourStamp()}`, { cache: "no-cache" });
+    if (r.ok) store.recent = await r.json();
+  } catch (e) { /* the box of new publications is optional */ }
+}
+const newPubs = () => ((store.recent || {}).items || []).filter(isNewPub);
+/** Home page: what the four agencies published in the last fifteen days. */
+function newPublications() {
+  const fresh = newPubs();
+  if (!fresh.length) return null;
+  return el("section", { class: "card newpubs", "aria-label": "New publications" },
+    el("div", { class: "newpubs-head" }, el("h2", {}, "New publications ", newBadge()), el("span", { text: `${fresh.length} in the last ${NEW_DAYS} days` }),
+      el("a", { href: "#/publications?new=1", text: "See all" })),
+    el("ul", {}, fresh.slice(0, 6).map((i) => el("li", {}, el("a", { href: i.f || i.u, target: "_blank", rel: "noopener", text: i.t }), pubName(i),
+      el("small", { text: `${AGENCY_NAMES[i.a] || i.a} · ${pubDate(i)}` })))));
+}
 const plainText = (s) => String(s).toLowerCase().replace(/[०-९]/g, (d) => "०१२३४५६७८९".indexOf(d));
 let libraryPromise = null;
 function loadLibrary() {
@@ -2245,8 +2280,9 @@ function loadLibrary() {
     libraryPromise = fetchJSON(`${LIBRARY_URL}?d=${hourStamp()}`, {}, 60000).then((lib) => {
       const labels = Object.fromEntries(lib.groups.map((g) => [g.key, g.label]));
       for (const i of lib.items) {            // searched in three layers: the title, the collection, and where it came from
-        i.ht = plainText(`${i.t} ${i.k || ""}`);
-        i.hc = plainText(`${i.c} ${labels[i.g] || ""}`);
+        i.ht = plainText(`${i.t} ${i.e || ""} ${i.k || ""}`);
+        i.hc = plainText(`${i.c} ${i.ce || ""} ${labels[i.g] || ""}`);
+        i.fresh = isNewPub(i);
         i.h = `${i.ht} ${i.hc} ${plainText(`${i.o || ""} ${AGENCY_NAMES[i.a] || ""} ${i.a} ${(i.d || "").slice(0, 4)} ${i.b ? i.b.slice(0, 4) : ""}`)}`;
       }
       return lib;
@@ -2260,7 +2296,7 @@ const fileKind = (url) => ((/\.([a-z0-9]{2,4})(?:$|\?)/i.exec(url) || [])[1] || 
 
 /** The search box used on the home page and on the publications page. */
 function pubSearchForm(value, onInput) {
-  const input = el("input", { type: "search", value: value || "", placeholder: "Search publications: budget speech, monetary policy, Koshi, directive…", "aria-label": "Search publications", autocomplete: "off" });
+  const input = el("input", { type: "search", value: value || "", placeholder: "Search publications: budget speech, monetary policy, periodic plan, directive…", "aria-label": "Search publications", autocomplete: "off" });
   const form = el("form", { class: "pub-search", role: "search", onsubmit: (e) => { e.preventDefault(); if (onInput) onInput(input.value, true); else location.hash = `#/publications?q=${encodeURIComponent(input.value.trim())}`; } },
     input, el("button", { class: "btn primary", type: "submit", text: "Search" }));
   if (onInput) input.addEventListener("input", () => onInput(input.value, false));
@@ -2269,12 +2305,12 @@ function pubSearchForm(value, onInput) {
 
 function renderPublications(params) {
   const token = store.token, page = $("#page");
-  const state = { q: params.get("q") || "", g: params.get("g") || "", a: params.get("a") || "", y: params.get("y") || "", shown: 100 };
+  const state = { q: params.get("q") || "", g: params.get("g") || "", a: params.get("a") || "", y: params.get("y") || "", c: params.get("c") || "", fresh: params.get("new") === "1", shown: 100 };
   const body = el("div", {}, el("div", { class: "card" }, el("div", { class: "empty", text: "Loading the publications index…" })));
   let timer = null, draw = () => {};
   const form = pubSearchForm(state.q, (v, now) => { state.q = v; state.shown = 100; clearTimeout(timer); timer = setTimeout(draw, now ? 0 : 180); });
   put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Publications" }),
-    el("p", { text: "Budget speeches, economic surveys, monetary policy, macroeconomic reports, provincial economic activity studies, directives, statistics and research, indexed from the Nepal Rastra Bank, Ministry of Finance and National Statistics Office websites every day. Each entry opens the original page or file." }))),
+    el("p", { text: "Budget speeches, economic surveys, periodic plans, monetary policy, macroeconomic reports, study reports, key financial indicators of banks, provincial economic activity studies, directives and statistics, indexed every day from the websites of Nepal Rastra Bank, the Ministry of Finance, the National Planning Commission and the National Statistics Office. A title in Nepali is followed by its English name. Each entry opens the original page or file." }))),
     form, body);
   loadLibrary().then((lib) => {
     if (token !== store.token) return;
@@ -2282,39 +2318,53 @@ function renderPublications(params) {
     const years = [...new Set(lib.items.map((i) => (i.d || "").slice(0, 4)).filter(Boolean))].sort().reverse();
     const filters = el("div", { class: "pub-filters" }), results = el("div", {});
     const select = (label, key, options) => el("div", { class: "field" }, el("label", { text: label }),
-      el("select", { "aria-label": label, onchange: (e) => { state[key] = e.target.value; state.shown = 100; draw(); } }, options.map(([v, text]) => el("option", { value: v, selected: v === state[key] ? "" : null, text }))));
+      el("select", { "aria-label": label, onchange: (e) => { state[key] = e.target.value; if (key !== "c" && key !== "y") state.c = ""; state.shown = 100; draw(); } }, options.map(([v, text]) => el("option", { value: v, selected: v === state[key] ? "" : null, text }))));
+    const catName = (i) => i.ce || i.c;
+    const freshAll = lib.items.filter((i) => i.fresh);
     draw = () => {
-      const params2 = new URLSearchParams(Object.entries({ q: state.q.trim(), g: state.g, a: state.a, y: state.y }).filter(([, v]) => v));
+      const params2 = new URLSearchParams(Object.entries({ q: state.q.trim(), g: state.g, c: state.g ? state.c : "", a: state.a, y: state.y, new: state.fresh ? "1" : "" }).filter(([, v]) => v));
       history.replaceState(null, "", `#/publications${params2.toString() ? "?" + params2 : ""}`);
       const inAgency = lib.items.filter((i) => !state.a || i.a === state.a);
       put(filters, select("Agency", "a", [["", "All agencies"], ...[...new Set(lib.items.map((i) => i.a))].map((a) => [a, AGENCY_NAMES[a] || a])]),
         select("Collection", "g", [["", "All collections"], ...lib.groups.filter((g) => !state.a || g.agency === state.a).map((g) => [g.key, `${g.label} (${fmt(g.count, 0)})`])]),
+        state.g ? select("Category", "c", [["", "All categories"], ...[...lib.items.filter((i) => i.g === state.g).reduce((m, i) => m.set(i.c, [catName(i), (m.get(i.c) || [0, 0])[1] + 1]), new Map())]
+          .sort((x, y) => y[1][1] - x[1][1]).map(([c, [name, n]]) => [c, `${name} (${fmt(n, 0)})`])]) : null,
         select("Year", "y", [["", "Any year"], ...years.map((y) => [y, y])]),
-        state.q || state.g || state.a || state.y ? el("button", { class: "btn", type: "button", text: "Clear", onclick: () => { Object.assign(state, { q: "", g: "", a: "", y: "", shown: 100 }); form.querySelector("input").value = ""; draw(); } }) : null);
-      if (!state.q.trim() && !state.g && !state.y) {
+        el("label", { class: "pub-check" }, el("input", { type: "checkbox", checked: state.fresh ? "" : null, onchange: (e) => { state.fresh = e.target.checked; state.shown = 100; draw(); } }),
+          ` New in the last ${NEW_DAYS} days (${fmt(freshAll.filter((i) => !state.a || i.a === state.a).length, 0)})`),
+        state.q || state.g || state.a || state.y || state.fresh ? el("button", { class: "btn", type: "button", text: "Clear", onclick: () => { Object.assign(state, { q: "", g: "", a: "", y: "", c: "", fresh: false, shown: 100 }); form.querySelector("input").value = ""; draw(); } }) : null);
+      if (!state.q.trim() && !state.g && !state.y && !state.fresh) {
         // Nothing asked for yet: the collections, each with its newest entries.
         put(results, el("p", { class: "note", style: "margin:2px 0 12px" }, `${fmt(inAgency.length, 0)} publications in ${lib.groups.filter((g) => !state.a || g.agency === state.a).length} collections. Index updated ${dayText(lib.generated_utc)}. Dates marked BS are the Bikram Sambat dates on which the ministry or office posted the page, which can be later than the document itself.`),
+          freshAll.some((i) => !state.a || i.a === state.a) ? el("section", { class: "card newpubs" },
+            el("div", { class: "newpubs-head" }, el("h2", {}, "New publications ", newBadge()), el("span", { text: `${fmt(freshAll.filter((i) => !state.a || i.a === state.a).length, 0)} in the last ${NEW_DAYS} days` }),
+              el("button", { type: "button", class: "linkish", text: "See all", onclick: () => { state.fresh = true; draw(); } })),
+            el("ul", {}, freshAll.filter((i) => !state.a || i.a === state.a).slice(0, 6).map((i) => el("li", {}, el("a", { href: i.f || i.u, target: "_blank", rel: "noopener", text: i.t }), pubName(i),
+              el("small", { text: `${AGENCY_NAMES[i.a] || i.a} · ${labels[i.g] || ""} · ${pubDate(i)}` }))))) : null,
           el("div", { class: "pub-cards" }, lib.groups.filter((g) => !state.a || g.agency === state.a).map((g) => {
-            const newest = lib.items.filter((i) => i.g === g.key).slice(0, 3);
-            return el("section", { class: "card pub-card" }, el("button", { type: "button", class: "linkish pub-card-title", text: g.label, onclick: () => { state.g = g.key; draw(); window.scrollTo(0, 0); } }),
-              el("div", { class: "sub", text: `${AGENCY_NAMES[g.agency] || g.agency} · ${fmt(g.count, 0)} publication${g.count === 1 ? "" : "s"}` }),
-              el("ul", {}, newest.map((i) => el("li", {}, el("a", { href: i.f || i.u, target: "_blank", rel: "noopener", text: i.t }), el("small", { text: ` ${pubDate(i)}` })))));
+            const mine = lib.items.filter((i) => i.g === g.key), newest = mine.slice(0, 3), fresh = mine.filter((i) => i.fresh).length;
+            const cats = [...mine.reduce((m, i) => m.set(i.c, [catName(i), (m.get(i.c) || [0, 0])[1] + 1]), new Map())].sort((x, y) => y[1][1] - x[1][1]);
+            return el("section", { class: "card pub-card" }, el("button", { type: "button", class: "linkish pub-card-title", text: g.label, onclick: () => { state.g = g.key; state.c = ""; draw(); window.scrollTo(0, 0); } }),
+              el("div", { class: "sub" }, `${AGENCY_NAMES[g.agency] || g.agency} · ${fmt(g.count, 0)} publication${g.count === 1 ? "" : "s"}`, fresh ? [" · ", el("b", { class: "fresh-count", text: `${fresh} new` })] : null),
+              el("ul", {}, newest.map((i) => el("li", {}, el("a", { href: i.f || i.u, target: "_blank", rel: "noopener", text: i.t }), i.fresh ? [" ", newBadge()] : null, pubName(i), el("small", { text: ` ${pubDate(i)}` })))),
+              cats.length > 1 ? el("p", { class: "pub-cats" }, cats.slice(0, 6).flatMap(([c, [name, n]], k) => [k ? " · " : "", el("button", { type: "button", class: "linkish", text: `${name} (${fmt(n, 0)})`,
+                onclick: () => { state.g = g.key; state.c = c; draw(); window.scrollTo(0, 0); } })]), cats.length > 6 ? ` · and ${cats.length - 6} more` : "") : null);
           })));
         return;
       }
       const words = plainText(state.q).split(/\s+/).filter(Boolean);
       const phrase = words.join(" ");
       const score = (i) => words.reduce((n, w) => n + (i.ht.includes(w) ? 3 : i.hc.includes(w) ? 2 : 0), 0) + (words.length > 1 ? (i.ht.includes(phrase) ? 4 : i.hc.includes(phrase) ? 3 : 0) : 0);
-      const hits = inAgency.filter((i) => (!state.g || i.g === state.g) && (!state.y || (i.d || "").startsWith(state.y)) && words.every((w) => i.h.includes(w)));
+      const hits = inAgency.filter((i) => (!state.g || i.g === state.g) && (!state.g || !state.c || i.c === state.c) && (!state.fresh || i.fresh) && (!state.y || (i.d || "").startsWith(state.y)) && words.every((w) => i.h.includes(w)));
       if (words.length) hits.forEach((i) => { i.sc = score(i); }), hits.sort((a, b) => b.sc - a.sc || ((a.d || "") < (b.d || "") ? 1 : -1));
       const rows = hits.slice(0, state.shown).map((i) => el("tr", {}, el("td", { class: "pub-date", text: pubDate(i) }),
-        el("td", { class: "wrapcell" }, el("a", { class: "pub-title", href: i.u, target: "_blank", rel: "noopener", text: i.t }),
+        el("td", { class: "wrapcell" }, el("a", { class: "pub-title", href: i.u, target: "_blank", rel: "noopener", text: i.t }), i.fresh ? [" ", newBadge()] : null, pubName(i),
           el("div", { class: "pub-meta" }, i.f ? el("a", { class: "pub-file", href: i.f, target: "_blank", rel: "noopener", text: `${fileKind(i.f)}${i.s ? " · " + fileSize(i.s) : ""}` }) : null,
-            el("span", { text: i.c }), i.o && i.a === "NRB" ? el("span", { text: i.o }) : null)),
+            el("span", { text: catName(i) }), i.o && i.a === "NRB" ? el("span", { text: i.o }) : null)),
         el("td", { text: labels[i.g] || "" }), el("td", { text: i.a })));
-      put(results, el("p", { class: "daily-line" }, el("b", { text: fmt(hits.length, 0) }), ` publication${hits.length === 1 ? "" : "s"} found`, state.q.trim() ? ` for “${state.q.trim()}”` : "", state.g ? ` in ${labels[state.g]}` : "", state.y ? `, ${state.y}` : "", words.length ? ". Closest matches first, then newest." : ". Newest first."),
+      put(results, el("p", { class: "daily-line" }, el("b", { text: fmt(hits.length, 0) }), ` publication${hits.length === 1 ? "" : "s"} found`, state.q.trim() ? ` for “${state.q.trim()}”` : "", state.g ? ` in ${labels[state.g]}` : "", state.g && state.c ? `, ${(lib.items.find((i) => i.g === state.g && i.c === state.c) || {}).ce || state.c}` : "", state.y ? `, ${state.y}` : "", state.fresh ? `, new in the last ${NEW_DAYS} days` : "", words.length ? ". Closest matches first, then newest." : ". Newest first."),
         hits.length ? el("section", { class: "card flush" }, el("div", { class: "table-wrap", style: "max-height:none" }, el("table", { class: "flat pub-table" }, el("thead", {}, el("tr", {}, el("th", { text: "Date" }), el("th", { text: "Publication" }), el("th", { text: "Collection" }), el("th", { text: "Agency" }))), el("tbody", {}, rows))))
-          : el("div", { class: "card" }, el("div", { class: "empty", text: "Nothing matches. Try fewer or different words; titles in Nepali can be found with English words such as budget speech, annual, report or a province name." })),
+          : el("div", { class: "card" }, el("div", { class: "empty", text: state.fresh && !words.length ? `Nothing was published here in the last ${NEW_DAYS} days.` : "Nothing matches. Try fewer or different words; titles in Nepali can be found with English words such as budget speech, annual, report or a province name." })),
         hits.length > state.shown ? el("p", { style: "margin-top:12px" }, el("button", { class: "btn", type: "button", text: `Show ${Math.min(100, hits.length - state.shown)} more`, onclick: () => { state.shown += 100; draw(); } })) : null);
     };
     put(body, filters, results);
@@ -2325,7 +2375,8 @@ function renderPublications(params) {
 function renderNav(current) {
   put($("#nav"), ...SECTIONS.flatMap((s) => [s.sep ? el("span", { class: "sep", "aria-hidden": "true" }) : null,
     el("a", { href: `#/${s.key}`, "aria-current": s.key === current ? "page" : null }, s.label,
-      s.key === "releases" && newReleases().length ? el("span", { class: "count", text: String(newReleases().length) }) : null)]).filter(Boolean));
+      s.key === "releases" && newReleases().length ? el("span", { class: "count", text: String(newReleases().length) }) : null,
+      s.key === "publications" && newPubs().length ? el("span", { class: "count blink", title: `${newPubs().length} new in the last ${NEW_DAYS} days`, text: String(newPubs().length) }) : null)]).filter(Boolean));
   $("#adminLink").textContent = store.session ? "Administrator" : "Administrator sign in";
 }
 
@@ -2369,7 +2420,7 @@ async function start() {
     $("#status").textContent = "Data could not be loaded.";
     return;
   }
-  await Promise.race([Promise.all([loadReleases(), loadDaily()]), new Promise((done) => setTimeout(done, 2500))]);
+  await Promise.race([Promise.all([loadReleases(), loadDaily(), loadRecent()]), new Promise((done) => setTimeout(done, 2500))]);
   showStatus();
   renderFoot();
   window.addEventListener("hashchange", route);
