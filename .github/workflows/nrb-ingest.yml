@@ -7,6 +7,7 @@ on:
       - 'scripts/build_macro_database.py'
       - 'scripts/download_nrb_workbooks.py'
       - 'scripts/check_macro_database.py'
+      - 'scripts/collect_monthly_statistics.py'
       - 'scripts/publish_macro_to_supabase.py'
       - '.github/workflows/nrb-ingest.yml'
       - 'data/nrb/raw/**'
@@ -45,6 +46,13 @@ jobs:
       - name: Download and extract NRB workbooks
         # Finds the current workbook addresses on NRB's database pages; keeps the earlier copy if a download fails.
         run: python scripts/download_nrb_workbooks.py
+
+      - name: Collect NRB monthly banking and financial statistics
+        # One PDF a month; the text of its opening pages is kept so that each month is downloaded once.
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y -q poppler-utils > /dev/null
+          python scripts/collect_monthly_statistics.py
 
       - name: Build normalized macroeconomic database
         run: python scripts/build_macro_database.py
