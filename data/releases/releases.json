@@ -1,6 +1,6 @@
 {
  "title": "Statistical releases watched for the Nepal Macroeconomic Dashboard",
- "checked_utc": "2026-12-29T11:42:41+00:00",
+ "checked_utc": "2026-12-29T11:46:53+00:00",
  "sources": [
   {
    "id": "nrb_cme",
@@ -9,8 +9,8 @@
    "quiet": false,
    "url": "https://www.nrb.org.np/category/current-macroeconomic-situation/?department=red",
    "kind": "cme",
-   "checked_utc": "2026-12-29T11:42:41+00:00",
-   "last_ok_utc": "2026-12-29T11:42:41+00:00",
+   "checked_utc": "2026-12-29T11:46:53+00:00",
+   "last_ok_utc": "2026-12-29T11:46:53+00:00",
    "ok": true,
    "listed": 9,
    "error": null
@@ -22,8 +22,8 @@
    "quiet": false,
    "url": "https://www.nrb.org.np/category/economic-bulletin/quarterly-economic-bulletin/",
    "kind": "links",
-   "checked_utc": "2026-12-29T11:42:41+00:00",
-   "last_ok_utc": "2026-12-29T11:42:41+00:00",
+   "checked_utc": "2026-12-29T11:46:53+00:00",
+   "last_ok_utc": "2026-12-29T11:46:53+00:00",
    "ok": true,
    "listed": 10,
    "error": null
@@ -35,8 +35,8 @@
    "quiet": true,
    "url": "https://www.nrb.org.np/database-on-nepalese-economy/real-sector/",
    "kind": "links",
-   "checked_utc": "2026-12-29T11:42:41+00:00",
-   "last_ok_utc": "2026-12-29T11:42:41+00:00",
+   "checked_utc": "2026-12-29T11:46:53+00:00",
+   "last_ok_utc": "2026-12-29T11:46:53+00:00",
    "ok": true,
    "listed": 97,
    "error": null
@@ -48,8 +48,8 @@
    "quiet": false,
    "url": "https://www.nrb.org.np/category/monthly-statistics/?department=bfr",
    "kind": "links",
-   "checked_utc": "2026-12-29T11:42:41+00:00",
-   "last_ok_utc": "2026-12-29T11:42:41+00:00",
+   "checked_utc": "2026-12-29T11:46:53+00:00",
+   "last_ok_utc": "2026-12-29T11:46:53+00:00",
    "ok": true,
    "listed": 10,
    "error": null
@@ -61,11 +61,11 @@
    "quiet": false,
    "url": "https://data.nsonepal.gov.np",
    "kind": "ckan",
-   "checked_utc": "2026-12-29T11:42:41+00:00",
+   "checked_utc": "2026-12-29T11:46:53+00:00",
    "last_ok_utc": null,
    "ok": false,
    "listed": 0,
-   "error": "ConnectTimeout: HTTPSConnectionPool(host='data.nsonepal.gov.np', port=443): Max retries exceeded with url: /api/3/action/package_search?rows=40&sort=metadata_modified%20desc (Caused by ConnectTimeoutError(<HTTPSConnection(host='data.nsonepal.gov.np', port=443) at 0x7f89a1ab7020>, 'Connection to data"
+   "error": "ConnectTimeout: HTTPSConnectionPool(host='data.nsonepal.gov.np', port=443): Max retries exceeded with url: /api/3/action/package_search?rows=40&sort=metadata_modified%20desc (Caused by ConnectTimeoutError(<HTTPSConnection(host='data.nsonepal.gov.np', port=443) at 0x7fde3fa3adb0>, 'Connection to data"
   },
   {
    "id": "nso_site",
@@ -74,8 +74,8 @@
    "quiet": false,
    "url": "https://nsonepal.gov.np/",
    "kind": "links",
-   "checked_utc": "2026-12-29T11:42:41+00:00",
-   "last_ok_utc": "2026-12-29T11:42:41+00:00",
+   "checked_utc": "2026-12-29T11:46:53+00:00",
+   "last_ok_utc": "2026-12-29T11:46:53+00:00",
    "ok": true,
    "listed": 61,
    "error": null
@@ -87,10 +87,10 @@
    "quiet": false,
    "url": "https://mof.gov.np/",
    "kind": "links",
-   "checked_utc": "2026-12-29T11:42:41+00:00",
-   "last_ok_utc": "2026-12-29T11:42:41+00:00",
+   "checked_utc": "2026-12-29T11:46:53+00:00",
+   "last_ok_utc": "2026-12-29T11:46:53+00:00",
    "ok": true,
-   "listed": 53,
+   "listed": 50,
    "error": null
   },
   {
@@ -100,11 +100,11 @@
    "quiet": false,
    "url": "https://data.mof.gov.np/Default.aspx",
    "kind": "page",
-   "checked_utc": "2026-12-29T11:42:41+00:00",
+   "checked_utc": "2026-12-29T11:46:53+00:00",
    "last_ok_utc": null,
    "ok": false,
    "listed": 0,
-   "error": "ConnectTimeout: HTTPSConnectionPool(host='data.mof.gov.np', port=443): Max retries exceeded with url: /Default.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='data.mof.gov.np', port=443) at 0x7f89a01f6f90>, 'Connection to data.mof.gov.np timed out. (connect timeout=15)'))"
+   "error": "ConnectTimeout: HTTPSConnectionPool(host='data.mof.gov.np', port=443): Max retries exceeded with url: /Default.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='data.mof.gov.np', port=443) at 0x7fde3ec2b8c0>, 'Connection to data.mof.gov.np timed out. (connect timeout=15)'))"
   }
  ],
  "items": [
@@ -2168,34 +2168,12 @@
   {
    "source": "mof_site",
    "agency": "MoF",
-   "key": "https://mof.gov.np/content/1842/nasu-transfer-list/",
-   "title": "यस मन्त्रालयको मिति 2083/07/13 को निर्णयानुसार नेपाल प्रशासन सेवा, राजस्व समूह, राजपत्र अनङ्कित प्रथम श्रेणीका कर्मचारीहरुको सरुवा विवरण",
-   "url": "https://mof.gov.np/content/1842/nasu-transfer-list/",
-   "first_seen_utc": "2026-12-29T11:42:41+00:00",
-   "seeded": true,
-   "position": 0,
-   "feeds_database": false
-  },
-  {
-   "source": "mof_site",
-   "agency": "MoF",
-   "key": "https://mof.gov.np/content/1841/according-to-the-decision-of-this-ministry/",
-   "title": "यस मन्त्रालयको मिति 2083/07/13 को निर्णयानुसार नेपाल प्रशासन सेवा, राजस्व समूह, राजपत्रांकित तृतीय श्रेणीका कर्मचारीहरुको सरुवा विवरण",
-   "url": "https://mof.gov.np/content/1841/according-to-the-decision-of-this-ministry/",
-   "first_seen_utc": "2026-12-29T11:42:41+00:00",
-   "seeded": true,
-   "position": 1,
-   "feeds_database": false
-  },
-  {
-   "source": "mof_site",
-   "agency": "MoF",
    "key": "https://mof.gov.np/content/1838/economic-review-bulletin--july-2083---year-8-/",
    "title": "आर्थिक समीक्षा बुलेटिन (साउन 2083) (वर्ष ८, अंक १)",
    "url": "https://mof.gov.np/content/1838/economic-review-bulletin--july-2083---year-8-/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 2,
+   "position": 0,
    "feeds_database": false
   },
   {
@@ -2206,18 +2184,7 @@
    "url": "https://mof.gov.np/content/1836/earth-bulletin--annual-issue-7--2082-83-/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 3,
-   "feeds_database": false
-  },
-  {
-   "source": "mof_site",
-   "agency": "MoF",
-   "key": "https://mof.gov.np/content/1833/details-of-transfer-as-per-decision-of/",
-   "title": "उपसचिव राजस्व समुहको मिति 2083/06/23 को निर्णयानुसार सरुवाको विवरण",
-   "url": "https://mof.gov.np/content/1833/details-of-transfer-as-per-decision-of/",
-   "first_seen_utc": "2026-12-29T11:42:41+00:00",
-   "seeded": true,
-   "position": 4,
+   "position": 1,
    "feeds_database": false
   },
   {
@@ -2228,7 +2195,7 @@
    "url": "https://mof.gov.np/content/1832/citizens-budget-2083-84/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 5,
+   "position": 2,
    "feeds_database": false
   },
   {
@@ -2239,7 +2206,7 @@
    "url": "https://mof.gov.np/content/1803/economic-survey/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 6,
+   "position": 3,
    "feeds_database": false
   },
   {
@@ -2250,7 +2217,7 @@
    "url": "https://mof.gov.np/content/1795/inff-financing-strategy-for-pro-employment-economic-growth-2083/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 7,
+   "position": 4,
    "feeds_database": false
   },
   {
@@ -2261,7 +2228,7 @@
    "url": "https://mof.gov.np/content/1780/taxpayer-incentive-gift-program-operating-procedures--2083/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 8,
+   "position": 5,
    "feeds_database": false
   },
   {
@@ -2272,7 +2239,7 @@
    "url": "https://mof.gov.np/content/1770/a-w-guidance-on-budget-implementation-for-2083-84-/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 9,
+   "position": 6,
    "feeds_database": false
   },
   {
@@ -2283,7 +2250,7 @@
    "url": "https://mof.gov.np/content/1765/signing-of-a-concessional-loan-agreement-between/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 10,
+   "position": 7,
    "feeds_database": false
   },
   {
@@ -2294,7 +2261,7 @@
    "url": "https://mof.gov.np/content/1754/budget-speech--english--2026-27/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 11,
+   "position": 8,
    "feeds_database": false
   },
   {
@@ -2305,7 +2272,7 @@
    "url": "https://mof.gov.np/content/1749/annual-report-of-the-beruzu-fersiot-monitoring/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 12,
+   "position": 9,
    "feeds_database": false
   },
   {
@@ -2316,7 +2283,7 @@
    "url": "https://mof.gov.np/content/1742/economic-bill--2083/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 13,
+   "position": 10,
    "feeds_database": false
   },
   {
@@ -2327,7 +2294,7 @@
    "url": "https://mof.gov.np/content/1741/budget8384/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 14,
+   "position": 11,
    "feeds_database": false
   },
   {
@@ -2338,7 +2305,7 @@
    "url": "https://mof.gov.np/content/1739/annual-status-review-of-public-institutions-2083/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 15,
+   "position": 12,
    "feeds_database": false
   },
   {
@@ -2349,7 +2316,7 @@
    "url": "https://mof.gov.np/content/1738/economic-survey-2082-83/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 16,
+   "position": 13,
    "feeds_database": false
   },
   {
@@ -2360,7 +2327,7 @@
    "url": "https://mof.gov.np/content/1732/press-release--revenue-consultative-committee-report-submitted/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 17,
+   "position": 14,
    "feeds_database": false
   },
   {
@@ -2371,7 +2338,7 @@
    "url": "https://mof.gov.np/content/1728/report-of-beruzu-fersiot-monitoring-committee-for/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 18,
+   "position": 15,
    "feeds_database": false
   },
   {
@@ -2382,7 +2349,7 @@
    "url": "https://mof.gov.np/content/1721/press-release--nepal-government-and-adb-sign/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 19,
+   "position": 16,
    "feeds_database": false
   },
   {
@@ -2393,7 +2360,7 @@
    "url": "https://mof.gov.np/content/1719/current-economic-status-of-nepal--april-2083/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 20,
+   "position": 17,
    "feeds_database": false
   },
   {
@@ -2404,7 +2371,7 @@
    "url": "https://mof.gov.np/content/1699/finance--federal-affairs-and-general-administration-minister/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 21,
+   "position": 18,
    "feeds_database": false
   },
   {
@@ -2415,18 +2382,7 @@
    "url": "https://mof.gov.np/content/1694/public-notice-to-the-revenue-consultative-committee-/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 22,
-   "feeds_database": false
-  },
-  {
-   "source": "mof_site",
-   "agency": "MoF",
-   "key": "https://mof.gov.np/content/1693/earth-bulletin--november-issue-5--2082-mangsir5/",
-   "title": "अर्थ बुलेटिन,मंसिर अंक ५ (२०८२)",
-   "url": "https://mof.gov.np/content/1693/earth-bulletin--november-issue-5--2082-mangsir5/",
-   "first_seen_utc": "2026-12-29T11:42:41+00:00",
-   "seeded": true,
-   "position": 23,
+   "position": 19,
    "feeds_database": false
   },
   {
@@ -2437,7 +2393,18 @@
    "url": "https://mof.gov.np/content/1692/earth-bulletin--november-issue-5--2082-/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 24,
+   "position": 20,
+   "feeds_database": false
+  },
+  {
+   "source": "mof_site",
+   "agency": "MoF",
+   "key": "https://mof.gov.np/content/1693/earth-bulletin--november-issue-5--2082-mangsir5/",
+   "title": "अर्थ बुलेटिन,मंसिर अंक ५ (२०८२)",
+   "url": "https://mof.gov.np/content/1693/earth-bulletin--november-issue-5--2082-mangsir5/",
+   "first_seen_utc": "2026-12-29T11:42:41+00:00",
+   "seeded": true,
+   "position": 21,
    "feeds_database": false
   },
   {
@@ -2448,7 +2415,7 @@
    "url": "https://mof.gov.np/content/1665/notice/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 25,
+   "position": 22,
    "feeds_database": false
   },
   {
@@ -2459,7 +2426,7 @@
    "url": "https://mof.gov.np/content/1650/report-of-the-working-group-on-recommendations/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 26,
+   "position": 23,
    "feeds_database": false
   },
   {
@@ -2470,7 +2437,7 @@
    "url": "https://mof.gov.np/content/1635/annual-report--2081-82/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 27,
+   "position": 24,
    "feeds_database": false
   },
   {
@@ -2481,7 +2448,7 @@
    "url": "https://mof.gov.np/content/1633/meaning-bulletin--based-on-annuals-of-fy/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 28,
+   "position": 25,
    "feeds_database": false
   },
   {
@@ -2492,7 +2459,7 @@
    "url": "https://mof.gov.np/content/1631/press-reports--signing-for-agreements-related-to/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 29,
+   "position": 26,
    "feeds_database": false
   },
   {
@@ -2503,7 +2470,7 @@
    "url": "https://mof.gov.np/content/1629/the-request-of-the-ministry-of-economy/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 30,
+   "position": 27,
    "feeds_database": false
   },
   {
@@ -2514,7 +2481,7 @@
    "url": "https://mof.gov.np/content/1626/press-reportion--in-the-business-relationships-in/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 31,
+   "position": 28,
    "feeds_database": false
   },
   {
@@ -2525,7 +2492,7 @@
    "url": "https://mof.gov.np/content/1625/press-report--meaning-of-economies-between-economic/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 32,
+   "position": 29,
    "feeds_database": false
   },
   {
@@ -2536,7 +2503,7 @@
    "url": "https://mof.gov.np/content/1623/press-release--economy-minority-between-the-eastern/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 33,
+   "position": 30,
    "feeds_database": false
   },
   {
@@ -2547,7 +2514,7 @@
    "url": "https://mof.gov.np/content/1619/press-report--in-relation-to-unioneering-costs/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 34,
+   "position": 31,
    "feeds_database": false
   },
   {
@@ -2558,7 +2525,7 @@
    "url": "https://mof.gov.np/content/1617/report-of-perspect-market-provising-contemplat/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 35,
+   "position": 32,
    "feeds_database": false
   },
   {
@@ -2569,7 +2536,7 @@
    "url": "https://mof.gov.np/content/1643/economic-budget-cut/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 36,
+   "position": 33,
    "feeds_database": false
   },
   {
@@ -2580,7 +2547,7 @@
    "url": "https://mof.gov.np/content/1608/government-of-nepal--trade--trade--commemorate--commemoration/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 37,
+   "position": 34,
    "feeds_database": false
   },
   {
@@ -2591,7 +2558,7 @@
    "url": "https://mof.gov.np/content/1592/meaning-bulletin-june/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 38,
+   "position": 35,
    "feeds_database": false
   },
   {
@@ -2602,7 +2569,7 @@
    "url": "https://mof.gov.np/content/1557/guidance-on-the-execution-of-budget-2082-83/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 39,
+   "position": 36,
    "feeds_database": false
   },
   {
@@ -2613,7 +2580,7 @@
    "url": "https://mof.gov.np/content/1548/budget-speech--english--2025-26/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 40,
+   "position": 37,
    "feeds_database": false
   },
   {
@@ -2624,7 +2591,7 @@
    "url": "https://mof.gov.np/content/1547/a-w-unified-reports-regarding-tax-expenditure-of-2080-81/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 41,
+   "position": 38,
    "feeds_database": false
   },
   {
@@ -2635,7 +2602,7 @@
    "url": "https://mof.gov.np/content/1525/economic-bill-2062/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 42,
+   "position": 39,
    "feeds_database": false
   },
   {
@@ -2646,7 +2613,7 @@
    "url": "https://mof.gov.np/content/1523/budget-speech-2082-83/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 43,
+   "position": 40,
    "feeds_database": false
   },
   {
@@ -2657,7 +2624,7 @@
    "url": "https://mof.gov.np/content/1522/budget-statement-2082-83/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 44,
+   "position": 41,
    "feeds_database": false
   },
   {
@@ -2668,7 +2635,7 @@
    "url": "https://mof.gov.np/content/1520/economic-survey-2081-82/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 45,
+   "position": 42,
    "feeds_database": false
   },
   {
@@ -2679,7 +2646,7 @@
    "url": "https://mof.gov.np/content/1497/report-of-high-level-economic-correction-provisions/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 46,
+   "position": 43,
    "feeds_database": false
   },
   {
@@ -2690,7 +2657,7 @@
    "url": "https://mof.gov.np/content/1488/notice-to-provide-suggestions-for-the-budget/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 47,
+   "position": 44,
    "feeds_database": false
   },
   {
@@ -2701,7 +2668,7 @@
    "url": "https://mof.gov.np/content/1486/an-estimated-details-of-the-revenue-distribution/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 48,
+   "position": 45,
    "feeds_database": false
   },
   {
@@ -2712,7 +2679,7 @@
    "url": "https://mof.gov.np/content/1851/earth-bulletin--august-issue--2083-/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 49,
+   "position": 46,
    "feeds_database": false
   },
   {
@@ -2723,7 +2690,7 @@
    "url": "https://mof.gov.np/content/1745/statement-of-expenditure-estimates--red-book-2083-84/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 50,
+   "position": 47,
    "feeds_database": false
   },
   {
@@ -2734,7 +2701,7 @@
    "url": "https://mof.gov.np/content/1527/expenditure-estimates--red-book--208-83/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 51,
+   "position": 48,
    "feeds_database": false
   },
   {
@@ -2745,7 +2712,7 @@
    "url": "https://mof.gov.np/content/1845/nepal-s-sovereign-credit-rating-increased-from-3-47/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
-   "position": 52,
+   "position": 49,
    "feeds_database": false
   }
  ]
