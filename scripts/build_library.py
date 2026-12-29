@@ -33,6 +33,12 @@ OUT = Path("data/library/library.json")
 NRB = "https://www.nrb.org.np"
 API = NRB + "/api/wp/v2/"
 PAUSE = 0.6
+STARTED = time.time()
+BUDGET = 22 * 60          # seconds after which reading stops and what has been read is saved
+
+
+def out_of_time() -> bool:
+    return time.time() - STARTED > BUDGET
 
 # Collections shown on the page, and the NRB categories (by their address name) filed under each.
 # Sub-categories are included automatically, except those listed in NRB_SKIP.
@@ -154,8 +160,8 @@ def collect_nrb(session, since):
     types = {k: v for k, v in get(session, API + "types").json().items() if "category" in v.get("taxonomies", [])}
     items, failed = [], []
     for slug, info in types.items():
-        page = 1
-        while True:
+        page, before = 1, len(items)
+        while not out_of_time():
             url = (f"{API}{info['rest_base']}?categories={wanted}&per_page=100&page={page}&orderby=date&order=desc"
                    f"&_fields=id,date,link,title,categories,acf" + (f"&after={since}T00:00:00" if since else ""))
             try:
@@ -192,6 +198,10 @@ def collect_nrb(session, since):
             if page >= int(r.headers.get("X-WP-TotalPages", 1)):
                 break
             page += 1
+        if len(items) > before:
+            print(f"  NRB {slug}: {len(items) - before} posts", flush=True)
+    if out_of_time():
+        print("NRB: the time allowed for one run ran out; the rest is read on the next run", flush=True)
     print(f"NRB: {len(items)} posts read from {len(types)} sections{' since ' + since if since else ''}; {len(failed)} requests failed")
     for f in failed[:5]:
         print("  ", f)
@@ -225,7 +235,10 @@ def collect_gov(session, site, full):
     for pattern, group, label in site["categories"]:
         matches = [s for s in slugs if s.startswith(pattern[:-1])] if pattern.endswith("*") else [pattern]
         for slug in matches:
-            for page_no in range(1, 61 if full else 3):
+            count = len(items)
+            for page_no in range(1, 26 if full else 3):
+                if out_of_time():
+                    break
                 try:
                     time.sleep(PAUSE)
                     page = get(session, f"{base}/category/{slug}/?page={page_no}").text
@@ -252,6 +265,7 @@ def collect_gov(session, site, full):
                     items.append(item)
                 if not fresh or f"page={page_no + 1}" not in page:
                     break
+            print(f"  {site['agency']} {slug}: {len(items) - count} items", flush=True)
     # A block of links that the site repeats on every category page is not part of any category.
     counts = {}
     for it in items:
@@ -285,11 +299,12 @@ def main():
     merged = {}
     def key(i):
         return (i["a"], i["u"])
-    replace_nrb = full and status["NRB"] and nrb
+    complete = not out_of_time()
+    replace_nrb = full and complete and status["NRB"] and nrb
     for i in previous:
         if i["a"] == "NRB" and replace_nrb:
             continue
-        if i["a"] != "NRB" and full and status.get(i["a"]) and any(g["a"] == i["a"] for g in gov):
+        if i["a"] != "NRB" and full and complete and status.get(i["a"]) and any(g["a"] == i["a"] for g in gov):
             continue
         merged[key(i)] = i
     for i in nrb + gov:
