@@ -1,0 +1,566 @@
+﻿excel_row,col_1,col_2,col_3,col_4,col_5,col_6,col_7,col_8,col_9,col_10,col_11,col_12,col_13,col_14,col_15,col_16,col_17,col_18,col_19,col_20
+1,Table 53
+2,Monetary Operations
+3,(Rs. in Million)
+4,,Outright Sale Auction,,,,Outright Purchase Auction
+5,Mid-month,2025/26,,2026/27,,2025/26,,2026/27
+6,,Amount,Interest Rate* (%),Amount,Interest Rate* (%),Amount,Interest Rate* (%),Amount,Interest Rate* (%)
+7, August,0,0,0,0,0,0,0,0
+8, September,0,0,0,0,0,0,0,0
+9, October,0,0,0,0,0,0,0,0
+10, November,0,0,0,0,0,0,0,0,,Check
+11, December,0,0,,,0,0
+12, January,0,0,,,0,0
+13, February,0,0,,,0,0,,,,,,Applicable only on Asar,,,,Applicable only on Asar
+14, March,0,0,,,0,0
+15, April,0,0,,,0,0
+16, May,0,0,,,0,0
+17, June,0,0,,,0,0
+18, July,0,0,,,0,0
+19,Total,0,,0,,0,,0,,,#DIV/0!,,#DIV/0!,,#DIV/0!,,#DIV/0!
+20,,Reverse Repo Auction (90 days),,,,Reverse Repo Auction (28 days)
+21,Mid-month,2025/26,,2026/27,,2025/26,,2026/27
+22,,Amount,Interest Rate* (%),Amount,Interest Rate* (%),Amount,Interest Rate* (%),Amount,Interest Rate* (%)
+23, August,0,0,0,0,0,0,0,0
+24, September,0,0,0,0,0,0,0,0
+25, October,0,0,0,0,0,0,0,0
+26, November,0,0,0,0,0,0,0,0
+27, December,0,0,,,0,0
+28, January,0,0,,,0,0
+29, February,0,0,,,0,0
+30, March,0,0,,,0,0
+31, April,0,0,,,0,0
+32, May,0,0,,,0,0
+33, June,0,0,,,0,0
+34, July,0,0,,,0,0
+35,Total,0,0,0,,0,0,0,,,#DIV/0!,,#DIV/0!,,#DIV/0!,,#DIV/0!
+36,,Reverse Repo Auction (14 days),,,, Reverse Repo Auction (7 days)
+37,Mid-month,2025/26,,2026/27,,2025/26,,2026/27
+38,,Amount,Interest Rate* (%),Amount,Interest Rate* (%),Amount,Interest Rate* (%),Amount,Interest Rate* (%)
+39, August,0,0,0,0,0,0,0,0
+40, September,0,0,0,0,0,0,0,0
+41, October,0,0,0,0,0,0,0,0
+42, November,0,0,0,0,0,0,0,0
+43, December,0,0,,,0,0
+44, January,0,0,,,0,0
+45, February,0,0,,,0,0
+46, March,0,0,,,0,0
+47, April,0,0,,,0,0
+48, May,0,0,,,0,0
+49, June,0,0,,,0,0
+50, July,0,0,,,0,0
+51,Total,0,0,,,0,0,0,,,#DIV/0!,,#DIV/0!,,#DIV/0!,,#DIV/0!
+52,, Reverse Repo Auction (10 days),,,,Repo Auction (7 days)
+53,Mid-month,2025/26,,2026/27,,2025/26,,2026/27
+54,,Amount,Interest Rate* (%),Amount,Interest Rate* (%),Amount,Interest Rate* (%),Amount,Interest Rate* (%)
+55, August,0,0,0,0,0,0,0,0
+56, September,0,0,0,0,0,0,0,0
+57, October,0,0,0,0,0,0,0,0
+58, November,0,0,0,0,0,0,0,0
+59, December,0,0,,,0,0
+60, January,0,0,,,0,0
+61, February,0,0,,,0,0
+62, March,0,0,,,0,0
+63, April,0,0,,,0,0
+64, May,0,0,,,0,0
+65, June,0,0,,,0,0
+66, July,0,0,,,0,0
+67,Total,0,0,0,,0,,0,,,#DIV/0!,,#DIV/0!,,#DIV/0!,,#DIV/0!
+68,,Repo Auction (14 days),,,,Repo Auction (45 days)
+69,Mid-month,2025/26,,2026/27,,2025/26,,2026/27
+70,,Amount,Interest Rate* (%),Amount,Interest Rate* (%),Amount,Interest Rate* (%),Amount,Interest Rate* (%)
+71, August,0,0,0,0,0,0,0,0
+72, September,0,0,0,0,0,0,0,0
+73, October,0,0,0,0,0,0,0,0
+74, November,0,0,0,0,0,0,0,0
+75, December,0,0,,,0,0
+76, January,0,0,,,0,0
+77, February,0,0,,,0,0
+78, March,0,0,,,0,0
+79, April,0,0,,,0,0
+80, May,0,0,,,0,0
+81, June,0,0,,,0,0
+82, July,0,0,,,0,0
+83,Total,0,0,0,,0,0,0,,,#DIV/0!,,#DIV/0!,,#DIV/0!,,#DIV/0!
+84,,Deposit Auction (2 days),,,,Deposit Auction (4 days)
+85,Mid-month,2025/26,,2026/27,,2025/26,,2026/27
+86,,Amount,Interest Rate* (%),Amount,Interest Rate* (%),Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+87, August,0,0,0,0,0,0,0,0
+88, September,0,0,0,0,0,0,0,0
+89, October,0,0,0,0,30100,2.7495,0,0
+90, November,0,0,0,0,0,0,0,0
+91, December,0,0,,,0,0
+92, January,0,0,,,0,0
+93, February,0,0,,,0,0
+94, March,0,0,,,0,0
+95, April,0,0,,,0,0
+96, May,0,0,,,0,0
+97, June,0,0,,,0,0
+98, July,0,0,,,0,0
+99,Total,0,2.9984,0,,30100,,0,,,#DIV/0!,,#DIV/0!,,2.7495,,#DIV/0!
+100,,Deposit Auction (7 days),,,,Deposit Auction (10 days)
+101,Mid-month,2025/26,,2026/27,,2025/26,,2026/27
+102,,Amount,Interest Rate* (%),Amount,Interest Rate* (%),Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+103, August,0,0,0,0,0,0,0,0
+104, September,0,0,0,0,0,0,0,0
+105, October,44700,2.749,0,0,78450,2.7325,0,0
+106, November,0,0,0,0,0,0,0,0
+107, December,0,0,,,3800,2.7424
+108, January,0,0,,,0,0
+109, February,0,0,,,0,0
+110, March,0,0,,,0,0
+111, April,0,0,,,0,0
+112, May,0,0,,,0,0
+113, June,0,0,,,0,0
+114, July,0,0,,,0,0
+115,Total,44700,2.749,0,,82250,,0
+116,,Deposit Auction (11 days),,,,Deposit Auction (12 days)
+117,Mid-month,2025/26,,2026/27,,2025/26,,2026/27
+118,,Amount,Interest Rate* (%),Amount,Interest Rate* (%),Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+119, August,0,0,0,0,0,0,0,0
+120, September,0,0,0,0,0,0,0,0
+121, October,12500,2.7475,0,0,74550,2.7481,0,0
+122, November,0,0,0,0,0,0,0,0
+123, December,0,0,,,0,0
+124, January,0,0,,,20000,2.4775
+125, February,0,0,,,0,0
+126, March,0,0,,,0,0
+127, April,0,0,,,0,0
+128, May,0,0,,,0,0
+129, June,0,0,,,0,0
+130, July,0,0,,,0,0
+131,Total,12500,,0,,94550,,0
+132,Mid-month,Deposit Auction (13 days),,,,Deposit Auction (14 days)
+133,,2025/26,,2026/27,,2025/26,,2026/27
+134,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+135, August,0,0,0,0,0,0,0,0
+136, September,0,0,0,0,0,0,0,0
+137, October,0,0,0,0,0,0,0,0
+138, November,0,0,0,0,0,0,0,0
+139, December,0,0,,,0,0
+140, January,0,0,,,0,0
+141, February,0,0,,,0,0
+142, March,0,0,,,0,0
+143, April,0,0,,,27800,2.7345
+144, May,0,0,,,0,0
+145, June,0,0,,,0,0
+146, July,0,0
+147,Total,0,,0,,27800,,0
+148,Mid-month,Deposit Auction (16 days),,,,Deposit Auction (18 days)
+149,,2025/26,,2026/27,,2025/26,,2026/27
+150,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+151, August,0,0,0,0,0,0,0,0
+152, September,0,0,0,0,0,0,0,0
+153, October,0,0,0,0,0,0,0,0
+154, November,0,0,0,0,0,0,0,0
+155, December,0,0,,,20250,2.7373
+156, January,25000,2.4891,,,0,0
+157, February,0,0,,,0,0
+158, March,0,0,,,0,0
+159, April,0,0,,,0,0
+160, May,0,0,,,0,0
+161, June,0,0,,,0,0
+162, July,0,0,,,0,0
+163,Total,25000,,0,,20250,,0,,,#DIV/0!,,#DIV/0!,,2.7243,,#DIV/0!
+164,Mid-month,Deposit Auction (19 days),,,,Deposit Auction (44 days)
+165,,2025/26,,2026/27,,2025/26,,2026/27
+166,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+167, August,0,0,0,0,0,0,0,0
+168, September,0,0,0,0,0,0,0,0
+169, October,0,0,0,0,0,0,0,0
+170, November,0,0,0,0,0,0,0,0
+171, December,0,0,,,0,0
+172, January,0,0,,,0,0
+173, February,0,0,,,0,0
+174, March,0,0,,,0,0
+175, April,0,0,,,0,0
+176, May,72000,2.737,,,0,0
+177, June,100000,2.7262,,,14000,2.7478
+178, July,0,0,,,0,0
+179,Total,172000,,0,,14000,,0,,,2.7457646464646466,,#DIV/0!,,2.6847781169167098,,2.7324061855670103
+180,Mid-month,Deposit Auction (20 days),,,,Deposit Auction (21 days)
+181,,2025/26,,2026/27,,2025/26,,2026/27
+182,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+183, August,0,0,0,0,0,0,0,0
+184, September,0,0,0,0,67900,2.7461,0,0
+185, October,0,0,0,0,0,0,0,0
+186, November,0,0,200000,2.485,0,0,0,0
+187, December,0,0,,,0,0
+188, January,0,0,,,0,0
+189, February,0,0,,,0,0
+190, March,0,0,,,0,0
+191, April,0,0,,,80000,2.74245
+192, May,0,0,,,0,0
+193, June,0,0,,,0,0
+194, July,0,0,,,0,0
+195,Total,0,,200000,,147900,,0,,,-0.24999999999999956,,0,,2.7063800000000002,,#DIV/0!
+196,Mid-month,Deposit Auction (22 days),,,,Deposit Auction (23 days)
+197,,2025/26,,2026/27,,2025/26,,2026/27
+198,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+199, August,0,0,0,0,0,0,0,0
+200, September,0,0,0,0,0,0,0,0
+201, October,0,0,0,0,0,0,0,0
+202, November,0,0,0,0,0,0,0,0,, 
+203, December,0,0,,,0,0
+204, January,0,0,,,0,0
+205, February,0,0,,,0,0
+206, March,0,0,,,0,0
+207, April,0,0,,,0,0
+208, May,0,0,,,0,0
+209, June,0,0,,,60000,2.7243
+210, July,0,0,,,0,0
+211,Total,0,,0,,60000,,0,,,-0.5049999999999999,,#DIV/0!,,#DIV/0!,,#DIV/0!,,,`
+212,Mid-month,Deposit Auction (25 days),,,,Deposit Auction (28 days)
+213,,2025/26,,2026/27,,2025/26,,2026/27
+214,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+215, August,13650,2.7495,0,0,41100,2.7467,0,0
+216, September,90300,2.7452,0,0,0,0,0,0
+217, October,0,0,0,0,0,0,77600,2.7324061855670103
+218, November,0,0,0,0,0,0,0,0
+219, December,0,0,,,60000,2.5722
+220, January,0,0,,,0,0
+221, February,0,0,,,0,0
+222, March,0,0,,,28800,2.7466
+223, April,0,0,,,18400,2.7424
+224, May,0,0,,,0,0
+225, June,0,0,,,0,0
+226, July,0,0,,,45000,2.7152
+227,Total,103950,0,0,,193300,0,77600
+228,Mid-month,Deposit Auction (31 days),,,,Deposit Auction (35 days),,,,,#DIV/0!,,#DIV/0!,,#DIV/0!,,#DIV/0!
+229,,2025/26,,2026/27,,2025/26,,2026/27
+230,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+231, August,,,23400,2.7433,15500,2.7334,50000,2.74176
+232, September,60000,2.7445,0,0,0,0,0,0
+233, October,0,0,0,0,0,0,0,0
+234, November,0,0,0,0,0,0,0,0
+235, December,0,0,,,40000,2.7008
+236, January,0,0,,,0,0
+237, February,0,0,,,0,0
+238, March,0,0,,,0,0
+239, April,0,0,,,0,0
+240, May,0,0,,,0,0
+241, June,0,0,,,0,0
+242, July,0,0,,,0,0
+243,Total,60000,0,23400,,55500,0,50000
+244,Mid-month,Deposit Auction (42 days),,,,Deposit Auction (56 days)
+245,,2025/26,,2026/27,,2025/26,,2026/27
+246,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+247, August,107650,2.7396,0,0,78250,2.7465,0,0
+248, September,0,0,0,0,0,0,109500,2.7352470319634703
+249, October,0,0,0,0,0,0,0,0
+250, November,90000,2.7279,0,0,0,0,0,0
+251, December,30000,2.7477,,,0,0
+252, January,0,0,,,0,0
+253, February,50000,2.7133,,,0,0
+254, March,0,0,,,0,0
+255, April,0,0,,,93700,2.7389721451440767
+256, May,40000,2.7399,,,140000,2.730642857142857
+257, June,45000,2.6499,,,30000,2.6857
+258, July,0,0,,,0,0
+259,Total,362650,,0,,341950,0,109500
+260,Mid-month,Deposit Auction (63 days),,,,Deposit Auction (84 days)
+261,,2025/26,,2026/27,,2025/26,,2026/27
+262,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+263, August,0,0,0,0,0,0,0,0
+264, September,,,0,0,0,0,0,0
+265, October,0,0,0,0,0,0,0,0
+266, November,0,0,0,0,80000,2.7304,0,0
+267, December,0,0,,,129450,2.6793
+268, January,0,0,,,32500,2.7229
+269, February,34400,2.7448,,,18350,2.7345
+270, March,0,0,,,0,0
+271, April,0,0,,,0,0
+272, May,0,0,,,0,0
+273, June,0,0,,,0,0
+274, July,0,0,,,0,0
+275,Total,34400,,0,,260300,0,0
+276,Mid-month,Deposit Auction (86 days),,,,Deposit Auction (175 days)
+277,,2025/26,,2026/27,,2025/26,,2026/27
+278,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+279, August,0,0,0,0,0,0,0,0
+280, September,0,0,20000,2.7356,,,67500,2.7355
+281, October,0,0,0,0,0,0,0,0
+282, November,0,0,0,0,136400,2.7441,0,0
+283, December,43450,2.7353,,,0,0
+284, January,0,0,,,0,0
+285, February,0,0,,,0,0
+286, March,0,0,,,0,0
+287, April,0,0,,,0,0
+288, May,0,0,,,0,0
+289, June,0,0,,,0,0
+290, July,0,0,,,0,0
+291,Total,43450,,20000,,136400,0,67500
+292,Mid-month,Deposit Auction (87 days),,,,Deposit Auction (88 days)
+293,,2025/26,,2026/27,,2025/26,,2026/27
+294,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+295, August,0,0,0,0,0,0,0,0
+296, September,0,0,0,0,0,0,0,0
+297, October,0,0,0,0,0,0,0,0
+298, November,0,0,0,0,0,0,0,0
+299, December,0,0,,,0,0
+300, January,0,0,,,0,0
+301, February,0,0,,,0,0
+302, March,140000,2.6361,,,29650,2.7364
+303, April,0,0,,,0,0
+304, May,0,0,,,0,0
+305, June,0,0
+306, July,0,0
+307,Total,140000,,0,,29650,0,0
+308,Mid-month,Deposit Auction (89 days),,,,Deposit Auction (6 days)
+309,,2025/26,,2026/27,,2025/26,,2026/27
+310,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+311, August,0,0,0,0,0,0,0,0
+312, September,0,0,0,0,0,0,0,0
+313, October,0,0,0,0,0,0,0,0
+314, November,0,0,0,0,0,0,0,0
+315, December,0,0,,,0,0
+316, January,0,0,,,0,0
+317, February,0,0,,,0,0
+318, March,40000,2.6295,,,100000,2.3926
+319, April,0,0,,,0,0
+320, May,0,0,,,0,0
+321, June,0,0,,,0,0
+322, July,0,0,,,0,0
+323,Total,40000,,0,,100000,0,0
+324,Mid-month,Deposit Auction (96 days),,,,Deposit Auction (97 days)
+325,,2025/26,,2026/27,,2025/26,,2026/27
+326,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+327, August,0,0,0,0,0,0,0,0
+328, September,0,0,0,0,0,0,0,0
+329, October,0,0,0,0,0,0,0,0
+330, November,0,0,0,0,0,0,0,0
+331, December,0,0,,,0,0
+332, January,0,0,,,0,0
+333, February,0,0,,,0,0
+334, March,0,0,,,0,0
+335, April,0,0,,,0,0
+336, May,27150,2.7486,,,112200,2.7485
+337, June,0,0,,,0,0
+338, July,0,0,,,0,0
+339,Total,27150,,0,,112200,0,0
+340,Mid-month,Deposit Auction (5 days),,,,Deposit Auction (39 days)
+341,,2025/26,,2026/27,,2025/26,,2026/27
+342,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+343, August,0,0,0,0,0,0,0,0
+344, September,0,0,0,0,0,0,0,0
+345, October,0,0,0,0,0,0,0,0
+346, November,0,0,0,0,0,0,0,0
+347, December,0,0,,,0,0
+348, January,0,0,,,0,0
+349, February,0,0,,,0,0
+350, March,0,0,,,0,0
+351, April,118350,2.6163,,,25000,2.75
+352, May,0,0,,,0,0
+353, June,0,0,,,0,0
+354, July,0,0,,,0,0
+355,Total,118350,,0,,25000,0,0
+356,Mid-month,Deposit Auction (52 days),,,,Deposit Auction (46 days)
+357,,2025/26,,2026/27,,2025/26,,2026/27
+358,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+359, August,0,0,0,0,0,0,0,0
+360, September,0,0,0,0,0,0,0,0
+361, October,0,0,0,0,0,0,0,0
+362, November,0,0,0,0,0,0,0,0
+363, December,0,0,,,0,0
+364, January,0,0,,,0,0
+365, February,30000,2.6988,,,48700,2.6908
+366, March,0,0,,,0,0
+367, April,0,0,,,0,0
+368, May,0,0,,,0,0
+369, June,0,0,,,0,0
+370, July,0,0,,,0,0
+371,Total,30000,,0,,48700,0,0
+372,Mid-month,Deposit Auction (168 days),,,,Deposit Auction (49 days)
+373,,2025/26,,2026/27,,2025/26,,2026/27
+374,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+375, August,0,0,0,0,0,0,0,0
+376, September,0,0,0,0,0,0,0,0
+377, October,0,0,0,0,0,0,0,0
+378, November,0,0,0,0,0,0,0,0
+379, December,0,0,,,0,0
+380, January,0,0,,,0,0
+381, February,0,0,,,0,0
+382, March,0,0,,,0,0
+383, April,0,0,,,0,0
+384, May,40000,2.7424,,,40000,2.7459
+385, June,0,0,,,0,0
+386, July,0,0,,,0,0
+387,Total,40000,,0,,40000,0,0,,1350300
+388,Mid-month,Deposit Auction (77 days),,,,Deposit Auction (91 days)
+389,,2025/26,,2026/27,,2025/26,,2026/27
+390,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+391, August,0,0,0,0,0,0,0,0
+392, September,0,0,0,0,,,0,0
+393, October,0,0,0,0,0,0,0,0
+394, November,0,0,0,0,0,0,0,0
+395, December,0,0,,,0,0
+396, January,0,0,,,0,0
+397, February,0,0,,,0,0
+398, March,0,0,,,0,0
+399, April,0,0,,,0,0
+400, May,0,0
+401, June,70000,2.707,,,130000,2.684269230769231
+402, July,,,,,131300,2.6946793385967527
+403,Total,70000,,0,,261300,0,0
+404,Mid-month,Deposit Auction (61 days),,,,Deposit Auction (32 days)
+405,,2025/26,,2026/27,,2025/26,,2026/27
+406,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+407, August,0,0,49700,2.731981287726358,0,0,0,0
+408, September,0,0,0,0,,,0,0
+409, October,0,0,70000,2.7176,0,0,20000,2.6619
+410, November,0,0,0,0,0,0,0,0
+411, December,0,0,,,0,0
+412, January,0,0,,,0,0
+413, February,0,0,,,0,0
+414, March,0,0,,,0,0
+415, April,0,0,,,0,0
+416, May,0,0,,,0,0
+417, June,100000,2.7244
+418, July,0,0,,,45000,2.7255
+419,Total,100000,,119700,,45000,0,20000
+420,Mid-month,Deposit Auction (79 days),,,,Deposit Auction (83 days)
+421,,2025/26,,2026/27,,2025/26,,2026/27
+422,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+423, August,0,0,0,0,0,0,100000,2.7302
+424, September,0,0,0,0,0,0,0,0
+425, October,0,0,0,0,0,0,0,0
+426, November,0,0,0,0,0,0,0,0
+427, December,0,0,,,0,0
+428, January,0,0,,,0,0
+429, February,0,0,,,0,0
+430, March,0,0,,,0,0
+431, April,0,0,,,0,0
+432, May,0,0,,,0,0
+433, June,0,0,,,0,0
+434, July,70000,2.7216,,,0,0
+435,Total,70000,,0,,0,0,100000
+436,Mid-month,Deposit Auction (90 days),,,,Deposit Auction (93 days)
+437,,2025/26,,2026/27,,2025/26,,2026/27
+438,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+439, August,0,0,134300,2.728987341772152,0,0,0,0
+440, September,0,0,18000,2.7164,0,0,0,0
+441, October,0,0,0,0,0,0,0,0
+442, November,0,0,0,0,0,0,0,0
+443, December,0,0,,,0,0
+444, January,0,0,,,0,0
+445, February,0,0,,,0,0
+446, March,0,0,,,0,0
+447, April,0,0,,,0,0
+448, May,0,0,,,0,0
+449, June,0,0,,,0,0
+450, July,0,0,,,0,0
+451,Total,0,,152300,,0,0,0
+452,Mid-month,Deposit Auction (60 days),,,,Deposit Auction (30 days)
+453,,2025/26,,2026/27,,2025/26,,2026/27
+454,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+455, August,0,0,0,0,0,0,0,0
+456, September,0,0,35000,2.7304,0,0,32500,2.7434
+457, October,0,0,0,0,0,0,50000,2.7301
+458, November,0,0,0,0,0,0,0,0
+459, December,0,0,,,0,0
+460, January,0,0,,,0,0
+461, February,0,0,,,0,0
+462, March,0,0,,,0,0
+463, April,0,0,,,0,0
+464, May,0,0,,,0,0
+465, June,0,0,,,0,0
+466, July,0,0,,,0,0
+467,Total,0,,35000,,0,0,82500
+468,Mid-month,Deposit Auction (119 days),,,,Deposit Auction (179 days)
+469,,2025/26,,2026/27,,2025/26,,2026/27
+470,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+471, August,0,0,0,0,0,0,22100,2.7302
+472, September,0,0,85700,2.7265,0,0,0,0
+473, October,0,0,0,0,0,0,0,0
+474, November,0,0,0,0,0,0,0,0
+475, December,0,0,,,0,0
+476, January,0,0,,,0,0
+477, February,0,0,,,0,0
+478, March,0,0,,,0,0
+479, April,0,0,,,0,0
+480, May,0,0,,,0,0
+481, June,0,0,,,0,0
+482, July,0,0,,,0,0
+483,Total,0,,85700,,0,0,22100
+484,Mid-month,Deposit Auction (180 days),,,,Deposit Auction (185 days)
+485,,2025/26,,2026/27,,2025/26,,2026/27
+486,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+487, August,0,0,0,0,0,0,0,0
+488, September,0,0,35000,2.7319,0,0,0,0
+489, October,0,0,0,0,0,0,0,0
+490, November,0,0,0,0,0,0,0,0
+491, December,0,0,,,0,0
+492, January,0,0,,,0,0
+493, February,0,0,,,0,0
+494, March,0,0,,,0,0
+495, April,0,0,,,0,0
+496, May,0,0,,,0,0
+497, June,0,0,,,0,0
+498, July,0,0,,,0,0
+499,Total,0,,35000,,0,0,0
+500,Mid-month,Deposit Auction (8 days)
+501,,2025/26,,2026/27
+502,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+503, August,0,0,0,0
+504, September,0,0,0,0
+505, October,0,0,0,0
+506, November,0,0,0,0
+507, December,0,0,150000,2.5511
+508, January,0,0
+509, February,0,0
+510, March,0,0
+511, April,0,0
+512, May,0,0
+513, June,0,0
+514, July,0,0
+515,Total,0,,150000
+516,Mid-month,Standing Deposit Facility (SDF),,,,NRB Bond
+517,,2025/26,,2026/27,,2025/26,,2026/27
+518,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount,Interest Rate* (%),Amount,Interest Rate* (%)
+519, August,3382200,2.75,1893800,2.75,0,0,0,0
+520, September,2929050,2.75,1088000,2.75,0,0,0,0
+521, October,6050050,2.75,1613100,2.75,0,0,0,0
+522, November,6173450,2.75,3746100,2.75,0,0,0,0
+523, December,4750550,2.75,,,0,0
+524, January,3801600,2.75,,,200000,2.6882
+525, February,2705500,2.75,,,0,0
+526, March,1342450,2.75,,,0,0
+527, April,1765750,2.75,,,0,0
+528, May,1372000,2.75,,,0,0
+529, June,1311600,2.75,,,0,0
+530, July,2911750,2.75,,,200000,2.72456
+531,Total,38495950,3,8341000,2.75,400000,,0
+532,Mid-month,Overnight Liquidity Facility (OLF),,,,Standing Liquidity Facility (SLF)
+533,,2025/26,,2026/27,,2025/26,,2026/27
+534,,Amount,Interest Rate* (%),Amount,Interest Rate* (%),Amount, Interest Rate(%)*,Amount, Interest Rate(%)*
+535, August,0,0,0,0,0,0,0,0
+536, September,0,0,0,0,0,0,0,0
+537, October,0,0,0,0,0,0,0,0
+538, November,12250,4.5,0,0,0,0,0,0
+539, December,0,0,,,0,0
+540, January,250,4.25,,,0,0
+541, February,0,0,,,0,0
+542, March,0,0,,,0,0
+543, April,0,0,,,0,0
+544, May,0,0,,,0,0
+545, June,0,0,,,0,0
+546, July,0,0,,,0,0
+547,Total,12500,5,0,,0,0,0,0
+548,Mid-month,Under Interest Rate Corridor System
+549,,Deposit Auction (7 days),,,,Repo Auction (Overnight)
+550,,2025/26,,2026/27,,2025/26,,2026/27
+551,,Amount, Interest Rate(%)*,Amount, Interest Rate(%)*,Amount,Interest Rate(%)*,Amount,Interest Rate(%)*
+552, August,0,0,0,0,0,0,0,0
+553, September,0,0,0,0,0,0,0,0
+554, October,0,0,0,0,0,0,0,0
+555, November,0,0,0,0,0,0,0,0
+556, December,0,0,,,0,0
+557, January,0,0,,,0,0
+558, February,0,0,,,0,0
+559, March,0,0,,,0,0
+560, April,0,0,,,0,0
+561, May,0,0,,,0,0
+562, June,0,0,,,0,0
+563, July,0,0,,,0,0
+564,Total,0,0,0,,0,0,0
+565,*Weighted average interest rate.

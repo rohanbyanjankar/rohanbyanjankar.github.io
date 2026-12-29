@@ -1,0 +1,36 @@
+﻿excel_row,col_1,col_2,col_3,col_4,col_5,col_6,col_7,col_8,col_9
+1,Table 34(A)
+2,Key Fiscal Indicators
+3,(Rs. In million)
+4,,Amount 
+5,Particulars,2024/25,,2025/26,,2026/27P
+6,,One Month,Annual,One Month,Annual,One Month
+7,1. General Government Revenue,94742.9,1178820.2,84465.7,1241316,92225.3
+8,     1.1 Tax Revenue,77412.7,1049875.4,80670.7,1121080,85190.6
+9,     1.2 Non Tax Revenue,17330.2,128944.80000000002,3795,120236,7034.7
+10,2. Revenue Sharing*,10403.2,139179.6,11272.6,156997.4,7663.6
+11,3. Federal Revenue (1-2),84339.7,1039640.6,73193.09999999999,1084318.6,84561.7
+12,4. Other Receipt,2214.1,17369.7,308.9,8071,970.7
+13,5. Grants,0,23528.7,421.9,32264.000000000004,240.3
+14,6. Federal Revenue including Other Receipts and Grants (3+4+5),86553.8,1080539,73923.89999999998,1124653.6,85772.7
+15,7. Expenditure,20936.2,1203064.4,19206.1,1234830,22732.3
+16,    7.1 Recurrent Expenditure,12382.2,980382.1,18479.8,1043990,21403.8
+17,    7.1.1  :of which Interest Payment,3920,71301.4,6482.8,73820,5842.6
+18,    7.2 Capital  Expenditure,8554,222682.3,726.3,190840,1328.5
+19,8. Financing,19270.6,320042.4,27100,347330.6,19153.5
+20,9. Total Expenditure (Including Financial Expenditure)(7+8),40206.8,1523106.7999999998,46306.1,1582160.6,41885.8
+21,10. Revenue Balance (3-7.1) ,71957.5,59258.5,54713.29999999999,40328.60000000009,63157.899999999994
+22,11. Fiscal Balance (6-7),65617.6,-122525.3999999999,54717.79999999998,-110176.3999999999,63040.399999999994
+23,13. Primary Balance (11+7.1.1) ,69537.6,-51223.99999999991,61200.599999999984,-36356.39999999991,68883
+24,14. GDP,6199900,6199900,6600100,6600100,6600100^
+25,15. Revenue Balance/GDP (Percent),1.160623558444491,0.9557976741560348,0.8289768336843379,0.6110301359070331,0.9569233799487885,,`
+26,16. Fiscal Balance/GDP (Percent),1.0583654575073793,-1.976248004000063,0.8290450144694774,-1.669314101301494,0.9551431038923651
+27,17. Primary Balance/GDP (Percent),1.1215922837465122,-0.8262068743044227,0.9272677686701715,-0.5508461993000092,1.0436660050605295
+28,"Source: Ministry of Finance, PDMO, NRB"
+29,* Based on Banking Transactions with NRB
+30,"^ For calculation, GDP of  FY 2025/26 is taken."
+31,Formula used for the calculation of Key Fiscal Indicators:
+32, 1. Revenue Balance: Federal Revenue - Recurrent Expenditure
+33, 2. Fiscal Balance: Federal Revenue including other receipts and Grant- Recurrent Expenditure - Capital Expenditure
+34, 3. Primary Balance: Fiscal Balance+Interest Payment
+60,,,,,,,,,1401.4

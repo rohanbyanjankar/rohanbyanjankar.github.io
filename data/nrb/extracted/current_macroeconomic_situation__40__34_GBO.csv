@@ -1,0 +1,63 @@
+﻿excel_row,col_1,col_2,col_3,col_4,col_5,col_6
+1,Table 34
+2,Government Budgetary Operation+
+3,(Based on Banking Transactions)
+4,S.N.,Heading,Amount (Rs. in million)
+5,,,Annual,,Four Months
+6,,,2024/25,2025/26,2025/26,2026/27
+7,1,Total Expenditure ,1461589.2,1508106.3,460581.8,486543.4
+8,,      Recurrent,951503.2,1508106.3,0,486543.4
+9,,            a.Domestic Resources ,918571.7,1508106.3,0,486543.4
+10,,            b.Foreign Loans,9640.2,0,0,0
+11,,            c.Foreign Grants,23291.3,0,0,0
+12,,     Capital,207805,0,0,0
+13,,            a.Domestic Resources ,140227.2,0,0,0
+14,,            b.Foreign Loans,4353.4,0,0,0
+15,,            c.Foreign Grants,63224.4,0,0,0
+16,,     Financial,302281,0,0,0
+17,,            a.Domestic Resources ,300070.3,0,0,0
+18,,            b.Foreign Loans,0,0,0,0
+19,,            c.Foreign Grants,2210.8,0,0,0
+20,2,Total Resources  [2.1+2.2] ,1077101.64,1113214.23005812,289156.7774183299,323129.87
+21,,2.1 Revenue and Grants [i+ii-i.b],1059732.04,1105143.3300581202,286192.4774183299,320445.07
+22,,i. Revenue #,1178820.1,1241318.5,326550.19999999995,372718
+23,,i.a. Federal Government,1039640.5,1084321.1,281145.8,317277
+24,,i.b.Province and Local Govt.(Transferable),139179.6,156997.4,45404.399999999994,55441
+25,,ii. Foreign Grants,20091.54,20822.230058119996,5046.677418329988,3168.070000000007
+26,,2.2 Other Receipts,17369.6,8070.9,2964.3,2684.8
+27,3,Deficit(-) / Surplus (+)  [2-1],-384487.6,-394892.06994187995,-171425.02258167008,-163413.53000000003
+28,4,Sources of Financing,422655.5,470398.47797494,143656.05999999997,165980.25000000006
+29,,     Internal Loans,329076.3,358107.17,120248.23999999999,125211.69
+30,,          Domestic Borrowings,329990.7,358666.97,120000,100000
+31,,               (i) Treasury Bills,115000,130000,10000,-
+32,,               (ii) Development Bonds,210950,226000,110000,-
+33,,               (iii) National Savings Certificates,0,2500,-,-
+34,,               (iv) Citizen Saving Certificates,3900.2,-,-,-
+35,,               (v) Foreign Employment Bond,140.6,166.9,-,-
+36,,          Overdrafts,0,-,-,-
+37,,          Others,-914.4,-559.7999999999884,248.2399999999907,25211.690000000002
+38,,     Principal Refund and Share Divestment,5251.1,851.14,-,0
+39,,     Foreign Loans,88328.1,111440.16797493999,23407.819999999978,40768.56000000004
+40,5,Total resources available to the Nepal Government[3+4],38167.9,75506.40803306003,-27768.962581670115,2566.7200000000303
+41,6,Provincial Government Expenditure,198572.3,183970.4,21418.9,24232.6
+42,7,Provincial Government Resources+++,202800.6,216228.41,60361.509999999995,71504.20000000001
+43,,7.1 Grant and Revenue Transfer from Nepal Government,151112.9,159420.8,47037.2,53145.6
+44,,"7.2 Revenue, Recovery and Deposits",51687.7,56807.61,13324.309999999998,18358.600000000002
+45,,7.2.1 Province Revenue & Beruju,50487.2,55268.9,12483,16330.600000000002
+46,,7.2.2  Deposits,1200.5,1538.7099999999991,841.3099999999977,2028
+47,8,Deficit (-)/Surplus (+) of Provincial Government [7-6],4228.3,32258.01000000001,38942.60999999999,47271.60000000001
+48,9,Change in Balance of Local Government,-9183.1,16918.399999999994,54475.867099999996,44761.42161246
+49,10,Change in Balance of Govt. Office Accounts,10616.1,14991.682669999993,6516.18267,27544.24618786
+50,,    V. A. T. Fund Account,-36.9,-430.5,418.2,864.9000000000001
+51,,    Customs Fund Account,96.5,573.3999999999999,654.3999999999999,5377
+52,,    Reconstruction Fund Account,0,0,0,0
+53,,    Others,10556.5,14848.782669999993,5443.582670000001,21302.346187860003
+54,11,Current Balance of General Government [5+8+9+10],43829.2,139674.50070306,72165.69718832987,122143.98780032004
+55,,A. Last year's Cash Balance in the Treasury,93955.5,137784.6914543597,137784.7,277459.19215741975
+56,,B. Adjustment,0,0,0,0
+57,12,Cash Balance of General Government [11+A+B],137784.7,277459.19215741975,209950.3971883299,399603.1799577398
+58,++,Includes 100% Local Govt. Deposit which is,,,,139539.43700240002
+59,+,"Based on data reported by banking department of NRB, commercial banks conducting government transactions and report released from 81 DTCOs and payment centres. Expenditure excludes unrealized cheques and direct payments."
+60,*,Expenditure includes Federal Government only whereas revenue mobilization includes Federal Government revenue plus the amount transferable to province and local governments
+61,#,Revenue includes Federal Government revenue plus the amount transferable to provincial and local governments.
+62,+++,"Provincial Government resources include grants and revenue transfer from Federal Government, and resources collected by provincial governments."

@@ -196,3 +196,102 @@ quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,92,124,121,16,115,d
 quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,93,125,60,11,57,data/nrb/extracted/quarterly_economic_bulletin__125__93.csv
 quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,93a,126,62,12,59,data/nrb/extracted/quarterly_economic_bulletin__126__93a.csv
 quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Board (2),127,116,4,102,data/nrb/extracted/quarterly_economic_bulletin__127__Board_2.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,Content ,1,88,7,86,data/nrb/extracted/current_macroeconomic_situation__01__Content.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,1.SMIs,2,70,15,68,data/nrb/extracted/current_macroeconomic_situation__02__1_SMIs.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,2.CPI Kartik (A),3,40,12,38,data/nrb/extracted/current_macroeconomic_situation__03__2_CPI_Kartik_A.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,2.CPI Kartik (B),4,40,20,38,data/nrb/extracted/current_macroeconomic_situation__04__2_CPI_Kartik_B.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,3.CPI Province,5,39,21,37,data/nrb/extracted/current_macroeconomic_situation__05__3_CPI_Province.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,4.CPI Ecology,6,26,10,25,data/nrb/extracted/current_macroeconomic_situation__06__4_CPI_Ecology.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,5.CPI Y-O-Y,7,20,9,19,data/nrb/extracted/current_macroeconomic_situation__07__5_CPI_Y-O-Y.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,6.CPI_NEP & INDIA,8,22,13,21,data/nrb/extracted/current_macroeconomic_situation__08__6_CPI_NEP_INDIA.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,7.WPI_Kartik,9,39,11,38,data/nrb/extracted/current_macroeconomic_situation__09__7_WPI_Kartik.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,8.WPI (Y-O-Y),10,20,9,19,data/nrb/extracted/current_macroeconomic_situation__10__8_WPI_Y-O-Y.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,9.SWI_Asar_Province,11,20,12,20,data/nrb/extracted/current_macroeconomic_situation__11__9_SWI_Asar_Province.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,10.SWI_Asar_NSIC,12,24,12,24,data/nrb/extracted/current_macroeconomic_situation__12__10_SWI_Asar_NSIC.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,11.SWI_Asar_NSCO,13,25,15,24,data/nrb/extracted/current_macroeconomic_situation__13__11_SWI_Asar_NSCO.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,12.SWI (Y-O-Y),14,13,11,12,data/nrb/extracted/current_macroeconomic_situation__14__12_SWI_Y-O-Y.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,13.Direction,15,49,9,47,data/nrb/extracted/current_macroeconomic_situation__15__13_Direction.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,14.Top X,16,34,10,34,data/nrb/extracted/current_macroeconomic_situation__16__14_Top_X.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,15.X-India,17,49,10,48,data/nrb/extracted/current_macroeconomic_situation__17__15_X-India.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,16.X-China,18,21,10,20,data/nrb/extracted/current_macroeconomic_situation__18__16_X-China.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,17.X-Other,19,24,10,23,data/nrb/extracted/current_macroeconomic_situation__19__17_X-Other.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,18.Top M,20,35,10,34,data/nrb/extracted/current_macroeconomic_situation__20__18_Top_M.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,19.M-India,21,60,10,60,data/nrb/extracted/current_macroeconomic_situation__21__19_M-India.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,20.M-China,22,55,10,55,data/nrb/extracted/current_macroeconomic_situation__22__20_M-China.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,21.M-Other,23,69,10,69,data/nrb/extracted/current_macroeconomic_situation__23__21_M-Other.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,22(A)X_BEC,24,53,10,49,data/nrb/extracted/current_macroeconomic_situation__24__22_A_X_BEC.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,22(B)M_BEC,25,53,10,49,data/nrb/extracted/current_macroeconomic_situation__25__22_B_M_BEC.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,23.Customswise Trade,26,22,9,22,data/nrb/extracted/current_macroeconomic_situation__26__23_Customswise_Trade.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,24.M_India_Convertible,27,19,23,19,data/nrb/extracted/current_macroeconomic_situation__27__24_M_India_Convertible.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,25.X&MPrice Index &TOT,28,20,19,19,data/nrb/extracted/current_macroeconomic_situation__28__25_X_MPrice_Index_TOT.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,26.Migrant Worker,29,54,12,53,data/nrb/extracted/current_macroeconomic_situation__29__26_Migrant_Worker.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,27.Tourist Arrival ,30,20,24,20,data/nrb/extracted/current_macroeconomic_situation__30__27_Tourist_Arrival.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,28(A).BoP_Cumulative,31,127,13,125,data/nrb/extracted/current_macroeconomic_situation__31__28_A_BoP_Cumulative.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,28(B).BoP Summary_Cumulative,32,63,13,61,data/nrb/extracted/current_macroeconomic_situation__32__28_B_BoP_Summary_Cumulative.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,28(C).BoP$_Cumulative,33,128,13,125,data/nrb/extracted/current_macroeconomic_situation__33__28_C_BoP__Cumulative.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,29(A).BoP_Current Month,34,127,13,125,data/nrb/extracted/current_macroeconomic_situation__34__29_A_BoP_Current_Month.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,29(B)BoPSummary_Current Month,35,64,13,62,data/nrb/extracted/current_macroeconomic_situation__35__29_B_BoPSummary_Current_Month.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,29(C).BoP$_Current Month,36,127,13,125,data/nrb/extracted/current_macroeconomic_situation__36__29_C_BoP__Current_Month.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,30.ReserveRs,37,47,9,40,data/nrb/extracted/current_macroeconomic_situation__37__30_ReserveRs.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,31.Reserves $,38,42,9,37,data/nrb/extracted/current_macroeconomic_situation__38__31_Reserves.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,32&33.Exchange Rate,39,215,14,213,data/nrb/extracted/current_macroeconomic_situation__39__32_33_Exchange_Rate.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,34.GBO,40,62,6,62,data/nrb/extracted/current_macroeconomic_situation__40__34_GBO.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,35.Revenue,41,59,11,18,data/nrb/extracted/current_macroeconomic_situation__41__35_Revenue.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,36.ODD,42,59,9,34,data/nrb/extracted/current_macroeconomic_situation__42__36_ODD.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,37.MS,43,38,11,38,data/nrb/extracted/current_macroeconomic_situation__43__37_MS.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,38.MS y-o-y,44,37,9,37,data/nrb/extracted/current_macroeconomic_situation__44__38_MS_y-o-y.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,39.CBS,45,57,11,57,data/nrb/extracted/current_macroeconomic_situation__45__39_CBS.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,40.CBS y-o-y,46,54,8,54,data/nrb/extracted/current_macroeconomic_situation__46__40_CBS_y-o-y.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,41.ODCS,47,51,9,51,data/nrb/extracted/current_macroeconomic_situation__47__41_ODCS.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,42.ODCS y-o-y,48,51,8,51,data/nrb/extracted/current_macroeconomic_situation__48__42_ODCS_y-o-y.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,43.CALCB,49,51,9,51,data/nrb/extracted/current_macroeconomic_situation__49__43_CALCB.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,44.CALDB,50,51,9,51,data/nrb/extracted/current_macroeconomic_situation__50__44_CALDB.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,45.CALFC,51,51,9,51,data/nrb/extracted/current_macroeconomic_situation__51__45_CALFC.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,46.Deposits,52,24,9,24,data/nrb/extracted/current_macroeconomic_situation__52__46_Deposits.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,47.Sect credit,53,118,9,118,data/nrb/extracted/current_macroeconomic_situation__53__47_Sect_credit.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,48.Secu Credit,54,49,9,49,data/nrb/extracted/current_macroeconomic_situation__54__48_Secu_Credit.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,49.Product credit,55,57,9,56,data/nrb/extracted/current_macroeconomic_situation__55__49_Product_credit.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,50.Loan to Gov Ent,56,23,9,23,data/nrb/extracted/current_macroeconomic_situation__56__50_Loan_to_Gov_Ent.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,51.Concessional loan,57,18,9,17,data/nrb/extracted/current_macroeconomic_situation__57__51_Concessional_loan.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,52.MO Summary,58,21,7,21,data/nrb/extracted/current_macroeconomic_situation__58__52_MO_Summary.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,53.Monetary Operation,59,565,20,565,data/nrb/extracted/current_macroeconomic_situation__59__53_Monetary_Operation.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,54.Purchase & Sale of FC,60,50,23,38,data/nrb/extracted/current_macroeconomic_situation__60__54_Purchase_Sale_of_FC.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,55.Interest Rate,61,46,123,46,data/nrb/extracted/current_macroeconomic_situation__61__55_Interest_Rate.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,56.Inter bank,62,21,13,21,data/nrb/extracted/current_macroeconomic_situation__62__56_Inter_bank.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,57.TBs 91_364,63,21,25,19,data/nrb/extracted/current_macroeconomic_situation__63__57_TBs_91_364.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,58.Share Market Indicators,64,25,6,24,data/nrb/extracted/current_macroeconomic_situation__64__58_Share_Market_Indicators.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,59.Issue Approval  ,65,27,3,22,data/nrb/extracted/current_macroeconomic_situation__65__59_Issue_Approval.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,60.Listed co,66,22,12,21,data/nrb/extracted/current_macroeconomic_situation__66__60_Listed_co.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,61.SHARE MKT ACTIVITIES ,67,27,10,26,data/nrb/extracted/current_macroeconomic_situation__67__61_SHARE_MKT_ACTIVITIES.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,62.Turnover Details ,68,28,10,27,data/nrb/extracted/current_macroeconomic_situation__68__62_Turnover_Details.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,63.Securities Listed ,69,31,10,30,data/nrb/extracted/current_macroeconomic_situation__69__63_Securities_Listed.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,64.ElectronicPmt_Trans,70,51,79,47,data/nrb/extracted/current_macroeconomic_situation__70__64_ElectronicPmt_Trans.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,65.MEI (Monthly),71,25,93,25,data/nrb/extracted/current_macroeconomic_situation__71__65_MEI_Monthly.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,34(A).Key Fiscal Indicator ,72,60,9,35,data/nrb/extracted/current_macroeconomic_situation__72__34_A_Key_Fiscal_Indicator.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,Anx_Content,73,28,2,28,data/nrb/extracted/current_macroeconomic_situation__73__Anx_Content.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A1.CPI_Annual ,74,60,8,60,data/nrb/extracted/current_macroeconomic_situation__74__A1_CPI_Annual.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A2.Price Statistics,75,93,10,93,data/nrb/extracted/current_macroeconomic_situation__75__A2_Price_Statistics.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A3.SWI-ProvincialSeries,76,93,18,93,data/nrb/extracted/current_macroeconomic_situation__76__A3_SWI-ProvincialSeries.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A4.SWI-NSICSeries,77,93,26,93,data/nrb/extracted/current_macroeconomic_situation__77__A4_SWI-NSICSeries.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A5.SWI-NSCOSeries,78,93,24,93,data/nrb/extracted/current_macroeconomic_situation__78__A5_SWI-NSCOSeries.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A6.BoP-annex-annual,79,59,11,58,data/nrb/extracted/current_macroeconomic_situation__79__A6_BoP-annex-annual.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A7..BOP- Annex-Monthly,80,131,10,130,data/nrb/extracted/current_macroeconomic_situation__80__A7_BOP-_Annex-Monthly.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A8.Trade_Annex_Annual,81,58,15,58,data/nrb/extracted/current_macroeconomic_situation__81__A8_Trade_Annex_Annual.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A9.Foreign Trade,82,130,8,130,data/nrb/extracted/current_macroeconomic_situation__82__A9_Foreign_Trade.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A10.Forex_Reserves_Annex,83,131,7,129,data/nrb/extracted/current_macroeconomic_situation__83__A10_Forex_Reserves_Annex.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A11.Forex_Reserve_Annual_Annex,84,57,7,56,data/nrb/extracted/current_macroeconomic_situation__84__A11_Forex_Reserve_Annual_Annex.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A12.IIP_Annex,85,29,16,28,data/nrb/extracted/current_macroeconomic_situation__85__A12_IIP_Annex.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A13.Migrant Worker Monthly,86,285,23,283,data/nrb/extracted/current_macroeconomic_situation__86__A13_Migrant_Worker_Monthly.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A14.Gov Treasury Pos.(Monthly) ,87,131,7,130,data/nrb/extracted/current_macroeconomic_situation__87__A14_Gov_Treasury_Pos_Monthly.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A15.Gov Finance,88,63,11,63,data/nrb/extracted/current_macroeconomic_situation__88__A15_Gov_Finance.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A16.Gov Budgetary (Growth Rate),89,61,11,61,data/nrb/extracted/current_macroeconomic_situation__89__A16_Gov_Budgetary_Growth_Rate.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A17.Gov.Fin(as percent of GDP),90,64,15,64,data/nrb/extracted/current_macroeconomic_situation__90__A17_Gov_Fin_as_percent_of_GDP.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A18.Government Debt Position,91,62,15,62,data/nrb/extracted/current_macroeconomic_situation__91__A18_Government_Debt_Position.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A19.FCGO_monthly,92,95,35,95,data/nrb/extracted/current_macroeconomic_situation__92__A19_FCGO_monthly.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A20.Monetary Statistics (A),93,141,14,140,data/nrb/extracted/current_macroeconomic_situation__93__A20_Monetary_Statistics_A.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A21.Monetary Statistics (B),94,141,19,140,data/nrb/extracted/current_macroeconomic_situation__94__A21_Monetary_Statistics_B.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A22.Interest Rates- monthly ,95,129,11,127,data/nrb/extracted/current_macroeconomic_situation__95__A22_Interest_Rates-_monthly.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx, A23.Monetary Indicators(A),96,58,12,58,data/nrb/extracted/current_macroeconomic_situation__96__A23_Monetary_Indicators_A.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A24.Monetary Indicators (B),97,32,12,30,data/nrb/extracted/current_macroeconomic_situation__97__A24_Monetary_Indicators_B.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A25.Monetary Ind. % of GDP,98,58,9,58,data/nrb/extracted/current_macroeconomic_situation__98__A25_Monetary_Ind_of_GDP.csv
+current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,Explanatory Notes BPM6,99,0,0,0,data/nrb/extracted/current_macroeconomic_situation__99__Explanatory_Notes_BPM6.csv
