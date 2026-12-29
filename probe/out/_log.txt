@@ -1,0 +1,2 @@
+cmfm.js: 200 2419 bytes application/javascript 1.8s final=https://www.nrb.org.np/contents/plugins/nrb-cmfm-rates/assets/js/app.frontend.js
+indicators.js: 200 2399 bytes application/javascript 0.3s final=https://www.nrb.org.np/contents/plugins/nrb-indicators/assets/js/app.frontend.js
