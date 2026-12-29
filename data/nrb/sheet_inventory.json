@@ -53932,5 +53932,6492 @@
     "nonempty_rows": 0,
     "extracted_csv": "data/nrb/extracted/current_macroeconomic_situation__99__Explanatory_Notes_BPM6.csv",
     "preview": []
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "ToC",
+    "sheet_index": 1,
+    "max_row": 40,
+    "max_column": 4,
+    "nonempty_rows": 39,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__01__ToC.csv",
+    "preview": [
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "tflnsfx?"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          "qm=;+=",
+          "ljj/0f",
+          "tflnsf g+="
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          1,
+          "k|d'v s[lif afnLn] 9fs]sf] e\"–If]q",
+          "1(a)"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          2,
+          "k|d'v s[lif afnLn] 9fs]sf] e\"–If]q -k|b]zut_",
+          "1(b)"
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          3,
+          "k|d'v s[lif afnLsf] pTkfbg",
+          "2(a)"
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          4,
+          "k|d'v s[lif afnLsf] pTkfbg -k|b]zut_",
+          "2(b)"
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          5,
+          "k|d'v kz'kG5L tyf df5f pTkfbg",
+          "3(a)"
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          6,
+          "k|d'v kz'kG5L tyf df5f pTkfbg -k|b]zut_",
+          "3(b)"
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          7,
+          "jghGo pTkfbg  ",
+          "4(a)"
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          8,
+          "jghGo pTkfbg -k|b]zut_",
+          "4(b)"
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          7,
+          "l;FrfO{",
+          "5(a)"
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          8,
+          "l;FrfO{ -k|b]zut_",
+          "5(b)"
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 1a",
+    "sheet_index": 2,
+    "max_row": 41,
+    "max_column": 6,
+    "nonempty_rows": 41,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__02__Table_1a.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf !-s_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "k|d'v s[lif afnLn] 9fs]sf] e\"–If]q"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          "-x]S6/df_"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "afnLsf] gfd",
+          ";du|"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                "
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "vfB tyf cGo afnL",
+          4223360.229787,
+          4116500.7316431063,
+          4033845.3499999996,
+          -2.5302008905189552,
+          -2.0079039706647848
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "    wfg  ",
+          1438242,
+          1418240,
+          1378832.2,
+          -1.3907256219746102,
+          -2.7786411326714955
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "    ds}",
+          953533.1638,
+          926970.4333080172,
+          918678.5,
+          -2.785716480602048,
+          -0.8945197182208204
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "    ux'F",
+          715677.284977,
+          693282.6,
+          694916.1799999999,
+          -3.129159671138609,
+          0.23562974175321472
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "    sf]bf]",
+          253431.22001000002,
+          228097.04833508874,
+          220657.5,
+          -9.996468341158462,
+          -3.2615715062474493
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "    hf}+",
+          19379.512000000002,
+          19761.35,
+          19057.559999999998,
+          1.9703179316383057,
+          -3.561446965920851
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 1b ",
+    "sheet_index": 3,
+    "max_row": 78,
+    "max_column": 21,
+    "nonempty_rows": 78,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__03__Table_1b.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf !-v_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "k|d'v s[lif afnLn] 9fs]sf] e\"–If]q-k|b]zut_"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "afnLsf] gfd",
+          "sf]zL k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "dw]z k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "afudtL k|b]z ",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                ",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                ",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                ",
+          null
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "vfB tyf cGo afnL",
+          915238.777811,
+          878550.1000000001,
+          873713.26,
+          -4.008645470502145,
+          -0.5505479994823474,
+          868401,
+          855467,
+          817192.8,
+          -1.4894040886641022,
+          -4.474070887597065,
+          569717.8592940001,
+          525484.8,
+          517907.9,
+          -7.764028908767941
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "    wfg  ",
+          324401,
+          329213,
+          322601.16,
+          1.4833493115002767,
+          -2.0083775549568372,
+          383183,
+          374117,
+          348582.8,
+          -2.3659713505035427,
+          -6.825191049858731,
+          128903,
+          125157,
+          121886,
+          -2.906061146753757
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "    ds}",
+          288861.006,
+          277166.52,
+          278022,
+          -4.048482057837859,
+          0.3086519973624462,
+          54272,
+          52725,
+          52386,
+          -2.8504569575471663,
+          -0.6429587482219148,
+          214269.9878,
+          198451,
+          199061,
+          -7.382736127639802
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "    ux'F",
+          58633.942251,
+          51635.8,
+          51765,
+          -11.935309109939041,
+          0.2502139988147718,
+          196790,
+          191113,
+          188671,
+          -2.884801056964278,
+          -1.2777780684725855,
+          53284.540044,
+          48453,
+          48575,
+          -9.067433142915988
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "    sf]bf]",
+          72937.50156,
+          57274.409999999996,
+          57417,
+          -21.474675201364278,
+          0.24895935200379427,
+          2579,
+          2773,
+          2616,
+          7.522295463357892,
+          -5.661738189686261,
+          66433.54845,
+          60207,
+          60357,
+          -9.372596519793461
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "    hf}+",
+          1452.864,
+          986.3499999999999,
+          1097,
+          -32.10995660984098,
+          11.21812743954986,
+          162,
+          289,
+          305,
+          78.39506172839506,
+          5.536332179930795,
+          1897.088,
+          1354,
+          1505,
+          -28.627454287834837
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 2a",
+    "sheet_index": 4,
+    "max_row": 41,
+    "max_column": 6,
+    "nonempty_rows": 41,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__04__Table_2a.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf @-s_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "k|d'v s[lif afnLsf] pTkfbg"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          "-d]= 6gdf_"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "afnLsf] gfd",
+          ";du|"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                "
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "vfB tyf cGo afnL",
+          17840560.1124254,
+          18407934.88853333,
+          18156759.50516323,
+          3.1802520354322894,
+          -1.364495174994147
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "    wfg  ",
+          5718952.976425,
+          5946575.37,
+          5723126.520163227,
+          3.98014102429795,
+          -3.757605612199171
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "    ds}",
+          3158464.0789807555,
+          3295048.0100000002,
+          3293329.48,
+          4.324378166216803,
+          -0.05215493051345277
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "    ux'F",
+          2149984.486563307,
+          2114613.8133333335,
+          2163518.51,
+          -1.6451594628253474,
+          2.3127010879389047
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "    sf]bf]",
+          360192.36669734836,
+          303513.4252,
+          284904.33999999997,
+          -15.735741991715457,
+          -6.131223087656693
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "    hf}+",
+          29522.89029618811,
+          25555.225,
+          24714.18,
+          -13.439284759664616,
+          -3.2910882216846034
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 2b",
+    "sheet_index": 5,
+    "max_row": 78,
+    "max_column": 21,
+    "nonempty_rows": 78,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__05__Table_2b.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "         tflnsf @-v_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "k|d'v s[lif afnLsf] pTkfbg -k|b]zut_"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "afnLsf] gfd",
+          "sf]zL k|b]z ",
+          null,
+          null,
+          null,
+          null,
+          "dw]z k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "afudtL k|b]z ",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                ",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                ",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                ",
+          null
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "vfB tyf cGo afnL",
+          4266164.934741256,
+          4399341.8835333325,
+          4344895.333000001,
+          3.121701828908627,
+          -1.237606714247974,
+          3936151.0100000002,
+          4482989.19,
+          4228122.867163228,
+          13.892713430219743,
+          -5.685187093586819,
+          2298445.531343966,
+          2225496.5250000004,
+          2163085.185,
+          -3.1738409872741187
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "    wfg  ",
+          1434542.27,
+          1466519,
+          1407792.8329999999,
+          2.2290545680469904,
+          -4.004460017224474,
+          1337671.61,
+          1480829,
+          1312147.6171632274,
+          10.70198312723403,
+          -11.391010227161445,
+          504344.416425,
+          498661,
+          500726,
+          -1.1268919095578411
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "    ds}",
+          990843.1563891748,
+          1166148.7200000002,
+          1169064,
+          17.692564406426655,
+          0.24999212793370873,
+          189780,
+          255923,
+          254964,
+          34.852460744019396,
+          -0.3747220843769412,
+          692634.8225915806,
+          657019,
+          658663,
+          -5.142077965170671
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "    ux'F",
+          137264,
+          137730.34333333332,
+          141174,
+          0.33974190853633957,
+          2.5002890309598484,
+          632165,
+          646596,
+          660007,
+          2.282790094358276,
+          2.074092632803186,
+          174370.2902231303,
+          127019,
+          130194,
+          -27.155595235024236
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "    sf]bf]",
+          101501.59731955269,
+          85972.4752,
+          86267,
+          -15.29938693542239,
+          0.34258034250478886,
+          1797,
+          9541,
+          2975,
+          430.9404563160823,
+          -68.81878209831254,
+          72757.50937779568,
+          74301,
+          74554,
+          2.121417617788012
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "    hf}+",
+          1764.8398492202386,
+          1285.355,
+          1462,
+          -27.168745619161413,
+          13.74289593147418,
+          507,
+          365,
+          337,
+          -28.00788954635108,
+          -7.671232876712324,
+          2336.6504469678703,
+          1577,
+          1792,
+          -32.51023052907304
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 3a",
+    "sheet_index": 6,
+    "max_row": 22,
+    "max_column": 7,
+    "nonempty_rows": 22,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__06__Table_3a.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf #-s_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "k|d'v kz'kG5L tyf df5f pTkfbg"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          " ljj/0f",
+          "PsfO",
+          ";du|"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                "
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "kz'hGo pTkfbg"
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "  b\"w",
+          "xhf/ ln6/",
+          2830377.9299999997,
+          2927245.6999999997,
+          3033656.25,
+          3.422432353406606,
+          3.635176575714169
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "  df;'",
+          "d]=6g",
+          550291.48,
+          566855.98,
+          566339.4700000001,
+          3.01013201222014,
+          -0.09111838248577442
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "e};L÷/fFuf]",
+          "d]=6g",
+          191752.57,
+          198634.16999999998,
+          197956.08999999997,
+          3.5887915348409507,
+          -0.34137127564709147
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "v;L÷af]sf÷e]+8f",
+          "d]=6g",
+          162117.19999999998,
+          165444.75,
+          172703.41000000003,
+          2.052558272657066,
+          4.3873619440931435
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          ";+'u'/÷a+u'/",
+          "d]=6g",
+          44604.53,
+          46304.35999999999,
+          42648.62,
+          3.81089095659118,
+          -7.895023276425789
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "s'v'/f÷xfF;",
+          "d]=6g",
+          151817.18,
+          156472.70000000004,
+          153031.35,
+          3.0665304150689963,
+          -2.1993293398784743
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 3b ",
+    "sheet_index": 7,
+    "max_row": 40,
+    "max_column": 22,
+    "nonempty_rows": 39,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__07__Table_3b.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf #-v_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "k|d'v kz'kG5L tyf df5f pTkfbg -k|b]zut_"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          " ljj/0f",
+          "PsfO",
+          "sf]zL k|b]z ",
+          null,
+          null,
+          null,
+          null,
+          "dw]z k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "afudtL k|b]z ",
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                ",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                ",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                "
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "kz'hGo pTkfbg"
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "  b\"w",
+          "xhf/ ln6/",
+          482486.91,
+          480614,
+          544190.3,
+          -0.3881784067468175,
+          13.22814150232827,
+          654123,
+          674807,
+          656813.24,
+          3.162096425290045,
+          -2.6665046450318357,
+          574114.2,
+          614909.23,
+          619125.15
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "  df;'",
+          "d]=6g",
+          76012.53,
+          75216.44,
+          75370.1,
+          -1.0473141730712001,
+          0.20429044501442206,
+          142955,
+          141662,
+          156100,
+          -0.904480430904826,
+          10.191865143792981,
+          98341.29000000001,
+          110524.68000000001,
+          113912.78
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "e};L÷/fFuf]",
+          "d]=6g",
+          23724.82,
+          16672.71,
+          19533.18,
+          -29.724609080279635,
+          17.15659901719637,
+          48660,
+          49445,
+          55315,
+          1.613234689683523,
+          11.871776721609862,
+          34969.31,
+          45428.32,
+          44839.79
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "v;L÷af]sf÷e]+8f",
+          "d]=6g",
+          17956.29,
+          19069.29,
+          18557.940000000002,
+          6.198385078432139,
+          -2.6815366487163317,
+          53810,
+          50374,
+          58491,
+          -6.385430217431704,
+          16.113471235161,
+          17270.53,
+          22498.56,
+          24023.99
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          ";+'u'/÷a+u'/",
+          "d]=6g",
+          15311.36,
+          17632.44,
+          16268.94,
+          15.159202056512271,
+          -7.732905939280087,
+          9751,
+          9056,
+          8396,
+          -7.127474105219974,
+          -7.28798586572438,
+          4017.07,
+          5121.889999999999,
+          5281.45
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "s'v'/f÷xfF;",
+          "d]=6g",
+          19020.059999999998,
+          21842,
+          21010.04,
+          14.836651409091246,
+          -3.8089918505631317,
+          30734,
+          32787,
+          33898,
+          6.679898483763907,
+          3.388538140116509,
+          42084.380000000005,
+          37475.91,
+          39767.55
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 4a",
+    "sheet_index": 8,
+    "max_row": 13,
+    "max_column": 7,
+    "nonempty_rows": 12,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__08__Table_4a.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf $-s_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "jghGo pTkfbg  "
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          " ljj/0f",
+          "PsfO",
+          "hDdf"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                "
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "jghGo"
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "  sf7",
+          "So'ljs lkm6",
+          36880430.470000006,
+          39989331.940000005,
+          39428780.199999996,
+          8.429677827456231,
+          -1.4017531996810106
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "  bfp/f",
+          "r§f",
+          32013.449,
+          27241.09,
+          32618.583999999995,
+          -14.907356592537084,
+          19.740377495907822
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "  cf}iflwhGo j:t'",
+          "d]=6g",
+          12506.360752999999,
+          11041.289700000001,
+          18246.5634,
+          -11.714607326104527,
+          65.25753689806723
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "  cGo pTkfbg*",
+          "d]=6g",
+          81113.35109999999,
+          52904.629371,
+          136930.77714,
+          -34.77691569446203,
+          158.82569969398452
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "* cGo pTkfbg eP ;f]sf] ljj/0f pNn]v ug]{ . "
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          ";|f]t  M l8lehg jg sfof{no . "
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 4b",
+    "sheet_index": 9,
+    "max_row": 13,
+    "max_column": 42,
+    "nonempty_rows": 12,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__09__Table_4b.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf $-v_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "jghGo pTkfbg -k|b]zut_  "
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          " ljj/0f",
+          "PsfO",
+          "sf]zL k|b]z ",
+          null,
+          null,
+          null,
+          null,
+          "dw]z  k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "afudtL k|b]z",
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{"
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                ",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                ",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                "
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "jghGo"
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "  sf7",
+          "So'ljs lkm6",
+          26916430.490000002,
+          27514862.220000003,
+          24845103.159999996,
+          2.223295285094835,
+          -9.702970847731194,
+          637042.81,
+          780767.5199999999,
+          1253755.8199999998,
+          22.561232580271934,
+          60.579915004661046,
+          2440164.3800000004,
+          3323367.32,
+          3609435.29
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "  bfp/f",
+          "r§f",
+          7031.2,
+          5528.5,
+          4650.419999999999,
+          -21.37188531118443,
+          -15.8827891833228,
+          1414.67,
+          1158.3,
+          2068.94,
+          -18.12224759131105,
+          78.61866528533196,
+          10370.3,
+          4502.5,
+          10581.848
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "  cf}iflwhGo j:t'",
+          "d]=6g",
+          1344.34,
+          1474.1906999999999,
+          2014.297,
+          9.659066902718052,
+          36.63747844834461,
+          54.7,
+          0,
+          13.6,
+          -100,
+          0,
+          572.894753,
+          2248.18154,
+          3076.9444999999996
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "  cGo pTkfbg*",
+          "d]=6g",
+          15236.4,
+          3891.7823,
+          2981.91,
+          -74.45733703499513,
+          -23.379321602855327,
+          631.37,
+          836.07,
+          876.13,
+          32.42155946592331,
+          4.79146482949993,
+          667.5650999999999,
+          1434.270271,
+          1375.65014
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "* cGo pTkfbg eP ;f]sf] ljj/0f pNn]v ug]{ . "
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          ";|f]t  M l8lehg jg sfof{no . "
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 5a",
+    "sheet_index": 10,
+    "max_row": 15,
+    "max_column": 6,
+    "nonempty_rows": 15,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__10__Table_5a.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf %-s_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "l;FrfO"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "l;FrfOsf] k|sf/",
+          ";du|"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                "
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "s'nf]",
+          530831.51,
+          526386.3300000001,
+          531748.2,
+          -0.8373994226529504,
+          1.018618777581068
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "gx/",
+          623553.47,
+          634866.8300000001,
+          611129.9,
+          1.8143367881506833,
+          -3.7388833182543237
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "kf]v/L",
+          16696.5,
+          18238.600000000002,
+          19364.08,
+          9.236067439283687,
+          6.1708683780553315
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "af]l/Ë",
+          84477.5,
+          85877,
+          86395.91,
+          1.6566541386759752,
+          0.6042479360014852
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "yf]kf",
+          341,
+          351,
+          360.6,
+          2.9325513196480983,
+          2.7350427350427537
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "cGo ======",
+          15063.5,
+          20793.8,
+          20284.2,
+          38.040959936269786,
+          -2.450730506208572
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "s'n l;Flrt If]qkmn",
+          1270187.9800000002,
+          1284506.06,
+          1258789.47,
+          1.12724102459228,
+          -2.0020606208739906
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 5b",
+    "sheet_index": 11,
+    "max_row": 29,
+    "max_column": 21,
+    "nonempty_rows": 27,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__11__Table_5b.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf %-v_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "l;FrfO -k|b]zut_"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "l;FrfOsf] k|sf/",
+          " sf]zL k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "dw]z k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "afudtL k|b]z",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                ",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                ",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_                ",
+          null
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "s'nf]",
+          112885,
+          116263,
+          121643,
+          2.992425920184246,
+          4.627439512140569,
+          87972.41,
+          83266.21,
+          68825,
+          -5.349631776599054,
+          -17.34342177937485,
+          87023.3,
+          78155.6,
+          84954.27,
+          -10.19002956679418
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "gx/",
+          122845,
+          123294,
+          124362,
+          0.3655012414017591,
+          0.866222200593711,
+          153037.17,
+          171280.01,
+          144145,
+          11.920528849298506,
+          -15.84248506290956,
+          32324.3,
+          30768.5,
+          30461,
+          -4.813097267380883
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "kf]v/L",
+          4247,
+          4732,
+          5033,
+          11.419825759359554,
+          6.360946745562131,
+          3194,
+          3316.7,
+          3016,
+          3.8415779586725023,
+          -9.066240540296079,
+          3259,
+          3382,
+          3616.18,
+          3.7741638539429374
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "af]l/Ë",
+          48591.5,
+          49384,
+          50389,
+          1.6309436835660733,
+          2.035072088125702,
+          29207,
+          29207,
+          28739,
+          0,
+          -1.602355599685012,
+          1,
+          40,
+          8,
+          3900
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "yf]kf",
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          48,
+          53,
+          64.6,
+          10.416666666666671
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "cGo ======",
+          86,
+          96,
+          96,
+          11.627906976744185,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          81,
+          5881,
+          5528,
+          7160.493827160493
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "s'n l;Flrt If]qkmn",
+          288654.5,
+          293769,
+          301523,
+          1.7718414228775146,
+          2.6394888500828984,
+          273410.58,
+          287069.92,
+          244725,
+          4.9959076199611445,
+          -14.75073389786013,
+          121718.6,
+          114726.1,
+          118160.05,
+          -5.744808106567106
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 6a",
+    "sheet_index": 12,
+    "max_row": 25,
+    "max_column": 6,
+    "nonempty_rows": 25,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__12__Table_6a.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf ^-s_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "                                s[lif shf{ *                             -? bz nfvdf_"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "ljj/0f",
+          ";du|"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          "ut jif{sf] k|ltzt kl/jt{g     ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          "cGg afnL",
+          53576.21626284,
+          44757.98678667,
+          45142.8235583,
+          -16.45922405738503,
+          0.8598169829761275
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "t/sf/L afnL",
+          21109.72475191,
+          20096.167351570002,
+          21207.21575616,
+          -4.8013766747398705,
+          5.5286582020983985
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "lrof÷skmL",
+          4179.90935573,
+          3313.0540239700003,
+          3505.80374553,
+          -20.738615553269767,
+          5.817886462624884
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          ";\"lt{",
+          368.70216286,
+          206.53998194999997,
+          304.7445823,
+          -43.98189032907156,
+          47.54750117765275
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          ";gkf6",
+          2213.1605148700005,
+          2226.7502457,
+          2545.6336834100002,
+          0.6140418075729883,
+          14.320574942150998
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "cGo gub] afnL",
+          7066.852583279999,
+          8371.04499341,
+          8378.39187838,
+          18.455067440004186,
+          0.08776544596025815
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "kmnkm'n tyf k'ikv]tL",
+          5901.84442873,
+          5498.68270525,
+          5742.3308824,
+          -6.831114041526078,
+          4.431028124560996
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "zLt e08f/0f",
+          6183.23906145,
+          6646.01550066,
+          7120.8329700799995,
+          7.484369189204145,
+          7.144393048328681
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 6b",
+    "sheet_index": 13,
+    "max_row": 46,
+    "max_column": 21,
+    "nonempty_rows": 45,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__13__Table_6b.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf ^-v_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "                                                                                                                                                     s[lif shf{ -k|b]zut_*                                                                                                                                                 -? bz nfvdf_"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "ljj/0f",
+          "sf]zL k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "dw]z k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "afudtL k|b]z",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          "ut jif{sf] k|ltzt kl/jt{g     ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          "ut jif{sf] k|ltzt kl/jt{g     ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          "ut jif{sf] k|ltzt kl/jt{g     "
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          "cGg afnL",
+          10860.17,
+          8922.02039793,
+          9646.40801422,
+          -17.846402055124372,
+          8.119098410244234,
+          12430.104219220002,
+          12615.590000000002,
+          12192.40426969,
+          1.4922302943622583,
+          -3.354466420595486,
+          12077.5730637,
+          8752.96296125,
+          9097.93,
+          -27.527137156738476
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "t/sf/L afnL",
+          3144.06,
+          2786.43460029,
+          2794.47676532,
+          -11.374636607125808,
+          0.288618474274017,
+          3120.0878461,
+          3596.01,
+          3861.3876702,
+          15.253485714989921,
+          7.379781207504976,
+          7801.46116659,
+          7047.94756638,
+          7537.910000000001,
+          -9.658621431545981
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "lrof÷skmL",
+          2433.7,
+          1803.81209461,
+          1602.93032586,
+          -25.88190431811644,
+          -11.136513018748346,
+          65.44652989,
+          31.400000000000006,
+          33.91696097,
+          -52.02190237927677,
+          8.015799267515902,
+          1547.6816001500001,
+          1411.25062059,
+          1767.67,
+          -8.815183920696441
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          ";\"lt{",
+          7.27,
+          14.187999999999999,
+          2.36221119,
+          95.15818431911967,
+          -83.35064004792783,
+          208.43484567,
+          68.82,
+          65.90991019,
+          -66.98248808696901,
+          -4.228552470212136,
+          49.771068,
+          59.03635281999999,
+          118.91,
+          18.615804708068538
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          ";gkf6",
+          1631.3200000000002,
+          1856.16251881,
+          2185.5182002,
+          13.782857980653688,
+          17.74390324405175,
+          10.99920828,
+          11.95,
+          9.05958936,
+          8.644183252069482,
+          -24.18753673640167,
+          545.67835573,
+          347.70644144,
+          346.03000000000003,
+          -36.27996460023712
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "cGo gub] afnL",
+          1938.6499999999999,
+          1963.79785565,
+          2395.58168952,
+          1.297183898589239,
+          21.98718328506797,
+          1642.4930436299999,
+          2067.53,
+          1867.95826623,
+          25.87754986350781,
+          -9.65266447258324,
+          1497.60789108,
+          1551.0789874600002,
+          1680.1099999999997,
+          3.570433669486036
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "kmnkm'n tyf k'ikv]tL",
+          916.9899999999999,
+          726.38069003,
+          733.5417465500001,
+          -20.786410971766315,
+          0.985854472494907,
+          387.83341182,
+          475.43,
+          724.91081426,
+          22.586137632890456,
+          52.474773207412255,
+          2894.06316105,
+          2756.0239587799997,
+          2743.2599999999998,
+          -4.769737030200744
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "zLt e08f/0f",
+          579.89,
+          717.53387814,
+          595.34096215,
+          23.736204821604105,
+          -17.029567482827417,
+          1161.83813754,
+          648.49,
+          600.98669138,
+          -44.18413554808329,
+          -7.325218371910125,
+          3590.4469995200006,
+          4351.015720710001,
+          5051.839999999999,
+          21.18312068919772
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 7a",
+    "sheet_index": 14,
+    "max_row": 68,
+    "max_column": 10,
+    "nonempty_rows": 67,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__14__Table_7a.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf &-s_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "k|d'v pBf]ux?sf] Ifdtf pkof]u"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "qm=;=",
+          "pTkflbt j:t'sf] gfd",
+          "O{sfO",
+          ";du|",
+          null,
+          null,
+          null,
+          "ef/"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          null,
+          null,
+          ";dLIff jif{sf] pTkfbg\n-s_",
+          ";dLIff jif{sf] pTkfbg Ifdtf\n-v_",
+          "ut jif{sf] Ifdtf pkof]u -Ü_",
+          ";dLIff jif{sf] Ifdtf pkof]u -Ü_\n-s÷v_ × !))",
+          null,
+          "Weighted average %"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "ut jif{sf] Ifdtf pkof]u",
+          ";dLIff jif{sf] Ifdtf pkof]u "
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "jg:ktL l3p tyf t]n",
+          "jg:ktL l3p",
+          "d]=6g ",
+          8736.515,
+          370000,
+          2.4992845528455288,
+          2.36122027027027,
+          0.71,
+          1.7744920325203253,
+          1.6764663918918916
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          "tf]/Lsf] t]n",
+          "d]=6g ",
+          35601.43,
+          69260,
+          55.49200922199866,
+          51.402584464337274,
+          2.97,
+          164.81126738933602,
+          152.66567585908172
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          "e6df;sf] t]n",
+          "d]=6g ",
+          187133.52000000002,
+          202500,
+          63.888999999999996,
+          92.41161481481483,
+          2.97,
+          189.75033,
+          274.46249600000004
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "b'Uw kbfy{",
+          "k|zf]lwt b\"w",
+          "xhf/ ln6/",
+          47079.990000000005,
+          167541,
+          41.87856071828142,
+          28.10057836589253,
+          2.04,
+          85.4322638652941,
+          57.32517986642076
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "cGg tyf kz' bfgf",
+          "rfdn ",
+          "d]= 6g",
+          13147.499,
+          30804,
+          45.07715238095237,
+          42.68114205947279,
+          9.27,
+          417.8652025714284,
+          395.65418689131275
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          "ux'+sf] lk7f]",
+          "d]= 6g",
+          87155,
+          150978.75,
+          46.751092047930285,
+          57.72666683225288,
+          1.85,
+          86.48952028867103,
+          106.79433363966784
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          "kz'bfgf",
+          "d]= 6g",
+          147225.06,
+          269730,
+          51.69983284803061,
+          54.58238238238238,
+          4.98,
+          257.46516758319245,
+          271.82026426426427
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 7b",
+    "sheet_index": 15,
+    "max_row": 68,
+    "max_column": 35,
+    "nonempty_rows": 66,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__15__Table_7b.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf &-v_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "k|d'v pBf]ux?sf] Ifdtf pkof]u-k|b]zut_"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "qm=;=",
+          "pTkflbt j:t'sf] gfd",
+          "O{sfO",
+          "sf]zL k|b]z",
+          null,
+          null,
+          null,
+          "dw]z k|b]z",
+          null,
+          null,
+          null,
+          "afudtL k|b]z",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          null,
+          null,
+          ";dLIff jif{sf] pTkfbg\n-s_",
+          ";dLIff jif{sf] pTkfbg Ifdtf\n-v_",
+          "ut jif{sf] Ifdtf pkof]u -Ü_",
+          ";dLIff jif{sf] Ifdtf pkof]u -Ü_\n-s÷v_ × !))",
+          ";dLIff jif{sf] pTkfbg\n-s_",
+          ";dLIff jif{sf] pTkfbg Ifdtf\n-v_",
+          "ut jif{sf] Ifdtf pkof]u -Ü_",
+          ";dLIff jif{sf] Ifdtf pkof]u -Ü_\n-s÷v_ × !))",
+          ";dLIff jif{sf] pTkfbg\n-s_",
+          ";dLIff jif{sf] pTkfbg Ifdtf\n-v_",
+          "ut jif{sf] Ifdtf pkof]u -Ü_",
+          ";dLIff jif{sf] Ifdtf pkof]u -Ü_\n-s÷v_ × !))"
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "jg:ktL l3p tyf t]n",
+          "jg:ktL l3p",
+          "d]=6g ",
+          2738.515,
+          42000,
+          4.373291666666667,
+          6.520273809523809,
+          5998,
+          328000,
+          0.6252774390243903,
+          1.8286585365853658,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          "tf]/Lsf] t]n",
+          "d]=6g ",
+          3862,
+          4200,
+          86.3,
+          91.95238095238095,
+          22093.43,
+          49700,
+          35.360462776659965,
+          44.4535814889336,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          "e6df;sf] t]n",
+          "d]=6g ",
+          58991,
+          50000,
+          81.2,
+          117.98200000000001,
+          128142.52,
+          152500,
+          46.577999999999996,
+          84.02788196721312,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "b'Uw kbfy{",
+          "k|zf]lwt b\"w",
+          "xhf/ ln6/",
+          4587,
+          15486,
+          40.797222433604745,
+          29.620302208446336,
+          null,
+          null,
+          0,
+          0,
+          29726.730000000003,
+          105120,
+          71.67528112860356,
+          28.27885273972603
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "cGg tyf kz' bfgf",
+          "rfdn ",
+          "d]= 6g",
+          1376,
+          4800,
+          22.375,
+          28.666666666666668,
+          6296.46,
+          7500,
+          66.66666666666666,
+          83.95280000000001,
+          0,
+          null,
+          0,
+          0
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          "lk7f]",
+          "d]= 6g",
+          null,
+          null,
+          0,
+          0,
+          3967.51,
+          6000,
+          72.51666666666667,
+          66.12516666666667,
+          0,
+          null,
+          0,
+          0
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          null,
+          "kz'bfgf",
+          "d]= 6g",
+          26000,
+          58000,
+          38.96551724137931,
+          44.827586206896555,
+          52417.44,
+          55000,
+          96.09272727272727,
+          95.30443636363637,
+          54890.62,
+          127840,
+          43.027725281602,
+          42.936968085106386
+        ]
+      },
+      {
+        "excel_row": 14,
+        "values": [
+          "cGo vfB kbfy{",
+          "lj:s'6 ",
+          "d]=6g",
+          4742.76,
+          6900,
+          65.78720430107526,
+          68.73565217391304,
+          null,
+          null,
+          0,
+          0,
+          183.08,
+          246,
+          0,
+          74.42276422764228
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 8a ",
+    "sheet_index": 16,
+    "max_row": 89,
+    "max_column": 8,
+    "nonempty_rows": 88,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__16__Table_8a.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf *-s_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "cf}Bf]lus pTkfbg"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "qm=;=",
+          "pTkflbt j:t'sf] gfd",
+          "PsfO",
+          ";du|"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          null,
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          " cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          " cf=j= @)*@÷*#\n-;fpg–c;f/_                "
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          1,
+          "jg:ktL l3p tyf t]n",
+          null,
+          56226.276999999995,
+          146019.69,
+          231471.46500000003,
+          159.7000864915883,
+          58.52072073293678
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          "jg:ktL l3p",
+          "d]=6g ",
+          3411.24,
+          4150.09,
+          8736.515,
+          21.659279323647723,
+          110.51386837393883
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          "tf]/Lsf] t]n",
+          "d]=6g ",
+          28490.021,
+          30238.15,
+          35601.43,
+          6.135934403137156,
+          17.736799374300347
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          "e6df;sf] t]n",
+          "d]=6g ",
+          24325.015999999996,
+          111631.45,
+          187133.52000000002,
+          358.9162449060671,
+          67.63512433100172
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          2,
+          "b'Uw kbfy{",
+          null,
+          44873.780000000006,
+          44852.53999999999,
+          47079.990000000005,
+          -0.04733276314144064,
+          4.966162451446479
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          "k|zf]lwt b\"w",
+          "xhf/ ln6/",
+          44873.780000000006,
+          44852.53999999999,
+          47079.990000000005,
+          -0.04733276314144064,
+          4.966162451446479
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          3,
+          "cGg tyf kz' bfgf",
+          null,
+          223302.10499999998,
+          213026.83000000002,
+          221427.559,
+          -4.601512824968651,
+          3.9435074915211317
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 8b",
+    "sheet_index": 17,
+    "max_row": 87,
+    "max_column": 43,
+    "nonempty_rows": 87,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__17__Table_8b.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf *-v_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "cf}Bf]lus pTkfbg-k|b]zut_"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "qm=;=",
+          "pTkflbt j:t'sf] gfd",
+          "PsfO",
+          "sf]zL k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "dw]z k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "afudtL k|b]z",
+          null
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          null,
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          " cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          " cf=j= @)*@÷*#\n-;fpg–c;f/_                ",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          " cf=j= @)*!÷*@\n-;fpg–c;f/_                ",
+          " cf=j= @)*@÷*#\n-;fpg–c;f/_                ",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_                ",
+          " cf=j= @)*!÷*@\n-;fpg–c;f/_                "
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          1,
+          "jg:ktL l3p tyf t]n",
+          null,
+          0,
+          0,
+          null,
+          0,
+          0,
+          null,
+          null,
+          null,
+          0,
+          0,
+          0,
+          null
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          "jg:ktL l3p",
+          "d]=6g ",
+          2108,
+          2099.1800000000003,
+          2738.515,
+          -0.4184060721062508,
+          30.456416314942004,
+          1303.24,
+          2050.91,
+          5998,
+          57.37009299898713,
+          192.45554412431557,
+          0,
+          null
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          "tf]/Lsf] t]n",
+          "d]=6g ",
+          2369,
+          3452,
+          3862,
+          45.71549176867876,
+          11.877172653534188,
+          16800.021,
+          17574.15,
+          22093.43,
+          4.607904954404532,
+          25.71549690881207,
+          0,
+          null
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          "e6df;sf] t]n",
+          "d]=6g ",
+          2621,
+          40600,
+          58991,
+          1449.0270888973673,
+          45.29802955665025,
+          21704.015999999996,
+          71031.45,
+          128142.52,
+          227.27330278414837,
+          80.40251184510524,
+          0,
+          null
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          2,
+          "b'Uw kbfy{",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          null
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          "k|zf]lwt b\"w",
+          "xhf/ ln6/",
+          5220,
+          5361.163,
+          4587,
+          2.704272030651339,
+          -14.44020635074888,
+          0,
+          0,
+          0,
+          0,
+          0,
+          28830.91,
+          28311.857
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          3,
+          "cGg tyf kz' bfgf",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          null,
+          null,
+          null,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 9a",
+    "sheet_index": 18,
+    "max_row": 25,
+    "max_column": 6,
+    "nonempty_rows": 25,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__18__Table_9a.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf (-s_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "                                If]qut shf{ *                             -? bz nfvdf_"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "ljj/0f",
+          ";du|"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          "ut jif{sf] k|ltzt kl/jt{g     ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          "s[lif / jg ;DaGwL",
+          331768.71399933,
+          320482.29339596996,
+          313662.99067572,
+          -3.4018941892703225,
+          -2.127825112579444
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "df5fkfng ;DaGwL",
+          16075.082994460001,
+          16252.03311307,
+          16278.530297890002,
+          1.100772659593602,
+          0.16303920029976382
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "vfgL ;DaGwL",
+          12109.269166220001,
+          11759.19745281,
+          10554.30823034,
+          -2.8909400609126834,
+          -10.246355904008368
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "s[lif, jg tyf k]o kbfy{ pTkfbg ;DaGwL",
+          311658.63276577,
+          371312.56222468,
+          399607.11084715,
+          19.14079161854741,
+          7.620143108799283
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "u}/vfB j:t' pTKffbg ;DaGwL",
+          577288.00570167,
+          599496.5469437699,
+          616126.3761372799,
+          3.8470470584446588,
+          2.7739658015194237
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "lgdf{0f ",
+          179213.91683426002,
+          198770.76870901,
+          244523.67311789002,
+          10.912574324702959,
+          23.017923966405675
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "ljB't, Uof; tyf kfgL",
+          368118.1610332501,
+          446298.5456245899,
+          503244.693089,
+          21.237850469506768,
+          12.75965338061198
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "wft'sf pTkfbg, d]l;g/L tyf O{n]S6«f]lgs ",
+          69712.39108409,
+          71858.41317053001,
+          72241.7237469,
+          3.078394031631177,
+          0.5334247716552625
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 9b",
+    "sheet_index": 19,
+    "max_row": 26,
+    "max_column": 41,
+    "nonempty_rows": 26,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__19__Table_9b.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf (-v_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "If]qut shf{-k|b]zut_*"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "? bz nfvdf"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "ljj/0f",
+          "sf]zL k|b]z ",
+          null,
+          null,
+          null,
+          null,
+          "dw]z k|b]z ",
+          null,
+          null,
+          null,
+          null,
+          "afudtL k|b]z ",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          "ut jif{sf] k|ltzt kl/jt{g     ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          "ut jif{sf] k|ltzt kl/jt{g     ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          "ut jif{sf] k|ltzt kl/jt{g     "
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "s[lif / jg ;DaGwL",
+          58587.79076843001,
+          54980.18,
+          54412.676681269986,
+          -6.157615300240963,
+          -1.0321961818422807,
+          55559.30000000001,
+          53751.52897785,
+          51039.691862399995,
+          -3.253768535870691,
+          -5.045134839917765,
+          118213.64293254,
+          119709.60999999999,
+          117954.8036994,
+          1.2654775120276724
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "df5fkfng ;DaGwL",
+          1319.6511213300003,
+          1320.84,
+          1273.3092375699998,
+          0.09009037697794042,
+          -3.598525364919297,
+          9358.66,
+          9232.51896961,
+          8829.34275734,
+          -1.3478535430285916,
+          -4.366914528928731,
+          1989.04320314,
+          2054.14,
+          2698.9332256299995,
+          3.2727693776200937
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "vfgL ;DaGwL",
+          653.48882533,
+          549.79,
+          609.27677151,
+          -15.868492514410491,
+          10.819907875734373,
+          1528.95,
+          1133.75424656,
+          1179.7041347699999,
+          -25.847526304980548,
+          4.05289667927768,
+          8098.39190475,
+          7989.57,
+          7104.1103829700005,
+          -1.3437470800366214
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "s[lif, jg tyf k]o kbfy{ pTkfbg ;DaGwL",
+          47001.868371979996,
+          60016.259999999995,
+          63769.58849195999,
+          27.68909423987597,
+          6.253852692520326,
+          42111.799999999996,
+          47891.68009459,
+          49364.38300142,
+          13.725084405297338,
+          3.075070458838127,
+          148963.83204002999,
+          181874.28,
+          205653.38535874002,
+          22.092911755335493
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "u}/vfB j:t' pTKffbg ;DaGwL",
+          73877.61987509,
+          80262.38,
+          87135.33293513,
+          8.642346810448373,
+          8.563106320956337,
+          65421.630000000005,
+          66306.63852193,
+          64837.030376200004,
+          1.3527766304966633,
+          -2.2163816150081885,
+          363782.46418001,
+          381597.02,
+          391528.15757735993,
+          4.8970353368036115
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "lgdf{0f ",
+          9436.3799933,
+          10081.17,
+          12505.69337615,
+          6.833022908761777,
+          24.05001975117969,
+          6915.67,
+          6738.8139298999995,
+          7105.848469449998,
+          -2.557323731467818,
+          5.446574773662661,
+          134381.80203340002,
+          154936.77000000002,
+          192076.37814442004,
+          15.295946069759609
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "ljB't, Uof; tyf kfgL",
+          808.21419236,
+          1263.93,
+          1440.98372456,
+          56.38552402913166,
+          14.00819068777541,
+          563.3499999999999,
+          741.78099346,
+          883.6696994199998,
+          31.673203773852862,
+          19.128112908119576,
+          364630.97990329005,
+          441700.32999999996,
+          493819.30451122,
+          21.13625949093813
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 10",
+    "sheet_index": 20,
+    "max_row": 18,
+    "max_column": 6,
+    "nonempty_rows": 16,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__20__Table_10.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf !)"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "ko{6g"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "ljj/0f",
+          ";du|"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_"
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "xjfO{ ;]jf sDkgL ;+Vof -;du|_",
+          39,
+          39,
+          35,
+          0,
+          -10.256410256410248
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "       cfGtl/s",
+          9,
+          9,
+          6,
+          0,
+          -33.33333333333334
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "       cGt/f{li6«o",
+          30,
+          30,
+          29,
+          0,
+          -3.3333333333333286
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "xjfO{ ;]jf sDkgLsf] l;6 Ifdtf  -k|ltlbg_",
+          13593,
+          13985,
+          11733,
+          2.8838372691826635,
+          -16.102967465141234
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "       cfGtl/s",
+          2008,
+          2400,
+          2333,
+          19.521912350597617,
+          -2.7916666666666714
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "       cGt/f{li6«o",
+          11585,
+          11585,
+          9400,
+          0,
+          -18.86059559775572
+        ]
+      },
+      {
+        "excel_row": 14,
+        "values": [
+          null,
+          ";g\\ @)@#",
+          ";g\\ @)@$",
+          ";g\\ @)@%",
+          "ut jif{sf] k|ltzt kl/jt{g ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g  "
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 11a",
+    "sheet_index": 21,
+    "max_row": 9,
+    "max_column": 6,
+    "nonempty_rows": 9,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__21__Table_11a.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf !!-s_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          ";fj{hlgs lgdf{0f tyf l/on:6]6"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "ljj/0f",
+          ";du|"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_"
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "3/hUuf /lhi6«]zg ;+Vof**",
+          421490.5,
+          530862,
+          524208,
+          25.948746175773834,
+          -1.2534330956067663
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "3/÷ejg :yfoL gS;f kf; ;+Vof",
+          31171,
+          33150,
+          32162.088331,
+          6.348849892528307,
+          -2.9801256983408706
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "3/hUuf /lhi6«]zg /fh:j          -?= bz nfvdf_",
+          31589.346849999998,
+          37258.007717,
+          36499.786548000004,
+          17.94484986953759,
+          -2.0350555906241823
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          ";|f]t M lhNnf dfnkf]t sfof{no tyf dxfgu/kflnsf÷pk–dxfgu/kflnsf÷gu/kflnsf sfof{no ."
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 11b",
+    "sheet_index": 22,
+    "max_row": 16,
+    "max_column": 21,
+    "nonempty_rows": 15,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__22__Table_11b.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf !!-v_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          ";fj{hlgs lgdf{0f tyf l/on:6]6 -k|b]zut_"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "ljj/0f",
+          "sf]zL k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "dw]z k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "afudtL k|b]z",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          null
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "3/hUuf /lhi6«]zg ;+Vof**",
+          85478,
+          108033,
+          105175,
+          26.386906572451394,
+          -2.6454879527551753,
+          106946,
+          143491,
+          116207,
+          34.17145101266058,
+          -19.01443296095225,
+          78023,
+          95430,
+          104623,
+          22.310088050959337
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "3/÷ejg :yfoL gS;f kf; ;+Vof",
+          4701,
+          5373,
+          5157,
+          14.294830887045308,
+          -4.0201005025125625,
+          3218,
+          3118,
+          2927.088331,
+          -3.1075201988813035,
+          -6.122888678640166,
+          12595,
+          14361,
+          14935,
+          14.02143707820565
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "3/hUuf /lhi6«]zg /fh:j          -?= bz nfvdf_",
+          3828.81,
+          2989.71,
+          3887.2769799999996,
+          -21.91542541938618,
+          30.021874362396346,
+          3509.96,
+          2832.845,
+          3227.5750669999993,
+          -19.29124548427903,
+          13.934050998201442,
+          17358.20685,
+          24766.21,
+          20601.017740000007,
+          42.677237424440534
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "ljj/0f",
+          "n'lDagL k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "s0ff{nL k|b]z",
+          null,
+          null,
+          null,
+          null,
+          ";'b'/klZrd k|b]z",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          null
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          "3/hUuf /lhi6«]zg ;+Vof**",
+          84860,
+          102194,
+          110356,
+          20.426584963469253,
+          7.98677026048496,
+          17625.5,
+          17299,
+          18734,
+          -1.8524297183058565,
+          8.295277183652246,
+          24080,
+          33110,
+          36889,
+          37.5
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 12",
+    "sheet_index": 23,
+    "max_row": 11,
+    "max_column": 9,
+    "nonempty_rows": 11,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__23__Table_12.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf !@ "
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "a}+s tyf ljQLo ;+:yfsf zfvf"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "-@)*# c;f/ d;fGt;DDf_"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "k|sf/",
+          "sf]zL k|b]z",
+          "dw]z k|b]z",
+          "afudtL k|b]z",
+          "u08sL k|b]z",
+          "n'lDagL k|b]z",
+          "s0ff{nL k|b]z",
+          ";'b\"'/klZrd k|b]z",
+          ";du|"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          "jfl0fHo a}+s",
+          752,
+          580,
+          1730,
+          586,
+          741,
+          219,
+          333,
+          4941
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "ljsf; a}+s",
+          193,
+          84,
+          329,
+          185,
+          249,
+          21,
+          51,
+          1112
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "ljQ sDkgL",
+          35,
+          55,
+          111,
+          36,
+          47,
+          4,
+          6,
+          294
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "n3' ljQ ljsf; a}+s",
+          856,
+          1029,
+          752,
+          562,
+          1096,
+          236,
+          454,
+          4985
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "k\"jf{wf/ ljsf; a}+s",
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "hDdf",
+          1836,
+          1748,
+          2923,
+          1369,
+          2133,
+          480,
+          844,
+          11333
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          ";|f]t M cWoog If]qsf a}+s tyf ljQLo ;+:yfx? ."
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 13",
+    "sheet_index": 24,
+    "max_row": 15,
+    "max_column": 11,
+    "nonempty_rows": 15,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__24__Table_13.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf !#"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "lgIf]k tyf shf{"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "-?= bz nfvdf_"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "k|b]z",
+          "lgIf]k",
+          null,
+          null,
+          null,
+          null,
+          "shf{"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_"
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "sf]zL k|b]z",
+          477903.14636297,
+          553037.86016541,
+          641933.2,
+          15.72174495486054,
+          16.074006182506565,
+          578936.6608096999,
+          613389.08,
+          639322.1656348701,
+          5.950982468810139,
+          4.227836210398479
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "dw]z k|b]z",
+          349458.08,
+          407737.14999999997,
+          478375.66251548997,
+          16.67698454704494,
+          17.324522064150898,
+          478537.9077,
+          495860.68,
+          494950.09419452003,
+          3.6199373176638403,
+          -0.1836374292633991
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "afudtL k|b]z",
+          4328275.10067368,
+          4797598.6899999995,
+          5267232.06,
+          10.843201469640192,
+          9.78892567606566,
+          2984676.8974146596,
+          3323315.75,
+          3624779.3409026996,
+          11.345913283902547,
+          9.071169084752157
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "u08sL k|b]z",
+          534406.2999999999,
+          612295.6528272501,
+          726630.9188684901,
+          14.574931625478627,
+          18.67321211792077,
+          349070.46,
+          356925.42,
+          363830.17426375,
+          2.2502505654588845,
+          1.9345089693387507
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "n'lDagL k|b]z",
+          571855.3859101,
+          660103.2242131699,
+          791940.6743093301,
+          15.431845266723272,
+          19.972247560721712,
+          560900.99995227,
+          577276.09,
+          597994.046222,
+          2.9194260750334564,
+          3.5889163921547436
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "s0ff{nL k|b]z",
+          75459.09684357,
+          91090.37,
+          111157.18087792,
+          20.71489563257603,
+          22.029563474075246,
+          59234.41146986,
+          62119.93,
+          67504.51801641,
+          4.87135511021026,
+          8.668052292412426
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table14a",
+    "sheet_index": 25,
+    "max_row": 19,
+    "max_column": 6,
+    "nonempty_rows": 19,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__25__Table14a.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf !$-s_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "cGo ljlQo ljj/0f"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          "-? bz nfvdf_"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "ljj/0f",
+          ";du|"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          "ut jif{sf] k|ltzt kl/jt{g     ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "s'n lgIf]k",
+          6486821.442753672,
+          7295688.897739439,
+          8223369.106202629,
+          12.469396022752278,
+          12.715457326457951
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "    rNtL",
+          380310.12600631,
+          500539.22413055995,
+          683937.21625557,
+          31.61343595733109,
+          36.64008399013554
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "    art",
+          1951945.38544085,
+          2665706.71076068,
+          3848158.74021455,
+          36.56666475627986,
+          44.35791922197052
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "    d'4tL",
+          3635959.6854088097,
+          3504130.52350226,
+          2892637.41814883,
+          -3.625704719323025,
+          -17.450637219479574
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "    cGo",
+          518606.2458976999,
+          625312.4393459401,
+          798635.7315836799,
+          20.5755704433396,
+          27.717870512704224
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "lgIf]kstf{sf] ;+Vof",
+          55924696,
+          60049071,
+          62201918,
+          7.374872453486375,
+          3.585146221496089
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "s'n shf{",
+          5164203.31130268,
+          5586292.00157792,
+          5951793.18076047,
+          8.173355401237444,
+          6.542822664467039
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 14b",
+    "sheet_index": 26,
+    "max_row": 35,
+    "max_column": 21,
+    "nonempty_rows": 34,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__26__Table_14b.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          null,
+          "tflnsf !$-v_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          "cGo ljQLo ljj/0f -k|b]zut_"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "ljj/0f",
+          "sf]zL k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "dw]z k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "afudtL k|b]z",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "@)*! \nc;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          "ut jif{sf] k|ltzt kl/jt{g     ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          "ut jif{sf] k|ltzt kl/jt{g     ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          "ut jif{sf] k|ltzt kl/jt{g     "
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "s'n lgIf]k",
+          477903.15,
+          553037.86016541,
+          641933.0788984699,
+          15.721744074172747,
+          16.073984284994864,
+          349458.06,
+          407737.6016,
+          478375.66251549,
+          16.67712045330991,
+          -100,
+          4328275.100000001,
+          4797598.63,
+          5267232.06156989,
+          10.843200100659018
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "    rNtL",
+          31228.54,
+          39480.92517457,
+          51170.851750999995,
+          26.425779670039006,
+          29.60904924274564,
+          29376.7,
+          37049.5126,
+          46297.500468319995,
+          26.118701555995045,
+          24.961159322565535,
+          244765.51,
+          324815.33,
+          455538.09313883,
+          32.70469765123363
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "    art",
+          211568.90000000002,
+          281186.1025954,
+          398079.88737071,
+          32.9052155564452,
+          41.57167928868412,
+          181702.81999999998,
+          236809.05899999998,
+          322270.11516867,
+          30.327674055911757,
+          36.08859244217933,
+          986953.32,
+          1371785.65,
+          1974789.5275546697,
+          38.991948474320935
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "    d'4tL",
+          206411.48,
+          199185.95741938002,
+          156998.41761745,
+          -3.50054298366544,
+          -21.17997691629708,
+          116470.36,
+          108061.112,
+          85421.74227966,
+          -7.220075562572319,
+          -20.950524477612248,
+          2703036.85,
+          2623973.07,
+          2196827.30593539,
+          -2.924998229306425
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "    cGo",
+          28694.23,
+          33184.874976060004,
+          35683.92215931,
+          15.649992963951306,
+          7.530681327119183,
+          21908.18,
+          25817.918,
+          24386.30459884,
+          17.846019158140948,
+          -5.545038144284149,
+          393519.42,
+          477024.58,
+          640077.134941,
+          21.22008616499791
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "lgIf]kstf{sf] ;+Vof",
+          7659035,
+          8247862,
+          8523324,
+          7.6880050815801155,
+          3.339798847264902,
+          7139825,
+          7755805,
+          8159895,
+          8.627382323796454,
+          5.2101619367686425,
+          20147784,
+          21595090,
+          22201681,
+          7.183450050884005
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "s'n shf{",
+          578936.66080959,
+          613389.4,
+          639322.1656348701,
+          5.951037742579814,
+          4.227781835628392,
+          478537.91,
+          495860.68000000005,
+          494950.09419452003,
+          3.6199368196346455,
+          -0.1836374292633991,
+          2984676.8974146596,
+          3323316.1100000003,
+          3624779.3409026996,
+          11.345925345509642
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 15",
+    "sheet_index": 27,
+    "max_row": 15,
+    "max_column": 6,
+    "nonempty_rows": 15,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__27__Table_15.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf !%"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "km08 6«fG;km/"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          "-?= s/f]8df_"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "k|b]z",
+          "lnld6 ",
+          null,
+          "/sd",
+          null,
+          "k|ltzt kl/jt{g"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{",
+          ";dLIff jif{"
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_"
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "sf]zL k|b]z",
+          710,
+          710,
+          2715.175,
+          2418.69,
+          -10.919553988232806
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "dw]z k|b]z",
+          270,
+          270,
+          1549,
+          1556.5,
+          0.48418334409296904
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "afudtL k|b]z",
+          475,
+          475,
+          196.37,
+          -182.46499999999997,
+          -192.91897947751693
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "u08sL k|b]z",
+          340,
+          340,
+          1550.65,
+          1245,
+          -19.711088898203982
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "n'lDagL k|b]z",
+          475,
+          475,
+          2420.97,
+          2008.4,
+          -17.04151641697335
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "s0ff{nL k|b]z",
+          370,
+          370,
+          1085.145,
+          840,
+          -22.590990144174285
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table16",
+    "sheet_index": 28,
+    "max_row": 17,
+    "max_column": 21,
+    "nonempty_rows": 16,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__28__Table16.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf !^"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "ef/tLo d'b|f vl/b laqmL ljj/0f"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "? s/f]8df"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "ljj/0f",
+          "sf]zL",
+          null,
+          null,
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "dw]z",
+          null,
+          null,
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "afudtL",
+          null,
+          null,
+          "ut jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          null
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "ef=?= vl/b",
+          17.426640000000003,
+          5.09,
+          0.45,
+          -70.79184512906676,
+          -91.15913555992141,
+          1.37,
+          32.144,
+          0.237888,
+          2246.2773722627735,
+          -99.25993031358885,
+          13428.8,
+          11596.8,
+          13188.8,
+          -13.642320981770524
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "ef=? laqmL",
+          3.103776,
+          26.47,
+          18.63,
+          752.832163145794,
+          -29.618435965243677,
+          1.71,
+          34.55,
+          108.15742,
+          1920.4678362573097,
+          213.0460781476122,
+          59997.36,
+          59772.87,
+          67361.18,
+          -0.37416646332438575
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "s]Gb|Lo sfof{no tyf cGo sfof{noaf6 k|fKt",
+          0,
+          25,
+          0,
+          0,
+          -100,
+          10,
+          52,
+          72,
+          420,
+          38.46153846153845,
+          null,
+          null,
+          null,
+          0
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "s]Gb|Lo sfof{no tyf cGo sfof{nodf k|]lift",
+          24,
+          22,
+          0,
+          -8.333333333333343,
+          -100,
+          0,
+          42.38,
+          0,
+          0,
+          -100,
+          null,
+          null,
+          32,
+          0
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "ljj/0f",
+          "n'lDagL",
+          null,
+          null,
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "s0ff{nL",
+          null,
+          null,
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          ";'b'/klZrd",
+          null,
+          null,
+          "ut jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          null
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          "ef=?= vl/b",
+          7.87,
+          2.08784,
+          3.94,
+          -73.47090216010164,
+          88.71177868035863,
+          7.48,
+          33.73,
+          null,
+          350.9358288770053,
+          "-",
+          3.02,
+          1.075,
+          3.35168,
+          -64.40397350993378
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 17",
+    "sheet_index": 29,
+    "max_row": 18,
+    "max_column": 21,
+    "nonempty_rows": 17,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__29__Table_17.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf !& "
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "kl/jTo{ ljb]zL d'b|f vl/b ljj/0f"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "-?= s/f]8df_"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "ljj/0f",
+          "sf]zL",
+          null,
+          null,
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "dw]z",
+          null,
+          null,
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "afudtL",
+          null,
+          null,
+          "ut jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          null
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "US$",
+          3.1032939579999996,
+          0.679901244,
+          2.09,
+          -78.09098160851703,
+          207.39758434682318,
+          0.8,
+          0.65,
+          8.46437,
+          -18.75,
+          1202.2107692307693,
+          null,
+          null,
+          null,
+          0
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "Euro",
+          1.000744588,
+          0.465584573,
+          0.44,
+          -53.47618377527514,
+          -5.495150501904618,
+          1.15,
+          0.09,
+          3.510168,
+          -92.17391304347827,
+          3800.1866666666674,
+          null,
+          null,
+          null,
+          0
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "cGo",
+          5.185252129,
+          3.6394934,
+          2.93,
+          -29.81067632863798,
+          -19.494290056962328,
+          0.25,
+          20.61,
+          37.41,
+          8144,
+          81.51382823871907,
+          null,
+          null,
+          null,
+          0
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "hDdf",
+          9.289290675,
+          4.784979217,
+          5.46,
+          -48.48929391479076,
+          14.107078680755734,
+          2.2,
+          21.349999999999998,
+          49.384538,
+          870.4545454545453,
+          131.30931147540986,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "ljj/0f",
+          "n'lDagL",
+          null,
+          null,
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "s0ff{nL",
+          null,
+          null,
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          ";'b'/klZrd",
+          null,
+          null,
+          "ut jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          null,
+          null,
+          "cf=j= @)*)÷*!\n-;fpg–c;f/_",
+          "cf=j= @)*!÷*@\n-;fpg–c;f/_",
+          "cf=j= @)*@÷*#\n-;fpg–c;f/_",
+          null
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          "US$",
+          30.9,
+          18.1535,
+          19.0188,
+          -41.25080906148867,
+          4.766573938909843,
+          null,
+          null,
+          null,
+          null,
+          null,
+          4.28,
+          3.029507141,
+          3.938367525,
+          -29.217122873831784
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table18",
+    "sheet_index": 30,
+    "max_row": 22,
+    "max_column": 41,
+    "nonempty_rows": 22,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__30__Table18.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf !*"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "lzIff ;]jf"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "ljj/0f",
+          "sf]zL k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "dw]z k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "afudtL k|b]z",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "@)*! c;f/ d;fGt;Dd              ",
+          "@)*@ c;f/ d;fGt;Dd              ",
+          "@)*# c;f/ d;fGt;Dd              ",
+          null,
+          null,
+          "@)*! c;f/ d;fGt;Dd              ",
+          "@)*@ c;f/ d;fGt;Dd              ",
+          "@)*# c;f/ d;fGt;Dd              ",
+          null,
+          null,
+          "@)*! c;f/ d;fGt;Dd              ",
+          "@)*@ c;f/ d;fGt;Dd              ",
+          "@)*# c;f/ d;fGt;Dd              ",
+          null
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "!= ;/sf/L÷;fd'bflos ljBfno"
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "ljBfno ;+Vof ",
+          5297,
+          5272,
+          5208,
+          -0.4719652633566227,
+          -1.2139605462822374,
+          3380,
+          3411,
+          3213,
+          0.9171597633136059,
+          -5.804749340369398,
+          4587,
+          4203,
+          4101,
+          -8.371484630477426
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "ljBfyL{ ;+Vof",
+          811468,
+          748759,
+          709598,
+          -7.72784632296036,
+          -5.230120773172672,
+          1438266,
+          1357114,
+          1360789,
+          -5.642349885209001,
+          0.27079523164597674,
+          743959,
+          629624,
+          584377,
+          -15.368454444398154
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "lzIfs ;+Vof",
+          29613,
+          29115,
+          29319,
+          -1.681693850673696,
+          0.7006697578567582,
+          19240,
+          20508,
+          22728,
+          6.590436590436582,
+          10.82504388531305,
+          29692,
+          27231,
+          28821,
+          -8.288427859356048
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "@= ;+:yfut÷lghL ljBfno",
+          null,
+          null,
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "ljBfno ;+Vof",
+          1693,
+          1673,
+          1676,
+          -1.1813349084465443,
+          0.17931858936042033,
+          1301,
+          1284,
+          1710,
+          -1.3066871637202127,
+          33.177570093457945,
+          2194,
+          1814,
+          1789,
+          -17.319963536918863
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "ljBfyL{ ;+Vof",
+          473336,
+          586443,
+          402644,
+          23.895710446701713,
+          -31.341323879729146,
+          423155,
+          483752,
+          534753,
+          14.320284529309603,
+          10.542798789462353,
+          803974,
+          259402,
+          675123,
+          -67.73502625706801
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 18.a",
+    "sheet_index": 31,
+    "max_row": 10,
+    "max_column": 13,
+    "nonempty_rows": 10,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__31__Table_18_a.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf g+= !* -s_",
+          null,
+          null,
+          null,
+          null,
+          null,
+          "tflnsf g+= !* -v_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "lzIff",
+          null,
+          null,
+          null,
+          null,
+          null,
+          "ljBfnosf] k|sf/ cg';f/ lzIfs ljBfyL{ ;+Vof"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "ljBfnosf k|sf/ cg';f/ ljBfnosf ljj/0f ",
+          null,
+          null,
+          null,
+          null,
+          null,
+          "sIff÷tx",
+          ";fd'bflos",
+          null,
+          ";+:yfut ",
+          null,
+          "hDdf"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "ljBfnosf k|sf/",
+          "k/Dk/fut",
+          ";fd'bflos",
+          ";+:yfut",
+          "hDdf",
+          null,
+          null,
+          "lzIfs",
+          "ljBfyL{",
+          "lzIfs",
+          "ljBfyL{",
+          "lzIfs",
+          "ljBfyL{"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          "cfwf/e't tx -sIff !–%_",
+          1120,
+          13959,
+          2494,
+          17573,
+          null,
+          "cfwf/e't tx -sIff !–%_",
+          105122,
+          2045375,
+          40631,
+          1509529,
+          145753,
+          3554904
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "cfwf/e't tx -sIff ^–*_",
+          173,
+          4538,
+          2079,
+          6790,
+          null,
+          "cfwf/e't tx -sIff ^–*_",
+          36341,
+          1213071,
+          23311,
+          606297,
+          59652,
+          1819368
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "dfWoflds tx -sIff (–!)_",
+          67,
+          3772,
+          3331,
+          7170,
+          null,
+          "dfWoflds tx -sIff (–!)_",
+          30012,
+          690851,
+          22879,
+          277579,
+          52891,
+          968430
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "dfWoflds tx -sIff !!–!@_",
+          27,
+          3354,
+          1037,
+          4418,
+          null,
+          "dfWoflds tx -sIff !!–!@_",
+          8628,
+          434358,
+          4420,
+          263765,
+          13048,
+          698123
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "hDDff",
+          1387,
+          25623,
+          8941,
+          35951,
+          null,
+          "hDdf",
+          180103,
+          4383655,
+          91241,
+          2657170,
+          271344,
+          7040825
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          ";|f]tM cfly{s ;j]{If0f @)*@÷*#",
+          null,
+          null,
+          null,
+          null,
+          null,
+          ";|f]tM cfly{s ;j]{If0f @)*@÷*#"
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 19",
+    "sheet_index": 32,
+    "max_row": 14,
+    "max_column": 41,
+    "nonempty_rows": 14,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__32__Table_19.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf !("
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          ":jf:Yo ;]jf"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "ljj/0f",
+          "sf]zL k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "dw]z k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "afudtL k|b]z",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          null,
+          null,
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          null,
+          null,
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          null
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "!= ;/sf/L÷;fd'bflos c:ktfn"
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "c:ktfn ;+Vof",
+          70,
+          83,
+          87,
+          18.57142857142857,
+          4.819277108433724,
+          21,
+          21,
+          23,
+          0,
+          9.523809523809533,
+          67,
+          75,
+          84,
+          11.940298507462671
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "lrlsT;s ;+Vof",
+          1159,
+          1172,
+          1353,
+          1.1216566005176816,
+          15.443686006825928,
+          377,
+          417,
+          439,
+          10.610079575596814,
+          5.2757793764987895,
+          1811,
+          1922,
+          3126,
+          6.129210381004981
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "z}of ;+Vof",
+          2321,
+          2430,
+          2582,
+          4.696251615682897,
+          6.255144032921805,
+          1429,
+          1419,
+          1589,
+          -0.6997900629811085,
+          11.980267794221277,
+          3103,
+          3528,
+          4584,
+          13.696422816629067
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "@= lghL c:ktfn",
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          null,
+          null,
+          null,
+          0
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "c:ktfn ;+Vof",
+          100,
+          99,
+          124,
+          -1,
+          25.25252525252526,
+          161,
+          163,
+          148,
+          1.242236024844729,
+          -9.202453987730067,
+          92,
+          98,
+          96,
+          6.521739130434796
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "lrlsT;s ;+Vof",
+          549,
+          569,
+          851,
+          3.6429872495446176,
+          49.56063268892794,
+          998,
+          1108,
+          1173,
+          11.022044088176358,
+          5.8664259927797815,
+          1717,
+          4696,
+          4124,
+          173.5002912055911
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 19.a",
+    "sheet_index": 33,
+    "max_row": 18,
+    "max_column": 11,
+    "nonempty_rows": 18,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__33__Table_19_a.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf g+=!("
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          ":jf:Yo"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "ljj/0f÷c;f/d;fGt;Dd",
+          2073,
+          2074,
+          2075,
+          2076,
+          2077,
+          2078,
+          2079,
+          2080,
+          2081,
+          2082
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "!= :jf:Yo ;+:yf",
+          4599,
+          4503,
+          4513,
+          5717,
+          7154,
+          7566,
+          7598,
+          7858,
+          8746,
+          8976
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          "s_ c:ktfn",
+          116,
+          116,
+          123,
+          125,
+          125,
+          125,
+          154,
+          215,
+          345,
+          420
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "v_ k|fylds :jf:Yo s]Gb|",
+          216,
+          200,
+          203,
+          203,
+          203,
+          205,
+          196,
+          201,
+          149,
+          181
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "u_ :jf:Yo rf}sL",
+          3883,
+          3803,
+          3803,
+          3805,
+          3805,
+          3870,
+          3853,
+          3820,
+          3742,
+          3603
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "3_ cfo'j]{lbs cf}ifwfno",
+          384,
+          384,
+          384,
+          384,
+          395,
+          395,
+          424,
+          426,
+          426,
+          426
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "ª_ pk:jf:Yo rf}sL÷ cfwf/e't :jf:Yo ;]jf s]Gb|",
+          0,
+          0,
+          0,
+          1200,
+          2626,
+          2971,
+          2971,
+          3196,
+          4084,
+          4346
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "@= c:ktfn z}of",
+          7748,
+          8172,
+          8172,
+          8172,
+          8172,
+          11640,
+          15790,
+          16015,
+          18640,
+          18640
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "#= hDdf hgzlQm",
+          77258,
+          88882,
+          90803,
+          90946,
+          90946,
+          90369,
+          97449,
+          102507,
+          104793,
+          104756
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "s_ 8fS6/",
+          2550,
+          2550,
+          2640,
+          2640,
+          2640,
+          2640,
+          4660,
+          6138,
+          7030,
+          7030
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 17a",
+    "sheet_index": 34,
+    "max_row": 21,
+    "max_column": 6,
+    "nonempty_rows": 13,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__34__Table_17a.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf !&-s_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "gd\"gf 5gf}6df k/]sf art tyf C0f ;xsf/L ;+:yfsf] ljj/0f -?=bz nfvdf_"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "ljj/0f",
+          ";du|"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "@)*! c;f/",
+          "@)*@ c;f/             ",
+          "@)*# c;f/       "
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "s'n k\"FhL ",
+          16963.2693159,
+          16820.97637225,
+          17000.515308680002,
+          -0.838829714957285,
+          1.0673514572328457
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "s'n art",
+          78801.71238838,
+          85533.41263620001,
+          92031.18425936,
+          8.542581174686063,
+          7.596764145021325
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "s'n C0f",
+          74180.65004184,
+          75413.14989924402,
+          80317.15585425001,
+          1.6614843044767866,
+          6.502852568229827
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          ";b:o ;+Vof",
+          1061187,
+          1093507,
+          1122934,
+          3.045646054842365,
+          2.6910664495060246
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "sd{rf/L ;+Vof",
+          3622,
+          3485,
+          3397,
+          -3.7824406405300977,
+          -2.5251076040172222
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          ";+:yf ;+Vof"
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          ";|f]tM gd'gf 5gf}6df k/]sf ;xsf/L ;+:yfx? ."
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 17b",
+    "sheet_index": 35,
+    "max_row": 23,
+    "max_column": 21,
+    "nonempty_rows": 21,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__35__Table_17b.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf !&-v_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "gd\"gf 5gf}6df k/]sf art tyf C0f ;xsf/L ;+:yfsf] ljj/0f -k|b]zut_ -?=bz nfvdf_"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "ljj/0f",
+          "sf]zL k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "dw]z k|b]z ",
+          null,
+          null,
+          null,
+          null,
+          "afUfdtL k|b]z",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          "@)*! c;f/ d;fGt;Dd              ",
+          "@)*@ c;f/ d;fGt;Dd              ",
+          "@)*# c;f/ d;fGt;Dd              ",
+          null,
+          null,
+          "@)*! c;f/ d;fGt;Dd              ",
+          "@)*@ c;f/ d;fGt;Dd              ",
+          "@)*# c;f/ d;fGt;Dd              ",
+          null,
+          null,
+          "@)*! c;f/ d;fGt;Dd              ",
+          "@)*@ c;f/ d;fGt;Dd              ",
+          "@)*# c;f/ d;fGt;Dd              ",
+          null
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "s'n k\"FhL",
+          4621.488,
+          4748.753,
+          4843.41,
+          2.7537667521802405,
+          1.9933022416621924,
+          2578.2329130000003,
+          2062.04395874,
+          2075.783789,
+          -20.021036565675104,
+          0.6663209191910511,
+          995.94168814,
+          966.30298514,
+          951.6110926800001,
+          -2.975947623535319
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "s'n art",
+          26930.471199999996,
+          30874.892799999998,
+          34583.19,
+          14.646686167154783,
+          12.010720892284382,
+          5068.69,
+          5884.20913072,
+          6433.97,
+          16.08934716307371,
+          9.342986577581598,
+          12080.02294949,
+          12390.40584814,
+          12385.97850309,
+          2.5693899750671108
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "s'n C0f",
+          27831.651299999998,
+          29132.684200000003,
+          31496.09,
+          4.67465220074817,
+          8.112557647537315,
+          3428.73,
+          3620.5830373999997,
+          5085.24,
+          5.595454801048774,
+          40.45362162586372,
+          9314.47084225,
+          8938.556620649999,
+          8971.64816332,
+          -4.035808667679461
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          ";b:o ;+Vof",
+          441140,
+          462095,
+          483791,
+          4.750192682595085,
+          4.695138445557731,
+          59239,
+          58456,
+          62381,
+          -1.3217643781968036,
+          6.7144518954427355,
+          101124,
+          92905,
+          86215,
+          -8.127645267196698
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "sd{rf/L ;+Vof",
+          1944,
+          1892,
+          1884,
+          -2.6748971193415656,
+          -0.4228329809725153,
+          124,
+          121,
+          127,
+          -2.4193548387096797,
+          4.95867768595042,
+          225,
+          153,
+          138,
+          -32
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          ";+:yf ;+Vof"
+        ]
+      },
+      {
+        "excel_row": 14,
+        "values": [
+          "ljj/0f",
+          "n'lDagL k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "s0ff{nL k|b]z",
+          null,
+          null,
+          null,
+          null,
+          ";'b'/klZrd k|b]z",
+          null,
+          null,
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 18a",
+    "sheet_index": 36,
+    "max_row": 9,
+    "max_column": 6,
+    "nonempty_rows": 9,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__36__Table_18a.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf !*-s_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "oftfoft ;]jf"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "ljj/0f",
+          ";du|"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt"
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "oftfoftsf ;fwgsf] s'n ;+Vof",
+          285798,
+          376605,
+          437408,
+          31.773140469842332,
+          16.14503259383173
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "df]6/;fO{sn",
+          231116,
+          302818,
+          361161,
+          31.02424756399384,
+          19.26668824178219
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "cGo =======",
+          54673,
+          73787,
+          76247,
+          34.96058383479962,
+          3.3339206093214244
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          ";|f]t M oftfoft k\"jf{wf/ lgb]{zgfno, sfof{no, l8lehg ;8s sfof{no ."
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table 18b",
+    "sheet_index": 37,
+    "max_row": 16,
+    "max_column": 21,
+    "nonempty_rows": 15,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__37__Table_18b.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf !*-v_"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "oftfoft ;]jf-k|b]zut_"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "ljj/0f",
+          "sf]zL k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "dw]z k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "afudtL k|b]z",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          null,
+          null,
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          null,
+          null,
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          null
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "oftfoftsf ;fwgsf] s'n ;+Vof",
+          36361,
+          51183,
+          41592,
+          40.76345535051291,
+          -18.738643690287788,
+          61610,
+          69789,
+          106819,
+          13.275442298328201,
+          53.059937812549265,
+          103414,
+          132009,
+          158365,
+          27.650995029686513
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "df]6/;fO{sn",
+          29059,
+          38931,
+          29012,
+          33.972263326336076,
+          -25.47841052117849,
+          51376,
+          59420,
+          87344,
+          15.65711616318903,
+          46.99427802086839,
+          80157,
+          102763,
+          132947,
+          28.20215327419939
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "cGo =======",
+          7302,
+          12252,
+          12580,
+          67.78964667214461,
+          2.6771139405811226,
+          10234,
+          10369,
+          19475,
+          1.3191323040844196,
+          87.81946185745974,
+          23257,
+          29246,
+          25418,
+          25.751386679279364
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "ljj/0f",
+          "n'lDagL k|b]z",
+          null,
+          null,
+          null,
+          null,
+          "s0ff{nL k|b]z",
+          null,
+          null,
+          null,
+          null,
+          ";'b'/klZrd k|b]z",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g             ",
+          "b'O{ jif{ cl3",
+          "ut jif{",
+          ";dLIff jif{",
+          "ut jif{sf] k|ltzt kl/jt{g             "
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          null,
+          null,
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          null,
+          null,
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          null
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          "oftfoftsf ;fwgsf] s'n ;+Vof",
+          54839,
+          84469,
+          84154,
+          54.03089042469776,
+          -0.3729178751968192,
+          3009,
+          3971,
+          4789,
+          31.970754403456283,
+          20.599345253084863,
+          10899,
+          14721,
+          15506,
+          35.06743737957612
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "economic_activities_tables",
+    "source_file": "Economic-Activities-Study-Tables.xlsx",
+    "sheet": "Table19",
+    "sheet_index": 38,
+    "max_row": 12,
+    "max_column": 6,
+    "nonempty_rows": 12,
+    "extracted_csv": "data/nrb/extracted/economic_activities_tables__38__Table19.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "tflnsf !("
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          ";~rf/ ;]jf"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "ljj/0f",
+          "@)*! c;f/ d;fGt",
+          "@)*@ c;f/ d;fGt",
+          "@)*# c;f/ d;fGt",
+          "ut jif{sf] k|ltzt kl/jt{g    ",
+          ";dLIff jif{sf] k|ltzt kl/jt{g      "
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "6]lnkmf]g ;]jf",
+          36226844,
+          29727916,
+          30378355,
+          -17.939536770026123,
+          2.1879737550388683
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          ":yfO{ (Fixed)",
+          596478,
+          413123,
+          424905,
+          -30.73960816660464,
+          2.851935137961334
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "df]afO{n",
+          35627380,
+          29313705,
+          29952247,
+          -17.721412576507163,
+          2.1783053353371855
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "cGo",
+          2986,
+          1088,
+          1203,
+          -63.56329537843269,
+          10.569852941176478
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "O{G6/g]6 ;]jf",
+          34028583,
+          29748674,
+          31305894,
+          -12.577394127754303,
+          5.234586254163801
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "Fixed Broadband (Wired)",
+          2810771,
+          3220376,
+          3543353,
+          14.572691976685405,
+          10.029170506797968
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "Fixed Broadband (Wireless)",
+          6738,
+          28298,
+          30602,
+          319.9762540813298,
+          8.141918156760198
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "Mobile Broadband",
+          31211074,
+          26500000,
+          27731939,
+          -15.094238666698885,
+          4.648826415094348
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          ";|f]t M g]kfn b\"/;~rf/ k|flws/0f . "
+        ]
+      }
+    ]
   }
 ]

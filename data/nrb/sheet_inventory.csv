@@ -295,3 +295,41 @@ current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx, A23
 current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A24.Monetary Indicators (B),97,32,12,30,data/nrb/extracted/current_macroeconomic_situation__97__A24_Monetary_Indicators_B.csv
 current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,A25.Monetary Ind. % of GDP,98,58,9,58,data/nrb/extracted/current_macroeconomic_situation__98__A25_Monetary_Ind_of_GDP.csv
 current_macroeconomic_situation,Current-Macroeconomic-Situation-Tables.xlsx,Explanatory Notes BPM6,99,0,0,0,data/nrb/extracted/current_macroeconomic_situation__99__Explanatory_Notes_BPM6.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,ToC,1,40,4,39,data/nrb/extracted/economic_activities_tables__01__ToC.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 1a,2,41,6,41,data/nrb/extracted/economic_activities_tables__02__Table_1a.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 1b ,3,78,21,78,data/nrb/extracted/economic_activities_tables__03__Table_1b.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 2a,4,41,6,41,data/nrb/extracted/economic_activities_tables__04__Table_2a.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 2b,5,78,21,78,data/nrb/extracted/economic_activities_tables__05__Table_2b.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 3a,6,22,7,22,data/nrb/extracted/economic_activities_tables__06__Table_3a.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 3b ,7,40,22,39,data/nrb/extracted/economic_activities_tables__07__Table_3b.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 4a,8,13,7,12,data/nrb/extracted/economic_activities_tables__08__Table_4a.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 4b,9,13,42,12,data/nrb/extracted/economic_activities_tables__09__Table_4b.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 5a,10,15,6,15,data/nrb/extracted/economic_activities_tables__10__Table_5a.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 5b,11,29,21,27,data/nrb/extracted/economic_activities_tables__11__Table_5b.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 6a,12,25,6,25,data/nrb/extracted/economic_activities_tables__12__Table_6a.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 6b,13,46,21,45,data/nrb/extracted/economic_activities_tables__13__Table_6b.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 7a,14,68,10,67,data/nrb/extracted/economic_activities_tables__14__Table_7a.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 7b,15,68,35,66,data/nrb/extracted/economic_activities_tables__15__Table_7b.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 8a ,16,89,8,88,data/nrb/extracted/economic_activities_tables__16__Table_8a.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 8b,17,87,43,87,data/nrb/extracted/economic_activities_tables__17__Table_8b.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 9a,18,25,6,25,data/nrb/extracted/economic_activities_tables__18__Table_9a.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 9b,19,26,41,26,data/nrb/extracted/economic_activities_tables__19__Table_9b.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 10,20,18,6,16,data/nrb/extracted/economic_activities_tables__20__Table_10.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 11a,21,9,6,9,data/nrb/extracted/economic_activities_tables__21__Table_11a.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 11b,22,16,21,15,data/nrb/extracted/economic_activities_tables__22__Table_11b.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 12,23,11,9,11,data/nrb/extracted/economic_activities_tables__23__Table_12.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 13,24,15,11,15,data/nrb/extracted/economic_activities_tables__24__Table_13.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table14a,25,19,6,19,data/nrb/extracted/economic_activities_tables__25__Table14a.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 14b,26,35,21,34,data/nrb/extracted/economic_activities_tables__26__Table_14b.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 15,27,15,6,15,data/nrb/extracted/economic_activities_tables__27__Table_15.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table16,28,17,21,16,data/nrb/extracted/economic_activities_tables__28__Table16.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 17,29,18,21,17,data/nrb/extracted/economic_activities_tables__29__Table_17.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table18,30,22,41,22,data/nrb/extracted/economic_activities_tables__30__Table18.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 18.a,31,10,13,10,data/nrb/extracted/economic_activities_tables__31__Table_18_a.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 19,32,14,41,14,data/nrb/extracted/economic_activities_tables__32__Table_19.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 19.a,33,18,11,18,data/nrb/extracted/economic_activities_tables__33__Table_19_a.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 17a,34,21,6,13,data/nrb/extracted/economic_activities_tables__34__Table_17a.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 17b,35,23,21,21,data/nrb/extracted/economic_activities_tables__35__Table_17b.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 18a,36,9,6,9,data/nrb/extracted/economic_activities_tables__36__Table_18a.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 18b,37,16,21,15,data/nrb/extracted/economic_activities_tables__37__Table_18b.csv
+economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table19,38,12,6,12,data/nrb/extracted/economic_activities_tables__38__Table19.csv
