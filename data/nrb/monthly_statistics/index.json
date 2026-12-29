@@ -1,4 +1,417 @@
 {
+ "2072-02": {
+  "title": "2072-02 (Mid June ,2015)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2072-02-Mid-June-2015.pdf",
+  "page": "https://www.nrb.org.np/bfr/2072-02-mid-june-2015/",
+  "posted": "2019-12-30",
+  "bytes": 3097999
+ },
+ "2072-03": {
+  "title": "2072-03 (Mid July ,2015)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2072-03-Mid-July-2015.pdf",
+  "page": "https://www.nrb.org.np/bfr/2072-03-mid-july-2015/",
+  "posted": "2019-12-30",
+  "bytes": 3129490
+ },
+ "2072-04": {
+  "title": "2072-04 (Mid Aug ,2015)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2072-04-Mid-Aug-2015.pdf",
+  "page": "https://www.nrb.org.np/bfr/2072-04-mid-aug-2015/",
+  "posted": "2019-12-30",
+  "bytes": 2907972
+ },
+ "2072-05": {
+  "title": "2072-05 (Mid Sep ,2015)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2072-05-Mid-Sep-2015.pdf",
+  "page": "https://www.nrb.org.np/bfr/2072-05-mid-sep-2015/",
+  "posted": "2019-12-30",
+  "bytes": 2963144
+ },
+ "2072-06": {
+  "title": "2072-06 (Mid Oct ,2015)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2072-06-Mid-Oct-2015.pdf",
+  "page": "https://www.nrb.org.np/bfr/2072-06-mid-oct-2015/",
+  "posted": "2019-12-30",
+  "bytes": 3092459
+ },
+ "2072-07": {
+  "title": "2072-07 (Mid Nov ,2015)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2072-07-Mid-Nov-2015.pdf",
+  "page": "https://www.nrb.org.np/bfr/2072-07-mid-nov-2015/",
+  "posted": "2019-12-30",
+  "bytes": 2985987
+ },
+ "2072-08": {
+  "title": "2072-08 (Mid Dec ,2015)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2072-08-Mid-Dec-2015.pdf",
+  "page": "https://www.nrb.org.np/bfr/2072-08-mid-dec-2015/",
+  "posted": "2019-12-30",
+  "bytes": 3048413
+ },
+ "2072-09": {
+  "title": "2072-09 (Mid Jan ,2016)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2072-09-Mid-Jan-2016.pdf",
+  "page": "https://www.nrb.org.np/bfr/2072-09-mid-jan-2016/",
+  "posted": "2019-12-30",
+  "bytes": 3070152
+ },
+ "2072-10": {
+  "title": "2072-10 (Mid Feb , 2016)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2072-10-Mid-Feb-2016.pdf",
+  "page": "https://www.nrb.org.np/bfr/2072-10-mid-feb-2016/",
+  "posted": "2019-12-30",
+  "bytes": 2989376
+ },
+ "2072-11": {
+  "title": "2072-11 (Mid Mar , 2016)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2072-11-Mid-Mar-2016.pdf",
+  "page": "https://www.nrb.org.np/bfr/2072-11-mid-mar-2016/",
+  "posted": "2019-12-30",
+  "bytes": 2992046
+ },
+ "2072-12": {
+  "title": "2072-12 (Mid Apr , 2016)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2072-12-Mid-Apr-2016.pdf",
+  "page": "https://www.nrb.org.np/bfr/2072-12-mid-apr-2016/",
+  "posted": "2019-12-30",
+  "bytes": 3057487
+ },
+ "2073-01": {
+  "title": "2073-01 (Mid May , 2016)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2073-01-Mid-May-2016.pdf",
+  "page": "https://www.nrb.org.np/bfr/2073-01-mid-may-2016/",
+  "posted": "2019-12-30",
+  "bytes": 3041124
+ },
+ "2073-02": {
+  "title": "2073-02 (Mid Jun , 2016)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2073-02-Mid-Jun-2016.pdf",
+  "page": "https://www.nrb.org.np/bfr/2073-02-mid-jun-2016/",
+  "posted": "2019-12-30",
+  "bytes": 3000013
+ },
+ "2073-03": {
+  "title": "2073-03 (Mid July , 2016)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2073-03-Mid-July-2016.pdf",
+  "page": "https://www.nrb.org.np/bfr/2073-03-mid-july-2016/",
+  "posted": "2019-12-30",
+  "bytes": 2954691
+ },
+ "2073-04": {
+  "title": "2073-04 (Mid Aug ,2016)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2073-04-Mid-Aug-2016.pdf",
+  "page": "https://www.nrb.org.np/bfr/2073-04-mid-aug-2016/",
+  "posted": "2019-12-30",
+  "bytes": 2953524
+ },
+ "2073-05": {
+  "title": "2073-05 (Mid Sep ,2016)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2073-05-Mid-Sep-2016.pdf",
+  "page": "https://www.nrb.org.np/bfr/2073-05-mid-sep-2016/",
+  "posted": "2019-12-30",
+  "bytes": 2968679
+ },
+ "2073-06": {
+  "title": "2073-06 (Mid Oct, 2016)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2073-06-Mid-Oct-2016.pdf",
+  "page": "https://www.nrb.org.np/bfr/2073-06-mid-oct-2016/",
+  "posted": "2019-12-30",
+  "bytes": 3038208
+ },
+ "2073-07": {
+  "title": "2073-07 (Mid Nov, 2016)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2073-07-Mid-Nov-2016.pdf",
+  "page": "https://www.nrb.org.np/bfr/2073-07-mid-nov-2016/",
+  "posted": "2019-12-30",
+  "bytes": 3053035
+ },
+ "2073-08": {
+  "title": "2073-08 (Mid Dec, 2016)",
+  "file": "https://www.nrb.org.np/contents/uploads/2019/12/Monthly_Statistics-2073-08-Mid-Dec-2016.pdf",
+  "page": "https://www.nrb.org.np/bfr/2073-08-mid-dec-2016/",
+  "posted": "2019-12-30",
+  "bytes": 3084580
+ },
+ "2073-09": {
+  "title": "2073-09 (Mid Jan, 2017)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Monthly_Statistics-2073-09-Mid-Jan-2017.pdf",
+  "page": "https://www.nrb.org.np/bfr/2073-09-mid-jan-2017-4/",
+  "posted": "2020-01-24",
+  "bytes": 3022243
+ },
+ "2073-10": {
+  "title": "2073-10 (Mid Feb, 2017)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Monthly_Statistics-2073-10-Mid-Feb-2017.pdf",
+  "page": "https://www.nrb.org.np/bfr/2073-10-mid-feb-2017-3/",
+  "posted": "2020-01-24",
+  "bytes": 3017521
+ },
+ "2073-11": {
+  "title": "2073-11 (Mid Mar, 2017)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Monthly_Statistics-2073-11-Mid-Mar-2017.pdf",
+  "page": "https://www.nrb.org.np/bfr/2073-11-mid-mar-2017-3/",
+  "posted": "2020-01-24",
+  "bytes": 3026303
+ },
+ "2073-12": {
+  "title": "2073-12 (Mid Apr, 2017)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Monthly_Statistics-2073-12-Mid-Apr-2017.pdf",
+  "page": "https://www.nrb.org.np/bfr/2073-12-mid-apr-2017-3/",
+  "posted": "2020-01-24",
+  "bytes": 3036915
+ },
+ "2074-01": {
+  "title": "2074-01 (Mid May, 2017)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Baishakh-2074.pdf",
+  "page": "https://www.nrb.org.np/bfr/2074-01-mid-may-2017-2/",
+  "posted": "2020-01-24",
+  "bytes": 2969270
+ },
+ "2074-02": {
+  "title": "2074-02 (Mid Jun, 2017)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Jestha-2074.pdf",
+  "page": "https://www.nrb.org.np/bfr/2074-02-mid-jun-2017-2/",
+  "posted": "2020-01-24",
+  "bytes": 2979671
+ },
+ "2074-03": {
+  "title": "2074-03 (Mid Jul, 2017)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Asar-2074.pdf",
+  "page": "https://www.nrb.org.np/bfr/2074-03-mid-jul-2017-2/",
+  "posted": "2020-01-24",
+  "bytes": 2872708
+ },
+ "2074-04": {
+  "title": "2074-04 (Mid Aug, 2017)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Saun-2074.pdf",
+  "page": "https://www.nrb.org.np/bfr/2074-04-mid-aug-2017-2/",
+  "posted": "2020-01-24",
+  "bytes": 2809211
+ },
+ "2074-05": {
+  "title": "2074-05 (Mid Sep, 2017)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Bhadra-2074.pdf",
+  "page": "https://www.nrb.org.np/bfr/2074-05-mid-sep-2017-2/",
+  "posted": "2020-01-24",
+  "bytes": 2827889
+ },
+ "2074-06": {
+  "title": "2074-06 (Mid Oct, 2017)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Aswin-2074.pdf",
+  "page": "https://www.nrb.org.np/bfr/2074-06-mid-oct-2017-2/",
+  "posted": "2020-01-24",
+  "bytes": 2917948
+ },
+ "2074-07": {
+  "title": "2074-07 (Mid Nov, 2017)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Kattik-2074.pdf",
+  "page": "https://www.nrb.org.np/bfr/2074-07-mid-nov-2017-2/",
+  "posted": "2020-01-24",
+  "bytes": 2944366
+ },
+ "2074-09": {
+  "title": "2074-09 (Mid Jan, 2018)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Poush-2074.pdf",
+  "page": "https://www.nrb.org.np/bfr/2074-09-mid-jan-2018-2/",
+  "posted": "2020-01-24",
+  "bytes": 3316008
+ },
+ "2074-10": {
+  "title": "2074-10 (Mid Mar, 2018)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Falgun-2074.pdf",
+  "page": "https://www.nrb.org.np/bfr/2074-10-mid-feb-2018-3/",
+  "posted": "2020-01-24",
+  "bytes": 3160260
+ },
+ "2075-01": {
+  "title": "2075-01 (Mid May, 2018)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Baishakh-2075.pdf",
+  "page": "https://www.nrb.org.np/bfr/2075-01-mid-may-2018-2/",
+  "posted": "2020-01-24",
+  "bytes": 3161717
+ },
+ "2075-02": {
+  "title": "2075-02 (Mid Jun, 2018)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Jestha-2075_Jun-2018.pdf",
+  "page": "https://www.nrb.org.np/bfr/2075-02-mid-jun-2018-2/",
+  "posted": "2020-01-24",
+  "bytes": 3200007
+ },
+ "2075-03": {
+  "title": "2075-03 (Mid Jul, 2018)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Asar_2075.pdf",
+  "page": "https://www.nrb.org.np/bfr/2075-03-mid-jul-2018-2/",
+  "posted": "2020-01-24",
+  "bytes": 3232136
+ },
+ "2075-05": {
+  "title": "2075-05 (Mid Sep, 2018)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Bhadau_2075Mid-Sep-2018.pdf",
+  "page": "https://www.nrb.org.np/bfr/2075-05-mid-sep-2018-2/",
+  "posted": "2020-01-24",
+  "bytes": 3076541
+ },
+ "2075-06": {
+  "title": "2075-06 (Mid Oct, 2018)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Asoj_2075-Mid-Oct-2018.pdf",
+  "page": "https://www.nrb.org.np/bfr/2075-06-mid-oct-2018-2/",
+  "posted": "2020-01-24",
+  "bytes": 3284822
+ },
+ "2075-07": {
+  "title": "2075-07 (Mid Nov, 2018)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Kartik_2075-Mid-Nov-2018.pdf",
+  "page": "https://www.nrb.org.np/bfr/2075-07-mid-nov-2018-2/",
+  "posted": "2020-01-24",
+  "bytes": 3303204
+ },
+ "2075-09": {
+  "title": "2075-09 (Mid Jan, 2019)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Paush_2075Mid-Jan-2019.pdf",
+  "page": "https://www.nrb.org.np/bfr/2075-09-mid-jan-2019-2/",
+  "posted": "2020-01-24",
+  "bytes": 3345772
+ },
+ "2075-10": {
+  "title": "2075-10 (Mid Feb, 2019)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Magh_2075Mid-Feb-2019-V1.0.pdf",
+  "page": "https://www.nrb.org.np/bfr/2075-10-mid-feb-2019-2/",
+  "posted": "2020-01-24",
+  "bytes": 3377244
+ },
+ "2075-11": {
+  "title": "2075-11 (Mid Mar, 2019)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Falgun_2075-Mid-Mar2019.pdf",
+  "page": "https://www.nrb.org.np/bfr/2075-11-mid-mar-2019-2/",
+  "posted": "2020-01-24",
+  "bytes": 3369902
+ },
+ "2075-12": {
+  "title": "2075-12 (Mid Apr, 2019)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Chaitra_2075-Mid-April2019.pdf",
+  "page": "https://www.nrb.org.np/bfr/2075-12-mid-apr-2019-2/",
+  "posted": "2020-01-24",
+  "bytes": 4452488
+ },
+ "2076-01": {
+  "title": "2076-01 (Mid May, 2019)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Baisakh_2076-Mid-May-2019-V1.0.pdf",
+  "page": "https://www.nrb.org.np/bfr/2076-01-mid-may-2019-2/",
+  "posted": "2020-01-24",
+  "bytes": 4036748
+ },
+ "2076-02": {
+  "title": "2076-02 (Mid Jun, 2019)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Jestha_2076-Mid-Jun-2019.pdf",
+  "page": "https://www.nrb.org.np/bfr/2076-02-mid-jun-2019-2/",
+  "posted": "2020-01-24",
+  "bytes": 3984970
+ },
+ "2076-03": {
+  "title": "2076-03 (Mid Jul, 2019)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Asar_2076-Mid-Jul-2019.pdf",
+  "page": "https://www.nrb.org.np/bfr/2076-03-mid-jul-2019-2/",
+  "posted": "2020-01-24",
+  "bytes": 4014670
+ },
+ "2076-04": {
+  "title": "2076-04 (Mid Aug, 2019)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Shrawan_2076_04.pdf",
+  "page": "https://www.nrb.org.np/bfr/2076-04-mid-aug-2019-2/",
+  "posted": "2020-01-24",
+  "bytes": 3649356
+ },
+ "2076-05": {
+  "title": "2076-05 (Mid Sep, 2019)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Monthly-Statistics-_-2076_05-Sep-2019-V1.0.pdf",
+  "page": "https://www.nrb.org.np/bfr/2076-05-mid-sep-2019-2/",
+  "posted": "2020-01-24",
+  "bytes": 4077300
+ },
+ "2076-06": {
+  "title": "2076-06 (Mid Oct, 2019)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Monthly-Statistics-_-2076_06-Oct-2019.pdf",
+  "page": "https://www.nrb.org.np/bfr/2076-06-mid-oct-2019-2/",
+  "posted": "2020-01-24",
+  "bytes": 3992480
+ },
+ "2076-07": {
+  "title": "2076-07 (Mid Nov, 2019)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Monthly-Statistics-_-2076_07-Nov-2019_NFRS-V2.0.pdf",
+  "page": "https://www.nrb.org.np/bfr/2076-07-mid-nov-2019/",
+  "posted": "2020-01-24",
+  "bytes": 3511318
+ },
+ "2076-08": {
+  "title": "2076-08 (Mid Dec, 2019)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Monthly-Statistics-_-2076_08-Dec-2019_V1.0.pdf",
+  "page": "https://www.nrb.org.np/bfr/2076-08-mid-dec-2019/",
+  "posted": "2020-01-24",
+  "bytes": 3447832
+ },
+ "2076-09": {
+  "title": "2076-09 (Mid Jan, 2020)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/03/Monthly-Statistics-_-2076_09-Jan-2020.pdf",
+  "page": "https://www.nrb.org.np/bfr/2076-09-mid-jan-2020/",
+  "posted": "2020-03-23",
+  "bytes": 3510894
+ },
+ "2076-10": {
+  "title": "2076-10 (Mid Feb, 2020)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/03/Monthly-Statistics-_-2076_10-Feb-2020.pdf",
+  "page": "https://www.nrb.org.np/bfr/2076-10-mid-feb-2020/",
+  "posted": "2020-03-23",
+  "bytes": 3532193
+ },
+ "2076-11": {
+  "title": "2076-11 (Mid March, 2020)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/05/Monthly-Statistics-_-2076_11-Mar-2020.pdf",
+  "page": "https://www.nrb.org.np/bfr/2076-11-mid-march-2020/",
+  "posted": "2020-05-03",
+  "bytes": 3517839
+ },
+ "2077-01": {
+  "title": "2077-01 (Mid May 2020)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/06/Monthly-Statistics-_-2077_01-May-2020-1.pdf",
+  "page": "https://www.nrb.org.np/bfr/2077-01-mid-may-2020/",
+  "posted": "2020-06-08",
+  "bytes": 3492063
+ },
+ "2077-02": {
+  "title": "2077-02 (Mid Jun 2020)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/07/Monthly-Statistics-_-2077_02-June-2020.pdf",
+  "page": "https://www.nrb.org.np/bfr/2077-02-mid-jun-2020/",
+  "posted": "2020-07-03",
+  "bytes": 3501300
+ },
+ "2077-03": {
+  "title": "2077-03 (Mid Jul 2020)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/08/Monthly-Statistics-_-2077_03-July-2020.pdf",
+  "page": "https://www.nrb.org.np/bfr/2077-03-mid-jul-2020/",
+  "posted": "2020-08-23",
+  "bytes": 3506688
+ },
+ "2077-04": {
+  "title": "2077-04 (Mid Aug 2020)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/09/Monthly-Statistics-_-2077_04-Aug-2020-V1.0.pdf",
+  "page": "https://www.nrb.org.np/bfr/2077-04-mid-aug-2020/",
+  "posted": "2020-09-10",
+  "bytes": 3472986
+ },
+ "2077-05": {
+  "title": "2077-05 (Mid Sep 2020)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/10/Monthly-Statistics-_-2077_05-Sep-2020.pdf",
+  "page": "https://www.nrb.org.np/bfr/2077-05-mid-sep-2020/",
+  "posted": "2020-10-11",
+  "bytes": 3460560
+ },
+ "2077-06": {
+  "title": "2077-06 (Mid Oct 2020)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/11/Monthly-Statistics-_-2077_06-Oct-2020.pdf",
+  "page": "https://www.nrb.org.np/bfr/2077-06-mid-oct-2020/",
+  "posted": "2020-11-23",
+  "bytes": 3472287
+ },
  "2077-07": {
   "title": "2077-07 (Mid Nov 2020)",
   "file": "https://www.nrb.org.np/contents/uploads/2020/12/Monthly-Statistics-_-2077_07-Nov-2020.pdf",
@@ -12,6 +425,13 @@
   "page": "https://www.nrb.org.np/bfr/2077-08-mid-dec-2020/",
   "posted": "2021-01-06",
   "bytes": 3501513
+ },
+ "2077-09": {
+  "title": "2077-09 (Mid Jan 2021)",
+  "file": "https://www.nrb.org.np/contents/uploads/2021/02/Monthly-Statistics-_-2077_09-Jan-2021-V3.0-1.pdf",
+  "page": "https://www.nrb.org.np/bfr/2077-09-mid-jan-2021/",
+  "posted": "2021-02-04",
+  "bytes": 3512799
  },
  "2077-10": {
   "title": "2077-10 (Mid Feb 2021)",
