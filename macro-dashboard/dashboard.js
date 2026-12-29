@@ -2274,7 +2274,7 @@ function renderPublications(params) {
   let timer = null, draw = () => {};
   const form = pubSearchForm(state.q, (v, now) => { state.q = v; state.shown = 100; clearTimeout(timer); timer = setTimeout(draw, now ? 0 : 180); });
   put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Publications" }),
-    el("p", { text: "Budget speeches, economic surveys, monetary policy, macroeconomic reports, provincial economic activity studies, directives, statistics and research, indexed from the Nepal Rastra Bank and Ministry of Finance websites every day. Each entry opens the original page or file." }))),
+    el("p", { text: "Budget speeches, economic surveys, monetary policy, macroeconomic reports, provincial economic activity studies, directives, statistics and research, indexed from the Nepal Rastra Bank, Ministry of Finance and National Statistics Office websites every day. Each entry opens the original page or file." }))),
     form, body);
   loadLibrary().then((lib) => {
     if (token !== store.token) return;

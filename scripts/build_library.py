@@ -27,7 +27,7 @@ from pathlib import Path
 from urllib.parse import unquote, urljoin
 
 sys.path.insert(0, str(Path(__file__).parent))
-from check_releases import get, make_session, text_of  # noqa: E402
+from check_releases import anchors, get, make_session, text_of  # noqa: E402
 
 OUT = Path("data/library/library.json")
 NRB = "https://www.nrb.org.np"
@@ -240,8 +240,15 @@ def collect_gov(session, site, full):
         print(f"{site['agency']}: the site could not be reached ({str(exc)[:80]})")
         return [], True
     slugs = sorted(set(re.findall(r"/category/([^/\"'?#\s]+)", home)))
-    categories = site.get("categories") or [(sl, site["discover"], re.sub(r"[-_]+", " ", unquote(sl)).strip().capitalize())
-                                            for sl in slugs if not re.search(site.get("skip", "$^"), unquote(sl), re.I)]
+    # A discovered category is named as the site's own menu names it; a bare number is not a name.
+    shown = {}
+    for url, label in anchors(home, base + "/"):
+        m = re.search(r"/category/([^/\"'?#\s]+)", url)
+        if m and label and len(label) < 80:
+            shown.setdefault(m.group(1), label)
+    pretty = lambda sl: shown.get(sl) or (re.sub(r"[-_]+", " ", unquote(sl)).strip().capitalize() if not sl.isdigit() else "Publication")   # noqa: E731
+    categories = site.get("categories") or [(sl, site["discover"], pretty(sl)) for sl in slugs
+                                            if not re.search(site.get("skip", "$^"), unquote(sl) + " " + shown.get(sl, ""), re.I)]
     for pattern, group, label in categories:
         matches = [s for s in slugs if s.startswith(pattern[:-1])] if pattern.endswith("*") else [pattern]
         for slug in matches:
