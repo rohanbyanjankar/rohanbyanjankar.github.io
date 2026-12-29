@@ -37,6 +37,8 @@ jobs:
       waiting: ${{ steps.build.outputs.waiting }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main          # the newest index and translations, also when this run waited in the queue
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -53,8 +55,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -q -m "Update the publications index [skip ci]"
-          git pull -q --rebase origin main
-          git push -q
+          # If main moved meanwhile, this run's freshly built files win.
+          git fetch -q origin main
+          git rebase -q -X theirs origin/main
+          git push -q origin HEAD:main
 
   translate:
     # Runs the translation model. This job can only read the repository; its result is checked before it is saved.
@@ -113,5 +117,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -q -m "Add English names to the publications index [skip ci]"
-          git pull -q --rebase origin main
-          git push -q
+          git fetch -q origin main
+          git rebase -q -X theirs origin/main
+          git push -q origin HEAD:main
