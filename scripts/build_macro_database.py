@@ -1988,6 +1988,85 @@ METHODOLOGY = {
 }
 
 
+# --------------------------------------------------------------------------- economic activities study
+# NRB's Economic Activities Study surveys major industries twice a year. Its tables workbook is typed in the
+# Preeti font, so product names arrive as Latin letters; they are matched to English names here.
+ACTIVITY_PRODUCTS = {
+    "jg:ktL l3p": "Vegetable ghee", "tf]/Lsf] t]n": "Mustard oil", "e6df;sf] t]n": "Soybean oil", 'k|zf]lwt b"w': "Processed milk", "rfdn": "Rice",
+    "ux'+sf] lk7f]": "Wheat flour", "kz'bfgf": "Animal feed", "lj:s'6": "Biscuits", "kfp/f]6L": "Bread", "lrgL": "Sugar", "rsn]6": "Chocolate and confectionery",
+    "rfprfp": "Noodles", "k|zf]lwt lrof": "Processed tea", "dlb/f": "Liquor", "ljo/": "Beer", "xNsf k]o kbfy{": "Soft drinks", "r'/f]6": "Cigarettes",
+    "wfuf]": "Yarn", "l;Gy]l6s sk8f": "Synthetic textiles", ";'lt sk8f": "Cotton textiles", "9fsfsf sk8f": "Dhaka cloth", "klZdgf": "Pashmina",
+    "ufd]{06": "Garments", "un}+rf": "Carpets", "/f8L kfvL": "Woollen rugs (radi pakhi)", "h'6sf ;fdfg": "Jute goods", "k|zf]lwt 5fnf": "Processed leather",
+    "sRrf 5fnf": "Raw hides", "lr/]sf] sf7": "Sawn timber", "KnfO{p8": "Plywood", "kmlg{r/": "Furniture", "sfuh": "Paper", "/f]lhg": "Rosin",
+    "No'a cfon": "Lubricating oil", "/+u (Paints)": "Paints", "Tablet": "Medicines: tablets", "Capsule": "Medicines: capsules", "Ointment": "Medicines: ointments",
+    "Dry Syrup": "Medicines: dry syrup", "Liquid": "Medicines: liquids", ";fa'g": "Soap", "Knfli6ssf ;fdfg": "Plastic goods", "kf]lnlyg kfOk": "Polythene pipe",
+    "O{+6f": "Bricks", "l;d]06": "Cement", "s+qmL6": "Concrete", "x\\o'd kfO{k": "Hume pipe", "kmnfdsf] 58 tyf klQ tyf ;fdfgx?": "Iron rods, strips and sections",
+    "l:6nhGo pTkfbg": "Steel products", "lh=cfO{ tf/": "Galvanised iron wire", "lh=cfO{=kfO{k": "Galvanised iron pipe", "3/]n' wft'sf ;fdfg": "Household metal utensils",
+    "cfNd'lgod pTkfbg": "Aluminium products", "lah'nLsf tf/ / s]a'n": "Electrical wires and cables", "6fG;kmd{{/": "Transformers", '6fo/ tyf 6\\o"j': "Tyres and tubes",
+    "5fnfsf] h'Qf": "Leather shoes", "sk8fsf] h'Qf": "Cloth shoes", "rKkn": "Slippers", "ljh'nL": "Electricity (hydropower)",
+}
+ACTIVITY_AVERAGE = "cf};t Ifdtf pkof]u"
+PROVINCES = ["Koshi", "Madhesh", "Bagmati", "Gandaki", "Lumbini", "Karnali", "Sudurpashchim"]
+
+
+def read_activity_tables():
+    wb, path = open_workbook("economic_activities_tables", "Economic-Activities-Study-Tables*.xls*", title="Economic Activities Study tables")
+    if not wb:
+        return
+    # The fiscal year is in the name NRB gave the file, in Bikram Sambat: 2082-83 is 2025/26.
+    start = None
+    try:
+        manifest = json.loads((ROOT / "workbook_manifest.json").read_text(encoding="utf-8"))
+        url = next((m.get("source_url") or "" for m in manifest if m.get("dataset") == "economic_activities_tables"), "")
+        hit = re.search(r"(20[6-9]\d)\D{1,3}(\d{2})(?!\d)", url.translate(str.maketrans("०१२३४५६७८९", "0123456789")))
+        start = int(hit.group(1)) - 57 if hit else None
+    except (OSError, ValueError):
+        pass
+    if not start:
+        warnings.append(f"{path.name}: the fiscal year of the tables could not be read from the file's address; capacity utilisation was skipped.")
+        wb.close()
+        return
+    this, last = fy_label(start), fy_label(start - 1)
+    sheets = {re.sub(r"[^a-z0-9]", "", ws.title.lower()): ws for ws in wb.worksheets}
+    note = (f"NRB Economic Activities Study, annual report {this}, Table 7. Production of the surveyed industries as a share of their installed capacity. "
+            "The study covers a sample of major industries, so it is an indication and not a census.")
+
+    def pair(before, now):
+        out = []
+        for fy, v in ((last, number(before)), (this, number(now))):
+            if v is not None and 0 < v <= 150:
+                out.append({"date": annual_date(fy), "period": fy, "fiscal_year": fy, "value": round(v, 2)})
+        return out
+
+    unknown = []
+    for n_, r in enumerate(sheet_rows(sheets["table7a"]) if "table7a" in sheets else []):
+        name = clean(cell(r, 2))
+        if name == ACTIVITY_AVERAGE:
+            add_series("eas_capacity__average", "Industrial capacity utilisation: average of the surveyed industries", "Percent", "Annual", pair(cell(r, 6), cell(r, 7)), path.name,
+                       note, category="Real sector", group="Industrial capacity utilisation", nature="rate", order=0)
+            add_series("eas_capacity__weighted_average", "Industrial capacity utilisation: weighted average of the surveyed industries", "Percent", "Annual",
+                       pair(cell(r, 9), cell(r, 10)), path.name, note + " Weighted by NRB's industry weights.", category="Real sector",
+                       group="Industrial capacity utilisation", nature="rate", order=1)
+        elif name in ACTIVITY_PRODUCTS:
+            english = ACTIVITY_PRODUCTS[name]
+            add_series("eas_capacity__" + slug(english), f"Capacity utilisation: {lower_first(english)}", "Percent", "Annual", pair(cell(r, 6), cell(r, 7)), path.name, note,
+                       category="Real sector", group="Industrial capacity utilisation", nature="rate", order=10 + n_)
+        elif name and number(cell(r, 7)) is not None and number(cell(r, 5)) and name not in ("cGo",):
+            unknown.append(name)
+    if unknown:
+        warnings.append(f"{path.name}: {len(unknown)} product name(s) in the capacity table are not in the builder's list and were left out.")
+    if "table7a" not in sheets:
+        warnings.append(f"{path.name}: the capacity utilisation table (Table 7a) was not found.")
+    for r in sheet_rows(sheets["table7b"]) if "table7b" in sheets else []:
+        if clean(cell(r, 2)) == ACTIVITY_AVERAGE:
+            for i, province in enumerate(PROVINCES):
+                add_series("eas_capacity_province__" + slug(province), f"Industrial capacity utilisation: {province} province", "Percent", "Annual",
+                           pair(cell(r, 6 + 4 * i), cell(r, 7 + 4 * i)), path.name, note.replace("Table 7.", "Table 7(b).") + " Average of the industries surveyed in the province.",
+                           category="Real sector", group="Industrial capacity utilisation by province", nature="rate", order=i)
+    wb.close()
+
+
+
 def main():
     RAW.mkdir(parents=True, exist_ok=True)
     read_quarterly_gdp()
@@ -2000,6 +2079,7 @@ def main():
     read_bop()
     read_bulletin()
     read_cme()
+    read_activity_tables()
     catalog = [{"id": k, "indicator": v["label"], "frequency": v["frequency"], "unit": v["unit"], "category": v["category"],
                 "group": v["group"], "nature": v["nature"], "order": v["order"], "observations": len(v["observations"]),
                 "start": v["observations"][0]["date"], "end": v["observations"][-1]["date"], "source": v["source"],
