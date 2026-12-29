@@ -1,0 +1,48 @@
+name: Build the publications index
+
+# Indexes publications of Nepal Rastra Bank and the Ministry of Finance for the dashboard's
+# "Publications" page. New posts are added every day; everything is read again on Sundays.
+on:
+  schedule:
+    - cron: "47 2 * * *"     # 08:32 in Nepal
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Read everything again (yes or no)"
+        default: "no"
+  push:
+    branches: [main]
+    paths:
+      - scripts/build_library.py
+      - .github/workflows/library.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: library
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q requests certifi cryptography
+      - name: Build
+        env:
+          LIBRARY_FULL: ${{ (inputs.full == 'yes' || github.event_name == 'push') && '1' || '' }}
+        run: python scripts/build_library.py
+      - name: Save
+        run: |
+          git add data/library
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Update the publications index [skip ci]"
+          git pull -q --rebase origin main
+          git push -q

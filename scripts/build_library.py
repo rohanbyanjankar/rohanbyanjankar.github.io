@@ -1,0 +1,325 @@
+#!/usr/bin/env python3
+"""Build the index behind the dashboard's "Publications" page.
+
+Nepal Rastra Bank: the site's own index of posts is read for a chosen set of categories (monetary policy,
+macroeconomic situation, economic activities study, reports, statistics, directives and circulars, research,
+speeches). Each post names its attached file, so the index links both the page and the document.
+
+Ministry of Finance and National Statistics Office: the listing pages of their publication categories are read
+(budget speech, economic survey, red book, bulletins, ...). Their dates are in Bikram Sambat; the Gregorian
+date stored for sorting is an approximation to within a couple of days.
+
+    python scripts/build_library.py            # newest posts only, merged into the existing index
+    LIBRARY_FULL=1 python scripts/build_library.py   # read everything again
+
+A source that cannot be reached keeps the items it already has.
+"""
+from __future__ import annotations
+
+import html
+import json
+import os
+import re
+import sys
+import time
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from urllib.parse import unquote, urljoin
+
+sys.path.insert(0, str(Path(__file__).parent))
+from check_releases import get, make_session, text_of  # noqa: E402
+
+OUT = Path("data/library/library.json")
+NRB = "https://www.nrb.org.np"
+API = NRB + "/api/wp/v2/"
+PAUSE = 0.6
+
+# Collections shown on the page, and the NRB categories (by their address name) filed under each.
+# Sub-categories are included automatically, except those listed in NRB_SKIP.
+NRB_GROUPS = [
+    ("monetary_policy", "Monetary policy", ["monetary-policy", "monetary-policy-nepali", "monetary-policy-english"]),
+    ("macro", "Macroeconomic situation and bulletins",
+     ["current-macroeconomic-situation", "economic-bulletin", "quarterly-economic-bulletin", "macroeconomic-indicators-of-nepal",
+      "govt-finance-statistics", "national-summary-data-page-nsdp", "past-data-and-information"]),
+    ("activity", "Economic activities study, national and provincial", ["economic-activities-study-reports", "economic-activity-reports"]),
+    ("reports", "Annual reports and other NRB reports",
+     ["annual-reports", "reports", "financial-stability-report", "annual-supervision-report", "special-publications",
+      "anniversary-publications", "golden-jubilee-publications", "annual-financial-statements", "tranx-supervision-report", "esrm_report"]),
+    ("banking_stats", "Banking and financial statistics",
+     ["monthly-statistics", "banking-and-financial-statistics", "key-financial-indicators", "quarterly-financial-highlights-of-commercial-ban",
+      "financial-highlights", "key-financial-highlights", "interest-rate-structure", "quarterly-interest-rate", "financial-corporations-survey",
+      "quarterly-situation-of-mfis", "sources-uses-and-progress-report", "central-bank-survey-and-liquidity-position", "indicators"]),
+    ("directives", "Directives, circulars and guidelines",
+     ["directives", "unified-directives", "circulars", "aml-cft-directives", "fxm-circulars", "guidelines", "policies-guidelines", "policies",
+      "manual-guidelines", "working-capital-guidelines", "pdm-circulars", "plan-directives"]),
+    ("law", "Acts, rules and by-laws", ["acts", "rules-by-laws", "acts-bylaws", "bylaws", "laws-legislations", "merger-acquisition-bylaw"]),
+    ("research", "Research and studies", ["nrb-working-paper", "study-reports", "economic-review", "bok-kpp-study-reports", "strategic-analysis", "national-conference-erd"]),
+    ("speeches", "Speeches, press releases and news",
+     ["governors-speech", "keynote-speech", "press-releases", "media-releases", "nepal-rastra-bank-samachar", "nepal-rastra-bank-news", "newsletters", "mirmire"]),
+    ("debt", "Government securities and public debt", ["reports-osgs", "summary-sheet-of-domestic-debt", "issue-auction-calendar-of-government-borrowing", "pdm-issue-calander"]),
+]
+NRB_SKIP = {"summary-sheet-of-monetary-operation"}
+
+# Ministry of Finance and NSO run the same government website system: /category/<name>/ lists /content/<id>/ pages.
+GOV_SITES = [
+    {"agency": "MoF", "base": "https://mof.gov.np", "categories": [
+        ("budget-speech", "budget", "Budget speech"), ("economic-survey", "survey", "Economic survey"),
+        ("redbook", "budget", "Red book: estimates of expenditure"), ("whitebook", "budget", "White book: source book of foreign aid"),
+        ("yellowbook", "mof_reports", "Yellow book: annual review of public enterprises"),
+        ("half-yearly-elemental-assessment", "budget", "Half-yearly review of the budget"), ("bulletin", "mof_reports", "Finance bulletin"),
+        ("report", "mof_reports", "Annual reports of the ministry"), ("other-publication", "mof_reports", "Other publications of the ministry"),
+        ("publication", "mof_reports", "Publications of the ministry"), ("report-of-the-commission", "mof_reports", "Commission reports"),
+        ("economic-act---bill", "mof_law", "Finance acts, ordinances and bills"), ("act", "mof_law", "Acts"), ("rules", "mof_law", "Rules"),
+        ("directory---procedure", "mof_law", "Directives, procedures and standards"),
+        ("assembly-of-finance-minister", "mof_news", "Statements of the Finance Minister"), ("press-release-budget", "mof_news", "Press releases"),
+        ("economic-policy-dialogue", "mof_reports", "Economic policy dialogue"), ("inter-government-fi*", "budget", "Inter-governmental fiscal transfers"),
+    ]},
+]
+GOV_GROUPS = {"budget": "Budget speeches and budget documents", "survey": "Economic survey", "mof_reports": "Reports and bulletins of the Ministry of Finance",
+              "mof_law": "Finance acts, rules and procedures", "mof_news": "Statements and press releases of the Ministry of Finance"}
+
+NEPALI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+BS_MONTHS = [("बैशाख", "वैशाख", "बैसाख"), ("जेठ", "जेष्ठ"), ("असार", "आषाढ", "अषाढ"), ("साउन", "श्रावण", "सावन"), ("भदौ", "भाद्र"), ("असोज", "आश्विन", "अश्विन"),
+             ("कात्तिक", "कार्तिक", "कार्त्तिक"), ("मंसिर", "मङ्सिर", "मार्ग"), ("पुस", "पौष", "पुष"), ("माघ",), ("फागुन", "फाल्गुन"), ("चैत", "चैत्र")]
+BS_START = [(4, 14), (5, 15), (6, 15), (7, 17), (8, 17), (9, 17), (10, 18), (11, 17), (12, 16), (1, 15), (2, 13), (3, 15)]   # Gregorian month and day on which each Nepali month begins, roughly
+BS_NAMES = ["Baishakh", "Jestha", "Asar", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra"]
+# English words added to the search text of items whose titles are in Nepali.
+WORDS = [("आर्थिक गतिविधि", "economic activities study"), ("अर्ध", "half-yearly"), ("वार्षिक", "annual"), ("प्रतिवेदन", "report"), ("तालिका", "tables"),
+         ("मौद्रिक नीति", "monetary policy"), ("बजेट वक्तव्य", "budget speech"), ("आर्थिक सर्वेक्षण", "economic survey"), ("निर्देशन", "directive"),
+         ("परिपत्र", "circular"), ("समीक्षा", "review"), ("बुलेटिन", "bulletin"), ("विनियोजन", "appropriation"), ("राजस्व", "revenue"), ("ऋण", "debt"),
+         ("कोशी", "Koshi province"), ("मधेश", "Madhesh province"), ("बागमती", "Bagmati province"), ("गण्डकी", "Gandaki province"), ("लुम्बिनी", "Lumbini province"),
+         ("कर्णाली", "Karnali province"), ("सुदूरपश्चिम", "Sudurpashchim province"), ("सुदुरपश्चिम", "Sudurpashchim province"), ("तथ्याङ्क", "statistics"),
+         ("ऐन", "act"), ("नियमावली", "rules"), ("कार्यविधि", "procedure"), ("अर्थ बुलेटिन", "finance bulletin"), ("सार्वजनिक संस्थान", "public enterprises"),
+         ("प्रेस विज्ञप्ति", "press release"), ("विनिमय", "exchange"), ("ब्याज", "interest"), ("कर्जा", "loan credit"), ("बैंक", "bank")]
+
+
+def clean_url(url: str) -> str:
+    return unquote(url.strip())
+
+
+def keywords(title: str) -> str:
+    extra = [english for nepali, english in WORDS if nepali in title]
+    digits = title.translate(NEPALI_DIGITS)
+    if digits != title:
+        extra += re.findall(r"\d{4}[/\-–]\d{2,4}|\d{4}", digits)
+    return " ".join(dict.fromkeys(extra))
+
+
+def bs_date(text: str):
+    """('2081-10-01' in Bikram Sambat, approximate Gregorian date) from a Nepali date such as 'माघ १, २०८१' or '१५ जेठ, २०८२'."""
+    t = text.translate(NEPALI_DIGITS)
+    month = next((i for i, names in enumerate(BS_MONTHS) if any(n in t for n in names)), None)
+    year = re.search(r"(20[5-9]\d)", t)
+    if month is None or not year:
+        return None, None
+    rest = t.replace(year.group(1), " ", 1)
+    day = re.search(r"\b([0-3]?\d)\b", rest)
+    d, y = (int(day.group(1)) if day else 1), int(year.group(1))
+    gm, gd = BS_START[month]
+    approx = date(y - 57 if month <= 8 else y - 56, gm, gd) + timedelta(days=max(0, min(d, 32) - 1))
+    return f"{y:04d}-{month + 1:02d}-{d:02d}", approx.isoformat()
+
+
+# --------------------------------------------------------------------------- NRB
+def collect_nrb(session, since):
+    cats, page = [], 1
+    while True:
+        r = get(session, f"{API}categories?per_page=100&page={page}&_fields=id,slug,name,parent")
+        cats += r.json()
+        if page >= int(r.headers.get("X-WP-TotalPages", 1)):
+            break
+        page += 1
+    by_slug = {unquote(c["slug"]): c for c in cats}
+    children = {}
+    for c in cats:
+        children.setdefault(c["parent"], []).append(c)
+    group_of, label_of = {}, {}
+    for key, _, slugs in NRB_GROUPS:
+        stack = [by_slug[s] for s in slugs if s in by_slug]
+        missing = [s for s in slugs if s not in by_slug]
+        if missing:
+            print(f"note: NRB has no category named {', '.join(missing)}")
+        while stack:
+            c = stack.pop()
+            if unquote(c["slug"]) in NRB_SKIP or c["id"] in group_of:
+                continue
+            group_of[c["id"]] = key
+            parent = next((p for p in cats if p["id"] == c["parent"]), None)
+            name = html.unescape(c["name"]).strip()
+            label_of[c["id"]] = f"{html.unescape(parent['name']).strip()} {name}" if parent and re.fullmatch(r"[\d\-/ ]+", name) else name
+            stack += children.get(c["id"], [])
+    wanted = ",".join(str(i) for i in group_of)
+    order = {key: n for n, (key, _, _) in enumerate(NRB_GROUPS)}
+    parent_of = {c["id"]: c["parent"] for c in cats}
+    types = {k: v for k, v in get(session, API + "types").json().items() if "category" in v.get("taxonomies", [])}
+    items, failed = [], []
+    for slug, info in types.items():
+        page = 1
+        while True:
+            url = (f"{API}{info['rest_base']}?categories={wanted}&per_page=100&page={page}&orderby=date&order=desc"
+                   f"&_fields=id,date,link,title,categories,acf" + (f"&after={since}T00:00:00" if since else ""))
+            try:
+                time.sleep(PAUSE)
+                r = session.get(url, timeout=(15, 90))
+                if r.status_code == 400 and page > 1:
+                    break
+                r.raise_for_status()
+                posts = r.json()
+            except Exception as exc:                            # noqa: BLE001
+                failed.append(f"{slug} page {page}: {str(exc)[:80]}")
+                break
+            for p in posts:
+                mine = [c for c in p.get("categories", []) if c in group_of]
+                if not mine:
+                    continue
+                title = text_of(p.get("title", {}).get("rendered", ""))
+                doc = (p.get("acf") or {}).get("document_file") if isinstance(p.get("acf"), dict) else None
+                file_url = doc.get("url") if isinstance(doc, dict) else None
+                best = min(mine, key=lambda c: (order[group_of[c]], 0 if parent_of.get(c) else 1))   # the most specific category
+                item = {"t": title, "d": p.get("date", "")[:10], "u": clean_url(p.get("link", "")), "a": "NRB", "g": group_of[best], "c": label_of[best]}
+                if file_url:
+                    item["f"] = clean_url(file_url)
+                    if isinstance(doc.get("filesize"), int):
+                        item["s"] = doc["filesize"]
+                office = info.get("name", "")
+                if slug not in ("post",) and office:
+                    item["o"] = office
+                extra = keywords(title)
+                if extra:
+                    item["k"] = extra
+                if title and item["u"]:
+                    items.append(item)
+            if page >= int(r.headers.get("X-WP-TotalPages", 1)):
+                break
+            page += 1
+    print(f"NRB: {len(items)} posts read from {len(types)} sections{' since ' + since if since else ''}; {len(failed)} requests failed")
+    for f in failed[:5]:
+        print("  ", f)
+    return items, len(failed) > len(types) / 2
+
+
+# --------------------------------------------------------------------------- Ministry of Finance (and sites built the same way)
+def listing(page: str, base: str):
+    """Items of one listing page: (address, title, date text, file address)."""
+    out = []
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S | re.I):
+        cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S | re.I)
+        link = re.search(r"""href\s*=\s*["']\s*(/content/\d+/[^"'\s]*)""", row)
+        if len(cells) >= 3 and link:
+            pdf = re.search(r"""href\s*=\s*["']\s*(https?://[^"'\s]+\.(?:pdf|xlsx?|docx?|zip))""", row, re.I)
+            out.append((urljoin(base, link.group(1)), text_of(cells[1]), text_of(cells[2]), pdf.group(1) if pdf else None))
+    for m in re.finditer(r"""card__title[^>]*>\s*<a\s+href\s*=\s*["']\s*(/content/\d+/[^"'\s]*)\s*["'][^>]*>(.*?)</a>(.*?)(?=card__title|</section|$)""", page, re.S | re.I):
+        when = re.search(r"post__date.*?<p[^>]*>(.*?)</p>", m.group(3), re.S | re.I)
+        out.append((urljoin(base, m.group(1)), text_of(m.group(2)), text_of(when.group(1)) if when else "", None))
+    return out
+
+
+def collect_gov(session, site, full):
+    base, items, seen_in, failed = site["base"], [], {}, 0
+    try:
+        home = get(session, base + "/").text
+    except Exception as exc:                                    # noqa: BLE001
+        print(f"{site['agency']}: the site could not be reached ({str(exc)[:80]})")
+        return [], True
+    slugs = sorted(set(re.findall(r"/category/([^/\"'?#\s]+)", home)))
+    for pattern, group, label in site["categories"]:
+        matches = [s for s in slugs if s.startswith(pattern[:-1])] if pattern.endswith("*") else [pattern]
+        for slug in matches:
+            for page_no in range(1, 61 if full else 3):
+                try:
+                    time.sleep(PAUSE)
+                    page = get(session, f"{base}/category/{slug}/?page={page_no}").text
+                except Exception:                               # noqa: BLE001
+                    failed += page_no == 1
+                    break
+                rows = listing(page, base)
+                fresh = 0
+                for url, title, when, file_url in rows:
+                    key = (slug, url)
+                    if not title or key in seen_in:
+                        continue
+                    seen_in[key] = True
+                    fresh += 1
+                    bs, approx = bs_date(when)
+                    item = {"t": title, "d": approx or "", "u": clean_url(url), "a": site["agency"], "g": group, "c": label}
+                    if bs:
+                        item["b"] = bs
+                    if file_url:
+                        item["f"] = clean_url(file_url)
+                    extra = keywords(title)
+                    if extra:
+                        item["k"] = extra
+                    items.append(item)
+                if not fresh or f"page={page_no + 1}" not in page:
+                    break
+    # A block of links that the site repeats on every category page is not part of any category.
+    counts = {}
+    for it in items:
+        counts[it["u"]] = counts.get(it["u"], 0) + 1
+    repeated = {u for u, n in counts.items() if n >= 5}
+    items = [it for it in items if it["u"] not in repeated]
+    print(f"{site['agency']}: {len(items)} items read from {len(site['categories'])} categories; {failed} categories failed")
+    return items, failed > len(site["categories"]) / 2
+
+
+def main():
+    full = bool(os.environ.get("LIBRARY_FULL")) or not OUT.exists() or datetime.now(timezone.utc).weekday() == 6
+    old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {"items": []}
+    previous = old.get("items", [])
+    session = make_session()
+    newest_nrb = max((i["d"] for i in previous if i["a"] == "NRB" and i.get("d")), default=None)
+    since = None if full or not newest_nrb else (date.fromisoformat(newest_nrb) - timedelta(days=45)).isoformat()
+    status = {}
+    try:
+        nrb, nrb_bad = collect_nrb(session, since)
+    except Exception as exc:                                    # noqa: BLE001
+        print(f"NRB: could not be read ({str(exc)[:120]})")
+        nrb, nrb_bad = [], True
+    status["NRB"] = not nrb_bad
+    gov = []
+    for site in GOV_SITES:
+        got, bad = collect_gov(session, site, full)
+        status[site["agency"]] = not bad
+        gov += got
+
+    merged = {}
+    def key(i):
+        return (i["a"], i["u"])
+    replace_nrb = full and status["NRB"] and nrb
+    for i in previous:
+        if i["a"] == "NRB" and replace_nrb:
+            continue
+        if i["a"] != "NRB" and full and status.get(i["a"]) and any(g["a"] == i["a"] for g in gov):
+            continue
+        merged[key(i)] = i
+    for i in nrb + gov:
+        merged[key(i)] = i
+    items = list(merged.values())
+    # The research department re-posts provincial reports; keep one entry per title and collection, preferring the office's own.
+    best = {}
+    for n, i in enumerate(items):
+        k = (i["a"], i["g"], re.sub(r"\W+", "", i["t"].translate(NEPALI_DIGITS)).lower()) if i["g"] == "activity" else n
+        cur = best.get(k)
+        if cur is None or (("/red/" in cur["u"]) and "/red/" not in i["u"]) or (("/red/" in cur["u"]) == ("/red/" in i["u"]) and i.get("d", "") > cur.get("d", "")):
+            best[k] = i
+    items = sorted(best.values(), key=lambda i: (i.get("d") or "", i["t"]), reverse=True)
+
+    labels = {k: label for k, label, _ in NRB_GROUPS} | GOV_GROUPS
+    order = [k for k, _, _ in NRB_GROUPS] + list(GOV_GROUPS)
+    groups = [{"key": k, "label": labels[k], "agency": "NRB" if k in dict((g[0], 1) for g in NRB_GROUPS) else "MoF",
+               "count": sum(1 for i in items if i["g"] == k)} for k in order]
+    payload = {"generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "read": status, "full": full,
+               "note": "t title, d date (approximate for MoF, whose dates are in Bikram Sambat: b), u page, f file, s file size in bytes, a agency, g collection, c category, o NRB office or department, k added search words",
+               "groups": [g for g in groups if g["count"]], "items": items}
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"Library: {len(items)} publications in {len(payload['groups'])} collections ({'full' if full else 'update'}); {OUT.stat().st_size:,} bytes")
+    for g in payload["groups"]:
+        print(f"  {g['agency']:4} {g['count']:5}  {g['label']}")
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write(f"### Publications index\n\n{len(items)} publications; sources read: {', '.join(k for k, v in status.items() if v) or 'none'}\n")
+
+
+if __name__ == "__main__":
+    main()
