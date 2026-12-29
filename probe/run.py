@@ -8,6 +8,8 @@ s = requests.Session(); s.headers.update(H)
 for name, spec in URLS.items():
     t = time.time()
     try:
+        for pre in spec.get("pre", []):
+            s.get(pre, timeout=(15, 40))
         if spec.get("method") == "POST":
             data = dict(spec.get("data", {}))
             if spec.get("token_from"):

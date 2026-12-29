@@ -1,12 +1,41 @@
 {
- "kal_prices.json": {"url": "https://kalimatimarket.gov.np/api/daily-prices/en"},
- "kal_arrivals.html": {"url": "https://kalimatimarket.gov.np/daily-arrivals"},
- "kal_price.html": {"url": "https://kalimatimarket.gov.np/price"},
- "kal_arrival_history.html": {"url": "https://kalimatimarket.gov.np/arrival-history"},
- "fcgo_home.html": {"url": "https://dailybudgetary.fcgo.gov.np/"},
- "fcgo_api.json": {"url": "https://dailybudgetary.fcgo.gov.np/api/report?date=2026-12-28"},
- "fcgo_http.html": {"url": "http://dailybudgetary.fcgo.gov.np/"},
- "nrb_home.html": {"url": "https://www.nrb.org.np/"},
- "nrb_short.html": {"url": "https://www.nrb.org.np/category/short-term-interest-rates/"},
- "nrb_stats.html": {"url": "https://www.nrb.org.np/statistics/"}
+ "kal_arr_post_np.html": {
+  "method": "POST",
+  "url": "https://kalimatimarket.gov.np/daily-arrivals",
+  "token_from": "https://kalimatimarket.gov.np/daily-arrivals",
+  "data": {
+   "datePricing": "2026-12-28"
+  }
+ },
+ "kal_arr_post_en.html": {
+  "method": "POST",
+  "pre": [
+   "https://kalimatimarket.gov.np/lang/en"
+  ],
+  "url": "https://kalimatimarket.gov.np/daily-arrivals",
+  "token_from": "https://kalimatimarket.gov.np/daily-arrivals",
+  "data": {
+   "datePricing": "2026-12-27"
+  }
+ },
+ "kal_price_post_en.html": {
+  "method": "POST",
+  "url": "https://kalimatimarket.gov.np/price",
+  "token_from": "https://kalimatimarket.gov.np/price",
+  "data": {
+   "datePricing": "2026-12-20"
+  }
+ },
+ "nrb_short_term.html": {
+  "url": "https://www.nrb.org.np/cmfm_rates/short_term_rates"
+ },
+ "nrb_policy.html": {
+  "url": "https://www.nrb.org.np/cmfm_rates/policy_rates"
+ },
+ "nrb_lending.html": {
+  "url": "https://www.nrb.org.np/cmfm_rates/lending_rates"
+ },
+ "nrb_forex.json": {
+  "url": "https://www.nrb.org.np/api/forex/v1/rates?page=1&per_page=5&from=2026-12-22&to=2026-12-29"
+ }
 }
