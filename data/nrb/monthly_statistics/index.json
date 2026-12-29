@@ -1,4 +1,340 @@
 {
+ "2077-07": {
+  "title": "2077-07 (Mid Nov 2020)",
+  "file": "https://www.nrb.org.np/contents/uploads/2020/12/Monthly-Statistics-_-2077_07-Nov-2020.pdf",
+  "page": "https://www.nrb.org.np/bfr/2077-07-mid-nov-2020/",
+  "posted": "2020-12-18",
+  "bytes": 3481019
+ },
+ "2077-08": {
+  "title": "2077-08 (Mid Dec 2020)",
+  "file": "https://www.nrb.org.np/contents/uploads/2021/01/Monthly-Statistics-_-2077_08-Dec-2020.pdf",
+  "page": "https://www.nrb.org.np/bfr/2077-08-mid-dec-2020/",
+  "posted": "2021-01-06",
+  "bytes": 3501513
+ },
+ "2077-10": {
+  "title": "2077-10 (Mid Feb 2021)",
+  "file": "https://www.nrb.org.np/contents/uploads/2021/03/Monthly-Statistics-_-2077_10-Feb-2021-V1.0.pdf",
+  "page": "https://www.nrb.org.np/bfr/2077-10-mid-feb-2021/",
+  "posted": "2021-03-05",
+  "bytes": 3477750
+ },
+ "2077-11": {
+  "title": "2077-11 (Mid Mar 2021)",
+  "file": "https://www.nrb.org.np/contents/uploads/2021/04/Monthly-Statistics-_-2077_11-Mar-2021-V1.0.pdf",
+  "page": "https://www.nrb.org.np/bfr/2077-11-mid-mar-2021/",
+  "posted": "2021-04-02",
+  "bytes": 3985218
+ },
+ "2077-12": {
+  "title": "2077-12 (Mid Apr 2021)",
+  "file": "https://www.nrb.org.np/contents/uploads/2021/05/Monthly-Statistics-_-2077_12_v1.0Apr-2021.pdf",
+  "page": "https://www.nrb.org.np/bfr/2077-12-mid-apr-2021/",
+  "posted": "2021-05-07",
+  "bytes": 3838309
+ },
+ "2078-01": {
+  "title": "2078-01 (Mid May 2021)",
+  "file": "https://www.nrb.org.np/contents/uploads/2021/06/Monthly-Statistics-_-2078_01-May-2021-V1.pdf",
+  "page": "https://www.nrb.org.np/bfr/2078-01-mid-may-2021/",
+  "posted": "2021-06-08",
+  "bytes": 3439168
+ },
+ "2078-02": {
+  "title": "2078-02 (Mid June 2021)",
+  "file": "https://www.nrb.org.np/contents/uploads/2021/07/Monthly-Statistics-_-2078_02-Jun-2021.pdf",
+  "page": "https://www.nrb.org.np/bfr/2078-02-mid-june-2021/",
+  "posted": "2021-07-05",
+  "bytes": 3418512
+ },
+ "2078-03": {
+  "title": "2078-03 (Mid Jul 2021)",
+  "file": "https://www.nrb.org.np/contents/uploads/2021/08/Monthly-Statistics-_-2078_03-Jul-2021-V1.0.pdf",
+  "page": "https://www.nrb.org.np/bfr/2078-03-mid-jul-2021/",
+  "posted": "2021-08-25",
+  "bytes": 3302747
+ },
+ "2078-04": {
+  "title": "2078-04 (Mid Aug 2021)",
+  "file": "https://www.nrb.org.np/contents/uploads/2021/09/Monthly-Statistics-_-2078_04-Aug-2021-1.pdf",
+  "page": "https://www.nrb.org.np/bfr/2078-04/",
+  "posted": "2021-09-09",
+  "bytes": 3353276
+ },
+ "2078-05": {
+  "title": "2078-05 (Mid Sept 2021)",
+  "file": "https://www.nrb.org.np/contents/uploads/2021/10/Bhadra_2078_V1.1.pdf",
+  "page": "https://www.nrb.org.np/bfr/2078-05-mid-sept-2021/",
+  "posted": "2021-10-18",
+  "bytes": 8181919
+ },
+ "2078-06": {
+  "title": "2078-06 (Mid Oct,2021)",
+  "file": "https://www.nrb.org.np/contents/uploads/2021/11/Ashwin2078_NFRS_Publish.pdf",
+  "page": "https://www.nrb.org.np/bfr/2078-06-mid-oct2021/",
+  "posted": "2021-11-18",
+  "bytes": 8225434
+ },
+ "2078-07": {
+  "title": "2078-07 (Mid Nov, 2021)",
+  "file": "https://www.nrb.org.np/contents/uploads/2021/12/Kartik2078_NFRS_PublishV1-1.pdf",
+  "page": "https://www.nrb.org.np/bfr/2078-07-mid-nov-2021/",
+  "posted": "2021-12-14",
+  "bytes": 8000039
+ },
+ "2078-08": {
+  "title": "2078-08 (Mid Dec, 2021)",
+  "file": "https://www.nrb.org.np/contents/uploads/2022/01/Mangsir-2078.pdf",
+  "page": "https://www.nrb.org.np/bfr/2078-08-mid-dec-2021/",
+  "posted": "2022-01-17",
+  "bytes": 3338829
+ },
+ "2078-09": {
+  "title": "2078-09 (Mid Jan, 2022)",
+  "file": "https://www.nrb.org.np/contents/uploads/2022/02/Poush-2078_Publish2.pdf",
+  "page": "https://www.nrb.org.np/bfr/2078-09-mid-jan-2022/",
+  "posted": "2022-02-10",
+  "bytes": 3359605
+ },
+ "2078-10": {
+  "title": "2078-10 (Mid Feb, 2022)",
+  "file": "https://www.nrb.org.np/contents/uploads/2022/03/Magh2078_NFRS_Publish-1.pdf",
+  "page": "https://www.nrb.org.np/bfr/2078-10-mid-feb-2022/",
+  "posted": "2022-03-11",
+  "bytes": 8341922
+ },
+ "2078-11": {
+  "title": "2078-11 (Mid Mar, 2022)",
+  "file": "https://www.nrb.org.np/contents/uploads/2022/04/Falgun2078_NFRS_Publish.pdf",
+  "page": "https://www.nrb.org.np/bfr/2078-11-mid-mar-2022/",
+  "posted": "2022-04-17",
+  "bytes": 8361668
+ },
+ "2078-12": {
+  "title": "2078-12 (Mid Apr, 2022)",
+  "file": "https://www.nrb.org.np/contents/uploads/2022/05/Chaitra-2078.pdf",
+  "page": "https://www.nrb.org.np/bfr/2078-12-mid-apr-2022/",
+  "posted": "2022-05-12",
+  "bytes": 3409630
+ },
+ "2079-01": {
+  "title": "2079-01 (Mid May, 2022)",
+  "file": "https://www.nrb.org.np/contents/uploads/2022/06/Baishakh-2079.pdf",
+  "page": "https://www.nrb.org.np/bfr/2079-01-mid-may-2022/",
+  "posted": "2022-06-10",
+  "bytes": 3411460
+ },
+ "2079-02": {
+  "title": "2079-02 (Mid June, 2022)",
+  "file": "https://www.nrb.org.np/contents/uploads/2022/07/Jestha_2079_PublishV1.pdf",
+  "page": "https://www.nrb.org.np/bfr/2079-02-mid-june-2022/",
+  "posted": "2022-07-13",
+  "bytes": 8499525
+ },
+ "2079-03": {
+  "title": "2079-03 (Mid July, 2022)",
+  "file": "https://www.nrb.org.np/contents/uploads/2022/08/Ashar2079_Publish-1.pdf",
+  "page": "https://www.nrb.org.np/bfr/2079-03-mid-july-2022/",
+  "posted": "2022-08-17",
+  "bytes": 8466450
+ },
+ "2079-04": {
+  "title": "2079-04 (Mid Aug, 2022)",
+  "file": "https://www.nrb.org.np/contents/uploads/2022/09/Shrawan_2079_NFRSV1.pdf",
+  "page": "https://www.nrb.org.np/bfr/2079-04-mid-aug-2022/",
+  "posted": "2022-09-12",
+  "bytes": 8499259
+ },
+ "2079-05": {
+  "title": "2079-05 (Mid Sept, 2022)",
+  "file": "https://www.nrb.org.np/contents/uploads/2022/10/Bhadra_2079_Publish-1.pdf",
+  "page": "https://www.nrb.org.np/bfr/2079-05-mid-sept-2022/",
+  "posted": "2022-10-31",
+  "bytes": 8522026
+ },
+ "2079-06": {
+  "title": "2079-06 (Mid Oct, 2022)",
+  "file": "https://www.nrb.org.np/contents/uploads/2022/11/Asoj2079_Publish-V1.pdf",
+  "page": "https://www.nrb.org.np/bfr/2079-06-mid-oct-2022/",
+  "posted": "2022-11-17",
+  "bytes": 8527371
+ },
+ "2079-07": {
+  "title": "2079-07 (Mid Nov, 2022)",
+  "file": "https://www.nrb.org.np/contents/uploads/2022/12/Kartik2079_publish.pdf",
+  "page": "https://www.nrb.org.np/bfr/2079-07-mid-nov-2022/",
+  "posted": "2022-12-18",
+  "bytes": 8585351
+ },
+ "2079-08": {
+  "title": "2079-08 (Mid Dec, 2022)",
+  "file": "https://www.nrb.org.np/contents/uploads/2023/01/Mangshir_2079_Publish.pdf",
+  "page": "https://www.nrb.org.np/bfr/2079-08-mid-dec-2022/",
+  "posted": "2023-01-25",
+  "bytes": 3465652
+ },
+ "2079-09": {
+  "title": "2079-09(Mid Jan, 2023)",
+  "file": "https://www.nrb.org.np/contents/uploads/2023/02/Poush2079_Publish.pdf",
+  "page": "https://www.nrb.org.np/bfr/2079-09mid-jan-2023/",
+  "posted": "2023-02-12",
+  "bytes": 8439554
+ },
+ "2079-10": {
+  "title": "2079-10(Mid Feb, 2023)",
+  "file": "https://www.nrb.org.np/contents/uploads/2023/03/Magh_2079_Publish-5.pdf",
+  "page": "https://www.nrb.org.np/bfr/2079-10mid-feb-2023/",
+  "posted": "2023-03-17",
+  "bytes": 3474831
+ },
+ "2079-11": {
+  "title": "2079-11(Mid Mar, 2023)",
+  "file": "https://www.nrb.org.np/contents/uploads/2023/04/Falgun_2079_Publish-4.pdf",
+  "page": "https://www.nrb.org.np/bfr/2079-11mid-march-2023/",
+  "posted": "2023-04-16",
+  "bytes": 3471425
+ },
+ "2079-12": {
+  "title": "2079-12(Mid April, 2023)",
+  "file": "https://www.nrb.org.np/contents/uploads/2023/05/Chaitra_2079_Publish.pdf",
+  "page": "https://www.nrb.org.np/bfr/2079-12mid-april-2023/",
+  "posted": "2023-05-15",
+  "bytes": 3482123
+ },
+ "2080-01": {
+  "title": "2080-01(Mid May, 2023)",
+  "file": "https://www.nrb.org.np/contents/uploads/2023/06/Baisakh_2080_Publish-1.pdf",
+  "page": "https://www.nrb.org.np/bfr/2080-01mid-may-2023/",
+  "posted": "2023-06-19",
+  "bytes": 3557057
+ },
+ "2080-02": {
+  "title": "2080-02(Mid June, 2023)",
+  "file": "https://www.nrb.org.np/contents/uploads/2023/07/Jestha_2080_Publish.pdf",
+  "page": "https://www.nrb.org.np/bfr/2080-02mid-june-2023/",
+  "posted": "2023-07-18",
+  "bytes": 3567788
+ },
+ "2080-03": {
+  "title": "2080-03(Mid July, 2023)",
+  "file": "https://www.nrb.org.np/contents/uploads/2023/08/Asar_2080_Publish.pdf",
+  "page": "https://www.nrb.org.np/bfr/2080-03mid-july-2023/",
+  "posted": "2023-08-25",
+  "bytes": 3555906
+ },
+ "2080-04": {
+  "title": "2080-04(Mid Aug, 2023)",
+  "file": "https://www.nrb.org.np/contents/uploads/2023/09/Saun_2080_Publish-3.pdf",
+  "page": "https://www.nrb.org.np/bfr/2080-04mid-aug-2023/",
+  "posted": "2023-09-25",
+  "bytes": 3576211
+ },
+ "2080-05": {
+  "title": "2080-05(Mid Sept, 2023)",
+  "file": "https://www.nrb.org.np/contents/uploads/2023/10/Bhadra_2080_Publish-1.pdf",
+  "page": "https://www.nrb.org.np/bfr/2080-05mid-sep-2023/",
+  "posted": "2023-10-17",
+  "bytes": 3585998
+ },
+ "2080-06": {
+  "title": "2080-06(Mid Oct, 2023)",
+  "file": "https://www.nrb.org.np/contents/uploads/2023/11/Asoj_2080_publish.pdf",
+  "page": "https://www.nrb.org.np/bfr/2080-06mid-oct-2023/",
+  "posted": "2023-11-26",
+  "bytes": 3599095
+ },
+ "2080-07": {
+  "title": "2080-07(Mid Nov, 2023)",
+  "file": "https://www.nrb.org.np/contents/uploads/2023/12/Kartik_2080_Publish.pdf",
+  "page": "https://www.nrb.org.np/bfr/2080-07mid-nov-2023/",
+  "posted": "2023-12-18",
+  "bytes": 3616341
+ },
+ "2080-08": {
+  "title": "2080-08(Mid Dec, 2023)",
+  "file": "https://www.nrb.org.np/contents/uploads/2024/01/Mangshir_2080_Publish.pdf",
+  "page": "https://www.nrb.org.np/bfr/2080-08mid-dec-2023/",
+  "posted": "2024-01-14",
+  "bytes": 3617480
+ },
+ "2080-09": {
+  "title": "2080-09(Mid Jan, 2024)",
+  "file": "https://www.nrb.org.np/contents/uploads/2024/02/Poush_2080_Publish-2.pdf",
+  "page": "https://www.nrb.org.np/bfr/2080-09mid-jan-2024/",
+  "posted": "2024-02-07",
+  "bytes": 3628098
+ },
+ "2080-10": {
+  "title": "2080-10(Mid Feb, 2024)",
+  "file": "https://www.nrb.org.np/contents/uploads/2024/03/Magh_2080_Publish.pdf",
+  "page": "https://www.nrb.org.np/bfr/2080-10mid-feb-2024/",
+  "posted": "2024-03-13",
+  "bytes": 3649745
+ },
+ "2080-11": {
+  "title": "2080-11(Mid Mar, 2024)",
+  "file": "https://www.nrb.org.np/contents/uploads/2024/04/Falgun_2080_Publish-2.pdf",
+  "page": "https://www.nrb.org.np/bfr/2080-11mid-mar-2024/",
+  "posted": "2024-04-10",
+  "bytes": 3654413
+ },
+ "2080-12": {
+  "title": "2080-12(Mid April, 2024)",
+  "file": "https://www.nrb.org.np/contents/uploads/2024/05/Chaitra_2080_Publish.pdf",
+  "page": "https://www.nrb.org.np/bfr/2080-12mid-april-2024/",
+  "posted": "2024-05-17",
+  "bytes": 3667981
+ },
+ "2081-01": {
+  "title": "2081-01(Mid May, 2024)",
+  "file": "https://www.nrb.org.np/contents/uploads/2024/06/Baisakh_2081_Publish.pdf",
+  "page": "https://www.nrb.org.np/bfr/2081-01mid-may-2024/",
+  "posted": "2024-06-11",
+  "bytes": 3678928
+ },
+ "2081-02": {
+  "title": "2081-02(Mid June, 2024)",
+  "file": "https://www.nrb.org.np/contents/uploads/2024/07/Jestha_2081_Publish-2.pdf",
+  "page": "https://www.nrb.org.np/bfr/2081-02mid-june-2024/",
+  "posted": "2024-07-12",
+  "bytes": 3718460
+ },
+ "2081-03": {
+  "title": "2081-03(Mid July, 2024)",
+  "file": "https://www.nrb.org.np/contents/uploads/2024/08/Asar_2081_Publish.pdf",
+  "page": "https://www.nrb.org.np/bfr/2081-03mid-july-2024/",
+  "posted": "2024-08-22",
+  "bytes": 3727825
+ },
+ "2081-04": {
+  "title": "2081-04(Mid Aug, 2024)",
+  "file": "https://www.nrb.org.np/contents/uploads/2024/09/Shrawan_2081_Publish-1.pdf",
+  "page": "https://www.nrb.org.np/bfr/2081-04mid-aug-2024/",
+  "posted": "2024-09-16",
+  "bytes": 3732306
+ },
+ "2081-05": {
+  "title": "2081-05(Mid Sep, 2024)",
+  "file": "https://www.nrb.org.np/contents/uploads/2024/10/Bhadau_2081_Publish-1.pdf",
+  "page": "https://www.nrb.org.np/bfr/2081-05mid-sep-2024/",
+  "posted": "2024-10-20",
+  "bytes": 3749053
+ },
+ "2081-06": {
+  "title": "2081-06(Mid Oct, 2024)",
+  "file": "https://www.nrb.org.np/contents/uploads/2024/11/Ashwin_2081_Publish-1.pdf",
+  "page": "https://www.nrb.org.np/bfr/2081-06mid-oct-2024/",
+  "posted": "2024-11-17",
+  "bytes": 3763140
+ },
+ "2081-07": {
+  "title": "2081-07(Mid Nov, 2024)",
+  "file": "https://www.nrb.org.np/contents/uploads/2024/12/Kartik_2081_Publish.pdf",
+  "page": "https://www.nrb.org.np/bfr/2081-07mid-nov-2024/",
+  "posted": "2024-12-09",
+  "bytes": 3774260
+ },
  "2081-08": {
   "title": "2081-08(Mid Dec, 2024)",
   "file": "https://www.nrb.org.np/contents/uploads/2025/01/Mangshir_2081_Publish-V2.pdf",
