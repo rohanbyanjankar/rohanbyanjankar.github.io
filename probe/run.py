@@ -1,41 +1,44 @@
 import sys, json, re, html
 sys.path.insert(0, "scripts")
-from check_releases import get, make_session, anchors
+from check_releases import get, make_session, anchors, text_of
 s = make_session()
+API = "https://www.nrb.org.np/api/wp/v2/"
 def show(title, fn):
     print("\n=====", title)
     try: fn()
     except Exception as e: print("FAILED", type(e).__name__, str(e)[:200])
-def nrb_root():
-    d = get(s, "https://www.nrb.org.np/api/").json()
-    print("namespaces", d.get("namespaces"))
-def nrb_types():
-    d = get(s, "https://www.nrb.org.np/api/wp/v2/types").json()
-    for k, v in d.items(): print(" type", k, v.get("rest_base"), v.get("taxonomies"))
-def nrb_cats():
-    page, cats = 1, []
-    while True:
-        r = get(s, f"https://www.nrb.org.np/api/wp/v2/categories?per_page=100&page={page}&_fields=id,slug,name,count,parent")
-        cats += r.json()
-        if page >= int(r.headers.get("X-WP-TotalPages", 1)): break
-        page += 1
-    print("categories", len(cats), "posts in all", sum(c["count"] for c in cats))
-    for c in sorted(cats, key=lambda c: -c["count"]):
-        if c["count"] >= 3: print(f'  {c["id"]}|{c["parent"]}|{c["count"]}|{c["slug"][:48]}|{html.unescape(c["name"])[:60]}')
-def nrb_post():
-    r = get(s, "https://www.nrb.org.np/api/wp/v2/posts?per_page=3&_fields=id,date,link,title,categories,tags")
-    print("total posts", r.headers.get("X-WP-Total"), "pages", r.headers.get("X-WP-TotalPages"))
-    print(json.dumps(r.json(), ensure_ascii=False)[:900])
-    d = get(s, "https://www.nrb.org.np/api/wp/v2/taxonomies").json(); print("taxonomies", {k: v.get("rest_base") for k, v in d.items()})
-def nrb_search():
-    for q in ["capacity utilization", "economic activities study", "क्षमता उपयोग"]:
-        r = get(s, "https://www.nrb.org.np/api/wp/v2/search?per_page=8&search=" + q)
-        print(q, r.headers.get("X-WP-Total"), [(x.get("title", "")[:70], x.get("url", "")[-60:]) for x in r.json()][:8])
-def mof_home():
-    page = get(s, "https://mof.gov.np/").text
-    seen = set()
-    for u, t in anchors(page, "https://mof.gov.np/"):
-        if "mof.gov.np" in u and u not in seen and not re.search(r"/content/\d+/", u) and t:
-            seen.add(u); print("  ", t[:50], "->", u[:110])
-for name, fn in [("nrb api root", nrb_root), ("nrb types", nrb_types), ("nrb categories", nrb_cats), ("nrb posts", nrb_post), ("nrb search", nrb_search), ("mof home links", mof_home)]:
-    show(name, fn)
+def types():
+    d = get(s, API + "types").json()
+    print({k: v.get("name") for k, v in d.items() if "category" in v.get("taxonomies", [])})
+def cat(cid):
+    def run():
+        d = get(s, API + "types").json()
+        for k, v in d.items():
+            if "category" not in v.get("taxonomies", []): continue
+            try:
+                r = s.get(f"{API}{v['rest_base']}?categories={cid}&per_page=4&_fields=id,date,link,title", timeout=(15, 40))
+            except Exception as e: print(k, "ERR"); continue
+            if r.status_code == 200 and r.json():
+                print(f" {k}: total {r.headers.get('X-WP-Total')}")
+                for p in r.json()[:4]: print("     ", p["date"][:10], html.unescape(p["title"]["rendered"])[:80], "|", p["link"].replace("https://www.nrb.org.np", "")[:70])
+    return run
+def files(url):
+    def run():
+        page = get(s, url).text
+        for u, t in anchors(page, url):
+            if re.search(r"\.(pdf|xlsx?|docx?|zip)(\?|$)", u, re.I): print("   FILE", t[:60], "->", u.replace("https://www.nrb.org.np", "")[:120])
+    return run
+def mof(slug):
+    def run():
+        url = f"https://mof.gov.np/category/{slug}/"
+        page = get(s, url).text
+        items = [(u, t) for u, t in anchors(page, url) if re.search(r"/content/\d+/", u) and t]
+        print(len(items), "content links;", sorted(set(re.findall(r"[?&]page=(\d+)", page)))[-3:], "pages")
+        for u, t in items[:6]: print("   ", t[:70], "|", u.replace("https://mof.gov.np", "")[:80])
+        i = page.find(items[0][0].replace("https://mof.gov.np", "")) if items else -1
+        print("   MARKUP:", re.sub(r"\s+", " ", page[max(0, i - 500):i + 500])[:1000])
+    return run
+show("types", types)
+show("cat 163 economic activities study", cat(163)); show("cat 340 economic activity reports", cat(340))
+show("search posts capacity", lambda: print([(x["title"][:60], x["url"][-70:], x.get("subtype")) for x in get(s, API + "search?per_page=10&search=economic activities study report yearly").json()]))
+show("mof budget speech", mof("budget-speech")); show("mof economic survey", mof("economic-survey"))
