@@ -1,10 +1,10 @@
 ﻿dataset,source_file,sheet,sheet_index,max_row,max_column,nonempty_rows,extracted_csv
-monthly_statistics,Kartik_2083_Publish.xlsx,C1,1,57,16,2,data/nrb/extracted/monthly_statistics__01__C1.csv
+monthly_statistics,Kartik_2083_Publish.xlsx,C1,1,48,4,2,data/nrb/extracted/monthly_statistics__01__C1.csv
 monthly_statistics,Kartik_2083_Publish.xlsx,C2,2,50,19,39,data/nrb/extracted/monthly_statistics__02__C2.csv
-monthly_statistics,Kartik_2083_Publish.xlsx,C3,3,37,21,24,data/nrb/extracted/monthly_statistics__03__C3.csv
-monthly_statistics,Kartik_2083_Publish.xlsx,C4,4,52,7,48,data/nrb/extracted/monthly_statistics__04__C4.csv
+monthly_statistics,Kartik_2083_Publish.xlsx,C3,3,27,9,24,data/nrb/extracted/monthly_statistics__03__C3.csv
+monthly_statistics,Kartik_2083_Publish.xlsx,C4,4,50,7,48,data/nrb/extracted/monthly_statistics__04__C4.csv
 monthly_statistics,Kartik_2083_Publish.xlsx,C5,5,62,35,61,data/nrb/extracted/monthly_statistics__05__C5.csv
-monthly_statistics,Kartik_2083_Publish.xlsx,C6,6,66,34,64,data/nrb/extracted/monthly_statistics__06__C6.csv
+monthly_statistics,Kartik_2083_Publish.xlsx,C6,6,65,34,64,data/nrb/extracted/monthly_statistics__06__C6.csv
 monthly_statistics,Kartik_2083_Publish.xlsx,C7,7,63,34,61,data/nrb/extracted/monthly_statistics__07__C7.csv
 monthly_statistics,Kartik_2083_Publish.xlsx,C8,8,97,56,96,data/nrb/extracted/monthly_statistics__08__C8.csv
 monthly_statistics,Kartik_2083_Publish.xlsx,C9,9,64,55,62,data/nrb/extracted/monthly_statistics__09__C9.csv
@@ -14,50 +14,50 @@ monthly_statistics,Kartik_2083_Publish.xlsx,C12,12,95,4,94,data/nrb/extracted/mo
 monthly_statistics,Kartik_2083_Publish.xlsx,C13,13,56,3,54,data/nrb/extracted/monthly_statistics__13__C13.csv
 monthly_statistics,Kartik_2083_Publish.xlsx,C14,14,110,10,105,data/nrb/extracted/monthly_statistics__14__C14.csv
 monthly_statistics,Kartik_2083_Publish.xlsx,C15,15,59,263,55,data/nrb/extracted/monthly_statistics__15__C15.csv
-monthly_statistics,Kartik_2083_Publish.xlsx,C16,16,79,7,69,data/nrb/extracted/monthly_statistics__16__C16.csv
-monthly_statistics,Kartik_2083_Publish.xlsx,C17,17,129,12,127,data/nrb/extracted/monthly_statistics__17__C17.csv
-monthly_statistics,Kartik_2083_Publish.xlsx,C18,18,133,12,127,data/nrb/extracted/monthly_statistics__18__C18.csv
-monthly_statistics,Kartik_2083_Publish.xlsx,C19,19,129,14,127,data/nrb/extracted/monthly_statistics__19__C19.csv
-monthly_statistics,Kartik_2083_Publish.xlsx,C20,20,129,12,127,data/nrb/extracted/monthly_statistics__20__C20.csv
-monthly_statistics,Kartik_2083_Publish.xlsx,C21,21,175,10,172,data/nrb/extracted/monthly_statistics__21__C21.csv
-monthly_statistics,Kartik_2083_Publish.xlsx,C22,22,175,5,173,data/nrb/extracted/monthly_statistics__22__C22.csv
-monthly_statistics,Kartik_2083_Publish.xlsx,C23,23,106,5,103,data/nrb/extracted/monthly_statistics__23__C23.csv
-monthly_statistics,Kartik_2083_Publish.xlsx,C24,24,85,4,82,data/nrb/extracted/monthly_statistics__24__C24.csv
-monthly_statistics,Kartik_2083_Publish.xlsx,C25,25,51,8,49,data/nrb/extracted/monthly_statistics__25__C25.csv
-annual_national_accounts,National-Accounts.xlsx,GDP 1964-65 to 1973-74,1,21,15,20,data/nrb/extracted/annual_national_accounts__01__GDP_1964-65_to_1973-74.csv
-annual_national_accounts,National-Accounts.xlsx,GDP 1974-75 to 1986-87,2,29,18,28,data/nrb/extracted/annual_national_accounts__02__GDP_1974-75_to_1986-87.csv
+monthly_statistics,Kartik_2083_Publish.xlsx,C16,16,73,7,69,data/nrb/extracted/monthly_statistics__16__C16.csv
+monthly_statistics,Kartik_2083_Publish.xlsx,C17,17,128,7,127,data/nrb/extracted/monthly_statistics__17__C17.csv
+monthly_statistics,Kartik_2083_Publish.xlsx,C18,18,128,8,127,data/nrb/extracted/monthly_statistics__18__C18.csv
+monthly_statistics,Kartik_2083_Publish.xlsx,C19,19,128,10,127,data/nrb/extracted/monthly_statistics__19__C19.csv
+monthly_statistics,Kartik_2083_Publish.xlsx,C20,20,128,8,127,data/nrb/extracted/monthly_statistics__20__C20.csv
+monthly_statistics,Kartik_2083_Publish.xlsx,C21,21,174,6,172,data/nrb/extracted/monthly_statistics__21__C21.csv
+monthly_statistics,Kartik_2083_Publish.xlsx,C22,22,174,3,173,data/nrb/extracted/monthly_statistics__22__C22.csv
+monthly_statistics,Kartik_2083_Publish.xlsx,C23,23,105,3,103,data/nrb/extracted/monthly_statistics__23__C23.csv
+monthly_statistics,Kartik_2083_Publish.xlsx,C24,24,84,3,82,data/nrb/extracted/monthly_statistics__24__C24.csv
+monthly_statistics,Kartik_2083_Publish.xlsx,C25,25,50,6,49,data/nrb/extracted/monthly_statistics__25__C25.csv
+annual_national_accounts,National-Accounts.xlsx,GDP 1964-65 to 1973-74,1,21,12,20,data/nrb/extracted/annual_national_accounts__01__GDP_1964-65_to_1973-74.csv
+annual_national_accounts,National-Accounts.xlsx,GDP 1974-75 to 1986-87,2,29,15,28,data/nrb/extracted/annual_national_accounts__02__GDP_1974-75_to_1986-87.csv
 annual_national_accounts,National-Accounts.xlsx,GDP 1987-88 to 1999-00,3,26,15,22,data/nrb/extracted/annual_national_accounts__03__GDP_1987-88_to_1999-00.csv
-annual_national_accounts,National-Accounts.xlsx,NA Series ,4,48,32,44,data/nrb/extracted/annual_national_accounts__04__NA_Series.csv
+annual_national_accounts,National-Accounts.xlsx,NA Series ,4,44,32,44,data/nrb/extracted/annual_national_accounts__04__NA_Series.csv
 annual_national_accounts,National-Accounts.xlsx,GDP 2001-02 to 2019-20,5,308,24,293,data/nrb/extracted/annual_national_accounts__05__GDP_2001-02_to_2019-20.csv
 annual_national_accounts,National-Accounts.xlsx,GDP Series_Nominal,6,59,11,58,data/nrb/extracted/annual_national_accounts__06__GDP_Series_Nominal.csv
-annual_national_accounts,National-Accounts.xlsx,GDP Series_Real,7,62,14,61,data/nrb/extracted/annual_national_accounts__07__GDP_Series_Real.csv
+annual_national_accounts,National-Accounts.xlsx,GDP Series_Real,7,62,13,61,data/nrb/extracted/annual_national_accounts__07__GDP_Series_Real.csv
 annual_national_accounts,National-Accounts.xlsx,GDP_2010_11 Onwards,8,393,18,328,data/nrb/extracted/annual_national_accounts__08__GDP_2010_11_Onwards.csv
-annual_national_accounts,National-Accounts.xlsx,Provincial GDP,9,998,66,158,data/nrb/extracted/annual_national_accounts__09__Provincial_GDP.csv
-annual_cpi,Consumer-Price-Index-1.xlsx,CPI_National,1,63,10,58,data/nrb/extracted/annual_cpi__01__CPI_National.csv
-annual_cpi,Consumer-Price-Index-1.xlsx,CPI_National_Sub-Groupwise,2,22,28,19,data/nrb/extracted/annual_cpi__02__CPI_National_Sub-Groupwise.csv
-annual_cpi,Consumer-Price-Index-1.xlsx,CPI_KTM Valley,3,60,5,57,data/nrb/extracted/annual_cpi__03__CPI_KTM_Valley.csv
-annual_cpi,Consumer-Price-Index-1.xlsx,CPI_Terai,4,60,4,57,data/nrb/extracted/annual_cpi__04__CPI_Terai.csv
-annual_cpi,Consumer-Price-Index-1.xlsx,CPI_Hills,5,60,4,57,data/nrb/extracted/annual_cpi__05__CPI_Hills.csv
-annual_cpi,Consumer-Price-Index-1.xlsx,CPI_Mountain,6,17,4,14,data/nrb/extracted/annual_cpi__06__CPI_Mountain.csv
-monthly_prices,Price-Monthly-1.xlsx,CPI,1,748,16384,696,data/nrb/extracted/monthly_prices__01__CPI.csv
-monthly_prices,Price-Monthly-1.xlsx,WPI,2,220,18,219,data/nrb/extracted/monthly_prices__02__WPI.csv
-monthly_prices,Price-Monthly-1.xlsx,SWRI,3,245,21,242,data/nrb/extracted/monthly_prices__03__SWRI.csv
-quarterly_gdp_new,Quarterly-GDP-2081-82Q2.xlsx,Growth_rate,1,50,60,46,data/nrb/extracted/quarterly_gdp_new__01__Growth_rate.csv
+annual_national_accounts,National-Accounts.xlsx,Provincial GDP,9,168,66,158,data/nrb/extracted/annual_national_accounts__09__Provincial_GDP.csv
+annual_cpi,Consumer-Price-Index-1.xlsx,CPI_National,1,58,7,58,data/nrb/extracted/annual_cpi__01__CPI_National.csv
+annual_cpi,Consumer-Price-Index-1.xlsx,CPI_National_Sub-Groupwise,2,21,28,19,data/nrb/extracted/annual_cpi__02__CPI_National_Sub-Groupwise.csv
+annual_cpi,Consumer-Price-Index-1.xlsx,CPI_KTM Valley,3,59,4,57,data/nrb/extracted/annual_cpi__03__CPI_KTM_Valley.csv
+annual_cpi,Consumer-Price-Index-1.xlsx,CPI_Terai,4,59,4,57,data/nrb/extracted/annual_cpi__04__CPI_Terai.csv
+annual_cpi,Consumer-Price-Index-1.xlsx,CPI_Hills,5,59,4,57,data/nrb/extracted/annual_cpi__05__CPI_Hills.csv
+annual_cpi,Consumer-Price-Index-1.xlsx,CPI_Mountain,6,16,4,14,data/nrb/extracted/annual_cpi__06__CPI_Mountain.csv
+monthly_prices,Price-Monthly-1.xlsx,CPI,1,748,7,696,data/nrb/extracted/monthly_prices__01__CPI.csv
+monthly_prices,Price-Monthly-1.xlsx,WPI,2,220,13,219,data/nrb/extracted/monthly_prices__02__WPI.csv
+monthly_prices,Price-Monthly-1.xlsx,SWRI,3,244,14,242,data/nrb/extracted/monthly_prices__03__SWRI.csv
+quarterly_gdp_new,Quarterly-GDP-2081-82Q2.xlsx,Growth_rate,1,49,60,46,data/nrb/extracted/quarterly_gdp_new__01__Growth_rate.csv
 quarterly_gdp_new,Quarterly-GDP-2081-82Q2.xlsx,label,2,49,60,46,data/nrb/extracted/quarterly_gdp_new__02__label.csv
-monetary_survey,Monetary-survey-DDD.xlsx,MA,1,354,31,352,data/nrb/extracted/monetary_survey__01__MA.csv
-monetary_survey,Monetary-survey-DDD.xlsx,DCS,2,1206,298,40,data/nrb/extracted/monetary_survey__02__DCS.csv
-monetary_survey,Monetary-survey-DDD.xlsx,CBS,3,1092,269,53,data/nrb/extracted/monetary_survey__03__CBS.csv
-monetary_survey,Monetary-survey-DDD.xlsx,ODC,4,1120,298,57,data/nrb/extracted/monetary_survey__04__ODC.csv
-government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 1997-98 to 2000-01,1,29,49,25,data/nrb/extracted/government_budgetary_operation__01__GBO_1997-98_to_2000-01.csv
-government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2001-02 to 2003-04,2,31,37,28,data/nrb/extracted/government_budgetary_operation__02__GBO_2001-02_to_2003-04.csv
-government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2004-05,3,33,13,29,data/nrb/extracted/government_budgetary_operation__03__GBO_2004-05.csv
-government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2005-06 to 2009-10,4,33,61,30,data/nrb/extracted/government_budgetary_operation__04__GBO_2005-06_to_2009-10.csv
-government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2010-11,5,34,13,31,data/nrb/extracted/government_budgetary_operation__05__GBO_2010-11.csv
+monetary_survey,Monetary-survey-DDD.xlsx,MA,1,354,10,352,data/nrb/extracted/monetary_survey__01__MA.csv
+monetary_survey,Monetary-survey-DDD.xlsx,DCS,2,1166,298,40,data/nrb/extracted/monetary_survey__02__DCS.csv
+monetary_survey,Monetary-survey-DDD.xlsx,CBS,3,1052,269,53,data/nrb/extracted/monetary_survey__03__CBS.csv
+monetary_survey,Monetary-survey-DDD.xlsx,ODC,4,1080,298,57,data/nrb/extracted/monetary_survey__04__ODC.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 1997-98 to 2000-01,1,27,49,25,data/nrb/extracted/government_budgetary_operation__01__GBO_1997-98_to_2000-01.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2001-02 to 2003-04,2,30,37,28,data/nrb/extracted/government_budgetary_operation__02__GBO_2001-02_to_2003-04.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2004-05,3,31,13,29,data/nrb/extracted/government_budgetary_operation__03__GBO_2004-05.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2005-06 to 2009-10,4,32,61,30,data/nrb/extracted/government_budgetary_operation__04__GBO_2005-06_to_2009-10.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2010-11,5,33,13,31,data/nrb/extracted/government_budgetary_operation__05__GBO_2010-11.csv
 government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2011-12,6,36,13,35,data/nrb/extracted/government_budgetary_operation__06__GBO_2011-12.csv
 government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2012-13,7,54,13,53,data/nrb/extracted/government_budgetary_operation__07__GBO_2012-13.csv
 government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2013-14,8,55,13,54,data/nrb/extracted/government_budgetary_operation__08__GBO_2013-14.csv
-government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2014-15,9,54,13,52,data/nrb/extracted/government_budgetary_operation__09__GBO_2014-15.csv
-government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2015-16,10,48,18,47,data/nrb/extracted/government_budgetary_operation__10__GBO_2015-16.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2014-15,9,53,13,52,data/nrb/extracted/government_budgetary_operation__09__GBO_2014-15.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2015-16,10,48,13,47,data/nrb/extracted/government_budgetary_operation__10__GBO_2015-16.csv
 government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2016-17,11,48,13,47,data/nrb/extracted/government_budgetary_operation__11__GBO_2016-17.csv
 government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2017-18,12,47,13,46,data/nrb/extracted/government_budgetary_operation__12__GBO_2017-18.csv
 government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2018-19,13,49,13,48,data/nrb/extracted/government_budgetary_operation__13__GBO_2018-19.csv
@@ -67,4 +67,5 @@ government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2021-22,1
 government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2022-23,17,58,13,57,data/nrb/extracted/government_budgetary_operation__17__GBO_2022-23.csv
 government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2023-2024,18,61,13,60,data/nrb/extracted/government_budgetary_operation__18__GBO_2023-2024.csv
 government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2024-25,19,60,13,59,data/nrb/extracted/government_budgetary_operation__19__GBO_2024-25.csv
-balance_of_payments_bpm6,Balance-of-Payments-BPM6.xlsx,BOP BPM6,1,119,146,118,data/nrb/extracted/balance_of_payments_bpm6__01__BOP_BPM6.csv
+government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2025-26,20,59,13,59,data/nrb/extracted/government_budgetary_operation__20__GBO_2025-26.csv
+balance_of_payments_bpm6,Balance-of-Payments-BPM6.xlsx,BOP BPM6,1,118,146,118,data/nrb/extracted/balance_of_payments_bpm6__01__BOP_BPM6.csv
