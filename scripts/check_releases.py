@@ -49,7 +49,8 @@ SOURCES = [
                              r"लेखा|तथ्याङ्क|तथ्यांक|सूचकाङ्क|गणना|सर्वेक्षण|अनुमान"},
     {"id": "mof_site", "agency": "MoF", "name": "Ministry of Finance publications", "kind": "links", "pages": ["https://mof.gov.np/"],
      "match": r"/content/\d+/", "words": r"econom|survey|budget|bulletin|review|debt|revenue|macro|fiscal|report|statistic|rating|red-book|"
-                                         r"white-paper|आर्थिक|बजेट|बुलेटिन|सर्वेक्षण|ऋण|राजस्व|प्रतिवेदन"},
+                                         r"white-paper|आर्थिक|बजेट|बुलेटिन|सर्वेक्षण|ऋण|राजस्व|प्रतिवेदन",
+     "skip": r"सरुवा|पदस्थापन|निर्णयानुसार|transfer|posting|vacancy|bid|tender|बोलपत्र"},
     {"id": "mof_data", "agency": "MoF", "name": "Ministry of Finance macroeconomic data portal", "kind": "page",
      "pages": ["https://data.mof.gov.np/Default.aspx"]},
 ]
@@ -164,6 +165,8 @@ def read_links(session, source):
                 continue
             if source.get("words") and not re.search(source["words"], f"{label} {url}", flags=re.I):
                 continue
+            if source.get("skip") and re.search(source["skip"], f"{label} {url}", flags=re.I):
+                continue
             if len(label) < 5 or label.lower() in {"download", "view", "click here", "read more"}:
                 label = name_from(url)
             seen.add(url)
@@ -272,7 +275,7 @@ def main():
                 fresh.append(entry)
             current.append(entry)
         listed = {i["key"] for i in current}
-        gone = [i for i in old if i["key"] not in listed]   # no longer on the page: keep as history
+        gone = [i for i in old if i["key"] not in listed and not i["seeded"]]   # announced items stay as history after they leave the page
         # A "page" source keeps only its changes, not the fingerprint it started from.
         gone.sort(key=lambda i: i["first_seen_utc"], reverse=True)
         merged = current + gone[:KEEP_GONE]
