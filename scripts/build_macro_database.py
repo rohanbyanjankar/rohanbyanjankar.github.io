@@ -21,6 +21,7 @@ import re
 from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
 from pathlib import Path
+from statistics import median
 
 from openpyxl import load_workbook
 
@@ -216,18 +217,24 @@ GDP_TABLES = [
 ]
 
 
-def read_quarterly_gdp():
-    wb, path = open_workbook("quarterly_gdp_new", "Quarterly-GDP*.xlsx", title="Quarterly GDP")
-    if not wb:
-        return
-    for sheet, table_no, key, label, unit, nature, note in GDP_TABLES:
-        if sheet not in wb.sheetnames:
-            warnings.append(f"{path.name}: worksheet {sheet} not found.")
-            continue
-        rows = sheet_rows(wb[sheet])
-        start = next((i for i, r in enumerate(rows) if re.match(rf"table\s*{table_no}\s*:", clean(cell(r, 1)), re.I)), None)
-        if start is None:
-            warnings.append(f"{path.name}: Table {table_no} not found in worksheet {sheet}.")
+def parse_quarterly_gdp(wb, path):
+    """The four quarterly GDP tables of one workbook: [(series id, label, unit, observations, note, group, nature, order)].
+
+    The National Statistics Office compiles the tables and NRB republishes them later; the two workbooks hold the same
+    four tables, on different worksheets, so each table is found by its printed title wherever it sits.
+    """
+    out, sheets = [], {name: sheet_rows(wb[name]) for name in wb.sheetnames}
+    for _, table_no, key, label, unit, nature, note in GDP_TABLES:
+        rows, start = None, None
+        for sheet_rows_ in sheets.values():
+            # The title also appears in a contents list; the table is where quarter labels follow it.
+            start = next((i for i, r in enumerate(sheet_rows_) if re.match(rf"table\s*{table_no}\s*:", clean(cell(r, 1)), re.I)
+                          and i + 4 < len(sheet_rows_) and any(clean(v).upper() in QUARTER_START for v in sheet_rows_[i + 3])), None)
+            if start is not None:
+                rows = sheet_rows_
+                break
+        if rows is None:
+            warnings.append(f"{path.name}: Table {table_no} not found.")
             continue
         # Layout below the title: BS fiscal years, AD fiscal years, quarter labels, then one row per activity.
         ad_row, q_row = rows[start + 2], rows[start + 3]
@@ -256,21 +263,53 @@ def read_quarterly_gdp():
             code, name = clean(cell(r, 1)), clean(cell(r, 2))
             if re.match(r"table\s*\d+", code, re.I) or re.match(r"table\s*\d+", name, re.I):
                 break
-            if not name:
+            if not name or name.lower().startswith("note"):
                 continue
             obs = [{"date": d, "period": p, "fiscal_year": fy, "value": number(cell(r, c))} for c, d, p, fy in columns]
-            total = name.lower().startswith(("aggregate", "total"))
+            total = name.lower().startswith(("aggregate", "total", "qgdp", "gdp"))
             if total:
                 sid, shown = f"{key}__{'aggregate' if 'growth' in key else 'total'}", "All activities"
             elif code.replace(" ", "").upper() in {"R,S,T", "R-T"}:
                 sid, shown = f"{key}__r_s_t_other_services", "Other services"
             else:
                 sid, shown = f"{key}__{slug(code + ' ' + name)}", name
-            add_series(sid, f"{label}: {shown}", unit, "Quarterly", obs, path.name, note, category="Real sector",
-                       group="Quarterly GDP" + (" (seasonally adjusted)" if key.endswith("_sa") else ""),
-                       nature=nature, order=(0 if total else 1 + order))
+            out.append((sid, f"{label}: {shown}", unit, obs, note, "Quarterly GDP" + (" (seasonally adjusted)" if key.endswith("_sa") else ""),
+                        nature, 0 if total else 1 + order))
             order += 1
-    wb.close()
+    return out
+
+
+def read_quarterly_gdp():
+    """Quarterly GDP from the workbook that reaches the latest quarter: NSO's own release, or NRB's copy of it."""
+    found = []
+    for dataset, pattern, title in (("quarterly_gdp_nso", "Quarterly-GDP-NSO*.xls*", "Quarterly GDP (National Statistics Office)"),
+                                    ("quarterly_gdp_new", "Quarterly-GDP-2*.xlsx", "Quarterly GDP (NRB)")):
+        path = find_workbook(dataset, pattern)
+        if not path:
+            continue
+        try:
+            wb = load_workbook(path, read_only=True, data_only=True)
+            tables = parse_quarterly_gdp(wb, path)
+            wb.close()
+        except Exception as exc:                          # noqa: BLE001
+            warnings.append(f"{path.name}: the quarterly GDP workbook could not be read ({exc}).")
+            continue
+        last = max((o["date"] for t in tables for o in t[3] if o["value"] is not None), default="")
+        if tables:
+            found.append((last, len(tables), dataset, path, tables))
+    if not found:
+        warnings.append("Quarterly GDP workbook is missing; its series were not built.")
+        return
+    # The later quarter wins; with the same quarter in both, NSO's workbook (the original) is used.
+    found.sort(key=lambda f: (f[0], f[2] == "quarterly_gdp_nso"), reverse=True)
+    last, _, dataset, path, tables = found[0]
+    used_workbooks.append(path.name)
+    origin = ("National Statistics Office, Quarterly National Accounts" if dataset == "quarterly_gdp_nso"
+              else "NRB Database on the Nepalese Economy (compiled by the National Statistics Office)")
+    for sid, label, unit, obs, note, group, nature, order in tables:
+        add_series(sid, label, unit, "Quarterly", obs, path.name, f"{note} Source: {origin}.", category="Real sector",
+                   group=group, nature=nature, order=order)
+    print(f"Quarterly GDP: {path.name}, latest quarter {last}" + "".join(f"; {f[3].name} reaches {f[0]}" for f in found[1:]))
 
 
 def annual_date(fy):
@@ -1141,6 +1180,181 @@ def read_bop():
                        "cumulative fiscal-year-to-date figures.", category="External", group=group, nature="flow",
                        order=n * 3 + ("credit", "debit", "net").index(measure))
     wb.close()
+    try:
+        splice_bop_history()
+    except Exception as exc:                              # noqa: BLE001 - the BPM6 series stand without their history
+        warnings.append(f"Balance of payments merge failed ({exc}); the series begin with the BPM6 presentation.")
+
+
+# NRB publishes the balance of payments twice: on the BPM6 presentation from 2022/23, and on the earlier BPM5
+# presentation monthly from 2000/01 to 2023/24. The accounts are the same ones under different names, and on the 24
+# months both cover the figures are equal for almost every line. The BPM5 months before the first BPM6 month are
+# therefore placed behind the BPM6 series, line by line, after checking each pair on the months they share.
+# (line in the BPM5 table, BPM6 series, sign, test). "same": the shared months must agree. "close": primary income paid
+# abroad, and so the current account balance, differs a little between the two on some months; a small median gap is
+# accepted and stated in the note of the series.
+BPM5_LINES = [
+    ("a. current account", "bop_current_account_net", 1, "close"),
+    ("a. current account > goods: exports f.o.b.", "bop_goods_credit", 1, "same"),
+    ("a. current account > goods: exports f.o.b. > oil", "bop_o_w_oil_petrol_credit", 1, "same"),
+    ("a. current account > goods: imports f.o.b.", "bop_goods_debit", -1, "same"),
+    ("a. current account > goods: imports f.o.b. > oil", "bop_o_w_oil_petrol_debit", -1, "same"),
+    ("a. current account > balance on goods", "bop_goods_net", 1, "same"),
+    ("a. current account > services: net", "bop_services_net", 1, "same"),
+    ("a. current account > services: net > services: credit", "bop_services_credit", 1, "same"),
+    ("a. current account > services: net > services: credit > travel", "bop_travel_credit", 1, "same"),
+    ("a. current account > services: net > services: credit > government n.i.e.", "bop_government_goods_and_services_n_i_e_credit", 1, "same"),
+    ("a. current account > services: net > services: debit", "bop_services_debit", -1, "same"),
+    ("a. current account > services: net > services: debit > transportation", "bop_transport_debit", -1, "same"),
+    ("a. current account > services: net > services: debit > travel", "bop_travel_debit", -1, "same"),
+    ("a. current account > services: net > services: debit > travel > o/w: education", "bop_education_related_debit", -1, "same"),
+    ("a. current account > services: net > services: debit > govt. services: debit", "bop_government_goods_and_services_n_i_e_debit", -1, "same"),
+    ("a. current account > balance on goods and services", "bop_goods_and_services_net", 1, "same"),
+    ("a. current account > income: net", "bop_primary_income_net", 1, "close"),
+    ("a. current account > income: net > income: credit", "bop_primary_income_credit", 1, "same"),
+    ("a. current account > income: net > income: debit", "bop_primary_income_debit", -1, "close"),
+    ("a. current account > transfers: net", "bop_secondary_income_net", 1, "same"),
+    ("a. current account > transfers: net > current transfers: credit", "bop_secondary_income_credit", 1, "same"),
+    ("a. current account > transfers: net > current transfers: credit > workers' remittances", "bop_o_w_workers_remittances_credit", 1, "same"),
+    ("a. current account > transfers: net > current transfers: credit > pensions", "bop_social_benefits_pension_credit", 1, "same"),
+    ("a. current account > transfers: net > current transfers: debit", "bop_secondary_income_debit", -1, "same"),
+    ("b capital account (capital transfer)", "bop_capital_account_capital_transfers_net", 1, "same"),
+    ("total, groups a plus b", "bop_net_lending_plus_net_borrowing_balance_from_current_and_capital_account_net", 1, "close"),
+    ("c financial account (excluding group e) > direct investment in nepal", "bop_financial_account_direct_investment_debit", 1, "same"),
+    ("c financial account (excluding group e) > direct investment in nepal > foreign direct investment", "bop_equity_other_than_reinvestment_of_earnings_debit", 1, "same"),
+    ("c financial account (excluding group e) > direct investment in nepal > repatriation of investment", "bop_refund_of_investment_debit", 1, "same"),
+    ("c financial account (excluding group e) > other investment: assets > trade credits", "bop_trade_credit_and_advances_credit", -1, "same"),
+    ("c financial account (excluding group e) > other investment: liabilities > trade credits", "bop_trade_credit_and_advances_debit", 1, "same"),
+    ("e. reserves and related items > reserve assets", "bop_financial_account_reserve_assets_net", -1, "same"),
+    ("changes in reserve net ( - increase )", "bop_changes_in_reserve_net_net", -1, "same"),
+]
+# Totals the BPM5 table does not print but that follow from the lines above: (series, [(part, sign)]).
+BPM5_SUMS = [
+    ("bop_goods_and_services_credit", [("bop_goods_credit", 1), ("bop_services_credit", 1)]),
+    ("bop_goods_and_services_debit", [("bop_goods_debit", 1), ("bop_services_debit", 1)]),
+    ("bop_travel_net", [("bop_travel_credit", 1), ("bop_travel_debit", -1)]),
+    ("bop_government_goods_and_services_n_i_e_net", [("bop_government_goods_and_services_n_i_e_credit", 1), ("bop_government_goods_and_services_n_i_e_debit", -1)]),
+    ("bop_o_w_oil_petrol_net", [("bop_o_w_oil_petrol_credit", 1), ("bop_o_w_oil_petrol_debit", -1)]),
+]
+BOP_REPORT = ROOT / "bop_merge_report.json"
+
+
+def bop_agreement(left, right):
+    """How two monthly series compare on the months both have: (months, months that agree, median gap as a share)."""
+    shared = sorted(set(left) & set(right))
+    if not shared:
+        return 0, 0, None
+    scale = median([abs(left[d]) for d in shared]) or 1.0
+    gaps = [abs(left[d] - right[d]) for d in shared]
+    agree = sum(1 for d, g in zip(shared, gaps) if g <= max(0.02 * abs(right[d]), 0.002 * scale, 0.6))
+    return len(shared), agree, median(gaps) / scale
+
+
+def read_bop_bpm5():
+    """Monthly flows of the BPM5 table: line path -> {period: (date, fiscal year, value)}."""
+    path = find_workbook("balance_of_payments_bpm5", "Balance-of-Payments-BPM5*.xlsx")
+    if not path:
+        return None, {}
+    wb = load_workbook(path, read_only=True, data_only=True)
+    rows = sheet_rows(wb[wb.sheetnames[0]])
+    wb.close()
+    fy_row = next((i for i, r in enumerate(rows[:8]) if sum(1 for v in r if fy_start(v)) >= 3), None)
+    if fy_row is None:
+        warnings.append(f"{path.name}: balance-of-payments header not found; the BPM5 history was not used.")
+        return path, {}
+    month_row, columns, current = rows[fy_row + 1], [], None
+    for c in range(2, len(month_row) + 1):
+        current = fy_start(cell(rows[fy_row], c)) or current
+        m = month_num(cell(month_row, c))
+        if current and m:
+            columns.append((c, current, m))
+    lines, stack = {}, []
+    for r in rows[fy_row + 2:]:
+        cells = [clean(cell(r, c)) for c in range(1, 6)]
+        level = next((i for i, x in enumerate(cells) if x), None)
+        if level is None:
+            continue
+        name = " ".join(x for x in cells if x).lower()
+        if name.startswith("note"):
+            break
+        stack = [s_ for s_ in stack if s_[0] < level] + [(level, name)]
+        cumulative = {(fy, m): number(cell(r, c)) for c, fy, m in columns}
+        flows, previous = {}, {}
+        for (fy, m) in sorted(cumulative, key=lambda k: (k[0], (k[1] - 8) % 12)):
+            v = cumulative[(fy, m)]
+            if v is None:
+                previous[fy] = None                      # a gap: the next month cannot be differenced
+                continue
+            if m == 8 or previous.get(fy) is not None:
+                flows[fy_month_date(fy, m)[:7]] = (fy_month_date(fy, m), fy_label(fy), round(v - (previous.get(fy) or 0.0), 4))
+            previous[fy] = v
+        lines[" > ".join(s_[1] for s_ in stack)] = flows
+    return path, lines
+
+
+def splice_bop_history():
+    """Place the BPM5 months before the first BPM6 month behind each BPM6 series that passes the comparison."""
+    path, lines = read_bop_bpm5()
+    if not lines:
+        return
+    report, done = [], {}
+    for line, key, sign, test in BPM5_LINES:
+        target, old = series.get(key), lines.get(line)
+        if target is None or old is None:
+            warnings.append(f"Balance of payments merge: {'series ' + key if target is None else 'BPM5 line ' + line} not found; not merged.")
+            continue
+        new = {o["period"]: o["value"] for o in target["observations"]}
+        first = min(new)
+        months, agree, gap = bop_agreement({p: sign * v[2] for p, v in old.items()}, new)
+        accepted = months >= 12 and (agree / months >= 0.9 if test == "same" else gap is not None and gap <= 0.05)
+        entry = {"series": key, "label": target["label"], "bpm5_line": line, "test": test, "months_shared": months, "months_agreeing": agree,
+                 "median_gap_percent": None if gap is None else round(gap * 100, 2), "merged": accepted}
+        if not accepted:
+            warnings.append(f"Balance of payments merge: {key} differs from the BPM5 line '{line}' on the months they share "
+                            f"({agree} of {months} agree, median gap {entry['median_gap_percent']}%); the BPM5 history was not added.")
+            report.append(entry)
+            continue
+        history = [{"date": d, "period": p, "fiscal_year": fy, "value": round(sign * v, 4)} for p, (d, fy, v) in sorted(old.items()) if p < first]
+        if not history:
+            report.append(entry)
+            continue
+        target["observations"] = history + target["observations"]
+        same = ("the two presentations agree" if test == "same" else
+                f"the figures are equal; over all {months} the two differ by a median of {entry['median_gap_percent']}%, because primary income paid abroad is recorded slightly differently")
+        target["note"] = (f"Balance of payments. From {first} on NRB's BPM6 presentation; earlier months from NRB's BPM5 presentation of the same account, "
+                          f"monthly from {history[0]['period']}. On {agree} of the {months} months both cover, {same}. "
+                          "Monthly flow obtained by differencing the published cumulative fiscal-year-to-date figures.")
+        if path.name not in used_workbooks:
+            used_workbooks.append(path.name)
+        done[key] = (first, {o["period"]: o for o in history})
+        entry.update(first_month=history[0]["period"], bpm6_from=first, months_added=len(history))
+        report.append(entry)
+    for key, parts in BPM5_SUMS:
+        target = series.get(key)
+        if target is None or key in done or any(part not in done for part, _ in parts):
+            continue
+        new = {o["period"]: o["value"] for o in target["observations"]}
+        first = min(new)
+        whole = {part: {o["period"]: o["value"] for o in series[part]["observations"]} for part, _ in parts}
+        months = [p for p in new if all(p in whole[part] for part, _ in parts)]
+        holds = sum(1 for p in months if abs(sum(sg * whole[part][p] for part, sg in parts) - new[p]) <= max(0.005 * abs(new[p]), 0.6))
+        entry = {"series": key, "label": target["label"], "bpm5_line": "sum of " + ", ".join(part for part, _ in parts), "test": "identity",
+                 "months_shared": len(months), "months_agreeing": holds, "median_gap_percent": None, "merged": bool(months) and holds / len(months) >= 0.9}
+        if entry["merged"]:
+            periods = sorted(p for p in done[parts[0][0]][1] if p < first and all(p in done[part][1] for part, _ in parts))
+            history = [{"date": done[parts[0][0]][1][p]["date"], "period": p, "fiscal_year": done[parts[0][0]][1][p]["fiscal_year"],
+                        "value": round(sum(sg * done[part][1][p]["value"] for part, sg in parts), 4)} for p in periods]
+            if history:
+                target["observations"] = history + target["observations"]
+                target["note"] = (f"Balance of payments. From {first} on NRB's BPM6 presentation; earlier months, from {history[0]['period']}, are the sum of the "
+                                  "same components on NRB's BPM5 presentation. Monthly flow obtained by differencing the published cumulative fiscal-year-to-date figures.")
+                entry.update(first_month=history[0]["period"], bpm6_from=first, months_added=len(history))
+        report.append(entry)
+    merged = [e for e in report if e.get("months_added")]
+    BOP_REPORT.write_text(json.dumps({"note": "How NRB's BPM5 balance of payments history was joined to the BPM6 series: one entry per series, "
+                                              "with the comparison on the months both presentations cover.", "series": report}, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"Balance of payments: BPM5 history joined to {len(merged)} BPM6 series ({sum(e['months_added'] for e in merged):,} months added); "
+          f"{len(report) - len(merged)} not joined.")
 
 
 # --------------------------------------------------------------------------- quarterly economic bulletin
@@ -2076,8 +2290,13 @@ METHODOLOGY = {
     "fiscal_and_bop": "Government budgetary operations and the balance of payments are published as cumulative "
                       "fiscal-year-to-date figures. They are differenced within each fiscal year to obtain monthly flows; "
                       "the first month equals the first cumulative figure and negative revisions are retained.",
-    "gdp": "Quarterly GDP keeps the four NRB tables apart: unadjusted year-on-year growth, seasonally adjusted "
-           "quarter-on-quarter growth, and unadjusted and seasonally adjusted levels at 2010/11 basic prices.",
+    "gdp": "Quarterly GDP keeps the four published tables apart: unadjusted year-on-year growth, seasonally adjusted "
+           "quarter-on-quarter growth, and unadjusted and seasonally adjusted levels at 2010/11 basic prices. The tables are "
+           "read from the National Statistics Office's own quarterly workbook or from NRB's copy of it, whichever reaches "
+           "the later quarter.",
+    "bop_history": "The monthly balance of payments is on NRB's BPM6 presentation from 2022/23. Earlier months, back to "
+                   "2000/01, are taken from NRB's BPM5 presentation for the lines that are the same account under both; each "
+                   "pair is compared on the months both cover before it is joined, and data/nrb/bop_merge_report.json lists the result.",
     "prices": "Monthly CPI is on base 2023/24 = 100; observations published on base 2014/15 = 100 are rescaled so that "
               "2023/24 averages 100. Year-on-year inflation rates are kept exactly as published.",
     "monetary": "Monetary, central bank and banking series are end-of-month stocks, kept as published. Growth rates in the "

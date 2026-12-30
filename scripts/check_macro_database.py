@@ -105,6 +105,29 @@ def main():
     notes.append(f"BoP current account: credit - debit - net differs by at most {worst:,.2f} NPR million")
     if worst > 5:
         errors.append("balance of payments: current account credit - debit does not equal net")
+    # The monthly balance of payments joins NRB's BPM5 history to the BPM6 series. Its fiscal-year sums are compared with
+    # NRB's own annual figures, which come from another workbook.
+    for monthly, annual, sign, name in (("bop_o_w_workers_remittances_credit", "qeb_bop5__remittances_annual", 1, "workers' remittances"),
+                                        ("bop_goods_credit", "qeb_bop5__goods_exports_annual", 1, "goods exports"),
+                                        ("bop_goods_debit", "qeb_bop5__goods_imports_annual", -1, "goods imports"),
+                                        ("bop_current_account_net", "qeb_bop5__current_account_annual", 1, "the current account balance")):
+        if monthly not in series or annual not in series:
+            continue
+        sums = {}
+        for o in series[monthly]["observations"]:
+            sums.setdefault(o.get("fiscal_year"), []).append(o["value"])
+        yearly = {f"{int(d[:4]) - 1}/{d[2:4]}": sign * v for d, v in get(annual).items()}
+        gaps = {fy: abs(sum(v) - yearly[fy]) / max(abs(yearly[fy]), 1.0) for fy, v in sums.items() if len(v) == 12 and fy in yearly}
+        if gaps:
+            close = sum(1 for g in gaps.values() if g <= 0.02)
+            first = min(o["date"] for o in series[monthly]["observations"])[:7]
+            notes.append(f"BoP {name}: monthly from {first}; fiscal-year sums are within 2% of NRB's annual figure in {close} of {len(gaps)} years"
+                         + ("" if close == len(gaps) else f" (largest gap {max(gaps.values()):.1%} in {max(gaps, key=gaps.get)})"))
+            if close < 0.8 * len(gaps):
+                errors.append(f"balance of payments: the monthly history of {name} does not add up to NRB's annual figures")
+    quarterly = series.get("gdp_growth_yoy__aggregate")
+    if quarterly:
+        notes.append(f"Quarterly GDP: to {quarterly['observations'][-1]['period']}, from {quarterly['source']}")
     m2_survey, m2_ma = get("dcs__broad_money_m2"), get("monetary_M2")
     recent = [d for d in sorted(m2_survey) if d in m2_ma and d >= "2016-01-01"]
     gap = max((abs(m2_survey[d] / m2_ma[d] - 1) for d in recent), default=0)

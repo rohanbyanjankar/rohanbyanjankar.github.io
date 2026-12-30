@@ -35,6 +35,18 @@ administrator's edits (`display_name`, `description`, `search_terms`, `is_active
 
 The status line at the bottom of the side bar says which source is in use.
 
+## Joined sources
+
+- **Balance of payments.** NRB publishes it monthly on the BPM6 presentation from 2022/23 and on the BPM5 presentation
+  from 2000/01 to 2023/24. For the lines that are the same account under both, `scripts/build_macro_database.py` places
+  the BPM5 months before August 2022 behind the BPM6 series, after comparing the two on the 24 months both cover
+  (`BPM5_LINES`). A pair that stops agreeing is left unjoined and reported as a build warning.
+  `data/nrb/bop_merge_report.json` lists every series with the result of its comparison, and
+  `scripts/check_macro_database.py` compares the fiscal-year sums with NRB's annual figures.
+- **Quarterly GDP.** The National Statistics Office publishes the workbook months before NRB's database page carries it.
+  `scripts/download_nrb_workbooks.py` finds the newest issue through the publications index and saves it as
+  `data/nrb/raw/Quarterly-GDP-NSO.xlsx`; the builder reads whichever of the two workbooks reaches the later quarter.
+
 ## Conventions
 
 * Monthly observations are dated on the 15th of the Gregorian month in which the Nepali month ends.

@@ -573,7 +573,7 @@ function staleBadge(text) {
   const icon = svgEl("svg", { viewBox: "0 0 16 16", width: 12, height: 12, "aria-hidden": "true" });
   icon.append(svgEl("circle", { cx: 8, cy: 8, r: 6.5, fill: "none", stroke: "currentColor", "stroke-width": 1.6 }),
     svgEl("path", { d: "M8 4.5V8.4L10.4 10", fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linecap": "round" }));
-  return el("span", { class: "stale", title: "NRB's published file has not been extended beyond this period." }, icon, text);
+  return el("span", { class: "stale", title: "The published source has not been extended beyond this period." }, icon, text);
 }
 
 // ------------------------------------------------------------------ charts
@@ -1610,7 +1610,7 @@ function renderOverview() {
   const bySource = new Map();
   for (const s of list) { const k = sourceName(s.source); if (!bySource.has(k)) bySource.set(k, []); bySource.get(k).push(s); }
   const sources = el("section", { class: "card flush" }, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Source publications" }),
-    el("div", { class: "sub", text: "Nepal Rastra Bank workbooks behind the database." }))),
+    el("div", { class: "sub", text: "Workbooks of Nepal Rastra Bank and the National Statistics Office behind the database." }))),
     el("div", { class: "table-wrap" }, el("table", { class: "flat" }, el("thead", {}, el("tr", {}, el("th", { text: "Publication" }), el("th", { class: "num", text: "Indicators" }), el("th", { text: "Frequency" }), el("th", { text: "Latest data" }))),
       el("tbody", {}, [...bySource.entries()].sort((a, b) => b[1].length - a[1].length).map(([name, rows]) => el("tr", {}, el("td", { text: name }), num(rows.length),
         el("td", {}, Object.keys(FREQ_RANK).filter((f) => of(rows, f).length).flatMap((f) => [el("span", { class: "fq", title: f, text: FREQ_LETTER[f] }), " "])), el("td", { text: edgeLabel(newest(rows), "end") })))))));
