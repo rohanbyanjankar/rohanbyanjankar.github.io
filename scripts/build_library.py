@@ -27,7 +27,7 @@ import sys
 import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import unquote, urljoin, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 
 sys.path.insert(0, str(Path(__file__).parent))
 from check_releases import anchors, get, make_session, text_of  # noqa: E402
@@ -170,21 +170,24 @@ GOV_GROUPS["koshi_reports"], GOV_GROUPS["koshi_law"] = "Koshi Province: economic
 PROVINCE_SKIP = re.compile(r"tender|बोलपत्र|bid|दरभाउ|लिलाम|vacanc|career|gallery|photo|video|फोटो|भिडियो|staff|कर्मचार|contact|सम्पर्क|faq|daily|दैनिक|"
                            r"about|परिचय|minister|मन्त्री|former|पूर्व|link|लिङ्क|self-?publication|स्वतः प्रकाशन|dismiss|खारेज|event|कार्यक्रम तालिका|audio|carousel", re.I)
 PROVINCE_KINDS = [
-    ("budget", re.compile(r"budget|बजेट|red-?book|रातो किताब|mtef|medium-term|खर्च संरचना|appropriation|विनियोजन|grant|अनुदान|ceiling|सीमा|estimate|अनुमान", re.I)),
-    ("plans", re.compile(r"plan|योजना|periodic|आवधिक|vision|sdg|दिगो विकास|policy-and-program|नीति तथा कार्यक्रम|project-?bank|आयोजना बैंक|profile|प्रोफाइल|strateg|रणनीति", re.I)),
-    ("law", re.compile(r"\bacts?\b|ऐन|rule|नियम|regulation|procedure|कार्यविधि|director|निर्देशिका|guid|मार्गदर्शन|मापदण्ड|standard|\blaws?\b|कानून|circular|परिपत्र|order|आदेश", re.I)),
+    ("budget", re.compile(r"budget|बजेट|red-?book|रातो किताब|mtef|medium-term|खर्च संरचना|appropriation|विनियोजन|grant|अनुदान|ceiling|सीमा|estimate|अनुमान|"
+                          r"विकास कार्यक्रम|कार्यक्रम पुस्तिका|वार्षिक कार्यक्रम|हस्तान्तरण|सिद्धान्त र प्राथमिकता|transfer", re.I)),
+    ("plans", re.compile(r"plan|योजना|periodic|आवधिक|vision|sdg|दिगो विकास|policy-and-program|नीति|निति|project-?bank|आयोजना बैंक|profile|प्रोफाइल|पार्श्‍वचित्र|पार्श्वचित्र|strateg|रणनीति", re.I)),
+    ("law", re.compile(r"\bacts?\b|ऐन|rule|नियम|regulation|procedure|कार्यविधि|director|निर्देशिका|guid|मार्गदर्शन|दिग्दर्शन|मापदण्ड|standard|\blaws?\b|कानून|circular|परिपत्र|order|आदेश|राजपत्र|gazette", re.I)),
     ("notices", re.compile(r"notice|सूचना|press|प्रेस|news|समाचार|media", re.I)),
     ("reports", re.compile(r"report|प्रतिवेदन|survey|सर्वेक्षण|bulletin|बुलेटिन|publication|प्रकाशन|stud(y|ies)|अध्ययन|statistic|तथ्याङ्क|तथ्यांक|review|समीक्षा|monitor|अनुगमन|"
-                           r"evaluat|मूल्याङ्कन|journal|पत्रिका|audit|लेखापरी|progress|प्रगति|statement|विवरण|download|डाउनलोड|document|कागजात|research|अनुसन्धान", re.I)),
+                           r"evaluat|मूल्याङ्कन|journal|पत्रिका|audit|लेखापरी|progress|प्रगति|statement|विवरण|download|डाउनलोड|document|कागजात|research|अनुसन्धान|"
+                           r"अर्ध-?\s?वार्षिक|मसान्त|वस्तुस्थिति|periodical|पुस्तक", re.I)),
 ]
 
 
-def province_category(prefix: str, slug: str, label: str):
-    """The collection a category of a provincial site is filed under, by the words of its address and menu name; None to leave it out."""
+def province_category(prefix: str, slug: str, label: str, first: str = ""):
+    """The collection a category of a provincial site is filed under, by the words of its address and menu name; None to leave it out.
+    For a document's own title, first="law": "procedure for the ... grant" is a procedure before it is a budget paper."""
     words = f"{unquote(slug)} {label}"
     if PROVINCE_SKIP.search(words):
         return None
-    for kind, pattern in PROVINCE_KINDS:
+    for kind, pattern in sorted(PROVINCE_KINDS, key=lambda k: k[0] != first):
         if pattern.search(words):
             return f"{prefix}_{kind}"
     return None
@@ -220,7 +223,7 @@ def province_sites(session) -> list[dict]:
                     continue
                 state.update({"host": host, "found": state.get("found") or today})
                 sites.append({"agency": name, "key": f"{name}@{host}", "base": f"https://{host}", "discover": prefix, "office": office,
-                              "classify": lambda sl, label, prefix=prefix: province_category(prefix, sl, label),
+                              "classify": lambda sl, label, first="", prefix=prefix: province_category(prefix, sl, label, first),
                               "drop": r"सरुवा|पदस्थापन|बोलपत्र|tender|\bbids?\b|दरभाउ|सिलबन्दी|लिलाम|पदपूर्ति|करार सेवा|सूचीकृत|आशयको सूचना"})
                 break
             else:
@@ -429,6 +432,82 @@ def listing_any(page: str, base: str):
     return out
 
 
+LISTED_ITEM = re.compile(r"/(?:list/[^/]+/[^/]+|(?:notices?|budgets?|publications?|downloads?)/\d+)")
+LISTED_DATE = re.compile(r"[\u0900-\u097F]{2,12}\s+[०-९\d]{1,2}\s*,\s*[०-९\d]{4}|[०-९\d]{1,2}\s+[\u0900-\u097F]{2,12}\s*,?\s*[०-९\d]{4}")
+LISTED_PLURAL = {"notice": ("/notices", "सूचना"), "notices": ("/notices", "सूचना"), "budget": ("/budgets", "बजेट"), "budgets": ("/budgets", "बजेट"),
+                 "publication": ("/publications", "प्रकाशन"), "publications": ("/publications", "प्रकाशन"), "download": ("/downloads", "डाउनलोड"), "downloads": ("/downloads", "डाउनलोड")}
+
+
+def collect_listed(session, site, home, full, known=()):
+    """Provincial websites of two other makes: /list/<kind> pages, or /notices, /budgets and /publications pages, each
+    listing its documents one under another as a titled link with the date beside it."""
+    base, host = site["base"], urlsplit(site["base"]).netloc
+    sections = {}
+    for url, label in anchors(home, base + "/"):
+        parts = urlsplit(url)
+        if parts.netloc != host:
+            continue
+        path = unquote(parts.path).rstrip("/")
+        one = re.fullmatch(r"/(notices?|budgets?|publications?|downloads?)(?:/\d+)?", path)
+        if re.fullmatch(r"/list/[^/]+", path) and label and len(label) < 80:
+            sections.setdefault(path, label)
+        elif one:
+            sections.setdefault(*LISTED_PLURAL[one.group(1)])
+    wanted = [(path, site["classify"](path.rsplit("/", 1)[-1], label), label) for path, label in sections.items()]
+    left = [label for _, group, label in wanted if not group]
+    if left:
+        print(f"  {site['agency']} {host}: sections left out: {'; '.join(left)[:400]}")
+    items, failed, seen = [], 0, set()
+    for path, group, label in wanted:
+        if not group:
+            continue
+        count = len(items)
+        for page_no in range(1, 13 if full or label not in known else 3):
+            if out_of_time():
+                break
+            try:
+                time.sleep(PAUSE)
+                page = get(session, f"{base}{quote(path)}?page={page_no}").text
+            except Exception:                                   # noqa: BLE001
+                failed += page_no == 1
+                break
+            links = [m for m in re.finditer(r"""<a\b[^>]*href\s*=\s*["']([^"'#]+)["'][^>]*>(.*?)</a>""", page, re.S | re.I)
+                     if urlsplit(urljoin(base + "/", html.unescape(m.group(1)))).netloc == host
+                     and LISTED_ITEM.fullmatch(unquote(urlsplit(urljoin(base + "/", html.unescape(m.group(1)))).path).rstrip("/"))
+                     and (not path.startswith("/list/") or unquote(urlsplit(urljoin(base + "/", html.unescape(m.group(1)))).path).startswith(path + "/"))]
+            fresh = 0
+            for n, m in enumerate(links):
+                url, text = clean_url(urljoin(base + "/", html.unescape(m.group(1)))), text_of(m.group(2))
+                if len(text) < 6 or url in seen:
+                    continue
+                title, _, stamp = text.partition("प्रकाशित मिति")
+                if not stamp:                                   # the date stands beside the link, before the next item
+                    until = next((x.start() for x in links[n + 1:] if x.group(1) != m.group(1)), len(page))
+                    found = LISTED_DATE.search(text_of(page[m.end():min(until, m.end() + 900)]))
+                    stamp = found.group(0) if found else ""
+                title = title.strip(" :-–|")
+                if len(title) < 6 or re.search(site.get("drop", "$^"), title, re.I):
+                    continue
+                seen.add(url)
+                fresh += 1
+                bs, approx = bs_date(stamp)
+                # A general section (publications, notices) holds acts and budget papers too: such a title is filed by its own words.
+                own = site["classify"]("", title, "law") if path in ("/publications", "/notices", "/downloads") else None
+                item = {"t": title[:400], "d": approx or "", "u": url, "a": site["agency"], "c": label,
+                        "g": own if own and own.rsplit("_", 1)[-1] in ("budget", "plans", "law") else group}
+                if bs:
+                    item["b"] = bs
+                extra = keywords(title)
+                if extra:
+                    item["k"] = extra
+                items.append(item)
+            if not fresh or "page=" not in page:
+                break
+        print(f"  {site['agency']} {unquote(path)[:40]} [{group}]: {len(items) - count} items", flush=True)
+    print(f"{site['agency']}: {len(items)} items read from {len([w for w in wanted if w[1]])} sections of {host}; {failed} sections failed", flush=True)
+    return items, (failed > 0 and not items) or not sections
+
+
 def collect_gov(session, site, full, known=()):
     base, items, seen_in, failed = site["base"], [], {}, 0
     try:
@@ -450,6 +529,8 @@ def collect_gov(session, site, full, known=()):
         categories = [c for c in categories if c[1]]
         if left:
             print(f"  {site['agency']} {urlsplit(base).netloc}: categories left out: {'; '.join(left)[:400]}")
+        if not categories and LISTED_ITEM.search(unquote(home)) or not categories and re.search(r"""href=["'][^"']*/list/""", home):
+            return collect_listed(session, site, home, full, known)
         if not categories:
             title = text_of((re.search(r"<title[^>]*>(.*?)</title>", home, re.S | re.I) or [0, ""])[1])[:80]
             offers = list(dict.fromkeys(f"{label[:40]} -> {urlsplit(url).path[:60]}" for url, label in anchors(home, base + "/")
