@@ -1,0 +1,58 @@
+name: Build the list of journal articles
+
+# Journal articles with Nepal in the title, in journals on the ABDC Journal Quality List, for the dashboard's
+# "Journal articles" page. Newly registered articles are added every day; everything is read again on Saturdays.
+on:
+  schedule:
+    - cron: "32 3 * * *"     # 09:17 in Nepal
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Read everything again (yes or no)"
+        default: "no"
+  push:
+    branches: [main]
+    paths:
+      - scripts/build_articles.py
+      - .github/workflows/articles.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: articles
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q requests certifi cryptography openpyxl
+      - name: Keep the ABDC file between runs (it is not stored in the repository)
+        uses: actions/cache@v4
+        with:
+          path: .cache/abdc
+          key: abdc-list-${{ github.run_id }}
+          restore-keys: abdc-list-
+      - name: Build
+        env:
+          ARTICLES_FULL: ${{ inputs.full == 'yes' && '1' || '' }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        run: python scripts/build_articles.py
+      - name: Save
+        run: |
+          git add data/articles
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Update the list of journal articles [skip ci]"
+          git fetch -q origin main
+          git rebase -q -X theirs origin/main
+          git push -q origin HEAD:main
