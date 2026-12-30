@@ -2794,7 +2794,8 @@ function renderDaily() {
 const LIBRARY_URL = "../data/library/library.json";
 const BS_MONTH_NAMES = ["Baishakh", "Jestha", "Asar", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra"];
 const AGENCY_NAMES = { NRB: "Nepal Rastra Bank", MoF: "Ministry of Finance", NPC: "National Planning Commission", NSO: "National Statistics Office",
-  WB: "World Bank", IMF: "International Monetary Fund", ADB: "Asian Development Bank", Koshi: "Koshi Province", Other: "Other publishers" };
+  WB: "World Bank", IMF: "International Monetary Fund", ADB: "Asian Development Bank", Koshi: "Koshi Province", Madhesh: "Madhesh Province", Bagmati: "Bagmati Province", Gandaki: "Gandaki Province",
+  Lumbini: "Lumbini Province", Karnali: "Karnali Province", Sudurpashchim: "Sudurpashchim Province", Other: "Other publishers" };
 const PUB_SHORTCUTS = [["Budget speeches", "g=budget"], ["Economic survey", "g=survey"], ["Monetary policy", "g=monetary_policy"], ["Macroeconomic situation", "g=macro"],
   ["NRB study reports", "g=study_reports"], ["Key financial indicators of banks", "g=bfi_indicators"], ["Monthly statistics", "g=banking_stats&c=Monthly+Statistics"],
   ["Periodic plans", "g=npc_plans"], ["IMF country reports", "g=imf"], ["World Bank reports", "g=wb_reports"], ["ADB publications", "g=adb"],
@@ -2957,7 +2958,7 @@ function renderPublications(params) {
   let timer = null, draw = () => {};
   const form = pubSearchForm(state.q, (v, now) => { state.q = v; state.shown = 100; clearTimeout(timer); timer = setTimeout(draw, now ? 0 : 180); });
   put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Publications & notices" }),
-    el("p", { text: "Budget speeches, economic surveys, periodic plans, monetary policy, macroeconomic reports, study reports, key financial indicators of banks, provincial economic activity studies, directives and statistics, indexed every day from Nepal Rastra Bank, the Ministry of Finance, the National Planning Commission and the National Statistics Office, with what the World Bank, the IMF and the Asian Development Bank publish on Nepal, and budget documents, reports and notices of the provinces, beginning with Koshi. A title in Nepali is followed by its English name. Each entry opens the original page or file." }))),
+    el("p", { text: "Budget speeches, economic surveys, periodic plans, monetary policy, macroeconomic reports, study reports, key financial indicators of banks, provincial economic activity studies, directives and statistics, indexed every day from Nepal Rastra Bank, the Ministry of Finance, the National Planning Commission and the National Statistics Office, with what the World Bank, the IMF and the Asian Development Bank publish on Nepal, and the budget documents, plans, reports and notices of the provinces' economic ministries and planning commissions. A title in Nepali is followed by its English name. Each entry opens the original page or file." }))),
     form, body);
   loadLibrary().then((lib) => {
     if (token !== store.token) return;

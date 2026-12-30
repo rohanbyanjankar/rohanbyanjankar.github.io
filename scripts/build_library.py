@@ -27,7 +27,7 @@ import sys
 import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import unquote, urljoin
+from urllib.parse import unquote, urljoin, urlsplit
 
 sys.path.insert(0, str(Path(__file__).parent))
 from check_releases import anchors, get, make_session, text_of  # noqa: E402
@@ -149,6 +149,86 @@ GOV_GROUPS = {"budget": "Budget speeches and budget documents", "survey": "Econo
               "koshi_law": "Koshi Province: finance acts, rules and procedures", "koshi_notices": "Koshi Province: notices of the economic ministry"}
 GOV_AGENCY = {"nso": "NSO", "npc_plans": "NPC", "npc_reports": "NPC", "npc_other": "NPC", "wb_reports": "WB", "wb_projects": "WB", "imf": "IMF", "adb": "ADB",
               "koshi_budget": "Koshi", "koshi_reports": "Koshi", "koshi_law": "Koshi", "koshi_notices": "Koshi"}
+
+# The provinces: the ministry that makes the budget and the provincial planning commission of each. Offices have moved
+# address more than once, so several addresses are tried and the one that answers is remembered (PROVINCE_SITES).
+# Koshi's ministry is listed in GOV_SITES above with its categories named in English; the rest are filed by the words
+# of each site's own menu (province_category).
+PROVINCES = [("Koshi", "koshi"), ("Madhesh", "madhesh"), ("Bagmati", "bagamati"), ("Gandaki", "gandaki"), ("Lumbini", "lumbini"),
+             ("Karnali", "karnali"), ("Sudurpashchim", "sudurpashchim")]
+PROVINCE_OFFICES = [("ministry", ["moeap.{p}.gov.np", "mof.{p}.gov.np", "moea.{p}.gov.np"]),
+                    ("commission", ["ppc.{p}.gov.np", "pppc.{p}.gov.np", "kppc.{p}.gov.np", "pc.{p}.gov.np", "spc.{p}.gov.np"])]
+PROVINCE_SITES = Path("data/library/province_sites.json")
+PROVINCE_GROUPS = [("budget", "budget documents"), ("plans", "plans, policy and programme"), ("reports", "economic survey, reports and publications"),
+                   ("law", "acts, rules and procedures"), ("notices", "notices")]
+for _name, _slug in PROVINCES:
+    for _kind, _label in PROVINCE_GROUPS:
+        GOV_GROUPS.setdefault(f"{_slug.replace('bagamati', 'bagmati')}_{_kind}", f"{_name} Province: {_label}")
+        GOV_AGENCY.setdefault(f"{_slug.replace('bagamati', 'bagmati')}_{_kind}", _name)
+GOV_GROUPS["koshi_reports"], GOV_GROUPS["koshi_law"] = "Koshi Province: economic survey, reports and publications", "Koshi Province: acts, rules and procedures"
+
+PROVINCE_SKIP = re.compile(r"tender|बोलपत्र|bid|दरभाउ|लिलाम|vacanc|career|gallery|photo|video|फोटो|भिडियो|staff|कर्मचार|contact|सम्पर्क|faq|daily|दैनिक|"
+                           r"about|परिचय|minister|मन्त्री|former|पूर्व|link|लिङ्क|self-?publication|स्वतः प्रकाशन|dismiss|खारेज|event|कार्यक्रम तालिका|audio|carousel", re.I)
+PROVINCE_KINDS = [
+    ("budget", re.compile(r"budget|बजेट|red-?book|रातो किताब|mtef|medium-term|खर्च संरचना|appropriation|विनियोजन|grant|अनुदान|ceiling|सीमा|estimate|अनुमान", re.I)),
+    ("plans", re.compile(r"plan|योजना|periodic|आवधिक|vision|sdg|दिगो विकास|policy-and-program|नीति तथा कार्यक्रम|project-?bank|आयोजना बैंक|profile|प्रोफाइल|strateg|रणनीति", re.I)),
+    ("law", re.compile(r"\bacts?\b|ऐन|rule|नियम|regulation|procedure|कार्यविधि|director|निर्देशिका|guid|मार्गदर्शन|मापदण्ड|standard|\blaws?\b|कानून|circular|परिपत्र|order|आदेश", re.I)),
+    ("notices", re.compile(r"notice|सूचना|press|प्रेस|news|समाचार|media", re.I)),
+    ("reports", re.compile(r"report|प्रतिवेदन|survey|सर्वेक्षण|bulletin|बुलेटिन|publication|प्रकाशन|stud(y|ies)|अध्ययन|statistic|तथ्याङ्क|तथ्यांक|review|समीक्षा|monitor|अनुगमन|"
+                           r"evaluat|मूल्याङ्कन|journal|पत्रिका|audit|लेखापरी|progress|प्रगति|statement|विवरण|download|डाउनलोड|document|कागजात|research|अनुसन्धान", re.I)),
+]
+
+
+def province_category(prefix: str, slug: str, label: str):
+    """The collection a category of a provincial site is filed under, by the words of its address and menu name; None to leave it out."""
+    words = f"{unquote(slug)} {label}"
+    if PROVINCE_SKIP.search(words):
+        return None
+    for kind, pattern in PROVINCE_KINDS:
+        if pattern.search(words):
+            return f"{prefix}_{kind}"
+    return None
+
+
+def province_sites(session) -> list[dict]:
+    """A site entry for each provincial office whose website answers, trying the remembered address first."""
+    remembered = json.loads(PROVINCE_SITES.read_text(encoding="utf-8")) if PROVINCE_SITES.exists() else {}
+    today, sites = date.today().isoformat(), []
+    for name, slug in PROVINCES:
+        prefix = slug.replace("bagamati", "bagmati")
+        for office, patterns in PROVINCE_OFFICES:
+            key = f"{name}/{office}"
+            state = remembered.setdefault(key, {})
+            if name == "Koshi" and office == "ministry":
+                continue                                        # listed in GOV_SITES with its categories named
+            candidates = ([state["host"]] if state.get("host") else []) + [p.format(p=slug) for p in patterns if p.format(p=slug) != state.get("host")]
+            if not state.get("host") and state.get("asked") == today:
+                print(f"{name} {office}: no website found earlier today; asked again tomorrow")
+                continue
+            state["asked"] = today
+            for host in candidates[:1] if state.get("host") else candidates:
+                if out_of_time():
+                    break
+                try:
+                    time.sleep(PAUSE)
+                    home = get(session, f"https://{host}/")
+                except Exception as exc:                        # noqa: BLE001
+                    print(f"{name} {office}: {host} did not answer ({type(exc).__name__})")
+                    continue
+                if urlsplit(home.url).netloc.replace("www.", "") != host:
+                    print(f"{name} {office}: {host} sends readers to {urlsplit(home.url).netloc}; not used")
+                    continue
+                state.update({"host": host, "found": state.get("found") or today})
+                sites.append({"agency": name, "key": f"{name}@{host}", "base": f"https://{host}", "discover": prefix, "office": office,
+                              "classify": lambda sl, label, prefix=prefix: province_category(prefix, sl, label),
+                              "drop": r"सरुवा|पदस्थापन|बोलपत्र|tender|\bbids?\b|दरभाउ|सिलबन्दी|लिलाम|पदपूर्ति|करार सेवा|सूचीकृत|आशयको सूचना"})
+                break
+            else:
+                if not state.get("host"):
+                    print(f"{name} {office}: no website found at {', '.join(candidates)}")
+    PROVINCE_SITES.write_text(json.dumps(remembered, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return sites
+
 
 NEPALI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 BS_MONTHS = [("बैशाख", "वैशाख", "बैसाख"), ("जेठ", "जेष्ठ"), ("असार", "आषाढ", "अषाढ"), ("साउन", "श्रावण", "सावन"), ("भदौ", "भाद्र"), ("असोज", "आश्विन", "अश्विन"),
@@ -364,8 +444,22 @@ def collect_gov(session, site, full, known=()):
         if m and label and len(label) < 80:
             shown.setdefault(m.group(1), label)
     pretty = lambda sl: shown.get(sl) or (re.sub(r"[-_]+", " ", unquote(sl)).strip().capitalize() if not sl.isdigit() else "Publication")   # noqa: E731
-    categories = site.get("categories") or [(sl, site["discover"], pretty(sl)) for sl in slugs
-                                            if not re.search(site.get("skip", "$^"), unquote(sl) + " " + shown.get(sl, ""), re.I)]
+    if site.get("classify"):
+        categories = [(sl, site["classify"](sl, shown.get(sl, "")), pretty(sl)) for sl in slugs]
+        left = [pretty(sl) for sl, group, _ in categories if not group]
+        categories = [c for c in categories if c[1]]
+        if left:
+            print(f"  {site['agency']} {urlsplit(base).netloc}: categories left out: {'; '.join(left)[:400]}")
+        if not categories:
+            title = text_of((re.search(r"<title[^>]*>(.*?)</title>", home, re.S | re.I) or [0, ""])[1])[:80]
+            offers = list(dict.fromkeys(f"{label[:40]} -> {urlsplit(url).path[:60]}" for url, label in anchors(home, base + "/")
+                                        if label and urlsplit(url).netloc.endswith(urlsplit(base).netloc) and PROVINCE_KINDS[-1][1].search(label + " " + url)
+                                        or label and urlsplit(url).netloc.endswith(urlsplit(base).netloc) and any(k[1].search(label) for k in PROVINCE_KINDS[:3])))
+            print(f"  {site['agency']} {urlsplit(base).netloc}: no category pages of the kind this collector reads. Page title: {title}. Its menu offers: {' | '.join(offers[:14])}")
+            return [], True
+    else:
+        categories = site.get("categories") or [(sl, site["discover"], pretty(sl)) for sl in slugs
+                                                if not re.search(site.get("skip", "$^"), unquote(sl) + " " + shown.get(sl, ""), re.I)]
     for pattern, group, label in categories:
         matches = [s for s in slugs if s.startswith(pattern[:-1])] if pattern.endswith("*") else [pattern]
         for slug in matches:
@@ -399,7 +493,7 @@ def collect_gov(session, site, full, known=()):
                     items.append(item)
                 if not fresh or f"page={page_no + 1}" not in page:
                     break
-            print(f"  {site['agency']} {slug}: {len(items) - count} items", flush=True)
+            print(f"  {site['agency']} {unquote(slug)[:40]} [{group}]: {len(items) - count} items", flush=True)
     if site.get("home"):
         # What the home page lists as latest and no category page carries (a report posted as a notice, say).
         group, label = site["home"]
@@ -608,14 +702,21 @@ def main():
         status[agency], whole[agency] = not bad, agency == "IMF"      # the IMF list is read whole each time and replaces the last
         gov += got
     known = {i.get("c") for i in previous}
-    for site in GOV_SITES:
-        everything = full or regroup or not any(i["a"] == site["agency"] for i in previous)
+    def owner(i):
+        """What an item is tracked under: its agency, or agency@website where an agency has several websites."""
+        k = f"{i['a']}@{urlsplit(i['u']).netloc}"
+        return k if k in site_keys else i["a"]
+    provincial = province_sites(session)
+    site_keys = {s["key"] for s in provincial} | {f"Koshi@moeap.koshi.gov.np"}
+    for site in GOV_SITES + provincial:
+        name = site.get("key") or (f"{site['agency']}@{urlsplit(site['base']).netloc}" if f"{site['agency']}@{urlsplit(site['base']).netloc}" in site_keys else site["agency"])
+        everything = full or regroup or not any(owner(i) == name for i in previous)
         if out_of_time():
-            status[site["agency"]], whole[site["agency"]] = False, False
-            print(f"{site['agency']}: left for the next run; the time allowed for one run ran out")
+            status[name], whole[name] = False, False
+            print(f"{name}: left for the next run; the time allowed for one run ran out")
             continue
         got, bad = collect_gov(session, site, everything, known)
-        status[site["agency"]], whole[site["agency"]] = not bad, everything
+        status[name], whole[name] = not bad, everything
         gov += got
 
     # A source read in full and without trouble replaces what was held for it; otherwise new items are added to the old.
@@ -623,10 +724,10 @@ def main():
     def key(i):
         return (i["a"], i["u"])
     fresh = nrb + gov
-    replaced = {a for a in status if status[a] and whole[a] and any(i["a"] == a for i in fresh)}
+    replaced = {a for a in status if status[a] and whole[a] and any(owner(i) == a for i in fresh)}
     known = {key(i): i for i in previous}
     for i in previous:
-        if i["a"] not in replaced:
+        if owner(i) not in replaced:
             merged[key(i)] = i
     today = date.today().isoformat()
     had = {i["a"] for i in previous}
