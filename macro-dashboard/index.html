@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-v="20261230r">
+<html lang="en" data-v="20261230s">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -19,6 +19,8 @@
   function get(url, options) { early[url] = fetch(url, options).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); early[url].catch(function () {}); }
   try {
     get("../data/nrb/macro_catalog.json", { cache: "no-cache" });
+    var page = (location.hash.replace(/^#\/?/, "") || "overview").split("?")[0];
+    if (/^(overview|real|prices|monetary|financial|fiscal|external)$/.test(page)) get("../data/nrb/pages/" + page + ".json", { cache: "no-cache" });
     ["../data/releases/releases.json", "../data/daily/summary.json", "../data/library/recent.json", "../data/articles/summary.json", "../data/news/latest.json", "../data/forecasts/growth.json"]
       .forEach(function (url) { get(url + "?d=" + hour, { cache: "no-cache" }); });
     var select = window.__seriesSelect = "id,indicator,display_name,description,frequency,unit,source,note,observation_count,start_date,end_date,data_nature,variable_type,search_terms,review_status,review_note,is_active";
@@ -35,7 +37,7 @@
 })();
 </script>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="stylesheet" href="dashboard.css?v=20261230r">
+<link rel="stylesheet" href="dashboard.css?v=20261230s">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -76,6 +78,6 @@
   } catch (e) { /* nothing kept, or storage is closed: the page loads in the ordinary way */ }
 })();
 </script>
-<script src="dashboard.js?v=20261230r"></script>
+<script src="dashboard.js?v=20261230s"></script>
 </body>
 </html>

@@ -129,7 +129,14 @@ The home page is built to show without waiting:
 
 - `index.html` starts every download the first page needs (the indicator list, the database rows, the small files behind
   the home page boxes) while `dashboard.js` is still arriving; the script picks them up from `window.__early`.
-- The page is drawn as soon as the indicators are in. Database requests run twelve at a time.
+- The home page and the six sector pages read their figures from one file each (`data/nrb/pages/<page>.json`) instead of one
+  database request per indicator (40 to 92 a page). `scripts/build_page_bundles.py` writes the files in the data update, from
+  the list in `config/page-series.json`. A file is used only while its `generated_utc` matches the catalog and the live
+  database; otherwise, and for any indicator not in the list, the page reads from the database as before. When a page is
+  changed to show other indicators, add them to the list (the page still works without, only slower).
+- These pages are drawn from the site's own files without waiting for the database; when the database answers, names and
+  settings an administrator changed are applied, and the page is drawn again only if something on it differs.
+- Other database requests run twelve at a time.
 - After a visit, the home page as drawn is kept in the browser (`localStorage` key `neoHome`, public content only, at most
   36 hours, dropped when the asset version changes). On the next visit `index.html` shows it at once and the script
   replaces it with the fresh one.

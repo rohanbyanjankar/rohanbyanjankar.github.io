@@ -61,6 +61,9 @@ jobs:
       - name: Check the database before publishing
         run: python scripts/check_macro_database.py
 
+      - name: Build the page files (the figures each page shows when it opens)
+        run: python scripts/build_page_bundles.py
+
       - name: Publish normalized data to Supabase
         if: ${{ env.SUPABASE_SERVICE_ROLE_KEY != '' }}
         env:

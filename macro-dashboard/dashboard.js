@@ -14,6 +14,8 @@
 const API = "https://subseknorsuwopwozgkv.supabase.co";
 const KEY = "sb_publishable_VvyuK_B289x8jSJyBCkyUA_8RWSlyYo";
 const CATALOG_URL = "../data/nrb/macro_catalog.json";
+const PAGES_URL = "../data/nrb/pages/";           // one file per page with the figures it shows when it opens (scripts/build_page_bundles.py)
+const PAGE_FILES = new Set(["overview", "real", "prices", "monetary", "financial", "fiscal", "external"]);
 const SNAPSHOT_URL = "../data/nrb/macro_database.json";
 const CURRENT_MARKERS = ["monthly_cpi__overall_inflation", "gbo__revenue", "dcs__broad_money_m2", "qeb_fx__usd_period_end"];
 const PALETTE = ["#1f5fae", "#c98212", "#0a9d8c", "#7a5cc7", "#c8455a", "#2f89d1", "#5d9a28", "#c2569a"];
@@ -141,7 +143,13 @@ function tickDigits(step) {
 const store = {
   series: new Map(),        // id -> series description
   meta: {},                 // methodology, warnings, generated_utc of the catalog
-  live: { reachable: false, current: false, rows: new Map(), generated: null },
+  live: { reachable: false, current: false, pending: false, rows: new Map(), generated: null },
+  liveTask: null,           // settles when the database has answered, or failed to
+  packs: [],                // page files that have arrived
+  packTasks: new Map(),     // page -> Promise<boolean>
+  packDone: new Set(),      // pages whose file has been tried
+  fromPack: new Set(),      // indicators whose figures were taken from a page file
+  begun: false,
   obs: new Map(),           // id -> Promise<observations>
   snapshot: null,
   session: null,
@@ -280,25 +288,80 @@ function synonyms(s) {
   return out;
 }
 
-async function loadCatalog() {
-  const liveTask = loadLive().catch(() => { store.live.reachable = false; });
+const sameMoment = (a, b) => !!a && !!b && Date.parse(a) === Date.parse(b);
+const isLive = () => (store.live.current || store.live.pending) && !store.fellBack;
+
+/**
+ * Page files. The home page and the sector pages show 40 to 90 indicators when they open; their figures come in one
+ * file from this site instead of one database request each. A file is used only while its stamp matches the catalog and,
+ * once the database has answered, the database; otherwise the figures are read from the database as before.
+ */
+function loadPack(page) {
+  if (!PAGE_FILES.has(page)) return Promise.resolve(false);
+  if (!store.packTasks.has(page)) {
+    store.packTasks.set(page, fetchJSON(`${PAGES_URL}${page}.json`, { cache: "no-cache" }, 20000).then((pack) => {
+      store.packDone.add(page);
+      if (!pack || !pack.series) return false;
+      store.packs.push(pack);
+      return true;
+    }).catch(() => { store.packDone.add(page); return false; }));
+  }
+  return store.packTasks.get(page);
+}
+const packUsable = (pack) => sameMoment(pack.generated_utc, store.meta.generated_utc)
+  && !(store.live.current && store.live.generated && !sameMoment(store.live.generated, pack.generated_utc));
+function packed(id) {
+  for (const pack of store.packs) if (pack.series[id] && packUsable(pack)) return pack.series[id];
+  return null;
+}
+const pageOf = (path) => PAGE_FILES.has(path) ? path : path === "admin" || SECTIONS.some((x) => x.key === path) ? null : "overview";
+
+/** What a page shows of the indicator list; when the database's answer changes none of it, the page is not drawn again. */
+const listSignature = () => { let text = ""; for (const x of store.series.values()) text += `${x.name}|${x.active}|${x.natureNow}|${x.start}|${x.end}|${x.count}|${x.description}|${x.review}\n`; return text; };
+function overlayAll() {
+  for (const s of store.series.values()) {
+    applyOverlay(s, store.live.rows.get(s.id));
+    if (s.inLive && s.live.end_date) { s.end = String(s.live.end_date).slice(0, 10); s.start = String(s.live.start_date || s.start).slice(0, 10); s.count = s.live.observation_count || s.count; }
+  }
+}
+/** The database answered after a page was already drawn from the files of this site. */
+function applyLive() {
+  const before = listSignature(), wasLive = isLive();
+  store.live.pending = false;
+  overlayAll();
+  const stale = store.packs.some((pack) => !packUsable(pack));
+  if (stale) { for (const id of store.fromPack) store.obs.delete(id); store.fromPack.clear(); }      // the database is newer: read from it
+  showStatus();
+  renderFoot();
+  if (store.begun && (stale || wasLive !== isLive() || before !== listSignature() || currentPath() === "admin")) redraw();
+}
+
+async function loadCatalog(page) {
+  let answered = false;
+  const liveTask = store.liveTask = loadLive().catch(() => { store.live.reachable = false; }).then(() => { answered = true; });
   let stat = null;
   try { stat = await fetchJSON(CATALOG_URL, { cache: "no-cache" }); } catch (e) { /* fall through */ }
   if (!stat) { try { stat = await snapshot(); } catch (e) { /* fall through */ } }
-  await liveTask;
+  store.meta = stat || {};
+  // A page whose figures arrive in one file is drawn without waiting for the database.
+  let quick = false;
+  if (stat && page && !answered) {
+    await Promise.race([loadPack(page), liveTask]);
+    quick = !answered && store.packs.some((pack) => pack.page === page && packUsable(pack));
+  }
+  if (quick) store.live.pending = true;
+  else await liveTask;
   if (!stat && !store.live.reachable) throw new Error("Neither the database nor the data files in this site could be loaded. Check the connection and reload.");
   const entries = stat ? stat.catalog : [...store.live.rows.values()].map((r, i) => ({ id: r.id, indicator: r.indicator, frequency: r.frequency,
     unit: r.unit, ...classify(r.id, r.unit), group: "All indicators", order: i, observations: r.observation_count, start: r.start_date, end: r.end_date,
     source: r.source, note: r.note }));
   if (!stat) store.live.current = true;
-  store.meta = stat || {};
   for (const c of entries) {
-    const s = { id: c.id, label: c.indicator, unit: c.unit, frequency: c.frequency, category: c.category, group: c.group, nature: c.nature,
-      order: c.order, count: c.observations, start: c.start, end: c.end, source: c.source, note: c.note };
-    applyOverlay(s, store.live.rows.get(c.id));
-    if (s.inLive && s.live.end_date) { s.end = String(s.live.end_date).slice(0, 10); s.start = String(s.live.start_date || s.start).slice(0, 10); s.count = s.live.observation_count || s.count; }
-    store.series.set(s.id, s);
+    store.series.set(c.id, { id: c.id, label: c.indicator, unit: c.unit, frequency: c.frequency, category: c.category, group: c.group, nature: c.nature,
+      order: c.order, count: c.observations, start: c.start, end: c.end, source: c.source, note: c.note });
   }
+  overlayAll();
+  if (quick) liveTask.then(applyLive);
 }
 
 function getObs(id) {
@@ -307,6 +370,12 @@ function getObs(id) {
 }
 
 async function loadObs(id) {
+  const cols = packed(id);
+  if (cols) {
+    store.fromPack.add(id);
+    return cols.d.map((date, i) => ({ date, period: cols.p[i] || "", fy: cols.f[i] || "", value: Number(cols.v[i]) })).filter((o) => Number.isFinite(o.value));
+  }
+  if (store.live.pending) await store.liveTask;
   const s = store.series.get(id);
   if (s?.inLive) {
     try {
@@ -332,7 +401,7 @@ function showStatus() {
   const host = $("#status");
   put(host);
   const when = nepalStamp;
-  const live = store.live.current && !store.fellBack;
+  const live = isLive();
   const stamp = when(live ? store.live.generated || store.meta.generated_utc : store.meta.generated_utc);
   const reason = live ? "" : store.live.reachable && !store.live.current ? "The database has not been republished by the current pipeline yet."
     : store.fellBack ? "Some database requests failed." : "The database could not be reached.";
@@ -1510,7 +1579,7 @@ function renderOverview() {
   const token = store.token, page = $("#page");
   keepHomeForNextVisit(token);
   const list = [...store.series.values()].filter((s) => s.active);
-  const live = store.live.current && !store.fellBack;
+  const live = isLive();
   const of = (rows, f) => rows.filter((s) => s.frequency === f);
   const newest = (rows) => rows.reduce((best, s) => (!best || (s.end || "") > (best.end || "") ? s : best), null);
   const oldest = (rows) => rows.reduce((best, s) => (!best || (s.start && s.start < best.start) ? s : best), null);
@@ -3308,7 +3377,7 @@ function renderFoot() {
     el("p", {}, "Daily figures come from the ", el("a", { href: "https://kalimatimarket.gov.np/", target: "_blank", rel: "noopener", text: "Kalimati Fruits and Vegetable Market Development Board" }),
       " (wholesale prices and arrivals), Nepal Rastra Bank (deposits and lending, interest rates, exchange rates) and the Financial Comptroller General Office (receipts and payments). They are kept in files beside the database and are not part of the data explorer."),
     el("p", { text: "When data are converted to a lower frequency, flows are summed, stocks take the end-of-period value, and rates and indices are averaged; only complete periods are shown. Publications and journal articles are listed with links to their publishers; nothing is copied from them." }));
-  const live = store.live.current && !store.fellBack;
+  const live = isLive();
   const data = nepalStamp(live ? store.live.generated || store.meta.generated_utc : store.meta.generated_utc);
   const docs = store.recent && store.recent.generated_utc ? nepalStamp(store.recent.generated_utc) : "";
   const names = (store.public && store.public.contributors) || [];
@@ -3356,22 +3425,40 @@ function showNotice() {
 
 function route() {
   store.token++;
+  const token = store.token;
   tip.hide();
   const [path, query] = (location.hash.replace(/^#\/?/, "") || "overview").split("?");
   const params = new URLSearchParams(query || "");
   const section = SECTIONS.find((s) => s.key === path);
   renderNav(section ? section.key : path === "admin" ? "admin" : "overview");
   document.title = section && section.key !== "overview" ? `${section.label} | Nepal Economic Observatory` : "Nepal Economic Observatory: data, documents and research on Nepal's economy";
-  if (path === "admin") renderAdmin();
-  else if (path === "releases") renderReleases();
-  else if (path === "daily") renderDaily();
-  else if (path === "publications") renderPublications(params);
-  else if (path === "articles") renderArticles(params);
-  else if (path === "news") renderNews(params);
-  else if (path === "explorer") renderExplorer(params);
-  else if (section && CHARTS[section.key]) renderSection(section);
-  else renderOverview();
-  if (path !== "explorer" || !params.has("s")) window.scrollTo(0, 0);
+  const draw = () => {
+    if (path === "admin") renderAdmin();
+    else if (path === "releases") renderReleases();
+    else if (path === "daily") renderDaily();
+    else if (path === "publications") renderPublications(params);
+    else if (path === "articles") renderArticles(params);
+    else if (path === "news") renderNews(params);
+    else if (path === "explorer") renderExplorer(params);
+    else if (section && CHARTS[section.key]) renderSection(section);
+    else renderOverview();
+    if (path !== "explorer" || !params.has("s")) window.scrollTo(0, 0);
+  };
+  // A page with a page file waits for it (a moment, as a rule already here) so that its figures do not go to the database one by one.
+  const page = pageOf(path);
+  if (!page || store.packDone.has(page)) { draw(); return; }
+  const waiting = setTimeout(() => { if (token === store.token) put($("#page"), el("div", { class: "empty", text: "Loading…" })); }, 300);
+  Promise.race([loadPack(page), new Promise((done) => setTimeout(done, 4000))]).then(() => { clearTimeout(waiting); if (token === store.token) draw(); });
+}
+/** Draws the page in view again without losing the reader's place: the words typed in the home page's search box, the cursor and the scroll position. */
+function redraw() {
+  const old = currentPath() === "overview" ? $("#page .hero input[type=search]") : null;
+  const typed = old ? old.value : "", typing = !!old && document.activeElement === old, y = window.scrollY, token = store.token;
+  route();
+  if (store.token !== token + 1) return;
+  const box = (typed || typing) && currentPath() === "overview" ? $("#page .hero input[type=search]") : null;
+  if (box) { box.value = typed; if (typing) box.focus(); if (typed) box.dispatchEvent(new Event("input", { bubbles: true })); }
+  if (y) window.scrollTo(0, y);
 }
 
 /* Repeat visits: the home page as it was last drawn is kept in this browser and shown by index.html at once, then replaced
@@ -3382,7 +3469,7 @@ function keepHomeForNextVisit(token) {
     let tries = 0;
     const save = () => {
       if (token !== store.token || store.session || !$("#page .hero")) return;
-      if (/Loading…|Reading the latest figures…/.test($("#page").textContent) && ++tries < 4) { setTimeout(save, 3000); return; }      // figures still arriving
+      if (/Loading…|Reading the latest figures…/.test($("#page").textContent)) { if (++tries < 4) setTimeout(save, 3000); return; }      // figures still arriving: a half-filled page is not kept
       try { localStorage.setItem("neoHome", JSON.stringify({ v: ASSET_VERSION, t: Date.now(), page: $("#page").innerHTML, nav: $("#nav").innerHTML, status: $("#status").innerHTML })); }
       catch (e) { try { localStorage.removeItem("neoHome"); } catch (e2) { /* storage is optional */ } }
     };
@@ -3418,10 +3505,13 @@ async function start() {
   try { store.display = readDisplay(JSON.parse(localStorage.getItem("neoDisplay") || "null")); } catch (e) { /* the defaults stand */ }
   // Everything the first page needs is asked for at once; the small files rarely take longer than the indicators.
   let begun = false, settled = false;
-  const settings = loadPublic().then((changed) => { if (changed && begun) renderNav(currentPath()); });
-  const extras = Promise.all([loadReleases(), loadDaily(), loadRecent(), loadArticleSummary(), loadNewsLatest(), loadForecasts(), settings]).then(() => { settled = true; });
+  // The periods for the New mark come from the database; the page does not wait for them, and is drawn again only if they differ from the ones remembered.
+  loadPublic().then((changed) => { if (changed && begun) { if (currentPath() === "overview") redraw(); else renderNav(currentPath()); } });
+  const extras = Promise.all([loadReleases(), loadDaily(), loadRecent(), loadArticleSummary(), loadNewsLatest(), loadForecasts()]).then(() => { settled = true; });
+  const first = pageOf(currentPath());
+  if (first) loadPack(first);
   try {
-    await loadCatalog();
+    await loadCatalog(first);
   } catch (e) {
     put($("#page"), el("div", { class: "card" }, el("div", { class: "msg error", text: e.message }),
       el("button", { class: "btn", type: "button", text: "Try again", onclick: () => location.reload() })));
@@ -3429,23 +3519,21 @@ async function start() {
     return;
   }
   try { performance.mark("neo-data"); } catch (e) { /* timing marks are optional */ }
-  await Promise.race([extras, new Promise((done) => setTimeout(done, 150))]);
+  await Promise.race([Promise.all([extras, first ? loadPack(first) : null]), new Promise((done) => setTimeout(done, 150))]);
+  if (first && !store.packDone.has(first)) await Promise.race([loadPack(first), new Promise((done) => setTimeout(done, 3000))]);
   const drawnWithAll = settled;
   showStatus();
   renderFoot();
   window.addEventListener("hashchange", route);
   begun = true;
-  // A reader who began typing in the search box of the page kept from the last visit keeps the words and the cursor.
-  const old = window.__painted && currentPath() === "overview" ? $("#page .hero input[type=search]") : null;
-  const typed = old ? old.value : "", typing = old && document.activeElement === old;
-  route();
-  const box = (typed || typing) && currentPath() === "overview" ? $("#page .hero input[type=search]") : null;
-  if (box) { box.value = typed; if (typing) box.focus(); if (typed) box.dispatchEvent(new Event("input", { bubbles: true })); }
+  store.begun = true;
+  redraw();                                                   // the first drawing; it keeps what a reader typed into the page kept from the last visit
   // The larger files of a page start arriving as soon as the reader points at its link.
   const warm = (event) => {
     const link = event.target.closest && event.target.closest('a[href^="#/"]');
     const to = link ? link.getAttribute("href").slice(2).split("?")[0] : "";
-    if (to === "publications") loadLibrary().catch(() => {});
+    if (PAGE_FILES.has(to)) loadPack(to);
+    else if (to === "publications") loadLibrary().catch(() => {});
     else if (to === "articles") loadArticles().catch(() => {});
     else if (to === "news") loadNews().catch(() => {});
   };
@@ -3454,8 +3542,8 @@ async function start() {
   document.addEventListener("focusin", warm);
   try { performance.mark("neo-drawn"); } catch (e) { /* timing marks are optional */ }
   keepFrame();
-  // A small file that came in after the page was drawn: draw the home page once more, unless the reader has begun to type.
-  if (!drawnWithAll) extras.then(() => { renderFoot(); if (currentPath() === "overview" && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")) route(); else renderNav(currentPath()); });
+  // A small file that came in after the page was drawn: draw the home page once more.
+  if (!drawnWithAll) extras.then(() => { renderFoot(); if (currentPath() === "overview") redraw(); else renderNav(currentPath()); });
 }
 
 start();
