@@ -146,6 +146,41 @@ WORDS = [("आर्थिक गतिविधि", "economic activities study
          ("प्रेस विज्ञप्ति", "press release"), ("विनिमय", "exchange"), ("ब्याज", "interest"), ("कर्जा", "loan credit"), ("बैंक", "bank")]
 
 
+# Documents an administrator added or approved on the Administrator page. The table shows only approved rows to this
+# key, which is the site's public one.
+ADDED_URL = "https://subseknorsuwopwozgkv.supabase.co/rest/v1/observatory_publications"
+ADDED_KEY = "sb_publishable_VvyuK_B289x8jSJyBCkyUA_8RWSlyYo"
+AGENCY_CODES = ("NRB", "MoF", "NPC", "NSO", "WB", "IMF", "ADB")
+
+
+def collect_added():
+    """(items, read): read is False when the list could not be read, and None when the table is not installed."""
+    import requests
+    try:
+        r = requests.get(ADDED_URL, params={"status": "eq.approved", "select": "id,title,title_en,agency,category,published,url", "order": "id.asc", "limit": "5000"},
+                         headers={"apikey": ADDED_KEY, "Authorization": f"Bearer {ADDED_KEY}", "Accept": "application/json"}, timeout=30)
+    except Exception as exc:                                    # noqa: BLE001
+        print(f"Added by hand: could not be read ({type(exc).__name__})")
+        return [], False
+    if r.status_code in (400, 404):
+        return [], None
+    if not r.ok:
+        print(f"Added by hand: could not be read (HTTP {r.status_code})")
+        return [], False
+    items = []
+    for row in r.json():
+        title, url = str(row.get("title") or "").strip(), str(row.get("url") or "").strip()
+        if not title or not re.match(r"https?://\S+$", url):
+            continue
+        agency = row.get("agency") if row.get("agency") in AGENCY_CODES else "Other"
+        item = {"t": title[:400], "d": str(row.get("published") or "")[:10], "u": url, "a": agency, "g": "added_" + agency.lower(),
+                "c": (str(row.get("category") or "").strip() or (str(row.get("agency") or "").strip() if agency == "Other" else "") or "Other documents")[:120], "h": 1}
+        if str(row.get("title_en") or "").strip():
+            item["e"] = str(row["title_en"]).strip()[:400]
+        items.append(item)
+    return items, True
+
+
 def clean_url(url: str) -> str:
     return unquote(url.strip())
 
@@ -586,6 +621,24 @@ def main():
                 i["n"] = today
         merged[key(i)] = i
     items = list(merged.values())
+    # Documents added by hand: the approved list replaces what was held; if it cannot be read, what was held stays.
+    added, read = collect_added()
+    by_hand = {i["u"]: i for i in previous if i.get("h")}
+    if read:
+        items = [i for i in items if not i.get("h")]
+        held = {i["u"] for i in items} | {i.get("f") for i in items}
+        for i in added:
+            if i["u"] in held:
+                continue                                        # the collectors found it too
+            if not i["d"]:
+                i["n"] = by_hand.get(i["u"], {}).get("n") or today
+            items.append(i)
+        print(f"Added by hand: {len(added)} approved, {sum(1 for i in items if i.get('h'))} not found by the collectors")
+    else:
+        have = {i["u"] for i in items}
+        items += [i for u, i in by_hand.items() if u not in have]
+        if read is None:
+            print("Added by hand: the administrator tables are not installed")
     # The research department re-posts provincial reports; keep one entry per title and collection, preferring the office's own.
     best = {}
     for n, i in enumerate(items):
@@ -605,8 +658,9 @@ def main():
     cache = load_cache()
     named = machine = 0
     for i in items:
+        given = i.get("e") if i.get("h") and not i.get("m") else None      # an English name typed by the person who added it
         i.pop("e", None), i.pop("m", None), i.pop("ce", None)
-        english, by_machine = english_name(i["t"], cache)
+        english, by_machine = (given, False) if given else english_name(i["t"], cache)
         if english:
             i["e"] = english
             named += 1
@@ -618,15 +672,16 @@ def main():
             i["ce"] = category
     waiting = needs_translation([i["t"] for i in items] + [i.get("c", "") for i in items], cache)
 
-    labels = {k: label for k, label, _ in NRB_GROUPS} | GOV_GROUPS
+    labels = {k: label for k, label, _ in NRB_GROUPS} | GOV_GROUPS | {"added_" + a.lower(): "Other documents, added by the Observatory's team" for a in AGENCY_CODES + ("Other",)}
+    added_agency = {i["g"]: i["a"] for i in items if i.get("h")}
     order = [k for k, _, _ in NRB_GROUPS] + list(GOV_GROUPS)
     order += sorted({i["g"] for i in items} - set(order))
-    groups = [{"key": k, "label": labels.get(k, k), "agency": "NRB" if k in dict((g[0], 1) for g in NRB_GROUPS) else GOV_AGENCY.get(k, "MoF"),
+    groups = [{"key": k, "label": labels.get(k, k), "agency": "NRB" if k in dict((g[0], 1) for g in NRB_GROUPS) else added_agency.get(k) or GOV_AGENCY.get(k, "MoF"),
                "count": sum(1 for i in items if i["g"] == k)} for k in order]
     payload = {"generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "read": status, "full": full,
                "version": VERSION if (status.get("NRB") and whole.get("NRB")) or not regroup else old.get("version"),
                "note": "t title, e English name of a Nepali title (m: by machine translation), d date (approximate for the ministries and offices, whose dates are in Bikram Sambat: b), "
-                       "n day an undated item was first seen, u page, f file, s file size in bytes, a agency, g collection, c category (ce in English), o NRB office or department, k added search words",
+                       "n day an undated item was first seen, u page, f file, s file size in bytes, a agency, g collection, c category (ce in English), o NRB office or department, k added search words, h added by hand",
                "groups": [g for g in groups if g["count"]], "items": items}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

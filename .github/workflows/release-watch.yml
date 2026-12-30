@@ -4,9 +4,9 @@ name: Watch NRB, NSO and MoF for new statistical releases
 # Ministry of Finance, record what is new in data/releases/releases.json (the dashboard shows it as a
 # notice), and start the data workflow when a new NRB data file has appeared.
 
+# Started by the update scheduler (.github/workflows/update-scheduler.yml) on the schedule set on the Administrator
+# page; until one is set there, the schedule in config/update-jobs.json applies (job "releases").
 on:
-  schedule:
-    - cron: '17 3 * * *'        # 09:02 Nepal time
   push:
     branches: [main]
     paths:

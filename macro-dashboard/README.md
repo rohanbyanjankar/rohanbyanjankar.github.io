@@ -67,3 +67,42 @@ Types: `npr`, `usd`, `pct`, `idx`, `fx`, `num`. Modes: `level`, `yoy`, `pop`, `r
 The older `t=<mode>` applies one mode to every panel and still works.
 
 Percent of GDP divides by annual nominal GDP (`annual_nominal_gdp`) of the fiscal year a period falls in; flows below annual frequency are first summed over the latest twelve months or four quarters, and periods after the last GDP estimate use that estimate.
+
+## Administrator page, contributors and the update scheduler
+
+`#/admin` is for two kinds of signed-in people.
+
+* **Administrators** are the accounts whose profile role is `admin`. They start an update ("Run now"), set how
+  often and when each update runs, add contributors, add or approve documents, set a notice shown at the top of
+  every page, and read the activity log.
+* **Contributors** are existing accounts an administrator has added. They can improve the name, definition and
+  search words of an indicator and propose documents for approval. They cannot start updates, change schedules,
+  hide indicators, approve documents or add people. Accounts are never created from the page: create or invite
+  the account in the database's own console first.
+
+Everything the page changes goes through a database function that checks who is asking and writes a line to
+the activity log; the tables themselves cannot be written from a browser. Tables, access rules and functions are
+in `supabase/migrations/20261230090000_observatory_admin.sql`. **Run that script once in the SQL Editor of the
+database project.** Until then an administrator can still sign in and edit indicators, and the page shows the
+script with a copy button.
+
+```
+config/update-jobs.json                 the five update jobs and their default schedule (Nepal time)
+.github/workflows/update-scheduler.yml  looks every ten minutes
+scripts/update_scheduler.py             starts a job when its start time has passed and no run began since,
+                                        or when an administrator asked for a run; writes what it did to the log
+```
+
+The five update workflows no longer carry their own timetable: the scheduler starts them. It reads the
+administrator's schedule from the database (`observatory_jobs`) and "Run now" requests from
+`observatory_run_requests`; if the database cannot be read, the schedule in `config/update-jobs.json` applies,
+so the site keeps updating. Only workflows named in that file can be started. A run asked for on the page
+starts at the scheduler's next look, within about ten minutes; the same update can be asked for at most eight
+times in 24 hours, out of courtesy to the source sites.
+
+Documents added by hand are merged into the publications index by `scripts/build_library.py` at the next
+publications update, in a collection of their own; one the collectors also find is not listed twice.
+
+The footer (`renderFoot`) is the same on every page: page and sector links, the sources, how the figures are
+prepared, when indicators and publications were refreshed, and the names of contributors who agreed to be
+credited.

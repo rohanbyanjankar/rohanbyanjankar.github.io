@@ -1,0 +1,41 @@
+name: Update scheduler
+
+# Starts the Observatory's update jobs: on the schedule set on the Administrator page (or, until one is set,
+# the schedule in config/update-jobs.json) and when an administrator presses "Run now". It looks every ten
+# minutes; GitHub may start a look a few minutes late.
+on:
+  schedule:
+    - cron: "4-59/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only report what would be started (yes or no)"
+        default: "no"
+
+permissions:
+  actions: write       # to start the update workflows
+  contents: read
+
+concurrency:
+  group: update-scheduler
+  cancel-in-progress: false
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            config
+            scripts/update_scheduler.py
+          sparse-checkout-cone-mode: false
+      - name: Start what is due
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SUPABASE_URL: https://subseknorsuwopwozgkv.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python3 scripts/update_scheduler.py

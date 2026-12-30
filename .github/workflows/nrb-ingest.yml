@@ -1,5 +1,7 @@
 name: Ingest NRB macroeconomic Excel data
 
+# Started by the update scheduler (.github/workflows/update-scheduler.yml) on the schedule set on the Administrator
+# page; until one is set there, the schedule in config/update-jobs.json applies (job "indicators").
 on:
   push:
     branches: [main]
@@ -12,8 +14,6 @@ on:
       - 'scripts/publish_macro_to_supabase.py'
       - '.github/workflows/nrb-ingest.yml'
       - 'data/nrb/raw/**'
-  schedule:
-    - cron: '30 1 * * *'     # every day at 07:15 in Nepal
   workflow_dispatch:
 
 concurrency:

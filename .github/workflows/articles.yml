@@ -2,9 +2,9 @@ name: Build the list of journal articles
 
 # Journal articles with Nepal in the title, in journals on the ABDC Journal Quality List, for the dashboard's
 # "Journal articles" page. Newly registered articles are added every day; everything is read again on Saturdays.
+# Started by the update scheduler (.github/workflows/update-scheduler.yml) on the schedule set on the Administrator
+# page; until one is set there, the schedule in config/update-jobs.json applies (job "articles").
 on:
-  schedule:
-    - cron: "32 3 * * *"     # 09:17 in Nepal
   workflow_dispatch:
     inputs:
       full:

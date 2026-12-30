@@ -2,10 +2,9 @@ name: Collect daily data
 
 # Kalimati market prices and arrivals, NRB daily banking indicators, interest and exchange rates,
 # and FCGO daily receipts and payments. Runs twice a day; results go to data/daily/.
+# Started by the update scheduler (.github/workflows/update-scheduler.yml) on the schedule set on the Administrator
+# page; until one is set there, the schedule in config/update-jobs.json applies (job "daily").
 on:
-  schedule:
-    - cron: "23 4 * * *"     # 10:08 in Nepal, after the market's morning prices are posted
-    - cron: "23 11 * * *"    # 17:08 in Nepal, after NRB's daily updates
   workflow_dispatch:
     inputs:
       backfill_days:

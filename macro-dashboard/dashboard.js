@@ -144,6 +144,10 @@ const store = {
   obs: new Map(),           // id -> Promise<observations>
   snapshot: null,
   session: null,
+  role: null,               // "admin" or "contributor" once signed in on the Administrator page
+  tools: false,             // whether the administrator tables and functions are installed in the database
+  adminTab: "",
+  public: null,             // the site notice and the credited contributors
   fellBack: false,
   range: {},                // section key -> years shown
   releases: null,
@@ -1893,45 +1897,265 @@ function renderExplorer(params) {
 }
 
 // ------------------------------------------------------------------ administrator page
+/* Administrators (accounts whose profile role is admin) start and schedule the updates, add contributors,
+   approve documents, set the site notice and read the activity log. Contributors improve how indicators are
+   described and propose documents. Every change goes through a database function that checks who is asking
+   and records it: supabase/migrations/20261230090000_observatory_admin.sql. The updates themselves are
+   started by scripts/update_scheduler.py, which reads the schedule and the "run now" requests. */
+const REPO = "rohanbyanjankar/rohanbyanjankar.github.io";
+const JOBS_URL = "../config/update-jobs.json";
+const ADMIN_SQL_URL = "../supabase/migrations/20261230090000_observatory_admin.sql";
+const PROJECT_CONSOLE = "https://supabase.com/dashboard/project/subseknorsuwopwozgkv";
+const FREQUENCIES = [["every_3_hours", "Every 3 hours"], ["every_6_hours", "Every 6 hours"], ["twice_daily", "Twice a day"], ["daily", "Every day"],
+  ["every_2_days", "Every 2 days"], ["weekly", "Once a week"], ["paused", "Paused"]];
+const WEEK_FROM_MONDAY = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const NEPAL_MS = 345 * 60000;
+
+const rpc = (name, args) => rest(`/rest/v1/rpc/${name}`, { method: "POST", body: JSON.stringify(args || {}) });
+/** The database's own sentence out of an error. */
+function reason(err) {
+  let why = String(err?.message || err).replace(/^HTTP \d+: /, "");
+  try { const j = JSON.parse(why); why = j.error_description || j.msg || j.message || why; }
+  catch (e) { const m = why.match(/"(?:message|msg|error_description)":"((?:[^"\\]|\\.)*)"/); if (m) why = m[1].replace(/\\"/g, '"'); }
+  return why.slice(0, 260);
+}
+/** True when the administrator tables or functions have not been installed in the database. */
+const notInstalled = (err) => /^HTTP 404|PGRST202|PGRST205|Could not find the (function|table)/.test(String(err?.message || ""));
+
+/** The start times on one Nepali calendar day, in milliseconds on a clock moved to Nepal time. Mirrors scripts/update_scheduler.py. */
+function daySlots(s, day) {
+  if (s.frequency === "paused") return [];
+  const on = (hhmm) => { const [h, m] = String(hhmm).split(":").map(Number); return day * 864e5 + h * 36e5 + m * 6e4; };
+  const first = on(s.at), sameDay = (x) => Math.floor(x / 864e5) === day;
+  if (s.frequency === "every_3_hours" || s.frequency === "every_6_hours") {
+    const step = s.frequency === "every_3_hours" ? 3 : 6, out = [];
+    for (let k = -24 / step; k <= 24 / step; k++) if (sameDay(first + k * step * 36e5)) out.push(first + k * step * 36e5);
+    return out;
+  }
+  if (s.frequency === "twice_daily") return [first, s.at2 ? on(s.at2) : first + 12 * 36e5].filter(sameDay).sort((a, b) => a - b);
+  if (s.frequency === "every_2_days") return (day + 719163) % 2 === 0 ? [first] : [];
+  if (s.frequency === "weekly") return (day + 3) % 7 === Number(s.weekday) ? [first] : [];
+  return [first];
+}
+function nextRun(s, now = Date.now()) {
+  const shifted = now + NEPAL_MS, today = Math.floor(shifted / 864e5);
+  for (let d = today; d < today + 9; d++) { const hit = daySlots(s, d).find((x) => x > shifted); if (hit) return new Date(hit - NEPAL_MS); }
+  return null;
+}
+function scheduleText(s) {
+  if (s.frequency === "paused") return "Paused";
+  if (s.frequency === "twice_daily") return `Twice a day, at ${s.at} and ${s.at2 || "12 hours later"}`;
+  if (s.frequency === "weekly") return `Once a week, ${WEEK_FROM_MONDAY[s.weekday] || "Monday"} at ${s.at}`;
+  if (s.frequency === "every_2_days") return `Every 2 days at ${s.at}`;
+  if (s.frequency === "daily") return `Every day at ${s.at}`;
+  return `${FREQUENCIES.find((f) => f[0] === s.frequency)?.[1] || s.frequency}, counted from ${s.at}`;
+}
+const stampOrDash = (iso) => (iso ? nepalStamp(iso).replace(" Nepal time", "") : "");
+
 function renderAdmin() {
   const page = $("#page"), token = store.token;
-  const msg = el("div", { role: "status" });
-  const say = (text, kind) => { msg.className = "msg " + kind; msg.textContent = text; };
+  const msg = el("div", { role: "status", "aria-live": "polite" });
+  const say = (text, kind = "info") => { msg.className = text ? "msg " + kind : ""; msg.textContent = text || ""; if (text) msg.scrollIntoView({ block: "nearest" }); };
+  const lead = el("p", { text: "Sign in to run and schedule the data updates, add contributors, approve documents and edit how indicators are described." });
   const body = el("div", {});
-  put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Administrator" }),
-    el("p", { text: "Rename indicators, add definitions and search words, flag an indicator for review, or hide it from the public pages. Changes are stored in the database and are kept when NRB data is refreshed." }))), msg, body);
+  put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Administrator" }), lead)), msg, body);
+  const isAdmin = () => store.role === "admin";
+  const alive = () => token === store.token;
 
+  // ---------------------------------------------------------------- signing in and out
   const signIn = () => {
-    const email = el("input", { class: "input", type: "email", placeholder: "Email", autocomplete: "username", "aria-label": "Email" });
-    const password = el("input", { class: "input", type: "password", placeholder: "Password", autocomplete: "current-password", "aria-label": "Password" });
-    const form = el("form", { class: "card row-gap" }, email, password, el("button", { class: "btn primary", type: "submit", text: "Sign in" }),
-      el("p", { class: "note", style: "flex-basis:100%;margin:0", text: "Use a database account whose profile role is admin." }));
+    const email = el("input", { class: "input", type: "email", placeholder: "Email", autocomplete: "username", "aria-label": "Email", required: true });
+    const password = el("input", { class: "input", type: "password", placeholder: "Password", autocomplete: "current-password", "aria-label": "Password", required: true });
+    const go = el("button", { class: "btn primary", type: "submit", text: "Sign in" });
+    const form = el("form", { class: "card row-gap" }, email, password, go,
+      el("p", { class: "note", style: "flex-basis:100%;margin:0", text: "For administrators and for contributors an administrator has added. Accounts are created by the administrator, not here." }));
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      go.disabled = true;
       try {
         const session = await fetchJSON(`${API}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" },
           body: JSON.stringify({ email: email.value, password: password.value }) });
         store.session = session;
-        const profile = await rest(`/rest/v1/profiles?id=eq.${encodeURIComponent(session.user.id)}&select=role`);
-        if (!profile?.length || profile[0].role !== "admin") { store.session = null; throw new Error("This account does not have the admin role."); }
+        let role = null, tools = true;
+        try { role = await rpc("observatory_role"); }
+        catch (err) {                       // the administrator tools are not installed yet: administrators can still sign in
+          if (!notInstalled(err)) throw err;
+          tools = false;
+          const profile = await rest(`/rest/v1/profiles?id=eq.${encodeURIComponent(session.user.id)}&select=role`);
+          role = profile?.[0]?.role === "admin" ? "admin" : null;
+        }
+        if (role !== "admin" && role !== "contributor") { store.session = null; throw new Error("This account is neither an administrator nor a contributor of the Observatory."); }
+        store.role = role; store.tools = tools;
         await loadLive();
         for (const s of store.series.values()) applyOverlay(s, store.live.rows.get(s.id));
-        say("Signed in as administrator.", "ok");
+        if (!alive()) return;
+        say(`Signed in as ${role === "admin" ? "administrator" : "contributor"}.`, "ok");
         renderNav("admin");
         workspace();
       } catch (err) {
-        store.session = null;
-        let why = String(err.message).replace(/^HTTP \d+: /, "");
-        try { const j = JSON.parse(why); why = j.error_description || j.msg || j.message || why; } catch (e) { /* not JSON */ }
-        say(`Sign-in failed. ${why.slice(0, 200)}`, "error");
+        store.session = null; store.role = null;
+        say(`Sign-in failed. ${reason(err)}`, "error");
+        go.disabled = false;
       }
     });
     put(body, form);
     if (!store.live.reachable) say("The database cannot be reached right now, so signing in will not work.", "warn");
   };
+  const signOut = () => {
+    const access = store.session?.access_token;
+    if (access) fetch(`${API}/auth/v1/logout`, { method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${access}` } }).catch(() => {});
+    store.session = null; store.role = null;
+    say("Signed out.", "info");
+    renderNav("admin");
+    signIn();
+  };
 
-  const workspace = () => {
+  /** Shown to an administrator until the database script has been run. */
+  const setupCard = () => {
+    const copy = el("button", { class: "btn primary", type: "button", text: "Copy the script" });
+    copy.addEventListener("click", async () => {
+      try {
+        const text = await (await fetch(ADMIN_SQL_URL, { cache: "no-cache" })).text();
+        await navigator.clipboard.writeText(text);
+        say("The script is copied. Paste it into the SQL Editor, press Run, then reload this page.", "ok");
+      } catch (e) { say("The script could not be copied here. Open it with “View the script” and copy it from there.", "warn"); }
+    });
+    return el("div", { class: "card setup" }, el("h3", { text: "One step is left: run the database script" }),
+      el("p", { text: "Run now, schedules, contributors, added documents, the site notice and the activity log keep their settings in the database. The script that creates them has to be run once by the owner of the database; it changes no existing table or account." }),
+      el("ol", {}, el("li", { text: "Copy the script." }), el("li", { text: "Open the SQL Editor of the database project, paste it and press Run." }), el("li", { text: "Reload this page and sign in again." })),
+      el("div", { class: "row-gap" }, copy, el("a", { class: "btn", href: ADMIN_SQL_URL, target: "_blank", rel: "noopener", text: "View the script" }),
+        el("a", { class: "btn", href: `${PROJECT_CONSOLE}/sql/new`, target: "_blank", rel: "noopener", text: "Open the SQL Editor" })),
+      el("p", { class: "note", text: "Until then the updates keep running on their usual schedule, and each can be started from its page on GitHub." }));
+  };
+
+  // ---------------------------------------------------------------- updates: status, run now, schedule
+  const panelUpdates = async (host) => {
+    put(host, el("div", { class: "empty", text: "Reading the update jobs…" }));
+    let config;
+    try { config = await fetchJSON(JOBS_URL, { cache: "no-cache" }); }
+    catch (e) { put(host, el("div", { class: "msg error", text: "The list of update jobs could not be read." })); return; }
+    const can = isAdmin() && store.tools;
+    let saved = {}, requests = [];
+    const runs = {};
+    const read = async () => {
+      const tasks = [...config.jobs.map((j) => [j.key, j.workflow]), ["scheduler", "update-scheduler.yml"]].map(async ([key, file]) => {
+        try { runs[key] = (await fetchJSON(`https://api.github.com/repos/${REPO}/actions/workflows/${file}/runs?per_page=1`, { headers: { Accept: "application/vnd.github+json" } }, 15000)).workflow_runs?.[0] || null; }
+        catch (e) { runs[key] = undefined; }
+      });
+      if (store.tools) tasks.push(rest("/rest/v1/observatory_jobs?select=job,frequency,at_time,at_time_2,weekday,updated_at,updated_by").then((rows) => { saved = Object.fromEntries((rows || []).map((r) => [r.job, r])); }).catch(() => {}));
+      if (can) tasks.push(rest("/rest/v1/observatory_run_requests?select=id,job,requested_email,requested_at,status,note,run_url&order=requested_at.desc&limit=10").then((rows) => { requests = rows || []; }).catch(() => {}));
+      await Promise.all(tasks);
+    };
+    const setting = (job) => { const r = saved[job.key]; return { frequency: r?.frequency || job.frequency, at: r?.at_time || job.at, at2: r?.at_time_2 || job.at2 || null, weekday: r?.weekday ?? job.weekday ?? 0 }; };
+    const label = (key) => config.jobs.find((j) => j.key === key)?.label || key;
+    const pill = (run) => {
+      if (run === undefined) return el("span", { class: "pill", text: "Not read" });
+      if (!run) return el("span", { class: "pill", text: "Never run" });
+      const done = run.status === "completed";
+      const [text, kind] = !done ? ["Running", "run"] : run.conclusion === "success" ? ["Succeeded", "ok"] : run.conclusion === "failure" ? ["Failed", "bad"] : [run.conclusion === "cancelled" ? "Cancelled" : "Ended", ""];
+      return el("span", { class: "pill " + kind, text });
+    };
+    const took = (run) => { const a = new Date(run.run_started_at || run.created_at), b = new Date(run.updated_at); const m = Math.round((b - a) / 60000); return run.status === "completed" && m >= 0 ? (m < 1 ? "under a minute" : `${m} min`) : ""; };
+
+    const draw = () => {
+      if (!alive()) return;
+      const unread = Object.values(runs).some((r) => r === undefined);
+      const rows = config.jobs.map((job) => {
+        const now = setting(job), run = runs[job.key];
+        const next = el("td", { class: "when", "data-label": "Next start" });
+        const showNext = (s) => { const n = nextRun(s); put(next, n ? stampOrDash(n.toISOString()) : "Paused"); };
+        showNext(now);
+        let schedule;
+        if (can) {
+          const freq = el("select", { "aria-label": `How often: ${job.label}` }, FREQUENCIES.map(([v, t]) => el("option", { value: v, text: t })));
+          const t1 = el("input", { class: "input time", type: "time", required: true, "aria-label": `Start time in Nepal: ${job.label}` });
+          const t2 = el("input", { class: "input time", type: "time", "aria-label": `Second start time in Nepal: ${job.label}` });
+          const day = el("select", { "aria-label": `Day of the week: ${job.label}` }, WEEK_FROM_MONDAY.map((d, i) => el("option", { value: String(i), text: d })));
+          const save = el("button", { class: "btn primary", type: "button", text: "Save" });
+          freq.value = now.frequency; t1.value = now.at; t2.value = now.at2 || "17:00"; day.value = String(now.weekday);
+          const picked = () => ({ frequency: freq.value, at: t1.value || now.at, at2: freq.value === "twice_daily" ? t2.value : null, weekday: Number(day.value) });
+          const sync = () => {
+            t1.hidden = freq.value === "paused"; t2.hidden = freq.value !== "twice_daily"; day.hidden = freq.value !== "weekly";
+            const p = picked(), s = setting(job);
+            save.hidden = p.frequency === s.frequency && p.at === s.at && (p.at2 || null) === (p.frequency === "twice_daily" ? s.at2 : null) && (p.frequency !== "weekly" || p.weekday === s.weekday);
+          };
+          for (const part of [freq, t1, t2, day]) part.addEventListener("change", sync);
+          save.addEventListener("click", async () => {
+            const p = picked();
+            save.disabled = true;
+            try {
+              await rpc("observatory_set_schedule", { p_job: job.key, p_frequency: p.frequency, p_at: p.at, p_at2: p.at2, p_weekday: p.weekday });
+              saved[job.key] = { job: job.key, frequency: p.frequency, at_time: p.at, at_time_2: p.at2, weekday: p.weekday };
+              const n = nextRun(p);
+              say(`${job.label}: ${scheduleText(p).toLowerCase()}, Nepal time. ${n ? `Next start ${nepalStamp(n.toISOString())}.` : "No runs will start until you choose a frequency again."}`, "ok");
+              showNext(p);
+            } catch (err) { say(`The schedule was not saved. ${reason(err)}`, "error"); }
+            save.disabled = false; sync();
+          });
+          sync();
+          schedule = el("div", { class: "sched" }, freq, day, t1, t2, save);
+        } else schedule = scheduleText(now);
+        const go = can ? el("button", { class: "btn", type: "button", text: "Run now" }) : null;
+        if (go) go.addEventListener("click", async () => {
+          go.disabled = true;
+          try {
+            const r = await rpc("observatory_request_run", { p_job: job.key });
+            say(r?.already ? `${job.label}: a run is already waiting to start.` : `${job.label}: run requested. The scheduler looks every ten minutes, so it starts within about ten minutes; press Refresh to follow it.`, "ok");
+            requests = await rest("/rest/v1/observatory_run_requests?select=id,job,requested_email,requested_at,status,note,run_url&order=requested_at.desc&limit=10").catch(() => requests);
+            draw();
+          } catch (err) { say(`${job.label} was not started. ${reason(err)}`, "error"); go.disabled = false; }
+        });
+        return el("tr", {}, el("th", { scope: "row" }, job.label, el("small", { text: job.what })),
+          el("td", { "data-label": "Schedule" }, schedule),
+          el("td", { class: "when", "data-label": "Last run" }, pill(run), run ? [el("span", { text: ` ${stampOrDash(run.run_started_at || run.created_at)}` }), took(run) ? el("small", { text: `took ${took(run)}` }) : null] : null),
+          next,
+          el("td", { class: "acts" }, go, run ? el("a", { class: "btn quiet", href: run.html_url, target: "_blank", rel: "noopener", text: "Log" }) : null,
+            el("a", { class: "btn quiet", href: `https://github.com/${REPO}/actions/workflows/${job.workflow}`, target: "_blank", rel: "noopener", text: "On GitHub" })));
+      });
+      const look = runs.scheduler, lookAge = look ? (Date.now() - new Date(look.run_started_at || look.created_at)) / 60000 : null;
+      const health = look === undefined ? null
+        : !look ? el("div", { class: "msg warn", text: "The scheduler has not run yet. It starts by itself within ten minutes of being published." })
+        : look.status === "completed" && look.conclusion === "failure" ? el("div", { class: "msg error" }, "The scheduler's last look failed, so scheduled runs may not start. ", el("a", { href: look.html_url, target: "_blank", rel: "noopener", text: "Open its log" }), ".")
+        : lookAge > 50 ? el("div", { class: "msg warn", text: `The scheduler last looked ${Math.round(lookAge)} minutes ago. GitHub sometimes starts it late; if this lasts, open its page on GitHub.` })
+        : el("p", { class: "note", style: "margin:0 0 10px", text: `The scheduler last looked at ${nepalStamp(look.run_started_at || look.created_at)} and looks every ten minutes. All times are Nepal time.` });
+      const refresh = el("button", { class: "btn", type: "button", text: "Refresh" });
+      refresh.addEventListener("click", async () => { refresh.disabled = true; await read(); draw(); });
+      const all = can ? el("button", { class: "btn", type: "button", text: "Run every update now" }) : null;
+      if (all) all.addEventListener("click", async () => {
+        if (!confirm("Start all five updates? They read the source sites again and take up to an hour in all.")) return;
+        all.disabled = true;
+        const failed = [];
+        for (const job of config.jobs) { try { await rpc("observatory_request_run", { p_job: job.key }); } catch (err) { failed.push(`${job.label}: ${reason(err)}`); } }
+        say(failed.length ? `Some updates were not requested. ${failed.join(" ")}` : "All updates are requested and start within about ten minutes.", failed.length ? "warn" : "ok");
+        await read(); draw();
+      });
+      put(host,
+        isAdmin() && !store.tools ? setupCard() : null,
+        health,
+        unread ? el("div", { class: "msg warn", text: "Some run states could not be read from GitHub just now. It allows about ten refreshes an hour from one connection; try again in a few minutes." }) : null,
+        el("div", { class: "card flush" },
+          el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Data updates" }),
+            el("div", { class: "sub", text: can ? "Start an update, or change how often and when it runs." : isAdmin() ? "The usual schedule is in force." : "When each part of the site was last updated." })),
+            el("div", { class: "card-actions" }, all, refresh)),
+          el("div", { class: "table-wrap" }, el("table", { class: "flat updates" },
+            el("thead", {}, el("tr", {}, ["Update", "Schedule", "Last run", "Next start", ""].map((t) => el("th", { scope: "col", text: t })))),
+            el("tbody", {}, rows)))),
+        can && requests.length ? el("div", { class: "card flush", style: "margin-top:14px" },
+          el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Run now requests" }), el("div", { class: "sub", text: "The last ten, newest first." }))),
+          el("div", { class: "table-wrap" }, el("table", { class: "flat" },
+            el("thead", {}, el("tr", {}, ["Asked", "Update", "By", "State", "Note"].map((t) => el("th", { scope: "col", text: t })))),
+            el("tbody", {}, requests.map((r) => el("tr", {}, el("td", { class: "when", text: stampOrDash(r.requested_at) }), el("td", { text: label(r.job) }), el("td", { text: r.requested_email || "" }),
+              el("td", {}, el("span", { class: "pill " + ({ queued: "run", started: "ok", failed: "bad" }[r.status] || ""), text: { queued: "Waiting", started: "Started", skipped: "Skipped", expired: "Dropped", failed: "Not started" }[r.status] || r.status })),
+              el("td", {}, r.note || "", /^https:\/\/github\.com\//.test(r.run_url || "") ? [" ", el("a", { href: r.run_url, target: "_blank", rel: "noopener", text: "Open" })] : null))))))) : null);
+    };
+    await read();
+    draw();
+  };
+
+  // ---------------------------------------------------------------- indicators
+  const panelIndicators = (host) => {
     let chosen = null;
+    const admin = isAdmin();
     const rows = () => [...store.live.rows.values()];
     const find = el("input", { class: "input", type: "search", placeholder: "Find an indicator", style: "width:100%", "aria-label": "Find an indicator" });
     const only = el("select", { "aria-label": "Filter" }, [["", "All indicators"], ["review", "Flagged for review"], ["hidden", "Hidden"]].map(([v, t]) => el("option", { value: v, text: t })));
@@ -1943,12 +2167,11 @@ function renderAdmin() {
     const hide = el("button", { class: "btn danger", type: "button", text: "Hide from public pages" });
     const restore = el("button", { class: "btn", type: "button", text: "Show on public pages" });
     const source = el("p", { class: "note" });
-    const label = (text, input, hint) => el("div", { class: "field" }, el("label", { text }), input, hint ? el("div", { class: "note", style: "margin-top:3px", text: hint }) : null);
-    const form = el("form", { class: "card form" }, label("Name shown to the public", f.name, "The source identifier never changes."), source, label("Definition", f.desc),
-      el("div", { class: "two" }, label("Review status", f.review), label("Review note", f.note)),
-      el("div", { class: "two" }, label("Data nature", f.nature, "Automatic uses the pipeline's classification."), label("Value type", f.type)),
-      label("Extra search words", f.terms), el("div", { class: "row-gap" }, el("button", { class: "btn primary", type: "submit", text: "Save changes" }), hide, restore,
-        el("button", { class: "btn", type: "button", text: "Sign out", onclick: () => { store.session = null; say("Signed out.", "info"); renderNav("admin"); signIn(); } })));
+    const field = (text, input, hint) => el("div", { class: "field" }, el("label", { text }), input, hint ? el("div", { class: "note", style: "margin-top:3px", text: hint }) : null);
+    const form = el("form", { class: "card form" }, field("Name shown to the public", f.name, "The source identifier never changes."), source, field("Definition", f.desc),
+      el("div", { class: "two" }, field("Review status", f.review), field("Review note", f.note)),
+      admin ? el("div", { class: "two" }, field("Data nature", f.nature, "Automatic uses the pipeline's classification."), field("Value type", f.type)) : null,
+      field("Extra search words", f.terms), el("div", { class: "row-gap" }, el("button", { class: "btn primary", type: "submit", text: "Save changes" }), admin ? [hide, restore] : null));
     const drawList = () => {
       const q = norm(find.value);
       const list = rows().filter((r) => (!q || norm(`${r.display_name} ${r.indicator} ${r.id}`).includes(q)) && (only.value === "review" ? r.review_status === "needs_review" : only.value === "hidden" ? r.is_active === false : true));
@@ -1965,32 +2188,233 @@ function renderAdmin() {
       form.hidden = false;
       drawList();
     };
-    const patch = async (changes, done) => {
+    /** Save through the checked, logged functions; before they are installed an administrator writes the row directly, as before. */
+    const store_ = async (changes, done) => {
       if (!chosen) return;
       try {
-        await rest(`/rest/v1/macro_series?id=eq.${encodeURIComponent(chosen.id)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ ...changes, metadata_updated_at: new Date().toISOString() }) });
+        if (store.tools) {
+          if ("display_name" in changes) await rpc("observatory_edit_indicator", { p_id: chosen.id, p_name: changes.display_name, p_description: changes.description, p_terms: changes.search_terms, p_review: changes.review_status, p_note: changes.review_note });
+          const treatment = admin && ("data_nature" in changes) && (changes.data_nature !== (chosen.data_nature || "auto") || changes.variable_type !== (chosen.variable_type || "numerical"));
+          if (admin && ("is_active" in changes || treatment)) await rpc("observatory_admin_indicator", { p_id: chosen.id, p_active: "is_active" in changes ? changes.is_active : null, p_nature: treatment ? changes.data_nature : null, p_type: treatment ? changes.variable_type : null });
+        } else {
+          await rest(`/rest/v1/macro_series?id=eq.${encodeURIComponent(chosen.id)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ ...changes, metadata_updated_at: new Date().toISOString() }) });
+        }
         Object.assign(chosen, changes);
         const s = store.series.get(chosen.id);
         if (s) applyOverlay(s, chosen);
         say(done, "ok"); edit(chosen.id);
-      } catch (err) { say(`The change was not saved. ${String(err.message).slice(0, 220)}`, "error"); }
+      } catch (err) { say(`The change was not saved. ${reason(err)}`, "error"); }
     };
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       if (!f.name.value.trim()) { say("The name cannot be blank.", "error"); return; }
-      patch({ display_name: f.name.value.trim(), description: f.desc.value.trim(), search_terms: f.terms.value.trim(), review_status: f.review.value, review_note: f.note.value.trim(),
-        data_nature: f.nature.value, variable_type: f.type.value }, "Changes saved.");
+      const changes = { display_name: f.name.value.trim(), description: f.desc.value.trim(), search_terms: f.terms.value.trim(), review_status: f.review.value, review_note: f.note.value.trim() };
+      if (admin) Object.assign(changes, { data_nature: f.nature.value, variable_type: f.type.value });
+      store_(changes, "Changes saved.");
     });
-    hide.addEventListener("click", () => { if (confirm("Hide this indicator from the public pages? Its observations are kept and it can be shown again.")) patch({ is_active: false }, "The indicator is now hidden from the public pages."); });
-    restore.addEventListener("click", () => patch({ is_active: true }, "The indicator is shown on the public pages again."));
+    hide.addEventListener("click", () => { if (confirm("Hide this indicator from the public pages? Its observations are kept and it can be shown again.")) store_({ is_active: false }, "The indicator is now hidden from the public pages."); });
+    restore.addEventListener("click", () => store_({ is_active: true }, "The indicator is shown on the public pages again."));
     find.addEventListener("input", drawList);
     only.addEventListener("change", drawList);
     form.hidden = true;
-    put(body, el("div", { class: "admin-grid" }, el("div", { class: "card" }, find, el("div", { style: "margin-top:8px" }, only), listBox), form));
+    put(host, el("div", { class: "admin-grid" }, el("div", { class: "card" }, find, el("div", { style: "margin-top:8px" }, only), listBox), form));
     drawList();
   };
-  if (token !== store.token) return;
-  store.session ? workspace() : signIn();
+
+  // ---------------------------------------------------------------- documents added by hand
+  const panelDocuments = async (host) => {
+    if (!store.tools) { put(host, setupCard()); return; }
+    const admin = isAdmin();
+    const f = { title: el("input", { class: "input", required: true, maxlength: "400" }), en: el("input", { class: "input", maxlength: "400" }),
+      agency: el("select", {}, [...Object.entries(AGENCY_NAMES).filter(([k]) => k !== "Other"), ["", "Another publisher"]].map(([v, t]) => el("option", { value: v, text: t }))),
+      other: el("input", { class: "input", maxlength: "120", placeholder: "Name of the publisher" }), category: el("input", { class: "input", maxlength: "120", placeholder: "For example: Reports" }),
+      date: el("input", { class: "input", type: "date" }), url: el("input", { class: "input", type: "url", required: true, maxlength: "1000", placeholder: "https://" }) };
+    const field = (text, input, hint) => el("div", { class: "field" }, el("label", { text }), input, hint ? el("div", { class: "note", style: "margin-top:3px", text: hint }) : null);
+    const otherField = field("Publisher", f.other);
+    const send = el("button", { class: "btn primary", type: "submit", text: admin ? "Add the document" : "Send for approval" });
+    const form = el("form", { class: "card form" }, el("h3", { class: "form-title", text: "Add a document the collectors missed" }),
+      field("Title, as the publisher wrote it", f.title), field("English name", f.en, "Only when the title is in Nepali."),
+      el("div", { class: "two" }, field("Published by", f.agency), otherField), el("div", { class: "two" }, field("Category", f.category), field("Date published", f.date)),
+      field("Web address of the document or its page", f.url), el("div", { class: "row-gap" }, send),
+      el("p", { class: "note", style: "margin:0", text: admin ? "It joins the Publications page at the next publications update; start one from Updates to see it sooner." : "An administrator reads it first. Once approved it joins the Publications page at the next publications update." }));
+    const syncOther = () => { otherField.hidden = f.agency.value !== ""; f.other.required = f.agency.value === ""; };
+    f.agency.addEventListener("change", syncOther); syncOther();
+    const listHost = el("div", {});
+    const list = async () => {
+      let rows;
+      try { rows = await rest("/rest/v1/observatory_publications?select=id,title,title_en,agency,category,published,url,status,submitted_email,submitted_at,note&order=submitted_at.desc&limit=200"); }
+      catch (err) { put(listHost, el("div", { class: "msg error", text: `The list could not be read. ${reason(err)}` })); return; }
+      if (!alive()) return;
+      const act = (row, status, text, cls = "") => { const b = el("button", { class: "btn " + cls, type: "button", text }); b.addEventListener("click", async () => {
+        b.disabled = true;
+        try { await rpc("observatory_review_publication", { p_id: row.id, p_status: status }); say(status === "approved" ? "Approved. It joins the Publications page at the next publications update." : status === "rejected" ? "Rejected. It will not be shown." : "Moved back to waiting.", "ok"); list(); }
+        catch (err) { say(`Not changed. ${reason(err)}`, "error"); b.disabled = false; } }); return b; };
+      const waiting = rows.filter((r) => r.status === "pending").length;
+      put(listHost, el("div", { class: "card flush", style: "margin-top:14px" },
+        el("div", { class: "card-head" }, el("div", {}, el("h3", { text: admin ? "Documents added by hand" : "Documents you have sent" }),
+          el("div", { class: "sub", text: rows.length ? `${rows.length} in all${waiting ? `; ${waiting} waiting for approval` : ""}` : "None yet." }))),
+        rows.length ? el("div", { class: "table-wrap" }, el("table", { class: "flat" },
+          el("thead", {}, el("tr", {}, ["Document", "Publisher", "Published", admin ? "Sent by" : null, "State", admin ? "" : null].filter((t) => t !== null).map((t) => el("th", { scope: "col", text: t })))),
+          el("tbody", {}, rows.map((r) => el("tr", {},
+            el("td", {}, el("a", { href: /^https?:\/\//.test(r.url) ? r.url : "#", target: "_blank", rel: "noopener noreferrer", text: r.title }), r.title_en ? el("small", { text: r.title_en }) : null),
+            el("td", {}, AGENCY_NAMES[r.agency] || r.agency, r.category ? el("small", { text: r.category }) : null), el("td", { class: "when", text: r.published || "" }),
+            admin ? el("td", {}, r.submitted_email || "", el("small", { text: stampOrDash(r.submitted_at) })) : null,
+            el("td", {}, el("span", { class: "pill " + ({ pending: "run", approved: "ok", rejected: "bad" }[r.status] || ""), text: { pending: "Waiting", approved: "Approved", rejected: "Rejected" }[r.status] || r.status })),
+            admin ? el("td", { class: "acts" }, r.status !== "approved" ? act(r, "approved", "Approve") : null, r.status !== "rejected" ? act(r, "rejected", r.status === "approved" ? "Take down" : "Reject", "danger") : null) : null))))) : null));
+    };
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      send.disabled = true;
+      try {
+        const r = await rpc("observatory_submit_publication", { p_title: f.title.value, p_title_en: f.en.value || null, p_agency: f.agency.value || f.other.value, p_category: f.category.value || null, p_published: f.date.value || null, p_url: f.url.value });
+        say(r?.status === "approved" ? "Added. It joins the Publications page at the next publications update." : "Sent. An administrator will read it.", "ok");
+        for (const k of ["title", "en", "other", "category", "date", "url"]) f[k].value = "";
+        list();
+      } catch (err) { say(`Not added. ${reason(err)}`, "error"); }
+      send.disabled = false;
+    });
+    put(host, form, listHost);
+    list();
+  };
+
+  // ---------------------------------------------------------------- contributors
+  const panelPeople = async (host) => {
+    if (!store.tools) { put(host, setupCard()); return; }
+    const email = el("input", { class: "input", type: "email", required: true, placeholder: "name@example.org", autocomplete: "off" });
+    const name = el("input", { class: "input", maxlength: "120", placeholder: "As it should appear" });
+    const credit = el("input", { type: "checkbox", id: "creditBox" });
+    const add = el("button", { class: "btn primary", type: "submit", text: "Add contributor" });
+    const field = (text, input) => el("div", { class: "field" }, el("label", { text }), input);
+    const form = el("form", { class: "card form" }, el("h3", { class: "form-title", text: "Add a contributor" }),
+      el("p", { class: "note", style: "margin:0" }, "A contributor signs in on this page with their own account. They can improve the names, definitions and search words of indicators and propose documents for your approval. They cannot start updates, change schedules, hide indicators, approve documents or add people."),
+      el("div", { class: "two" }, field("Email address of their account", email), field("Name", name)),
+      el("label", { class: "check", for: "creditBox" }, credit, " Show this name in the site's credits, in the footer"),
+      el("div", { class: "row-gap" }, add, el("a", { class: "btn", href: `${PROJECT_CONSOLE}/auth/users`, target: "_blank", rel: "noopener", text: "Open the list of accounts" })),
+      el("p", { class: "note", style: "margin:0", text: "The person needs an account in the database first: create or invite it in the list of accounts, then add its email address here. Accounts are never created from this page. Add only accounts you created or invited yourself, and remember that an account can read whatever the database lets any signed-in account read." }));
+    const listHost = el("div", {});
+    const list = async () => {
+      let rows;
+      try { rows = await rest("/rest/v1/observatory_members?select=user_id,email,name,credit,active,added_by,added_at&order=added_at.asc"); }
+      catch (err) { put(listHost, el("div", { class: "msg error", text: `The list could not be read. ${reason(err)}` })); return; }
+      if (!alive()) return;
+      const change = (row, patch, done) => async () => {
+        try { await rpc("observatory_update_contributor", { p_user: row.user_id, p_name: row.name, p_credit: row.credit, p_active: row.active, ...patch }); say(done, "ok"); list(); loadPublic(); }
+        catch (err) { say(`Not changed. ${reason(err)}`, "error"); }
+      };
+      const button = (text, fn, cls = "") => { const b = el("button", { class: "btn " + cls, type: "button", text }); b.addEventListener("click", fn); return b; };
+      put(listHost, el("div", { class: "card flush", style: "margin-top:14px" },
+        el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Contributors" }), el("div", { class: "sub", text: rows.length ? `${rows.filter((r) => r.active).length} active of ${rows.length}` : "None yet. Administrators are not listed here: they are the accounts whose profile role is admin." }))),
+        rows.length ? el("div", { class: "table-wrap" }, el("table", { class: "flat" },
+          el("thead", {}, el("tr", {}, ["Name", "Account", "In the credits", "State", "Added", ""].map((t) => el("th", { scope: "col", text: t })))),
+          el("tbody", {}, rows.map((r) => el("tr", {}, el("td", { text: r.name || "" }), el("td", { text: r.email }), el("td", { text: r.credit ? "Yes" : "No" }),
+            el("td", {}, el("span", { class: "pill " + (r.active ? "ok" : ""), text: r.active ? "Active" : "Paused" })), el("td", { class: "when" }, stampOrDash(r.added_at), r.added_by ? el("small", { text: `by ${r.added_by}` }) : null),
+            el("td", { class: "acts" }, button(r.credit ? "Remove from credits" : "Show in credits", change(r, { p_credit: !r.credit }, r.credit ? "The name is no longer in the credits." : "The name is now in the credits.")),
+              button(r.active ? "Pause" : "Resume", change(r, { p_active: !r.active }, r.active ? "Paused: this account can no longer contribute." : "Resumed.")),
+              button("Remove", async () => { if (!confirm(`Remove ${r.email} from the contributors? Their account stays; only the contributor role goes.`)) return;
+                try { await rpc("observatory_remove_contributor", { p_user: r.user_id }); say("Removed.", "ok"); list(); loadPublic(); } catch (err) { say(`Not removed. ${reason(err)}`, "error"); } }, "danger"))))))) : null));
+    };
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      add.disabled = true;
+      try {
+        await rpc("observatory_add_contributor", { p_email: email.value, p_name: name.value || null, p_credit: credit.checked });
+        say(`${email.value.trim()} is now a contributor and can sign in on this page.`, "ok");
+        email.value = ""; name.value = ""; credit.checked = false;
+        list(); loadPublic();
+      } catch (err) { say(`Not added. ${reason(err)}`, "error"); }
+      add.disabled = false;
+    });
+    put(host, form, listHost);
+    list();
+  };
+
+  // ---------------------------------------------------------------- site notice
+  const panelNotice = async (host) => {
+    if (!store.tools) { put(host, setupCard()); return; }
+    put(host, el("div", { class: "empty", text: "Reading the notice…" }));
+    let now = null;
+    try { now = (await rest("/rest/v1/observatory_settings?key=eq.notice&select=value,updated_at,updated_by"))?.[0] || null; } catch (e) { /* none set */ }
+    if (!alive()) return;
+    const text = el("textarea", { rows: "3", maxlength: "300", placeholder: "For example: NRB has delayed this month's tables; figures are to mid-November." });
+    const kind = el("select", {}, el("option", { value: "info", text: "Information" }), el("option", { value: "warning", text: "Warning" }));
+    const until = el("input", { class: "input", type: "date" });
+    const left = el("span", { class: "note" });
+    text.value = now?.value?.text || ""; kind.value = now?.value?.kind === "warning" ? "warning" : "info";
+    if (now?.value?.until) until.value = new Date(new Date(now.value.until).getTime() + NEPAL_MS).toISOString().slice(0, 10);
+    const count = () => { left.textContent = `${text.value.length} of 300 characters`; };
+    text.addEventListener("input", count); count();
+    const field = (label, input, hint) => el("div", { class: "field" }, el("label", { text: label }), input, hint ? el("div", { class: "note", style: "margin-top:3px", text: hint }) : null);
+    const save = el("button", { class: "btn primary", type: "submit", text: "Show the notice" });
+    const clear = el("button", { class: "btn danger", type: "button", text: "Remove the notice" });
+    const put_ = async (value, done) => {
+      try {
+        // "until" is the end of that day in Nepal
+        const end = value && until.value ? new Date(Date.parse(`${until.value}T23:59:59Z`) - NEPAL_MS).toISOString() : null;
+        await rpc("observatory_set_notice", { p_text: value, p_kind: kind.value, p_until: end });
+        say(done, "ok");
+        await loadPublic();
+        panelNotice(host);
+      } catch (err) { say(`Not saved. ${reason(err)}`, "error"); }
+    };
+    const form = el("form", { class: "card form" }, el("h3", { class: "form-title", text: "Notice shown at the top of every page" }),
+      field("Text", text), left, el("div", { class: "two" }, field("Kind", kind), field("Show until the end of", until, "Leave empty to show it until you remove it.")),
+      el("div", { class: "row-gap" }, save, now?.value?.text ? clear : null),
+      now?.value?.text ? el("p", { class: "note", style: "margin:0", text: `In force since ${nepalStamp(now.updated_at)}${now.updated_by ? `, set by ${now.updated_by}` : ""}.` }) : el("p", { class: "note", style: "margin:0", text: "No notice is shown now." }));
+    form.addEventListener("submit", (e) => { e.preventDefault(); if (!text.value.trim()) { say("Write the notice first.", "error"); return; } put_(text.value.trim(), "The notice is now shown on every page."); });
+    clear.addEventListener("click", () => put_("", "The notice is removed."));
+    put(host, form);
+  };
+
+  // ---------------------------------------------------------------- activity log
+  const panelActivity = async (host) => {
+    if (!store.tools) { put(host, setupCard()); return; }
+    put(host, el("div", { class: "empty", text: "Reading the activity log…" }));
+    let rows;
+    try { rows = await rest("/rest/v1/observatory_activity?select=at,actor_email,action,detail&order=at.desc&limit=200"); }
+    catch (err) { put(host, el("div", { class: "msg error", text: `The log could not be read. ${reason(err)}` })); return; }
+    if (!alive()) return;
+    const q = (s) => `“${String(s || "").slice(0, 90)}”`;
+    const told = {
+      run_requested: (d) => `asked for a run of the ${d.job} update`, run_started: (d) => `started the ${d.job} update (${d.reason === "requested" ? `asked for by ${d.requested_by || "an administrator"}` : "on schedule"})`,
+      schedule_changed: (d) => `set the ${d.job} update to ${scheduleText({ frequency: d.frequency, at: d.at, at2: d.at2, weekday: d.weekday ?? 0 }).toLowerCase()}`,
+      contributor_added: (d) => `added the contributor ${d.email}`, contributor_changed: (d) => `changed the contributor ${d.email} (${d.active ? "active" : "paused"}, ${d.credit ? "in the credits" : "not in the credits"})`,
+      contributor_removed: (d) => `removed the contributor ${d.email}`, indicator_edited: (d) => `edited the indicator ${q(d.name || d.id)}`, indicator_hidden: (d) => `hid the indicator ${d.id}`,
+      indicator_shown: (d) => `showed the indicator ${d.id} again`, indicator_treatment_changed: (d) => `changed how the indicator ${d.id} is treated`,
+      publication_added: (d) => `added the document ${q(d.title)} (${d.status === "approved" ? "shown" : "waiting for approval"})`, publication_approved: (d) => `approved the document ${q(d.title)}`,
+      publication_rejected: (d) => `rejected the document ${q(d.title)}`, publication_pending: (d) => `moved the document ${q(d.title)} back to waiting`,
+      notice_set: (d) => `set the site notice ${q(d.text)}`, notice_removed: () => "removed the site notice" };
+    put(host, el("div", { class: "card flush" },
+      el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Activity" }), el("div", { class: "sub", text: "The last 200 actions of administrators, contributors and the scheduler, newest first. The log cannot be edited or cleared from this page." }))),
+      rows.length ? el("div", { class: "table-wrap", style: "max-height:560px" }, el("table", { class: "flat" },
+        el("thead", {}, el("tr", {}, ["When (Nepal time)", "Who", "What"].map((t) => el("th", { scope: "col", text: t })))),
+        el("tbody", {}, rows.map((r) => el("tr", {}, el("td", { class: "when", text: stampOrDash(r.at) }), el("td", { text: r.actor_email || "" }), el("td", { text: (told[r.action] || (() => r.action.replace(/_/g, " ")))(r.detail || {}) }))))))
+        : el("div", { class: "empty", text: "Nothing has been recorded yet." })));
+  };
+
+  // ---------------------------------------------------------------- the signed-in workspace
+  const workspace = () => {
+    const admin = isAdmin();
+    lead.textContent = admin ? "Run and schedule the data updates, add contributors, approve documents, set a notice for visitors and edit how indicators are described."
+      : "Improve how indicators are named and described, and propose documents the Publications page is missing.";
+    const tabs = admin ? [["updates", "Updates", panelUpdates], ["indicators", "Indicators", panelIndicators], ["documents", "Documents", panelDocuments], ["people", "Contributors", panelPeople], ["notice", "Site notice", panelNotice], ["activity", "Activity", panelActivity]]
+      : [["indicators", "Indicators", panelIndicators], ["documents", "Documents", panelDocuments], ["updates", "Updates", panelUpdates]];
+    const host = el("div", { class: "admin-panel", role: "tabpanel" });
+    const bar = el("div", { class: "admin-tabs", role: "tablist", "aria-label": "Administrator sections" });
+    const open = (key) => {
+      const tab = tabs.find((t) => t[0] === key) || tabs[0];
+      store.adminTab = tab[0];
+      for (const b of bar.querySelectorAll("button[role=tab]")) b.setAttribute("aria-selected", String(b.dataset.key === tab[0]));
+      put(host);
+      tab[2](host);
+    };
+    put(bar, tabs.map(([key, text]) => { const b = el("button", { type: "button", role: "tab", "data-key": key, text }); b.addEventListener("click", () => { say(""); open(key); }); return b; }),
+      el("span", { class: "who" }, `${store.session?.user?.email || ""} · ${admin ? "administrator" : "contributor"}`, el("button", { class: "btn quiet", type: "button", text: "Sign out", onclick: signOut })));
+    put(body, bar, host);
+    open(store.adminTab);
+  };
+
+  if (!alive()) return;
+  store.session && store.role ? workspace() : signIn();
 }
 
 // ------------------------------------------------------------------ frame and routing
@@ -2273,7 +2697,7 @@ function renderDaily() {
 const LIBRARY_URL = "../data/library/library.json";
 const BS_MONTH_NAMES = ["Baishakh", "Jestha", "Asar", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra"];
 const AGENCY_NAMES = { NRB: "Nepal Rastra Bank", MoF: "Ministry of Finance", NPC: "National Planning Commission", NSO: "National Statistics Office",
-  WB: "World Bank", IMF: "International Monetary Fund", ADB: "Asian Development Bank" };
+  WB: "World Bank", IMF: "International Monetary Fund", ADB: "Asian Development Bank", Other: "Other publishers" };
 const PUB_SHORTCUTS = [["Budget speeches", "g=budget"], ["Economic survey", "g=survey"], ["Monetary policy", "g=monetary_policy"], ["Macroeconomic situation", "g=macro"],
   ["NRB study reports", "g=study_reports"], ["Key financial indicators of banks", "g=bfi_indicators"], ["Monthly statistics", "g=banking_stats&c=Monthly+Statistics"],
   ["Periodic plans", "g=npc_plans"], ["IMF country reports", "g=imf"], ["World Bank reports", "g=wb_reports"], ["ADB publications", "g=adb"],
@@ -2632,18 +3056,63 @@ function renderNav(current) {
       x.key === "publications" && newPubs().length ? el("span", { class: "count blink", title: `${newPubs().length} new in the last ${NEW_DAYS} days`, text: String(newPubs().length) }) : null)),
     el("span", { class: "sep", "aria-hidden": "true" }), button);
   bar.append(menu);
-  $("#adminLink").textContent = store.session ? "Administrator" : "Administrator sign in";
+  for (const a of document.querySelectorAll('#adminLink, #foot a[href="#/admin"]')) a.textContent = store.session ? "Administrator" : "Administrator sign in";
 }
 
+const SOURCE_LINKS = [["Nepal Rastra Bank", "https://www.nrb.org.np/"], ["Ministry of Finance", "https://mof.gov.np/"], ["National Planning Commission", "https://npc.gov.np/"],
+  ["National Statistics Office", "https://nsonepal.gov.np/"], ["Kalimati market board", "https://kalimatimarket.gov.np/"], ["World Bank", "https://www.worldbank.org/en/country/nepal"],
+  ["International Monetary Fund", "https://www.imf.org/en/Countries/NPL"], ["Asian Development Bank", "https://www.adb.org/where-we-work/nepal"], ["ABDC Journal Quality List", "https://abdc.edu.au/abdc-journal-quality-list/"]];
+
+/** The footer of every page: where to go, where the material comes from, how the figures are prepared, when they were refreshed. */
 function renderFoot() {
   const m = store.meta.methodology || {};
-  put($("#foot"), 
-    el("p", {}, "Source: Nepal Rastra Bank, ", el("a", { href: "https://www.nrb.org.np/database-on-nepalese-economy/", rel: "noopener", text: "Database on the Nepalese Economy" }),
+  const column = (title, links) => el("nav", { class: "foot-col", "aria-label": title }, el("h2", { text: title }),
+    el("ul", {}, links.map(([text, href, out]) => el("li", {}, el("a", out ? { href, target: "_blank", rel: "noopener", text } : { href, text })))));
+  const notes = el("details", { class: "foot-notes", id: "footNotes" }, el("summary", { text: "How the figures are prepared" }),
+    el("p", {}, "Indicators come from Nepal Rastra Bank: the ", el("a", { href: "https://www.nrb.org.np/database-on-nepalese-economy/", target: "_blank", rel: "noopener", text: "Database on the Nepalese Economy" }),
       ", Banking and Financial Statistics, the Quarterly Economic Bulletin and the monthly Current Macroeconomic and Financial Situation tables. The newest months of many series come from the monthly tables and are provisional until NRB extends its database files. The fiscal year runs from mid-July to mid-July; monthly observations are dated at the middle of the Gregorian month in which the Nepali month ends."),
     el("p", { text: [m.fiscal_and_bop, m.prices].filter(Boolean).join(" ") }),
-    el("p", {}, "Daily figures: ", el("a", { href: "https://kalimatimarket.gov.np/", rel: "noopener", text: "Kalimati Fruits and Vegetable Market Development Board" }),
+    el("p", {}, "Daily figures come from the ", el("a", { href: "https://kalimatimarket.gov.np/", target: "_blank", rel: "noopener", text: "Kalimati Fruits and Vegetable Market Development Board" }),
       " (wholesale prices and arrivals), Nepal Rastra Bank (deposits and lending, interest rates, exchange rates) and the Financial Comptroller General Office (receipts and payments). They are kept in files beside the database and are not part of the data explorer."),
-    el("p", { text: "When data are converted to a lower frequency, flows are summed, stocks take the end-of-period value, and rates and indices are averaged; only complete periods are shown. Figures are reproduced for analysis and are not official statistics of this site." }));
+    el("p", { text: "When data are converted to a lower frequency, flows are summed, stocks take the end-of-period value, and rates and indices are averaged; only complete periods are shown. Publications and journal articles are listed with links to their publishers; nothing is copied from them." }));
+  const live = store.live.current && !store.fellBack;
+  const data = nepalStamp(live ? store.live.generated || store.meta.generated_utc : store.meta.generated_utc);
+  const docs = store.recent && store.recent.generated_utc ? nepalStamp(store.recent.generated_utc) : "";
+  const names = (store.public && store.public.contributors) || [];
+  const mark = $(".brand-mark").cloneNode(true);
+  put($("#foot"),
+    el("div", { class: "wrap foot-top" },
+      el("div", { class: "foot-brand" }, el("a", { class: "foot-name", href: "#/overview" }, mark, el("span", { text: "Nepal Economic Observatory" })),
+        el("p", { text: "Official figures, publications and research on Nepal's economy, gathered from their publishers and checked every day." }),
+        el("p", { class: "foot-caution", text: "Figures are reproduced for analysis. They are not official statistics of this site; for official use, go to the source." })),
+      column("Explore", SECTIONS.filter((x) => !x.category).map((x) => [x.label, `#/${x.key}`])),
+      column("Sectors", SECTIONS.filter((x) => x.category).map((x) => [x.label, `#/${x.key}`])),
+      column("Sources", SOURCE_LINKS.map(([text, href]) => [text, href, true])),
+      el("nav", { class: "foot-col", "aria-label": "This site" }, el("h2", { text: "This site" }), el("ul", {},
+        el("li", {}, el("button", { type: "button", text: "How the figures are prepared", onclick: () => { notes.open = true; notes.scrollIntoView({ block: "start", behavior: "smooth" }); } })),
+        el("li", {}, el("a", { href: "#/releases", text: "What was released lately" })),
+        el("li", {}, el("a", { href: "#/admin", text: store.session ? "Administrator" : "Administrator sign in" })),
+        el("li", {}, el("button", { type: "button", text: "Back to the top", onclick: () => window.scrollTo({ top: 0, behavior: "smooth" }) }))))),
+    el("div", { class: "wrap" }, notes),
+    el("div", { class: "foot-base" }, el("div", { class: "wrap foot-base-in" },
+      el("p", {}, data ? `Indicators refreshed ${data}.` : "", docs ? ` Publications refreshed ${docs}.` : ""),
+      el("p", {}, `Nepal Economic Observatory, ${new Date().getFullYear()}. Data and documents remain the work of their publishers.`,
+        names.length ? ` Contributors: ${names.slice(0, 40).join(", ")}.` : ""))));
+}
+
+/** What every visitor may read from the database: the site notice and the names contributors agreed to show. */
+async function loadPublic() {
+  try { store.public = await rest("/rest/v1/rpc/observatory_public", { method: "POST", body: "{}" }); }
+  catch (e) { store.public = null; }                            // not installed, or the database is unreachable: no notice, no credits
+  showNotice();
+  renderFoot();
+}
+
+function showNotice() {
+  const host = $("#notice"), n = store.public && store.public.notice;
+  host.hidden = !(n && n.text);
+  host.className = "site-notice" + (n && n.kind === "warning" ? " warning" : "");
+  put(host, n && n.text ? el("div", { class: "wrap" }, el("b", { text: n.kind === "warning" ? "Notice" : "Note" }), el("span", { text: n.text })) : null);
 }
 
 function route() {
@@ -2679,6 +3148,7 @@ async function start() {
   await Promise.race([Promise.all([loadReleases(), loadDaily(), loadRecent(), loadArticleSummary()]), new Promise((done) => setTimeout(done, 2500))]);
   showStatus();
   renderFoot();
+  loadPublic();
   window.addEventListener("hashchange", route);
   route();
 }
