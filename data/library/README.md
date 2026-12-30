@@ -38,3 +38,15 @@ from its date (or, for an undated item, from the day it was first seen: `n`).
   selected issues, technical assistance reports and working papers. Dates are to the month.
 - **ADB**: its publications with Nepal in the title from the same register (prefix 10.22617), the latest items on its
   Nepal page, and its publication and news feeds.
+
+## Provinces
+
+The index also holds the documents of each province's economic ministry and planning commission: budget
+documents, plans and policy and programme, economic surveys and reports, acts and procedures, and notices. The
+collector tries the usual addresses of each office and remembers the one that answers in `province_sites.json`.
+Three kinds of website are read: the government system that the Ministry of Finance and NPC also use
+(`/category/<name>/` pages), and two others that list documents under `/list/<kind>` or under `/notices`,
+`/budgets` and `/publications`. A category is filed by the words of the site's own menu (`province_category` in
+`scripts/build_library.py`); tenders, staff pages, galleries and proactive-disclosure pages are left out. Koshi's
+ministry is listed by hand with English category names. When a site is added, its documents are not marked
+"New": only what appears after its first reading is.
