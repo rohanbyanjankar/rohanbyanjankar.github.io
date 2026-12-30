@@ -119,6 +119,22 @@ GOV_SITES = [
         ("614", "npc_other", "News of the Commission"), ("highlights-content", "npc_other", "Highlights"),
     ], "home": ("npc_other", "Latest from the Commission"),
        "drop": r"बोलपत्र|tender|\bbids?\b|सूचनाको हक|लेख रचना|लेख उपलब्ध|लिलाम|दरभाउ|सिलबन्दी|पदपूर्ति|करार सेवा|cyber security"},
+    # Provinces. Koshi's Ministry of Economic Affairs and Planning runs the same system; the categories are those of its own menu.
+    {"agency": "Koshi", "base": "https://moeap.koshi.gov.np", "categories": [
+        ("budget-speech", "koshi_budget", "Budget speech"), ("red-book", "koshi_budget", "Red book: estimates of expenditure"),
+        ("activity_wise_budget", "koshi_budget", "Budget by programme and project"), ("medium-term-expenditure-framework", "koshi_budget", "Medium-term expenditure framework"),
+        ("appropriation-bill--principles-and-priority", "koshi_budget", "Appropriation bill: principles and priorities"),
+        ("budget-limit-and-guidance", "koshi_budget", "Budget ceilings and guidance"), ("budget-executive-guidance", "koshi_budget", "Budget implementation guidance"),
+        ("budget-exextation-action-plan", "koshi_budget", "Budget implementation action plan"), ("local-grant", "koshi_budget", "Grants to local levels"),
+        ("economic-survey", "koshi_reports", "Economic survey of the province"), ("economic-bulletin", "koshi_reports", "Economic bulletin"),
+        ("annual-report", "koshi_reports", "Annual reports"), ("semi-annual-report", "koshi_reports", "Half-yearly reports"), ("quarterly-report", "koshi_reports", "Quarterly reports"),
+        ("monthly-report", "koshi_reports", "Monthly reports"), ("consolidated_financial_statements", "koshi_reports", "Consolidated financial statements"),
+        ("expenditure-distribution", "koshi_reports", "Statements of expenditure"), ("final-audit-report", "koshi_reports", "Final audit reports"),
+        ("internal-audit-report", "koshi_reports", "Internal audit reports"), ("other-reports", "koshi_reports", "Other reports"), ("publication", "koshi_reports", "Publications of the ministry"),
+        ("economic", "koshi_law", "Finance acts"), ("appropriation-act", "koshi_law", "Appropriation acts"), ("other-acts", "koshi_law", "Other acts"),
+        ("regulation", "koshi_law", "Regulations"), ("procedure", "koshi_law", "Procedures"), ("directory", "koshi_law", "Directives, guides and standards"),
+        ("guidance", "koshi_law", "Guidance and circulars"), ("notices", "koshi_notices", "Notices"),
+    ], "drop": r"सरुवा|पदस्थापन|बोलपत्र|tender|\bbids?\b|दरभाउ|सिलबन्दी|लिलाम|पदपूर्ति|करार सेवा"},
     # The National Statistics Office runs the same system; its categories are read from its home page.
     {"agency": "NSO", "base": "https://nsonepal.gov.np", "discover": "nso",
      "skip": r"notice|tender|vacanc|career|press|bid|gallery|video|news|photo|audio|contact|staff|employee|act|rule|law|circular|form|download"},
@@ -128,8 +144,11 @@ GOV_GROUPS = {"budget": "Budget speeches and budget documents", "survey": "Econo
               "npc_plans": "National Planning Commission: plans, frameworks and programmes", "npc_reports": "National Planning Commission: reports and evaluations",
               "npc_other": "National Planning Commission: journals, guidelines, notices and decisions", "nso": "Publications of the National Statistics Office",
               "wb_reports": "World Bank: reports and research on Nepal", "wb_projects": "World Bank: project documents for Nepal",
-              "imf": "International Monetary Fund: country reports and papers on Nepal", "adb": "Asian Development Bank: publications and documents on Nepal"}
-GOV_AGENCY = {"nso": "NSO", "npc_plans": "NPC", "npc_reports": "NPC", "npc_other": "NPC", "wb_reports": "WB", "wb_projects": "WB", "imf": "IMF", "adb": "ADB"}
+              "imf": "International Monetary Fund: country reports and papers on Nepal", "adb": "Asian Development Bank: publications and documents on Nepal",
+              "koshi_budget": "Koshi Province: budget documents", "koshi_reports": "Koshi Province: economic survey, bulletins and reports",
+              "koshi_law": "Koshi Province: finance acts, rules and procedures", "koshi_notices": "Koshi Province: notices of the economic ministry"}
+GOV_AGENCY = {"nso": "NSO", "npc_plans": "NPC", "npc_reports": "NPC", "npc_other": "NPC", "wb_reports": "WB", "wb_projects": "WB", "imf": "IMF", "adb": "ADB",
+              "koshi_budget": "Koshi", "koshi_reports": "Koshi", "koshi_law": "Koshi", "koshi_notices": "Koshi"}
 
 NEPALI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 BS_MONTHS = [("बैशाख", "वैशाख", "बैसाख"), ("जेठ", "जेष्ठ"), ("असार", "आषाढ", "अषाढ"), ("साउन", "श्रावण", "सावन"), ("भदौ", "भाद्र"), ("असोज", "आश्विन", "अश्विन"),
