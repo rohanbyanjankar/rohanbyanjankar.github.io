@@ -124,6 +124,13 @@ def clean(text) -> str:
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", str(text or "")))).strip()
 
 
+def tidy_place(text) -> str:
+    """An institution as written in the article, without the e-mail address some publishers attach to it."""
+    text = re.sub(r"[.;,]?\s*(Electronic address|E-?mail)\s*:.*$", "", clean(text), flags=re.I)
+    text = re.sub(r"\S+@\S+", "", text)
+    return re.sub(r"\s+", " ", text).strip(" .;,")[:140]
+
+
 def record(w, ratings):
     title = clean(" ".join(w.get("title") or []))
     sub = clean(" ".join(w.get("subtitle") or []))
@@ -143,7 +150,7 @@ def record(w, ratings):
         if name:
             people.append(name)
         for aff in a.get("affiliation") or []:
-            place = clean(aff.get("name"))
+            place = tidy_place(aff.get("name"))
             if place and place not in places:
                 places.append(place)
     publisher = clean(w.get("publisher"))
@@ -252,7 +259,7 @@ def enrich(session, items):
                     nepal = nepal or inst.get("country_code") == "NP"
                 if not listed:
                     for raw in a.get("raw_affiliation_strings") or []:
-                        place = clean(raw)[:140]
+                        place = tidy_place(raw)
                         if place and place not in places:
                             places.append(place)
                         nepal = nepal or bool(re.search(r"\bNepal\b|Kathmandu|Tribhuvan|Pokhara|Lalitpur", place))
@@ -318,6 +325,9 @@ def main():
                 item["r"] = now
     items = sorted(merged.values(), key=lambda i: (i["d"], i["t"]), reverse=True)
     enrich(session, items)
+    for item in items:
+        if item.get("in"):
+            item["in"] = list(dict.fromkeys(p for p in (tidy_place(x) for x in item["in"]) if p))
     count = lambda key: {k: sum(1 for i in items if i.get(key) == k) for k in sorted({i.get(key) for i in items if i.get(key)})}   # noqa: E731
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     payload = {"generated_utc": stamp, "abdc_year": year, "full": full,

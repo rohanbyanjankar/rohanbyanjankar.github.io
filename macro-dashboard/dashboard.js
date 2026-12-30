@@ -32,6 +32,7 @@ const SECTIONS = [
   { key: "releases", label: "Data releases" },
   { key: "daily", label: "Daily data" },
   { key: "publications", label: "Publications" },
+  { key: "articles", label: "Journal articles" },
   { key: "real", label: "Real sector", sep: true, category: "Real sector", range: 20,
     lead: "Output and income: annual and quarterly GDP, growth by activity, and how the economy is structured." },
   { key: "prices", label: "Prices", category: "Prices", range: 10,
@@ -1389,6 +1390,7 @@ function heroBlock(list, live, token) {
     el("span", { class: "hchip lead" }, el("i", { class: live ? "dot live" : "dot" }), el("b", { text: fmt(list.length, 0) }), live ? " indicators live" : " indicators"),
     ["Monthly", "Quarterly", "Annual"].map((f) => el("span", { class: "hchip" }, el("b", { text: fmt(count(f), 0) }), ` ${f.toLowerCase()}`)),
     store.recent && store.recent.total ? el("a", { class: "hchip", href: "#/publications", style: "text-decoration:none" }, el("b", { text: fmt(store.recent.total, 0) }), " publications") : null,
+    store.articles && store.articles.total ? el("a", { class: "hchip", href: "#/articles", style: "text-decoration:none" }, el("b", { text: fmt(store.articles.total, 0) }), " journal articles") : null,
     el("a", { class: "hchip link", href: "#/explorer", text: "Open the data explorer" }));
   const main = el("div", { class: "hero-main" },
     el("p", { class: "hero-date" }, `${WEEKDAYS[now.getUTCDay()]}, ${now.getUTCDate()} ${LONG_MONTHS[now.getUTCMonth()]} ${now.getUTCFullYear()}`,
@@ -2418,6 +2420,103 @@ function renderPublications(params) {
   }).catch(() => { if (token === store.token) put(body, el("div", { class: "card" }, el("div", { class: "empty", text: "The publications index could not be loaded. It is rebuilt every day; please try again later." }))); });
 }
 
+/* --------------------------------------------------------------------------- journal articles */
+const ARTICLES_URL = "../data/articles/";
+const ABDC_FIELDS = [[/^3599/, "Other commerce, management and services"], [/^(38|14)/, "Economics"], [/^(3502|1502)/, "Finance"], [/^(3501|1501)/, "Accounting"], [/^(3507|3505|1503)/, "Management"], [/^(3506|1505)/, "Marketing"],
+  [/^(3508|1506)/, "Tourism"], [/^(3509|1507)/, "Transport and logistics"], [/^(3504|1504)/, "Commercial services"], [/^(46|08)/, "Information systems"], [/^(48|18)/, "Law"], [/^(49|01)/, "Statistics"]];
+const abdcField = (code) => (ABDC_FIELDS.find(([p]) => p.test(String(code || ""))) || [0, "Other business fields"])[1];
+async function loadArticleSummary() {
+  try {
+    const r = await fetch(`${ARTICLES_URL}summary.json?d=${hourStamp()}`, { cache: "no-cache" });
+    if (r.ok) store.articles = await r.json();
+  } catch (e) { /* the count on the home page is optional */ }
+}
+let articlesPromise = null;
+function loadArticles() {
+  if (!articlesPromise) {
+    articlesPromise = fetch(`${ARTICLES_URL}articles.json?d=${hourStamp()}`, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((data) => {
+      for (const i of data.items) {
+        i.ht = plainText(i.t); i.ha = plainText((i.au || []).join(" ; ")); i.hi = plainText((i.in || []).join(" ; ")); i.field = abdcField(i.f);
+      }
+      return data;
+    }).catch((e) => { articlesPromise = null; throw e; });
+  }
+  return articlesPromise;
+}
+/** Journal articles on Nepal in journals rated by the ABDC: searchable by title, author and the authors' institutions. */
+function renderArticles(params) {
+  const token = store.token, page = $("#page");
+  const state = { t: params.get("t") || "", a: params.get("a") || "", i: params.get("i") || "", r: params.get("r") || "", p: params.get("p") || "", f: params.has("f") ? params.get("f") : "Economics",
+    y: params.get("y") || "", oa: params.get("oa") === "1", np: params.get("np") === "1", sort: params.get("sort") || "new", shown: 100 };
+  const body = el("div", {}, el("div", { class: "card" }, el("div", { class: "empty", text: "Loading the list of articles…" })));
+  put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Journal articles on Nepal" }),
+    el("p", { text: "Studies of Nepal published in ranked journals of economics and business: Elsevier, Wiley, Taylor & Francis, Oxford University Press, the American Economic Association, University of Chicago Press, MIT Press and other publishers. Each journal carries its rating on the Journal Quality List of the Australian Business Deans Council (ABDC). Search by title, by author, or by the institution an author belongs to." }))),
+    el("div", { class: "access-note", role: "note" }, el("b", { text: "Reading the full article. " }),
+      "Most of these journals need a subscription, a library login or a payment. Articles marked ", el("span", { class: "oa-yes", text: "Open access" }),
+      " are free to read at the publisher. Where a free copy exists elsewhere, such as an author's or a repository copy, a “Free copy” link is given."),
+    body);
+  loadArticles().then((data) => {
+    if (token !== store.token) return;
+    const all = data.items, results = el("div", {}), filters = el("div", { class: "art-filters" });
+    const options = (key, order) => { const m = new Map(); for (const i of all) if (i[key]) m.set(i[key], (m.get(i[key]) || 0) + 1); return [...m].sort(order || ((x, y) => y[1] - x[1])); };
+    const ratingOrder = ["A*", "A", "B", "C"];
+    let timer = null;
+    const later = () => { clearTimeout(timer); timer = setTimeout(draw, 200); };
+    const text = (label, key, hint) => el("div", { class: "field" }, el("label", { text: label }),
+      el("input", { type: "search", value: state[key], placeholder: hint, "aria-label": label, autocomplete: "off", oninput: (e) => { state[key] = e.target.value; state.shown = 100; later(); } }));
+    const select = (label, key, opts) => el("div", { class: "field" }, el("label", { text: label }),
+      el("select", { "aria-label": label, onchange: (e) => { state[key] = e.target.value; state.shown = 100; draw(); } }, opts.map(([v, t]) => el("option", { value: v, selected: v === state[key] ? "" : null, text: t }))));
+    const check = (label, key) => el("label", { class: "pub-check" }, el("input", { type: "checkbox", checked: state[key] ? "" : null, onchange: (e) => { state[key] = e.target.checked; state.shown = 100; draw(); } }), ` ${label}`);
+    const years = [...new Set(all.map((i) => i.y))].sort((a, b) => b - a);
+    put(filters,
+      el("div", { class: "art-search" }, text("Title", "t", "remittances, poverty, inflation…"), text("Author", "a", "an author's name"), text("Institution of an author", "i", "Tribhuvan University, World Bank…")),
+      el("div", { class: "pub-filters" },
+        select("Field", "f", [["", "All fields"], ...options("field").map(([v, n]) => [v, `${v} (${fmt(n, 0)})`])]),
+        select("ABDC rating", "r", [["", "All ratings"], ...ratingOrder.filter((r) => all.some((i) => i.r === r)).map((r) => [r, `${r} (${fmt(all.filter((i) => i.r === r).length, 0)})`])]),
+        select("Publisher", "p", [["", "All publishers"], ...options("pb").map(([v, n]) => [v, `${v} (${fmt(n, 0)})`])]),
+        select("Published", "y", [["", "Any year"], ...years.filter((y) => y % 5 === 0 || y >= years[0] - 4).map((y) => [String(y), `${y} or later`])]),
+        select("Order", "sort", [["new", "Newest first"], ["cited", "Most cited first"], ["rating", "Best rated journal first"]]),
+        check("Open access only", "oa"), check("An author is at an institution in Nepal", "np"),
+        el("button", { class: "btn", type: "button", text: "Clear", onclick: () => { Object.assign(state, { t: "", a: "", i: "", r: "", p: "", f: "", y: "", oa: false, np: false, sort: "new", shown: 100 }); renderArticlesAgain(); } })));
+    const renderArticlesAgain = () => { history.replaceState(null, "", "#/articles?f="); renderArticles(new URLSearchParams("f=")); };
+    const words = (v) => plainText(v).split(/\s+/).filter(Boolean);
+    function draw() {
+      if (token !== store.token) return;
+      const q = new URLSearchParams(Object.entries({ t: state.t.trim(), a: state.a.trim(), i: state.i.trim(), r: state.r, p: state.p, y: state.y, oa: state.oa ? "1" : "", np: state.np ? "1" : "", sort: state.sort === "new" ? "" : state.sort }).filter(([, v]) => v));
+      if (state.f !== "Economics") q.set("f", state.f);
+      history.replaceState(null, "", `#/articles${q.toString() ? "?" + q : ""}`);
+      const wt = words(state.t), wa = words(state.a), wi = words(state.i);
+      const hits = all.filter((i) => (!state.f || i.field === state.f) && (!state.r || i.r === state.r) && (!state.p || i.pb === state.p) && (!state.y || i.y >= +state.y) && (!state.oa || i.oa) && (!state.np || i.np)
+        && wt.every((w) => i.ht.includes(w)) && wa.every((w) => i.ha.includes(w)) && wi.every((w) => i.hi.includes(w)));
+      if (state.sort === "cited") hits.sort((x, y) => (y.c || 0) - (x.c || 0) || (x.d < y.d ? 1 : -1));
+      else if (state.sort === "rating") hits.sort((x, y) => ratingOrder.indexOf(x.r) - ratingOrder.indexOf(y.r) || (x.d < y.d ? 1 : -1));
+      const open = hits.filter((i) => i.oa).length, known = all.filter((i) => i.hi).length;
+      const row = (i) => el("tr", {},
+        el("td", { class: "pub-date", text: String(i.y) }),
+        el("td", { class: "wrapcell" }, el("a", { class: "pub-title", href: `https://doi.org/${i.doi}`, target: "_blank", rel: "noopener", text: i.t }),
+          el("div", { class: "art-authors", text: (i.au || []).join(", ") + (i.more ? ` and ${i.more} more` : "") || "Authors not listed" }),
+          i.in && i.in.length ? el("div", { class: "art-inst", text: i.in.join(" · ") }) : null),
+        el("td", { class: "wrapcell" }, i.j, el("div", { class: "art-inst", text: `${i.pb}${i.c ? ` · cited ${fmt(i.c, 0)} time${i.c === 1 ? "" : "s"}` : ""}` })),
+        el("td", {}, el("span", { class: `abdc abdc-${i.r === "A*" ? "astar" : i.r.toLowerCase()}`, title: `ABDC rating ${i.r}`, text: i.r })),
+        el("td", { class: "wrapcell art-access" }, i.oa ? el("span", { class: "oa-yes", text: "Open access" }) : el("span", { class: "oa-no", text: "Subscription may be needed" }),
+          i.fu ? el("a", { href: i.fu, target: "_blank", rel: "noopener", text: "Free copy" }) : null));
+      put(results, el("p", { class: "daily-line" }, el("b", { text: fmt(hits.length, 0) }), ` article${hits.length === 1 ? "" : "s"}`, state.f ? ` in ${state.f.toLowerCase()} journals` : " in all ranked fields",
+          hits.length ? `; ${fmt(open, 0)} open access` : "", "."),
+        hits.length ? el("section", { class: "card flush" }, el("div", { class: "table-wrap", style: "max-height:none" }, el("table", { class: "flat pub-table art-table" },
+          el("thead", {}, el("tr", {}, el("th", { text: "Year" }), el("th", { text: "Article, authors and their institutions" }), el("th", { text: "Journal" }), el("th", { text: "ABDC" }), el("th", { text: "Access" }))),
+          el("tbody", {}, hits.slice(0, state.shown).map(row)))))
+          : el("div", { class: "card" }, el("div", { class: "empty", text: wi.length && known < all.length ? "Nothing matches. Institutions are known for most but not all articles; try the title or the author instead." : "Nothing matches. Try fewer words, another spelling of the name, or all fields." })),
+        hits.length > state.shown ? el("p", { style: "margin-top:12px" }, el("button", { class: "btn", type: "button", text: `Show ${Math.min(100, hits.length - state.shown)} more`, onclick: () => { state.shown += 100; draw(); } })) : null,
+        el("p", { class: "note", text: `${fmt(all.length, 0)} articles with Nepal in the title, in ${fmt(new Set(all.map((i) => i.j)).size, 0)} journals on the ABDC Journal Quality List ${data.abdc_year || ""}. Refreshed ${nepalStamp(data.generated_utc)}; checked every day. `
+          + `Articles and authors are from Crossref, the register of DOIs; institutions (known for ${fmt(known, 0)} articles), open access status and citations are from OpenAlex. A study of Nepal whose title does not name the country is not listed.` }),
+        el("p", { class: "note" }, "Ratings are matched to journals by ISSN from the list the ABDC publishes; A* is the highest of four ratings, then A, B and C. The ABDC's own list is the authoritative one: ",
+          el("a", { href: "https://abdc.edu.au/abdc-journal-quality-list/", target: "_blank", rel: "noopener", text: "abdc.edu.au" }), ". This page is not affiliated with or endorsed by the ABDC."));
+    }
+    put(body, filters, results);
+    draw();
+  }).catch(() => { if (token === store.token) put(body, el("div", { class: "card" }, el("div", { class: "empty", text: "The list of articles could not be loaded. It is rebuilt every day; please try again later." }))); });
+}
+
 function renderNav(current) {
   put($("#nav"), ...SECTIONS.flatMap((s) => [s.sep ? el("span", { class: "sep", "aria-hidden": "true" }) : null,
     el("a", { href: `#/${s.key}`, "aria-current": s.key === current ? "page" : null }, s.label,
@@ -2449,6 +2548,7 @@ function route() {
   else if (path === "releases") renderReleases();
   else if (path === "daily") renderDaily();
   else if (path === "publications") renderPublications(params);
+  else if (path === "articles") renderArticles(params);
   else if (path === "explorer") renderExplorer(params);
   else if (section && CHARTS[section.key]) renderSection(section);
   else renderOverview();
@@ -2466,7 +2566,7 @@ async function start() {
     $("#status").textContent = "Data could not be loaded.";
     return;
   }
-  await Promise.race([Promise.all([loadReleases(), loadDaily(), loadRecent()]), new Promise((done) => setTimeout(done, 2500))]);
+  await Promise.race([Promise.all([loadReleases(), loadDaily(), loadRecent(), loadArticleSummary()]), new Promise((done) => setTimeout(done, 2500))]);
   showStatus();
   renderFoot();
   window.addEventListener("hashchange", route);
