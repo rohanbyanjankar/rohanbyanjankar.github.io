@@ -230,6 +230,29 @@ def apply_quartiles(session, items, ratings, old):
     return year if journals else 0
 
 
+def quartiles_from(path: Path):
+    """Offline: read a copy of SCImago's table and keep only the quartiles of the journals in the list (sjr.json).
+
+    For when scimagojr.com does not give the table to GitHub's servers: `python scripts/build_articles.py --quartiles-from
+    scimagojr.csv`. Only the quartiles of the listed journals are stored, not SCImago's table; the next run puts them on
+    the articles.
+    """
+    items = json.loads(OUT.read_text(encoding="utf-8"))["items"]
+    by_issn, by_title, year = sjr_quartiles(path.read_text(encoding="utf-8-sig", errors="replace"))
+    journals, missing = {}, set()
+    for item in items:
+        quartile = by_issn.get(item.get("is", "")) or by_title.get(journal_key(item["j"]))
+        if quartile:
+            journals[item["j"]] = quartile
+        else:
+            missing.add(item["j"])
+    SJR_HELD.write_text(json.dumps({"year": year, "source": "SCImago Journal Rank, scimagojr.com (Scopus data)", "read_from": "a copy of the table downloaded by hand",
+                                    "journals": dict(sorted(journals.items()))}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"SCImago ranking of {year}: a quartile for {len(journals)} of {len(journals) + len(missing)} journals in the list; written to {SJR_HELD}")
+    if missing:
+        print("No quartile found for: " + "; ".join(sorted(missing)[:40]) + (" …" if len(missing) > 40 else ""))
+
+
 def record(w, ratings):
     title = clean(" ".join(w.get("title") or []))
     sub = clean(" ".join(w.get("subtitle") or []))
@@ -392,6 +415,9 @@ def enrich(session, items):
 
 
 def main():
+    if "--quartiles-from" in sys.argv:
+        quartiles_from(Path(sys.argv[sys.argv.index("--quartiles-from") + 1]))
+        return
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {"items": []}
     previous = {i["doi"]: i for i in old.get("items", [])}
     full = bool(os.environ.get("ARTICLES_FULL")) or not previous or datetime.now(timezone.utc).weekday() == 5

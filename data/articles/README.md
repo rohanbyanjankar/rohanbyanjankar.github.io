@@ -21,7 +21,10 @@ Scopus data. `scripts/build_articles.py` asks scimagojr.com for its journal tabl
 (through the article's own ISSN and the ABDC list), then by title. `sjr.json` keeps the quartile of every journal in the
 list, with the year of the ranking, so the quartiles stay when the site cannot be read.
 
-If scimagojr.com does not give the table to GitHub's servers, download it by hand: on the site's Journal Rankings page
-press "Download data", and add the file to this folder as `scimagojr.csv`. The next run reads it. SCImago publishes a new
-ranking once a year, so the file needs replacing once a year.
+scimagojr.com answers GitHub's servers with "403 Forbidden", so the table has to be downloaded by hand once a year: on
+the site's Journal Rankings page press "Download data", then run
 
+    python scripts/build_articles.py --quartiles-from scimagojr.csv
+
+and commit `data/articles/sjr.json`. Only the quartiles of the journals in the list are stored, not SCImago's table. The
+next run of the articles update puts them on the articles.
