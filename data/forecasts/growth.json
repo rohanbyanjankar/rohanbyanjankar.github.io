@@ -1,0 +1,40 @@
+{
+  "note": "Real GDP growth forecasts for Nepal from the latest edition of each institution's outlook. Entered by hand when a new edition comes out; fiscal years run from mid-July to mid-July (the IMF's and ADB's '2027' is fiscal year 2026/27).",
+  "updated": "2026-12-30",
+  "fiscal_year": "2026/27",
+  "previous_year": "2025/26",
+  "items": [
+    {
+      "key": "wb",
+      "name": "World Bank",
+      "forecast": 3.7,
+      "previous": 3.9,
+      "publication": "Nepal Development Update",
+      "edition": "October 2026",
+      "date": "2026-10-06",
+      "url": "https://www.worldbank.org/en/news/press-release/2026/10/06/nepal-s-growth-projected-to-slow-following-devastating-rasuwa-flood",
+      "next": 5.2
+    },
+    {
+      "key": "imf",
+      "name": "International Monetary Fund",
+      "forecast": 3.7,
+      "previous": 3.6,
+      "publication": "World Economic Outlook",
+      "edition": "October 2026",
+      "date": "2026-10-13",
+      "url": "https://www.imf.org/external/datamapper/NGDP_RPCH@WEO/NPL"
+    },
+    {
+      "key": "adb",
+      "name": "Asian Development Bank",
+      "forecast": 4.1,
+      "previous": 3.9,
+      "publication": "Asian Development Outlook",
+      "edition": "December 2026",
+      "date": "2026-12-09",
+      "url": "https://www.adb.org/countries/nepal/economy"
+    }
+  ],
+  "next_year": "2027/28"
+}

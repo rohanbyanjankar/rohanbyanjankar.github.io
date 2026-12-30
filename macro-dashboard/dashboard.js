@@ -158,7 +158,21 @@ const store = {
   token: 0,
 };
 
+/** A download that index.html started while this script was still loading (window.__early), handed over once. */
+function takeEarly(url) {
+  const early = window.__early;
+  if (!early || !early[url]) return null;
+  const promise = early[url];
+  delete early[url];
+  return promise;
+}
+
 async function fetchJSON(url, options = {}, timeout = 20000) {
+  const early = !options.method && takeEarly(url);
+  if (early) {
+    try { return await Promise.race([early, new Promise((_, late) => setTimeout(() => late(new Error("slow")), timeout))]); }
+    catch (e) { /* ask again in the ordinary way */ }
+  }
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeout);
   try {
@@ -173,16 +187,17 @@ async function fetchJSON(url, options = {}, timeout = 20000) {
 
 let active = 0;
 const waiting = [];
-function limited(task) {            // at most six database requests at a time
+function limited(task) {            // at most twelve database requests at a time
   return new Promise((resolve, reject) => {
     const run = () => { active++; task().then(resolve, reject).finally(() => { active--; if (waiting.length) waiting.shift()(); }); };
-    active < 6 ? run() : waiting.push(run);
+    active < 12 ? run() : waiting.push(run);
   });
 }
 
 function rest(path, options = {}) {
   const headers = { apikey: KEY, Accept: "application/json", Authorization: `Bearer ${store.session?.access_token || KEY}`, ...(options.headers || {}) };
   if (options.body) headers["Content-Type"] = "application/json";
+  if (store.session && window.__early) window.__early = null;      // downloads started before sign-in are not used after it
   return limited(() => fetchJSON(API + path, { ...options, headers, cache: "no-store" }, options.timeout || 15000));
 }
 
@@ -211,7 +226,7 @@ function classify(id, unit) {
 }
 
 async function loadLive() {
-  const select = "id,indicator,display_name,description,frequency,unit,source,note,observation_count,start_date,end_date,data_nature,variable_type,search_terms,review_status,review_note,is_active";
+  const select = window.__seriesSelect || "id,indicator,display_name,description,frequency,unit,source,note,observation_count,start_date,end_date,data_nature,variable_type,search_terms,review_status,review_note,is_active";
   const rows = await restAll(`/rest/v1/macro_series?select=${select}&order=id.asc`);
   if (!rows.length) throw new Error("The database returned no indicators.");
   store.live.rows = new Map(rows.map((r) => [r.id, r]));
@@ -1493,6 +1508,7 @@ function pulseTiles(token) {
 
 function renderOverview() {
   const token = store.token, page = $("#page");
+  keepHomeForNextVisit(token);
   const list = [...store.series.values()].filter((s) => s.active);
   const live = store.live.current && !store.fellBack;
   const of = (rows, f) => rows.filter((s) => s.frequency === f);
@@ -1547,7 +1563,7 @@ function renderOverview() {
   const grid = el("div", { class: "grid" });
   const picks = [CHARTS.prices[0], CHARTS.monetary[0], CHARTS.real[1], CHARTS.financial[0]].map((spec) => ({ ...spec, wide: false, years: spec.last ? undefined : 10 }));
   const title = (text, small) => el("h2", { class: "section-title" }, text, small ? el("small", { text: small }) : null);
-  put(page, heroBlock(list, live, token), releaseNotice(), newPublications(), newsBox(), fiscalRibbon(list),
+  put(page, heroBlock(list, live, token), releaseNotice(), forecastBox(), newPublications(), newsBox(), fiscalRibbon(list),
     title("The economy at a glance", "Eight readings, each with its change on a year earlier. Select one to chart it."), pulseTiles(token),
     title("The economy by sector", "Six sectors, each with its charts and the full list of its indicators."), sectorCards(list),
     title("Charts to start with"), grid,
@@ -2522,8 +2538,7 @@ function newArticleCount() {
 }
 async function loadReleases() {
   try {
-    const r = await fetch(`${RELEASES_URL}?d=${new Date().toISOString().slice(0, 13)}`, { cache: "no-cache" });
-    if (r.ok) store.releases = await r.json();
+    store.releases = await fetchJSON(`${RELEASES_URL}?d=${new Date().toISOString().slice(0, 13)}`, { cache: "no-cache" });
   } catch (e) { /* the notice is optional */ }
 }
 const dayText = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
@@ -2586,8 +2601,7 @@ const DAILY_URL = "../data/daily/";
 const hourStamp = () => new Date().toISOString().slice(0, 13);
 async function loadDaily() {
   try {
-    const r = await fetch(`${DAILY_URL}summary.json?d=${hourStamp()}`, { cache: "no-cache" });
-    if (r.ok) store.daily = await r.json();
+    store.daily = await fetchJSON(`${DAILY_URL}summary.json?d=${hourStamp()}`, { cache: "no-cache" });
   } catch (e) { /* the daily box is optional */ }
 }
 const dailyFile = (name) => fetchJSON(`${DAILY_URL}${name}.json?d=${hourStamp()}`);
@@ -2812,8 +2826,8 @@ const cleanName = (i) => { if (i.m && i.e && (NOT_A_TITLE.test(i.e) || /\b(I|I'm
 const pubName = (i) => (i.e ? el("span", { class: "pub-en", title: i.m ? "English name by machine translation; it may be imperfect" : "English name" }, i.e, i.m ? el("i", { text: " (machine translation)" }) : null) : null);
 async function loadRecent() {
   try {
-    const r = await fetch(`../data/library/recent.json?d=${hourStamp()}`, { cache: "no-cache" });
-    if (r.ok) { store.recent = await r.json(); (store.recent.items || []).forEach(cleanName); }
+    store.recent = await fetchJSON(`../data/library/recent.json?d=${hourStamp()}`, { cache: "no-cache" });
+    (store.recent.items || []).forEach(cleanName);
   } catch (e) { /* the box of new publications is optional */ }
 }
 const newPubs = () => ((store.recent || {}).items || []).filter(isNewPub);
@@ -3030,8 +3044,7 @@ const ABDC_FIELDS = [[/^3599/, "Other commerce, management and services"], [/^(3
 const abdcField = (code) => (ABDC_FIELDS.find(([p]) => p.test(String(code || ""))) || [0, "Other business fields"])[1];
 async function loadArticleSummary() {
   try {
-    const r = await fetch(`${ARTICLES_URL}summary.json?d=${hourStamp()}`, { cache: "no-cache" });
-    if (r.ok) store.articles = await r.json();
+    store.articles = await fetchJSON(`${ARTICLES_URL}summary.json?d=${hourStamp()}`, { cache: "no-cache" });
   } catch (e) { /* the count on the home page is optional */ }
 }
 let articlesPromise = null;
@@ -3129,8 +3142,7 @@ function renderArticles(params) {
 const NEWS_URL = "../data/news/";
 async function loadNewsLatest() {
   try {
-    const r = await fetch(`${NEWS_URL}latest.json?d=${hourStamp()}`, { cache: "no-cache" });
-    if (r.ok) store.news = await r.json();
+    store.news = await fetchJSON(`${NEWS_URL}latest.json?d=${hourStamp()}`, { cache: "no-cache" });
   } catch (e) { /* the box on the home page is optional */ }
 }
 let newsPromise = null;
@@ -3156,6 +3168,26 @@ function dayHeading(day) {
   return gap === 0 ? `Today, ${long}` : gap === 1 ? `Yesterday, ${long}` : long;
 }
 const safeLink = (u) => (/^https:\/\//.test(u || "") ? u : "#");
+
+/* Growth forecasts of the World Bank, the IMF and ADB: data/forecasts/growth.json, entered by hand from each institution's latest outlook. */
+async function loadForecasts() {
+  try { store.forecasts = await fetchJSON(`../data/forecasts/growth.json?d=${hourStamp()}`, { cache: "no-cache" }); }
+  catch (e) { /* the box on the home page is optional */ }
+}
+function forecastBox() {
+  const f = store.forecasts;
+  if (!f || !f.items || !f.items.length) return null;
+  const shown = f.items.filter((x) => Number.isFinite(x.forecast));
+  const low = Math.min(...shown.map((x) => x.forecast)), high = Math.max(...shown.map((x) => x.forecast));
+  return el("section", { class: "card forecasts", "aria-label": `Growth forecasts for ${f.fiscal_year}` },
+    el("div", { class: "card-head" }, el("div", {}, el("h3", { text: `Growth forecasts for ${f.fiscal_year}` }),
+      el("div", { class: "sub", text: `Real GDP growth in the fiscal year to mid-July 20${String(f.fiscal_year).slice(-2)}, percent. ${low === high ? `All three expect ${fmt(low, 1)}%` : `The three forecasts range from ${fmt(low, 1)}% to ${fmt(high, 1)}%`}; each is from the institution's latest outlook.` }))),
+    el("div", { class: "forecast-row" }, shown.map((x) => el("a", { class: "forecast", href: safeLink(x.url), target: "_blank", rel: "noopener noreferrer" },
+      el("span", { class: "forecast-who", text: x.name }),
+      el("span", { class: "forecast-figure" }, el("b", { text: fmt(x.forecast, 1) }), "%"),
+      Number.isFinite(x.previous) ? el("span", { class: "forecast-before", text: `${f.previous_year}: ${fmt(x.previous, 1)}%${Number.isFinite(x.next) ? `, ${f.next_year}: ${fmt(x.next, 1)}%` : ""}` }) : null,
+      el("span", { class: "forecast-from", text: `${x.publication}, ${x.edition}` })))));
+}
 
 /** Home page: the newest economic headlines, a spread of outlets. */
 function newsBox() {
@@ -3303,7 +3335,11 @@ function renderFoot() {
 
 /** What every visitor may read from the database: the site notice and the names contributors agreed to show. */
 async function loadPublic() {
-  try { store.public = await rest("/rest/v1/rpc/observatory_public", { method: "POST", body: "{}" }); }
+  try {
+    const early = takeEarly("rpc:observatory_public");
+    try { if (!early) throw new Error("not started"); store.public = await Promise.race([early, new Promise((_, late) => setTimeout(() => late(new Error("slow")), 15000))]); }
+    catch (e) { store.public = await rest("/rest/v1/rpc/observatory_public", { method: "POST", body: "{}" }); }
+  }
   catch (e) { store.public = null; }                            // not installed, or the database is unreachable: no notice, no credits
   const changed = store.public && store.public.display ? setDisplay(store.public.display) : false;
   showNotice();
@@ -3338,9 +3374,52 @@ function route() {
   if (path !== "explorer" || !params.has("s")) window.scrollTo(0, 0);
 }
 
+/* Repeat visits: the home page as it was last drawn is kept in this browser and shown by index.html at once, then replaced
+   by the fresh one. Only the public home page is kept, never a signed-in page. */
+const ASSET_VERSION = document.documentElement.dataset.v || "";
+function keepHomeForNextVisit(token) {
+  setTimeout(() => {
+    let tries = 0;
+    const save = () => {
+      if (token !== store.token || store.session || !$("#page .hero")) return;
+      if (/Loading…|Reading the latest figures…/.test($("#page").textContent) && ++tries < 4) { setTimeout(save, 3000); return; }      // figures still arriving
+      try { localStorage.setItem("neoHome", JSON.stringify({ v: ASSET_VERSION, t: Date.now(), page: $("#page").innerHTML, nav: $("#nav").innerHTML, status: $("#status").innerHTML })); }
+      catch (e) { try { localStorage.removeItem("neoHome"); } catch (e2) { /* storage is optional */ } }
+    };
+    window.requestIdleCallback ? requestIdleCallback(save, { timeout: 3000 }) : save();
+  }, 4500);
+}
+/* The page frame (index.html, style sheet, script) is kept by sw.js, so a repeat visit does not wait for the network. When the
+   site has a newer frame than the one just shown, a page that has only just opened loads it; a page in use is left alone. */
+function keepFrame() {
+  if (!("serviceWorker" in navigator) || !(location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) return;
+  let touched = false;
+  ["pointerdown", "keydown"].forEach((kind) => window.addEventListener(kind, () => { touched = true; }, { once: true, capture: true, passive: true }));
+  const newer = () => {
+    if (touched || performance.now() > 15000 || currentPath() === "admin") return;
+    try {
+      if (Date.now() - Number(sessionStorage.getItem("neoFrameLoaded") || 0) < 60000) return;
+      sessionStorage.setItem("neoFrameLoaded", String(Date.now()));
+      localStorage.removeItem("neoHome");
+    } catch (e) { return; }
+    location.reload();
+  };
+  navigator.serviceWorker.addEventListener("message", (event) => { if (event.data && event.data.type === "neo-new-frame") newer(); });
+  if (window.__newFrame) newer();                             // the word came while this script was still starting
+  navigator.serviceWorker.register("sw.js").catch(() => { /* the site works without it */ });
+}
+const currentPath = () => (location.hash.replace(/^#\/?/, "") || "overview").split("?")[0];
+
 async function start() {
-  renderNav((location.hash.replace(/^#\/?/, "") || "overview").split("?")[0]);
-  put($("#page"), el("div", { class: "empty", text: "Loading indicators…" }));
+  if (!window.__painted) {
+    renderNav(currentPath());
+    put($("#page"), el("div", { class: "empty", text: "Loading indicators…" }));
+  }
+  try { store.display = readDisplay(JSON.parse(localStorage.getItem("neoDisplay") || "null")); } catch (e) { /* the defaults stand */ }
+  // Everything the first page needs is asked for at once; the small files rarely take longer than the indicators.
+  let begun = false, settled = false;
+  const settings = loadPublic().then((changed) => { if (changed && begun) renderNav(currentPath()); });
+  const extras = Promise.all([loadReleases(), loadDaily(), loadRecent(), loadArticleSummary(), loadNewsLatest(), loadForecasts(), settings]).then(() => { settled = true; });
   try {
     await loadCatalog();
   } catch (e) {
@@ -3349,16 +3428,34 @@ async function start() {
     $("#status").textContent = "Data could not be loaded.";
     return;
   }
-  try { store.display = readDisplay(JSON.parse(localStorage.getItem("neoDisplay") || "null")); } catch (e) { /* the defaults stand */ }
-  let begun = false;
-  // If the periods arrive after the first page is drawn and differ from the remembered ones, the counts in the menu are redrawn.
-  const settings = loadPublic().then((changed) => { if (changed && begun) renderNav((location.hash.replace(/^#\/?/, "") || "overview").split("?")[0]); });
-  await Promise.race([Promise.all([loadReleases(), loadDaily(), loadRecent(), loadArticleSummary(), loadNewsLatest(), settings]), new Promise((done) => setTimeout(done, 2500))]);
+  try { performance.mark("neo-data"); } catch (e) { /* timing marks are optional */ }
+  await Promise.race([extras, new Promise((done) => setTimeout(done, 150))]);
+  const drawnWithAll = settled;
   showStatus();
   renderFoot();
   window.addEventListener("hashchange", route);
   begun = true;
+  // A reader who began typing in the search box of the page kept from the last visit keeps the words and the cursor.
+  const old = window.__painted && currentPath() === "overview" ? $("#page .hero input[type=search]") : null;
+  const typed = old ? old.value : "", typing = old && document.activeElement === old;
   route();
+  const box = (typed || typing) && currentPath() === "overview" ? $("#page .hero input[type=search]") : null;
+  if (box) { box.value = typed; if (typing) box.focus(); if (typed) box.dispatchEvent(new Event("input", { bubbles: true })); }
+  // The larger files of a page start arriving as soon as the reader points at its link.
+  const warm = (event) => {
+    const link = event.target.closest && event.target.closest('a[href^="#/"]');
+    const to = link ? link.getAttribute("href").slice(2).split("?")[0] : "";
+    if (to === "publications") loadLibrary().catch(() => {});
+    else if (to === "articles") loadArticles().catch(() => {});
+    else if (to === "news") loadNews().catch(() => {});
+  };
+  document.addEventListener("pointerover", warm, { passive: true });
+  document.addEventListener("touchstart", warm, { passive: true });
+  document.addEventListener("focusin", warm);
+  try { performance.mark("neo-drawn"); } catch (e) { /* timing marks are optional */ }
+  keepFrame();
+  // A small file that came in after the page was drawn: draw the home page once more, unless the reader has begun to type.
+  if (!drawnWithAll) extras.then(() => { renderFoot(); if (currentPath() === "overview" && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")) route(); else renderNav(currentPath()); });
 }
 
 start();

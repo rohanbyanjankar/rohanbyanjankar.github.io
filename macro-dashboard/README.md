@@ -122,3 +122,26 @@ from its date (or the day it was first seen, if undated); a journal article from
 The footer (`renderFoot`) is the same on every page: page and sector links, the sources, how the figures are
 prepared, when indicators and publications were refreshed, and the names of contributors who agreed to be
 credited.
+
+## Speed
+
+The home page is built to show without waiting:
+
+- `index.html` starts every download the first page needs (the indicator list, the database rows, the small files behind
+  the home page boxes) while `dashboard.js` is still arriving; the script picks them up from `window.__early`.
+- The page is drawn as soon as the indicators are in. Database requests run twelve at a time.
+- After a visit, the home page as drawn is kept in the browser (`localStorage` key `neoHome`, public content only, at most
+  36 hours, dropped when the asset version changes). On the next visit `index.html` shows it at once and the script
+  replaces it with the fresh one.
+- `sw.js` keeps the page frame (`index.html`, `dashboard.css`, `dashboard.js`, `icon.svg`) in the browser, answers repeat
+  visits from that copy, and refreshes the copy in the background. When the site has a newer frame, a page that has only
+  just opened loads it by itself. Data files and the database never pass through it.
+- The larger files of Publications, Journal articles and News start downloading when the reader points at the link.
+
+When `dashboard.js` or `dashboard.css` changes, change the version in three places in `index.html`: `data-v` on `<html>`
+and the two `?v=` addresses. `performance.getEntriesByType("mark")` in the browser console shows `neo-data` (indicators
+in) and `neo-drawn` (first page drawn), in milliseconds from the start of the visit.
+
+## Growth forecasts
+
+The box on the home page reads `data/forecasts/growth.json`, which is kept by hand; see `data/forecasts/README.md`.

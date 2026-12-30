@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-v="20261230r">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -12,8 +12,30 @@
 <meta property="og:url" content="https://rohanbyanjankar.github.io/macro-dashboard/">
 <meta property="og:image" content="https://rohanbyanjankar.github.io/macro-dashboard/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
+<script>
+/* Starts the downloads the first page needs while its script is still arriving; dashboard.js takes them from window.__early. */
+(function () {
+  var hour = new Date().toISOString().slice(0, 13), key = "sb_publishable_VvyuK_B289x8jSJyBCkyUA_8RWSlyYo", api = "https://subseknorsuwopwozgkv.supabase.co", early = window.__early = {};
+  function get(url, options) { early[url] = fetch(url, options).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); early[url].catch(function () {}); }
+  try {
+    get("../data/nrb/macro_catalog.json", { cache: "no-cache" });
+    ["../data/releases/releases.json", "../data/daily/summary.json", "../data/library/recent.json", "../data/articles/summary.json", "../data/news/latest.json", "../data/forecasts/growth.json"]
+      .forEach(function (url) { get(url + "?d=" + hour, { cache: "no-cache" }); });
+    var select = window.__seriesSelect = "id,indicator,display_name,description,frequency,unit,source,note,observation_count,start_date,end_date,data_nature,variable_type,search_terms,review_status,review_note,is_active";
+    var db = { headers: { apikey: key, Accept: "application/json", Authorization: "Bearer " + key }, cache: "no-store" };
+    get(api + "/rest/v1/macro_series?select=" + select + "&order=id.asc&limit=1000&offset=0", db);
+    get(api + "/rest/v1/macro_series?select=" + select + "&order=id.asc&limit=1000&offset=1000", db);
+    get(api + "/rest/v1/macro_dataset_metadata?select=generated_utc&id=eq.1", db);
+    early["rpc:observatory_public"] = fetch(api + "/rest/v1/rpc/observatory_public", { method: "POST", body: "{}", cache: "no-store",
+      headers: { apikey: key, Accept: "application/json", Authorization: "Bearer " + key, "Content-Type": "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    early["rpc:observatory_public"].catch(function () {});
+  } catch (e) { window.__early = null; }
+  try { navigator.serviceWorker.addEventListener("message", function (e) { if (e.data && e.data.type === "neo-new-frame") window.__newFrame = true; }); } catch (e) {}
+})();
+</script>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="stylesheet" href="dashboard.css?v=20261230q">
+<link rel="stylesheet" href="dashboard.css?v=20261230r">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -39,6 +61,21 @@
 <footer class="site-foot" id="foot"></footer>
 <div id="tip" class="tip" role="presentation" hidden></div>
 <noscript><p style="padding:24px">This dashboard needs JavaScript to load and chart the data.</p></noscript>
-<script src="dashboard.js?v=20261230q"></script>
+<script>
+/* A repeat visit to the home page: show it as it was last drawn, at once; dashboard.js then draws the fresh one over it. */
+(function () {
+  try {
+    var path = (location.hash.replace(/^#\/?/, "") || "overview").split("?")[0];
+    if (path !== "overview") return;
+    var kept = JSON.parse(localStorage.getItem("neoHome") || "null");
+    if (!kept || kept.v !== document.documentElement.getAttribute("data-v") || Date.now() - kept.t > 36 * 3600e3) return;
+    document.getElementById("page").innerHTML = kept.page;
+    document.getElementById("nav").innerHTML = kept.nav;
+    document.getElementById("status").innerHTML = kept.status;
+    window.__painted = true;
+  } catch (e) { /* nothing kept, or storage is closed: the page loads in the ordinary way */ }
+})();
+</script>
+<script src="dashboard.js?v=20261230r"></script>
 </body>
 </html>
