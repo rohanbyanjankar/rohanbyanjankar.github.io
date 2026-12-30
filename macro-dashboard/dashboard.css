@@ -65,7 +65,8 @@ h1, h2, h3, p { margin: 0; }
 .msg.notice { margin: 0 0 14px; line-height: 1.55; }
 .msg.notice a { color: inherit; font-weight: 600; }
 .tabs .sep { width: 1px; background: var(--line); margin: 11px 6px; flex-shrink: 0; }
-.main { outline: none; }
+.main { outline: none; flex: 1 0 auto; }
+body { min-height: 100vh; display: flex; flex-direction: column; }      /* the footer sits at the bottom of short pages too */
 .page { padding-top: 22px; padding-bottom: 10px; }
 
 /* ---------- page head and controls ---------- */
@@ -526,7 +527,7 @@ td.spark svg { display: block; }
 @media (min-width: 1241px) and (max-width: 1420px) { .tabs a { padding-left: 8px; padding-right: 8px; font-size: 13px; } .tabs .sep { margin-left: 4px; margin-right: 4px; } }
 
 /* menu: the sector pages in a submenu */
-.tabs-bar { position: relative; }
+/* .tabs-bar is sticky, which also anchors the submenu */
 .tab-more { display: inline-flex; align-items: center; gap: 7px; padding: 13px 11px 10px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 550; white-space: nowrap; cursor: pointer; }
 .tab-more:hover, .tab-more[aria-expanded="true"] { color: var(--navy); }
 .tab-more.current { color: var(--navy); font-weight: 700; border-bottom-color: var(--gold); }
