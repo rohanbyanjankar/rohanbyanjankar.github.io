@@ -159,6 +159,7 @@ PROVINCES = [("Koshi", "koshi"), ("Madhesh", "madhesh"), ("Bagmati", "bagamati")
 PROVINCE_OFFICES = [("ministry", ["moeap.{p}.gov.np", "mof.{p}.gov.np", "moea.{p}.gov.np"]),
                     ("commission", ["ppc.{p}.gov.np", "pppc.{p}.gov.np", "kppc.{p}.gov.np", "pc.{p}.gov.np", "spc.{p}.gov.np"])]
 PROVINCE_SITES = Path("data/library/province_sites.json")
+READER = 2                # raise when the way provincial sites are read changes, so that each is read in full once more
 PROVINCE_GROUPS = [("budget", "budget documents"), ("plans", "plans, policy and programme"), ("reports", "economic survey, reports and publications"),
                    ("law", "acts, rules and procedures"), ("notices", "notices")]
 for _name, _slug in PROVINCES:
@@ -221,8 +222,9 @@ def province_sites(session) -> list[dict]:
                 if urlsplit(home.url).netloc.replace("www.", "") != host:
                     print(f"{name} {office}: {host} sends readers to {urlsplit(home.url).netloc}; not used")
                     continue
-                state.update({"host": host, "found": state.get("found") or today})
-                sites.append({"agency": name, "key": f"{name}@{host}", "base": f"https://{host}", "discover": prefix, "office": office,
+                again = state.get("reader") != READER                # the reader has learnt something since: read the whole site once more
+                state.update({"host": host, "found": state.get("found") or today, "reader": READER})
+                sites.append({"agency": name, "key": f"{name}@{host}", "base": f"https://{host}", "discover": prefix, "office": office, "again": again,
                               "classify": lambda sl, label, first="", prefix=prefix: province_category(prefix, sl, label, first),
                               "drop": r"सरुवा|पदस्थापन|बोलपत्र|tender|\bbids?\b|दरभाउ|सिलबन्दी|लिलाम|पदपूर्ति|करार सेवा|सूचीकृत|आशयको सूचना"})
                 break
@@ -438,6 +440,29 @@ LISTED_PLURAL = {"notice": ("/notices", "सूचना"), "notices": ("/notice
                  "publication": ("/publications", "प्रकाशन"), "publications": ("/publications", "प्रकाशन"), "download": ("/downloads", "डाउनलोड"), "downloads": ("/downloads", "डाउनलोड")}
 
 
+def listed_date(text: str):
+    """(Bikram Sambat date, approximate Gregorian date) from the date printed beside a listed item: in words ('१ अषाढ २०८३',
+    'कात्तिक १८, २०८३') or in figures ('2083-03-01' in Bikram Sambat, '2026-06-15' in the Gregorian calendar)."""
+    words = LISTED_DATE.search(text)
+    if words:
+        bs, approx = bs_date(words.group(0))
+        if approx:
+            return bs, approx
+    figures = re.search(r"(?<!\d)(20\d{2})[-/.।](\d{1,2})[-/.।](\d{1,2})(?!\d)", text.translate(NEPALI_DIGITS))
+    if not figures:
+        return None, None
+    y, m, d = (int(x) for x in figures.groups())
+    if not (1 <= m <= 12 and 1 <= d <= 32):
+        return None, None
+    try:
+        if y >= 2060:                                           # Bikram Sambat
+            gm, gd = BS_START[m - 1]
+            return f"{y:04d}-{m:02d}-{d:02d}", (date(y - 57 if m - 1 <= 8 else y - 56, gm, gd) + timedelta(days=d - 1)).isoformat()
+        return None, date(y, m, d).isoformat()
+    except ValueError:
+        return None, None
+
+
 def collect_listed(session, site, home, full, known=()):
     """Provincial websites of two other makes: /list/<kind> pages, or /notices, /budgets and /publications pages, each
     listing its documents one under another as a titled link with the date beside it."""
@@ -481,16 +506,15 @@ def collect_listed(session, site, home, full, known=()):
                 if len(text) < 6 or url in seen:
                     continue
                 title, _, stamp = text.partition("प्रकाशित मिति")
-                if not stamp:                                   # the date stands beside the link, before the next item
+                bs, approx = listed_date(stamp)
+                if not approx:                                  # the date stands beside the link, before the next item
                     until = next((x.start() for x in links[n + 1:] if x.group(1) != m.group(1)), len(page))
-                    found = LISTED_DATE.search(text_of(page[m.end():min(until, m.end() + 900)]))
-                    stamp = found.group(0) if found else ""
+                    bs, approx = listed_date(text_of(page[m.end():min(until, m.end() + 900)]))
                 title = title.strip(" :-–|")
                 if len(title) < 6 or re.search(site.get("drop", "$^"), title, re.I):
                     continue
                 seen.add(url)
                 fresh += 1
-                bs, approx = bs_date(stamp)
                 # A general section (publications, notices) holds acts and budget papers too: such a title is filed by its own words.
                 own = site["classify"]("", title, "law") if path in ("/publications", "/notices", "/downloads") else None
                 item = {"t": title[:400], "d": approx or "", "u": url, "a": site["agency"], "c": label,
@@ -791,7 +815,7 @@ def main():
     site_keys = {s["key"] for s in provincial} | {f"Koshi@moeap.koshi.gov.np"}
     for site in GOV_SITES + provincial:
         name = site.get("key") or (f"{site['agency']}@{urlsplit(site['base']).netloc}" if f"{site['agency']}@{urlsplit(site['base']).netloc}" in site_keys else site["agency"])
-        everything = full or regroup or not any(owner(i) == name for i in previous)
+        everything = full or regroup or bool(site.get("again")) or not any(owner(i) == name for i in previous)
         if out_of_time():
             status[name], whole[name] = False, False
             print(f"{name}: left for the next run; the time allowed for one run ran out")
@@ -811,17 +835,25 @@ def main():
         if owner(i) not in replaced:
             merged[key(i)] = i
     today = date.today().isoformat()
-    had = {i["a"] for i in previous}
+    had = {owner(i) for i in previous}                          # a website read for the first time brings old documents, not new ones
+    first_read = {}
+    if PROVINCE_SITES.exists():
+        for state in json.loads(PROVINCE_SITES.read_text(encoding="utf-8")).values():
+            if state.get("host") and state.get("found"):
+                first_read[state["host"]] = (date.fromisoformat(state["found"]) + timedelta(days=1)).isoformat()
     for i in fresh:
         before = known.get(key(i))
         register = i["a"] in ("IMF", "ADB")                     # dated to the month only; an undated entry there is a section of an old report
         if (not i.get("d") and not register) or (register and i.get("d")):      # "new" from the day it is first seen
             if before and before.get("n"):
                 i["n"] = before["n"]
-            elif not before and i["a"] in had:
+            elif not before and owner(i) in had:
                 i["n"] = today
         merged[key(i)] = i
     items = list(merged.values())
+    for i in items:
+        if i.get("n") and i["n"] <= first_read.get(urlsplit(i["u"]).netloc, ""):
+            del i["n"]                                          # first seen while the website itself was new to the index
     # Documents added by hand: the approved list replaces what was held; if it cannot be read, what was held stays.
     added, read = collect_added()
     by_hand = {i["u"]: i for i in previous if i.get("h")}
