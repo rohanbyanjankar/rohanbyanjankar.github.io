@@ -76,8 +76,8 @@ NRB_GROUPS = [
      ["directives", "unified-directives", "circulars", "aml-cft-directives", "aml-cft-circulars", "fxm-circulars", "guidelines", "policies-guidelines", "policies",
       "manual-guidelines", "working-capital-guidelines", "pdm-circulars", "plan-directives", "fiu-guidelines"]),
     ("law", "Acts, rules and by-laws", ["acts", "rules-by-laws", "acts-bylaws", "bylaws", "laws-legislations", "merger-acquisition-bylaw", "rules-and-bylaws-mlpsd"]),
-    ("speeches", "Speeches, press releases and news",
-     ["governors-speech", "keynote-speech", "press-releases", "media-releases", "nepal-rastra-bank-samachar", "nepal-rastra-bank-news", "newsletters", "mirmire",
+    ("speeches", "Speeches and newsletters",
+     ["governors-speech", "keynote-speech", "nepal-rastra-bank-samachar", "nepal-rastra-bank-news", "newsletters", "mirmire",
       "fiu-newsletters"]),
     ("debt", "Government securities and public debt", ["reports-osgs", "summary-sheet-of-domestic-debt", "issue-auction-calendar-of-government-borrowing", "pdm-issue-calander"]),
 ]
@@ -98,7 +98,7 @@ GOV_SITES = [
         ("publication", "mof_reports", "Publications of the ministry"), ("report-of-the-commission", "mof_reports", "Commission reports"),
         ("economic-act---bill", "mof_law", "Finance acts, ordinances and bills"), ("act", "mof_law", "Acts"), ("rules", "mof_law", "Rules"),
         ("directory---procedure", "mof_law", "Directives, procedures and standards"),
-        ("assembly-of-finance-minister", "mof_news", "Statements of the Finance Minister"), ("press-release-budget", "mof_news", "Press releases"),
+        ("assembly-of-finance-minister", "mof_news", "Statements of the Finance Minister"),
         ("economic-policy-dialogue", "mof_reports", "Economic policy dialogue"), ("inter-government-fi*", "budget", "Inter-governmental fiscal transfers"),
         ("highlights-content", "mof_news", "Highlights"),
     ], "drop": r"सरुवा|पदस्थापन|निर्णयानुसार|सूचनाको हक|transfer list|posting|vacancy|बोलपत्र|tender"},
@@ -115,7 +115,7 @@ GOV_SITES = [
         ("632", "npc_reports", "Industry, commerce and supplies"), ("633", "npc_reports", "Social development"),
         ("publication", "npc_other", "Publications of the Commission"), ("618", "npc_other", "Bikas (development journal)"), ("bulletin", "npc_other", "Bulletin of the Commission"),
         ("853", "npc_other", "Procedures and directives"), ("644", "npc_other", "Standards and guidance"), ("616", "npc_other", "Decisions of the Commission"),
-        ("619", "npc_other", "Formation and operation order"), ("newpress-release", "npc_other", "Press releases"), ("notices", "npc_other", "Notices of the Commission"),
+        ("619", "npc_other", "Formation and operation order"), ("notices", "npc_other", "Notices of the Commission"),
         ("614", "npc_other", "News of the Commission"), ("highlights-content", "npc_other", "Highlights"),
     ], "home": ("npc_other", "Latest from the Commission"),
        "drop": r"बोलपत्र|tender|\bbids?\b|सूचनाको हक|लेख रचना|लेख उपलब्ध|लिलाम|दरभाउ|सिलबन्दी|पदपूर्ति|करार सेवा|cyber security"},
@@ -140,7 +140,7 @@ GOV_SITES = [
      "skip": r"notice|tender|vacanc|career|press|bid|gallery|video|news|photo|audio|contact|staff|employee|act|rule|law|circular|form|download"},
 ]
 GOV_GROUPS = {"budget": "Budget speeches and budget documents", "survey": "Economic survey", "mof_reports": "Reports and bulletins of the Ministry of Finance",
-              "mof_law": "Finance acts, rules and procedures", "mof_news": "Statements and press releases of the Ministry of Finance",
+              "mof_law": "Finance acts, rules and procedures", "mof_news": "Statements and highlights of the Ministry of Finance",
               "npc_plans": "National Planning Commission: plans, frameworks and programmes", "npc_reports": "National Planning Commission: reports and evaluations",
               "npc_other": "National Planning Commission: journals, guidelines, notices and decisions", "nso": "Publications of the National Statistics Office",
               "wb_reports": "World Bank: reports and research on Nepal", "wb_projects": "World Bank: project documents for Nepal",
@@ -780,6 +780,18 @@ def collect_adb(session):
     return items, not items
 
 
+# Press releases and media releases are left out of the index, whichever office issued them and wherever it filed them.
+# A press note is kept: NSO and the Ministry of Finance publish figures (quarterly GDP, the budget review) under that name.
+PRESS_CATEGORY = re.compile(r"press\s*releases?|media\s*releases?|प्रे[सश]\s*विज्ञप्त|प्रेस\s*विमोचन", re.I)
+PRESS_TITLE = re.compile(r"press[\s_-]*release|media[\s_-]*release|प्रे[सश]\s*विज्ञप्त|^\s*विज्ञप्त[िी]\s*$", re.I)
+
+
+def is_press_release(item):
+    if item.get("h") or item["a"] in ("IMF", "WB", "ADB"):      # added by hand, or a report whose title lists its press release as a part
+        return False
+    return bool(PRESS_CATEGORY.search(item.get("c") or "") or PRESS_TITLE.search(item.get("t") or ""))
+
+
 def main():
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {"items": []}
     regroup = old.get("version") != VERSION
@@ -886,6 +898,10 @@ def main():
         if cur is None or (("/red/" in cur["u"]) and "/red/" not in i["u"]) or (("/red/" in cur["u"]) == ("/red/" in i["u"]) and i.get("d", "") > cur.get("d", "")):
             best[k] = i
     items = sorted(best.values(), key=lambda i: (i.get("d") or "", i["t"]), reverse=True)
+    kept = [i for i in items if not is_press_release(i)]
+    if len(kept) != len(items):
+        print(f"Press and media releases left out: {len(items) - len(kept)}")
+    items = kept
 
     # English names for titles and category names in Nepali.
     cache = load_cache()
