@@ -1,6 +1,6 @@
 {
  "title": "Statistical releases watched for the Nepal Macroeconomic Dashboard",
- "checked_utc": "2026-12-29T11:48:52+00:00",
+ "checked_utc": "2026-12-30T02:31:00+00:00",
  "sources": [
   {
    "id": "nrb_cme",
@@ -9,8 +9,8 @@
    "quiet": false,
    "url": "https://www.nrb.org.np/category/current-macroeconomic-situation/?department=red",
    "kind": "cme",
-   "checked_utc": "2026-12-29T11:48:52+00:00",
-   "last_ok_utc": "2026-12-29T11:48:52+00:00",
+   "checked_utc": "2026-12-30T02:31:00+00:00",
+   "last_ok_utc": "2026-12-30T02:31:00+00:00",
    "ok": true,
    "listed": 9,
    "error": null
@@ -22,8 +22,8 @@
    "quiet": false,
    "url": "https://www.nrb.org.np/category/economic-bulletin/quarterly-economic-bulletin/",
    "kind": "links",
-   "checked_utc": "2026-12-29T11:48:52+00:00",
-   "last_ok_utc": "2026-12-29T11:48:52+00:00",
+   "checked_utc": "2026-12-30T02:31:00+00:00",
+   "last_ok_utc": "2026-12-30T02:31:00+00:00",
    "ok": true,
    "listed": 10,
    "error": null
@@ -35,8 +35,8 @@
    "quiet": true,
    "url": "https://www.nrb.org.np/database-on-nepalese-economy/real-sector/",
    "kind": "links",
-   "checked_utc": "2026-12-29T11:48:52+00:00",
-   "last_ok_utc": "2026-12-29T11:48:52+00:00",
+   "checked_utc": "2026-12-30T02:31:00+00:00",
+   "last_ok_utc": "2026-12-30T02:31:00+00:00",
    "ok": true,
    "listed": 97,
    "error": null
@@ -48,8 +48,8 @@
    "quiet": false,
    "url": "https://www.nrb.org.np/category/monthly-statistics/?department=bfr",
    "kind": "links",
-   "checked_utc": "2026-12-29T11:48:52+00:00",
-   "last_ok_utc": "2026-12-29T11:48:52+00:00",
+   "checked_utc": "2026-12-30T02:31:00+00:00",
+   "last_ok_utc": "2026-12-30T02:31:00+00:00",
    "ok": true,
    "listed": 10,
    "error": null
@@ -61,11 +61,11 @@
    "quiet": false,
    "url": "https://data.nsonepal.gov.np",
    "kind": "ckan",
-   "checked_utc": "2026-12-29T11:48:52+00:00",
+   "checked_utc": "2026-12-30T02:31:00+00:00",
    "last_ok_utc": null,
    "ok": false,
    "listed": 0,
-   "error": "ConnectTimeout: HTTPSConnectionPool(host='data.nsonepal.gov.np', port=443): Max retries exceeded with url: /api/3/action/package_search?rows=40&sort=metadata_modified%20desc (Caused by ConnectTimeoutError(<HTTPSConnection(host='data.nsonepal.gov.np', port=443) at 0x7f716d31bb30>, 'Connection to data"
+   "error": "ConnectTimeout: HTTPSConnectionPool(host='data.nsonepal.gov.np', port=443): Max retries exceeded with url: /api/3/action/package_search?rows=40&sort=metadata_modified%20desc (Caused by ConnectTimeoutError(<HTTPSConnection(host='data.nsonepal.gov.np', port=443) at 0x7fb2279c5dc0>, 'Connection to data"
   },
   {
    "id": "nso_site",
@@ -74,8 +74,8 @@
    "quiet": false,
    "url": "https://nsonepal.gov.np/",
    "kind": "links",
-   "checked_utc": "2026-12-29T11:48:52+00:00",
-   "last_ok_utc": "2026-12-29T11:48:52+00:00",
+   "checked_utc": "2026-12-30T02:31:00+00:00",
+   "last_ok_utc": "2026-12-30T02:31:00+00:00",
    "ok": true,
    "listed": 49,
    "error": null
@@ -87,8 +87,8 @@
    "quiet": false,
    "url": "https://mof.gov.np/",
    "kind": "links",
-   "checked_utc": "2026-12-29T11:48:52+00:00",
-   "last_ok_utc": "2026-12-29T11:48:52+00:00",
+   "checked_utc": "2026-12-30T02:31:00+00:00",
+   "last_ok_utc": "2026-12-30T02:31:00+00:00",
    "ok": true,
    "listed": 50,
    "error": null
@@ -100,11 +100,11 @@
    "quiet": false,
    "url": "https://data.mof.gov.np/Default.aspx",
    "kind": "page",
-   "checked_utc": "2026-12-29T11:48:52+00:00",
+   "checked_utc": "2026-12-30T02:31:00+00:00",
    "last_ok_utc": null,
    "ok": false,
    "listed": 0,
-   "error": "ConnectTimeout: HTTPSConnectionPool(host='data.mof.gov.np', port=443): Max retries exceeded with url: /Default.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='data.mof.gov.np', port=443) at 0x7f716c487f50>, 'Connection to data.mof.gov.np timed out. (connect timeout=15)'))"
+   "error": "ConnectTimeout: HTTPSConnectionPool(host='data.mof.gov.np', port=443): Max retries exceeded with url: /Default.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='data.mof.gov.np', port=443) at 0x7fb226331ee0>, 'Connection to data.mof.gov.np timed out. (connect timeout=15)'))"
   }
  ],
  "items": [
@@ -2256,9 +2256,9 @@
   {
    "source": "mof_site",
    "agency": "MoF",
-   "key": "https://mof.gov.np/content/1693/earth-bulletin--november-issue-5--2082-mangsir5/",
+   "key": "https://mof.gov.np/content/1692/earth-bulletin--november-issue-5--2082-/",
    "title": "अर्थ बुलेटिन,मंसिर अंक ५ (२०८२)",
-   "url": "https://mof.gov.np/content/1693/earth-bulletin--november-issue-5--2082-mangsir5/",
+   "url": "https://mof.gov.np/content/1692/earth-bulletin--november-issue-5--2082-/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
    "position": 20,
@@ -2267,9 +2267,9 @@
   {
    "source": "mof_site",
    "agency": "MoF",
-   "key": "https://mof.gov.np/content/1692/earth-bulletin--november-issue-5--2082-/",
+   "key": "https://mof.gov.np/content/1693/earth-bulletin--november-issue-5--2082-mangsir5/",
    "title": "अर्थ बुलेटिन,मंसिर अंक ५ (२०८२)",
-   "url": "https://mof.gov.np/content/1692/earth-bulletin--november-issue-5--2082-/",
+   "url": "https://mof.gov.np/content/1693/earth-bulletin--november-issue-5--2082-mangsir5/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
    "position": 21,
@@ -2542,9 +2542,9 @@
   {
    "source": "mof_site",
    "agency": "MoF",
-   "key": "https://mof.gov.np/content/1851/earth-bulletin--august-issue--2083-/",
-   "title": "अर्थ बुलेटिन, भदौ अंक (२०८३)",
-   "url": "https://mof.gov.np/content/1851/earth-bulletin--august-issue--2083-/",
+   "key": "https://mof.gov.np/content/1745/statement-of-expenditure-estimates--red-book-2083-84/",
+   "title": "व्यय अनुमानको विवरण (रातो किताब ) आ.व. २०८३-८४ १८ जेठ, २०८३",
+   "url": "https://mof.gov.np/content/1745/statement-of-expenditure-estimates--red-book-2083-84/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
    "position": 46,
@@ -2553,9 +2553,9 @@
   {
    "source": "mof_site",
    "agency": "MoF",
-   "key": "https://mof.gov.np/content/1745/statement-of-expenditure-estimates--red-book-2083-84/",
-   "title": "व्यय अनुमानको विवरण (रातो किताब ) आ.व. २०८३-८४ १८ जेठ, २०८३",
-   "url": "https://mof.gov.np/content/1745/statement-of-expenditure-estimates--red-book-2083-84/",
+   "key": "https://mof.gov.np/content/1527/expenditure-estimates--red-book--208-83/",
+   "title": "व्यय अनुमानको विवरण (रातो किताब) २०८२-८३ १९ जेठ, २०८२",
+   "url": "https://mof.gov.np/content/1527/expenditure-estimates--red-book--208-83/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
    "position": 47,
@@ -2564,9 +2564,9 @@
   {
    "source": "mof_site",
    "agency": "MoF",
-   "key": "https://mof.gov.np/content/1527/expenditure-estimates--red-book--208-83/",
-   "title": "व्यय अनुमानको विवरण (रातो किताब) २०८२-८३ १९ जेठ, २०८२",
-   "url": "https://mof.gov.np/content/1527/expenditure-estimates--red-book--208-83/",
+   "key": "https://mof.gov.np/content/1851/earth-bulletin--august-issue--2083-/",
+   "title": "अर्थ बुलेटिन, भदौ अंक (२०८३)",
+   "url": "https://mof.gov.np/content/1851/earth-bulletin--august-issue--2083-/",
    "first_seen_utc": "2026-12-29T11:42:41+00:00",
    "seeded": true,
    "position": 48,
