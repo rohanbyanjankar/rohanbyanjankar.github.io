@@ -164,6 +164,9 @@ def record(w, ratings):
     item = {"t": title[:400], "au": people[:15], "j": clean(" ".join(w.get("container-title") or [])) or rated[1], "pb": next((n for p, n in PUBLISHERS if re.search(p, publisher, re.I)), publisher),
             "y": int(parts[0]), "d": f"{parts[0]:04d}-{(parts[1] if len(parts) > 1 else 1):02d}-{(parts[2] if len(parts) > 2 else 1):02d}",
             "doi": w["DOI"].lower(), "r": rated[0]}
+    registered = str((w.get("created") or {}).get("date-time") or "")[:10]
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", registered):
+        item["cr"] = registered                                 # the day the DOI was registered: what "New" is counted from
     if len(people) > 15:
         item["more"] = len(people) - 15
     if places:
@@ -181,7 +184,7 @@ def crossref(session, filters: str):
     for _ in range(60):
         time.sleep(PAUSE)
         r = session.get(CROSSREF, params={"query.title": TITLE_WORDS, "filter": "type:journal-article," + filters, "rows": 200, "cursor": cursor,
-                                          "select": "DOI,title,subtitle,author,container-title,issued,ISSN,publisher,license"}, headers=AGENT, timeout=(15, 120))
+                                          "select": "DOI,title,subtitle,author,container-title,issued,created,ISSN,publisher,license"}, headers=AGENT, timeout=(15, 120))
         r.raise_for_status()
         message = r.json().get("message", {})
         got = message.get("items", [])
@@ -321,6 +324,8 @@ def main():
         for k in ("x", "in", "np", "oa", "fu", "c"):            # what OpenAlex said earlier is kept until it is asked again
             if k in before and (k not in item or k in ("in", "oa")):
                 item[k] = before[k]
+        if "cr" not in item and before.get("cr"):
+            item["cr"] = before["cr"]
         merged[doi] = item
     if ratings:                                                 # a journal's rating can change from one list to the next, or the journal can leave the list
         known = {}
@@ -339,12 +344,17 @@ def main():
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     payload = {"generated_utc": stamp, "abdc_year": year, "full": full,
                "note": "t title, au authors (more: how many beyond the first 15), in institutions of the authors, np an author is at an institution in Nepal, j journal, pb publisher, "
-                       "y year, d date, doi, r ABDC rating of the journal, f field of research code, oa open access, fu a free copy elsewhere, c citations (OpenAlex), x asked of OpenAlex",
+                       "y year, d date of the issue, cr day the DOI was registered, doi, r ABDC rating of the journal, f field of research code, oa open access, fu a free copy elsewhere, c citations (OpenAlex), x asked of OpenAlex",
                "items": items}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     newest = (date.today() - timedelta(days=35)).isoformat()
-    SUMMARY.write_text(json.dumps({"generated_utc": stamp, "abdc_year": year, "total": len(items), "by_rating": count("r"), "open_access": sum(1 for i in items if i.get("oa")),
+    window = (date.today() - timedelta(days=120)).isoformat()   # the home page counts the new ones from this, without the full list
+    new_by_day = {}
+    for i in items:
+        if i.get("cr", "") >= window:
+            new_by_day[i["cr"]] = new_by_day.get(i["cr"], 0) + 1
+    SUMMARY.write_text(json.dumps({"generated_utc": stamp, "new_by_day": dict(sorted(new_by_day.items())), "abdc_year": year, "total": len(items), "by_rating": count("r"), "open_access": sum(1 for i in items if i.get("oa")),
                                    "journals": len({i["j"] for i in items}), "recent": [i for i in items if i["d"] >= newest][:40]}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"Articles: {len(items)} in {len({i['j'] for i in items})} journals ({'full' if full else 'update'}); by rating {count('r')}; "
           f"{sum(1 for i in items if i.get('oa'))} open access; {OUT.stat().st_size:,} bytes")

@@ -110,6 +110,12 @@ create and store the token. Without it, "On GitHub" on the Updates tab starts an
 Documents added by hand are merged into the publications index by `scripts/build_library.py` at the next
 publications update, in a collection of their own; one the collectors also find is not listed twice.
 
+How long things are marked "New" is an administrator setting (Display tab): one period for publications and
+data releases, one for journal articles, 7 days each until changed. It needs
+`supabase/migrations/20261230110000_observatory_display.sql`, run once after the first script. A publication counts
+from its date (or the day it was first seen, if undated); a journal article from the day its DOI was registered
+(`cr` in `data/articles/articles.json`), because issue dates run months ahead or behind.
+
 The footer (`renderFoot`) is the same on every page: page and sector links, the sources, how the figures are
 prepared, when indicators and publications were refreshed, and the names of contributors who agreed to be
 credited.

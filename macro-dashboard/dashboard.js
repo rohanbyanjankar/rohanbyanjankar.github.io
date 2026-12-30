@@ -148,6 +148,7 @@ const store = {
   tools: false,             // whether the administrator tables and functions are installed in the database
   adminTab: "",
   public: null,             // the site notice and the credited contributors
+  display: { new_days: 7, new_days_articles: 7 },      // how long things are marked "New"; see readDisplay
   fellBack: false,
   range: {},                // section key -> years shown
   releases: null,
@@ -1396,8 +1397,8 @@ function heroBlock(list, live, token) {
     el("span", { class: "door-figure" }, el("b", { text: figure }), ` ${unit}`), el("span", { class: "door-detail", text: detail }));
   const chips = el("div", { class: "doors" },
     door("#/explorer", "Data", fmt(list.length, 0), "indicators", `${fmt(count("Monthly"), 0)} monthly, ${fmt(count("Quarterly"), 0)} quarterly, ${fmt(count("Annual"), 0)} annual${live ? "; live database" : ""}`),
-    pubs ? door("#/publications", "Documents", fmt(pubs, 0), "publications", `from ${Object.keys(store.recent.by_agency || {}).length} agencies${fresh ? `; ${fresh} new in ${NEW_DAYS} days` : ""}`) : null,
-    arts ? door("#/articles", "Research", fmt(arts, 0), "journal articles", `on Nepal, in journals rated by the ABDC`) : null);
+    pubs ? door("#/publications", "Documents", fmt(pubs, 0), "publications", `from ${Object.keys(store.recent.by_agency || {}).length} agencies${fresh ? `; ${fresh} new in ${daysText(newDays())}` : ""}`) : null,
+    arts ? door("#/articles", "Research", fmt(arts, 0), "journal articles", `on Nepal, in journals rated by the ABDC${newArticleCount() ? `; ${newArticleCount()} new in ${daysText(newDaysArticles())}` : ""}`) : null);
   const main = el("div", { class: "hero-main" },
     el("p", { class: "hero-date" }, `${WEEKDAYS[now.getUTCDay()]}, ${now.getUTCDate()} ${LONG_MONTHS[now.getUTCMonth()]} ${now.getUTCFullYear()}`,
       el("span", { text: `${month}fiscal year ${ft.fy + 57}/${String(ft.fy + 58).slice(2)}` })),
@@ -1906,6 +1907,7 @@ const REPO = "rohanbyanjankar/rohanbyanjankar.github.io";
 const JOBS_URL = "../config/update-jobs.json";
 const ADMIN_SQL_URL = "../supabase/migrations/20261230090000_observatory_admin.sql";
 const WAKE_SQL_URL = "../supabase/migrations/20261230100000_observatory_wake_scheduler.sql";
+const DISPLAY_SQL_URL = "../supabase/migrations/20261230110000_observatory_display.sql";
 const PROJECT_CONSOLE = "https://supabase.com/dashboard/project/subseknorsuwopwozgkv";
 const FREQUENCIES = [["every_3_hours", "Every 3 hours"], ["every_6_hours", "Every 6 hours"], ["twice_daily", "Twice a day"], ["daily", "Every day"],
   ["every_2_days", "Every 2 days"], ["weekly", "Once a week"], ["paused", "Paused"]];
@@ -2015,9 +2017,13 @@ function renderAdmin() {
     const copy = el("button", { class: "btn primary", type: "button", text });
     copy.addEventListener("click", async () => {
       try {
-        const response = await fetch(url, { cache: "no-cache" });
-        if (!response.ok) throw new Error("not found");
-        await navigator.clipboard.writeText(await response.text());
+        const parts = [];
+        for (const one of [].concat(url)) {                     // one script, or several to be run in this order
+          const response = await fetch(one, { cache: "no-cache" });
+          if (!response.ok) throw new Error("not found");
+          parts.push(await response.text());
+        }
+        await navigator.clipboard.writeText(parts.join("\n\n"));
         say(done, "ok");
       } catch (e) { say("The script could not be copied here. Open it with “View the script” and copy it from there.", "warn"); }
     });
@@ -2025,7 +2031,7 @@ function renderAdmin() {
   };
   /** Shown to an administrator until the database script has been run. */
   const setupCard = () => {
-    const copy = copyButton(ADMIN_SQL_URL, "Copy the script", "The script is copied. Paste it into the SQL Editor, press Run, then reload this page.");
+    const copy = copyButton([ADMIN_SQL_URL, DISPLAY_SQL_URL], "Copy the script", "The script is copied. Paste it into the SQL Editor, press Run, then reload this page.");
     return el("div", { class: "card setup" }, el("h3", { text: "One step is left: run the database script" }),
       el("p", { text: "Run now, schedules, contributors, added documents, the site notice and the activity log keep their settings in the database. The script that creates them has to be run once by the owner of the database; it changes no existing table or account." }),
       el("ol", {}, el("li", { text: "Copy the script." }), el("li", { text: "Open the SQL Editor of the database project, paste it and press Run." }), el("li", { text: "Reload this page and sign in again." })),
@@ -2390,6 +2396,48 @@ function renderAdmin() {
     put(host, form);
   };
 
+  // ---------------------------------------------------------------- display: how long things are marked New
+  const panelDisplay = (host) => {
+    if (!store.tools) { put(host, setupCard()); return; }
+    const ready = !store.public || "display" in store.public;      // an earlier database script answers without "display"
+    const pubs = el("input", { class: "input", type: "number", min: "1", max: "30", step: "1", required: true, inputmode: "numeric", style: "width:110px" });
+    const arts = el("input", { class: "input", type: "number", min: "1", max: "90", step: "1", required: true, inputmode: "numeric", style: "width:110px" });
+    pubs.value = String(newDays()); arts.value = String(newDaysArticles());
+    const field = (label, input, hint) => el("div", { class: "field" }, el("label", { text: label }), input, el("div", { class: "note", style: "margin-top:3px", text: hint }));
+    const save = el("button", { class: "btn primary", type: "submit", text: "Save" });
+    const more = el("div", {});
+    const needScript = () => put(more, el("div", { class: "card setup", style: "margin-top:14px" }, el("h3", { text: "One short script is needed for this setting" }),
+      el("p", { text: "The periods are kept in the database so that every visitor's page reads them. Run this script once in the SQL Editor; it adds one function and changes nothing else. Until then the site uses 7 days for both." }),
+      el("div", { class: "row-gap" }, copyButton(DISPLAY_SQL_URL, "Copy the script", "The script is copied. Paste it into the SQL Editor, press Run, then reload this page."),
+        el("a", { class: "btn", href: DISPLAY_SQL_URL, target: "_blank", rel: "noopener", text: "View the script" }),
+        el("a", { class: "btn", href: `${PROJECT_CONSOLE}/sql/new`, target: "_blank", rel: "noopener", text: "Open the SQL Editor" }))));
+    const form = el("form", { class: "card form" }, el("h3", { class: "form-title", text: "How long things are marked New" }),
+      el("div", { class: "two" },
+        field("Publications and data releases: days", pubs, "1 to 30. Counted from the day a document was published, or first seen if it carries no date."),
+        field("Journal articles: days", arts, "1 to 90. Counted from the day the article's DOI was registered, since issue dates run ahead or behind.")),
+      el("div", { class: "row-gap" }, save),
+      el("p", { class: "note", style: "margin:0", text: "The red New mark, the counts beside Publications and Journal articles in the menu, the New publications box on the home page and the New filters all follow these periods, for every visitor." }));
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const a = Number(pubs.value), b = Number(arts.value);
+      if (!Number.isInteger(a) || a < 1 || a > 30 || !Number.isInteger(b) || b < 1 || b > 90) { say("Give whole numbers: 1 to 30 days for publications and releases, 1 to 90 for journal articles.", "error"); return; }
+      save.disabled = true;
+      try {
+        await rpc("observatory_set_display", { p_new_days: a, p_new_days_articles: b });
+        setDisplay({ new_days: a, new_days_articles: b });
+        if (store.public) store.public.display = { new_days: a, new_days_articles: b };
+        renderNav("admin");
+        say(`Saved. Publications and releases are marked New for ${daysText(a)}, journal articles for ${daysText(b)}.`, "ok");
+      } catch (err) {
+        if (notInstalled(err)) { needScript(); say("Not saved yet: the database needs one short script first. It is shown below.", "warn"); }
+        else say(`Not saved. ${reason(err)}`, "error");
+      }
+      save.disabled = false;
+    });
+    put(host, form, more);
+    if (!ready) needScript();
+  };
+
   // ---------------------------------------------------------------- activity log
   const panelActivity = async (host) => {
     if (!store.tools) { put(host, setupCard()); return; }
@@ -2407,6 +2455,7 @@ function renderAdmin() {
       indicator_shown: (d) => `showed the indicator ${d.id} again`, indicator_treatment_changed: (d) => `changed how the indicator ${d.id} is treated`,
       publication_added: (d) => `added the document ${q(d.title)} (${d.status === "approved" ? "shown" : "waiting for approval"})`, publication_approved: (d) => `approved the document ${q(d.title)}`,
       publication_rejected: (d) => `rejected the document ${q(d.title)}`, publication_pending: (d) => `moved the document ${q(d.title)} back to waiting`,
+      display_changed: (d) => `set the New period to ${daysText(d.new_days)} for publications and releases and ${daysText(d.new_days_articles)} for journal articles`,
       notice_set: (d) => `set the site notice ${q(d.text)}`, notice_removed: () => "removed the site notice" };
     put(host, el("div", { class: "card flush" },
       el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Activity" }), el("div", { class: "sub", text: "The last 200 actions of administrators, contributors and the scheduler, newest first. The log cannot be edited or cleared from this page." }))),
@@ -2421,7 +2470,7 @@ function renderAdmin() {
     const admin = isAdmin();
     lead.textContent = admin ? "Run and schedule the data updates, add contributors, approve documents, set a notice for visitors and edit how indicators are described."
       : "Improve how indicators are named and described, and propose documents the Publications page is missing.";
-    const tabs = admin ? [["updates", "Updates", panelUpdates], ["indicators", "Indicators", panelIndicators], ["documents", "Documents", panelDocuments], ["people", "Contributors", panelPeople], ["notice", "Site notice", panelNotice], ["activity", "Activity", panelActivity]]
+    const tabs = admin ? [["updates", "Updates", panelUpdates], ["indicators", "Indicators", panelIndicators], ["documents", "Documents", panelDocuments], ["people", "Contributors", panelPeople], ["notice", "Site notice", panelNotice], ["display", "Display", panelDisplay], ["activity", "Activity", panelActivity]]
       : [["indicators", "Indicators", panelIndicators], ["documents", "Documents", panelDocuments], ["updates", "Updates", panelUpdates]];
     const host = el("div", { class: "admin-panel", role: "tabpanel" });
     const bar = el("div", { class: "admin-tabs", role: "tablist", "aria-label": "Administrator sections" });
@@ -2447,7 +2496,29 @@ function renderAdmin() {
 /* A daily job (scripts/check_releases.py) reads the release pages of NRB, NSO and the Ministry of Finance
    and writes data/releases/releases.json. Items it found after it started watching a source are "new". */
 const RELEASES_URL = "../data/releases/releases.json";
-const NEW_DAYS = 15;          // a release or a publication is marked "New" for this many days
+/* How long a data release, a publication or a journal article is marked "New". An administrator sets the two periods
+   on the Administrator page (Display); the last periods read are remembered in this browser so pages open with them. */
+function readDisplay(v) {
+  const whole = (x, max, otherwise) => (Number.isInteger(x) && x >= 1 && x <= max ? x : otherwise);
+  return { new_days: whole(v && v.new_days, 30, 7), new_days_articles: whole(v && v.new_days_articles, 90, 7) };
+}
+function setDisplay(v) {
+  const next = readDisplay(v), changed = next.new_days !== store.display.new_days || next.new_days_articles !== store.display.new_days_articles;
+  store.display = next;
+  try { localStorage.setItem("neoDisplay", JSON.stringify(next)); } catch (e) { /* remembering is optional */ }
+  return changed;
+}
+const newDays = () => store.display.new_days;
+const newDaysArticles = () => store.display.new_days_articles;
+const daysText = (n) => `${n} day${n === 1 ? "" : "s"}`;
+/** A journal article is new for newDaysArticles() days after its DOI was registered (issue dates run months ahead or behind). */
+const isNewArticle = (i) => !!i.cr && (Date.now() - Date.parse(i.cr + "T00:00:00Z")) / 864e5 <= newDaysArticles() + 1;
+function newArticleCount() {
+  const by = store.articles && store.articles.new_by_day;
+  if (!by) return 0;
+  const cut = new Date(Date.now() - (newDaysArticles() + 1) * 864e5).toISOString().slice(0, 10);
+  return Object.entries(by).reduce((n, [day, count]) => n + (day > cut ? count : 0), 0);
+}
 async function loadReleases() {
   try {
     const r = await fetch(`${RELEASES_URL}?d=${new Date().toISOString().slice(0, 13)}`, { cache: "no-cache" });
@@ -2456,7 +2527,7 @@ async function loadReleases() {
 }
 const dayText = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
 function newReleases() {
-  const items = store.releases?.items || [], cut = Date.now() - NEW_DAYS * 864e5;
+  const items = store.releases?.items || [], cut = Date.now() - newDays() * 864e5;
   return items.filter((i) => !i.seeded && new Date(i.first_seen_utc).getTime() >= cut).sort((a, b) => (a.first_seen_utc < b.first_seen_utc ? 1 : -1));
 }
 
@@ -2466,7 +2537,7 @@ function releaseNotice() {
   if (!rel) return null;
   const fresh = newReleases();
   if (!fresh.length) {
-    return el("p", { class: "note", style: "margin:-4px 0 14px" }, `Release check: NRB, NSO and Ministry of Finance pages were last read on ${dayText(rel.checked_utc)}; nothing new in the past ${NEW_DAYS} days. `,
+    return el("p", { class: "note", style: "margin:-4px 0 14px" }, `Release check: NRB, NSO and Ministry of Finance pages were last read on ${dayText(rel.checked_utc)}; nothing new in the past ${daysText(newDays())}. `,
       el("a", { href: "#/releases", text: "See data releases" }), ".");
   }
   return el("div", { class: "msg ok notice", role: "status" }, el("b", { text: fresh.length === 1 ? "New release: " : `${fresh.length} new releases: ` }),
@@ -2498,8 +2569,8 @@ function renderReleases() {
   draw();
   const status = (s) => (s.ok ? `Read, ${s.listed} item${s.listed === 1 ? "" : "s"} listed` : s.last_ok_utc ? `Could not be reached; last read ${dayText(s.last_ok_utc)}` : "Could not be reached yet");
   put(page, head,
-    fresh.length ? el("div", { class: "msg ok notice" }, el("b", { text: `${fresh.length} new in the past ${NEW_DAYS} days.` }), " They are marked New below.")
-      : el("div", { class: "msg info notice", text: `Nothing new in the past ${NEW_DAYS} days. Last checked ${dayText(rel.checked_utc)}.` }),
+    fresh.length ? el("div", { class: "msg ok notice" }, el("b", { text: `${fresh.length} new in the past ${daysText(newDays())}.` }), " They are marked New below.")
+      : el("div", { class: "msg info notice", text: `Nothing new in the past ${daysText(newDays())}. Last checked ${dayText(rel.checked_utc)}.` }),
     el("section", { class: "card flush" }, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Releases" }),
       el("div", { class: "sub", text: "Newest first. Items that were already on a page when watching began are dated as before that day." })), el("div", { class: "card-actions" }, filter)),
       el("div", { class: "table-wrap", tabindex: "0", style: "max-height:560px" }, el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "First seen" }), el("th", { text: "Agency" }), el("th", { text: "Release" }), el("th", { text: "Listed on" }))), tbody))),
@@ -2727,11 +2798,11 @@ const PUB_SHORTCUTS = [["Budget speeches", "g=budget"], ["Economic survey", "g=s
   ["NRB study reports", "g=study_reports"], ["Key financial indicators of banks", "g=bfi_indicators"], ["Monthly statistics", "g=banking_stats&c=Monthly+Statistics"],
   ["Periodic plans", "g=npc_plans"], ["IMF country reports", "g=imf"], ["World Bank reports", "g=wb_reports"], ["ADB publications", "g=adb"],
   ["Economic activities by province", "g=activity"], ["Directives and circulars", "g=directives"]];
-/** Whether a publication came out, or (if undated) was first seen, in the last NEW_DAYS days. */
-const freshDay = (day) => !!day && (Date.now() - Date.parse(day + "T00:00:00Z")) / 864e5 <= NEW_DAYS + 1 && Date.parse(day + "T00:00:00Z") - Date.now() < 3 * 864e5;
-/* New: dated in the last NEW_DAYS days; or first seen in them, if undated or dated only to a recent month. */
+/** Whether a publication came out, or (if undated) was first seen, within the "New" period (newDays()). */
+const freshDay = (day) => !!day && (Date.now() - Date.parse(day + "T00:00:00Z")) / 864e5 <= newDays() + 1 && Date.parse(day + "T00:00:00Z") - Date.now() < 3 * 864e5;
+/* New: dated within the "New" period; or first seen in them, if undated or dated only to a recent month. */
 const isNewPub = (i) => freshDay(i.d) || (freshDay(i.n) && (!i.d || (!!i.mo && (Date.now() - Date.parse(i.d + "T00:00:00Z")) / 864e5 <= 62)));
-const newBadge = () => el("span", { class: "new-badge", title: `Published in the last ${NEW_DAYS} days`, text: "New" });
+const newBadge = () => el("span", { class: "new-badge", title: `Published in the last ${daysText(newDays())}`, text: "New" });
 /* A second check on machine-translated names: one that reads like a sentence from elsewhere is not shown (the index applies stricter checks). */
 const NOT_A_TITLE = /^(in the meantime|in addition|in fact|however|in the past|in the united|this article|it is |there (is|are) |as a result|for example|in recent years)|\b(we|my|our|you|your)\b|united states|united kingdom|bank of england|jehovah|bathroom/i;
 const cleanName = (i) => { if (i.m && i.e && (NOT_A_TITLE.test(i.e) || /\b(I|I'm|I've)\b/.test(i.e) || i.e.length > 2.3 * i.t.length + 10)) { delete i.e; delete i.m; } return i; };
@@ -2749,7 +2820,7 @@ function newPublications() {
   const fresh = newPubs();
   if (!fresh.length) return null;
   return el("section", { class: "card newpubs", "aria-label": "New publications" },
-    el("div", { class: "newpubs-head" }, el("h2", {}, "New publications ", newBadge()), el("span", { text: `${fresh.length} in the last ${NEW_DAYS} days` }),
+    el("div", { class: "newpubs-head" }, el("h2", {}, "New publications ", newBadge()), el("span", { text: `${fresh.length} in the last ${daysText(newDays())}` }),
       el("a", { href: "#/publications?new=1", text: "See all" })),
     el("ul", {}, fresh.slice(0, 6).map((i) => el("li", {}, el("a", { href: i.f || i.u, target: "_blank", rel: "noopener", text: i.t }), pubName(i),
       el("small", { text: `${AGENCY_NAMES[i.a] || i.a} · ${pubDate(i)}` })))));
@@ -2906,13 +2977,13 @@ function renderPublications(params) {
           .sort((x, y) => y[1][1] - x[1][1]).map(([c, [name, n]]) => [c, `${name} (${fmt(n, 0)})`])]) : null,
         select("Year", "y", [["", "Any year"], ...years.map((y) => [y, y])]),
         el("label", { class: "pub-check" }, el("input", { type: "checkbox", checked: state.fresh ? "" : null, onchange: (e) => { state.fresh = e.target.checked; state.shown = 100; draw(); } }),
-          ` New in the last ${NEW_DAYS} days (${fmt(freshAll.filter((i) => !state.a || i.a === state.a).length, 0)})`),
+          ` New in the last ${daysText(newDays())} (${fmt(freshAll.filter((i) => !state.a || i.a === state.a).length, 0)})`),
         state.q || state.g || state.a || state.y || state.fresh ? el("button", { class: "btn", type: "button", text: "Clear", onclick: () => { Object.assign(state, { q: "", g: "", a: "", y: "", c: "", fresh: false, shown: 100 }); form.querySelector("input").value = ""; draw(); } }) : null);
       if (!state.q.trim() && !state.g && !state.y && !state.fresh) {
         // Nothing asked for yet: the collections, each with its newest entries.
         put(results, el("p", { class: "note", style: "margin:2px 0 12px" }, `${fmt(inAgency.length, 0)} publications in ${lib.groups.filter((g) => !state.a || g.agency === state.a).length} collection${lib.groups.filter((g) => !state.a || g.agency === state.a).length === 1 ? "" : "s"}. Index refreshed ${nepalStamp(lib.generated_utc)}; the websites are checked every day. Dates marked BS are the Bikram Sambat dates on which the ministry or office posted the page, which can be later than the document itself.`),
           freshAll.some((i) => !state.a || i.a === state.a) ? el("section", { class: "card newpubs" },
-            el("div", { class: "newpubs-head" }, el("h2", {}, "New publications ", newBadge()), el("span", { text: `${fmt(freshAll.filter((i) => !state.a || i.a === state.a).length, 0)} in the last ${NEW_DAYS} days` }),
+            el("div", { class: "newpubs-head" }, el("h2", {}, "New publications ", newBadge()), el("span", { text: `${fmt(freshAll.filter((i) => !state.a || i.a === state.a).length, 0)} in the last ${daysText(newDays())}` }),
               el("button", { type: "button", class: "linkish", text: "See all", onclick: () => { state.fresh = true; draw(); } })),
             el("ul", {}, freshAll.filter((i) => !state.a || i.a === state.a).slice(0, 6).map((i) => el("li", {}, el("a", { href: i.f || i.u, target: "_blank", rel: "noopener", text: i.t }), pubName(i),
               el("small", { text: `${AGENCY_NAMES[i.a] || i.a} · ${labels[i.g] || ""} · ${pubDate(i)}` }))))) : null,
@@ -2940,9 +3011,9 @@ function renderPublications(params) {
             el("span", { text: catName(i) }), i.o && i.a === "NRB" ? el("span", { text: i.o }) : null)),
         el("td", { text: labels[i.g] || "" }), el("td", { text: i.a })));
       put(results,
-        el("p", { class: "daily-line" }, el("b", { text: fmt(hits.length, 0) }), ` publication${hits.length === 1 ? "" : "s"} found`, state.q.trim() ? ` for “${state.q.trim()}”` : "", state.g ? ` in ${labels[state.g]}` : "", state.g && state.c ? `, ${(lib.items.find((i) => i.g === state.g && i.c === state.c) || {}).ce || state.c}` : "", state.y ? `, ${state.y}` : "", state.fresh ? `, new in the last ${NEW_DAYS} days` : "", words.length ? ". Closest matches first, then newest." : ". Newest first."),
+        el("p", { class: "daily-line" }, el("b", { text: fmt(hits.length, 0) }), ` publication${hits.length === 1 ? "" : "s"} found`, state.q.trim() ? ` for “${state.q.trim()}”` : "", state.g ? ` in ${labels[state.g]}` : "", state.g && state.c ? `, ${(lib.items.find((i) => i.g === state.g && i.c === state.c) || {}).ce || state.c}` : "", state.y ? `, ${state.y}` : "", state.fresh ? `, new in the last ${daysText(newDays())}` : "", words.length ? ". Closest matches first, then newest." : ". Newest first."),
         hits.length ? el("section", { class: "card flush" }, el("div", { class: "table-wrap", style: "max-height:none" }, el("table", { class: "flat pub-table" }, el("thead", {}, el("tr", {}, el("th", { text: "Date" }), el("th", { text: "Publication" }), el("th", { text: "Collection" }), el("th", { text: "Agency" }))), el("tbody", {}, rows))))
-          : el("div", { class: "card" }, el("div", { class: "empty", text: state.fresh && !words.length ? `Nothing was published here in the last ${NEW_DAYS} days.` : "Nothing matches. Try fewer or different words; titles in Nepali can be found with English words such as budget speech, annual, report or a province name." })),
+          : el("div", { class: "card" }, el("div", { class: "empty", text: state.fresh && !words.length ? `Nothing was published here in the last ${daysText(newDays())}.` : "Nothing matches. Try fewer or different words; titles in Nepali can be found with English words such as budget speech, annual, report or a province name." })),
         hits.length > state.shown ? el("p", { style: "margin-top:12px" }, el("button", { class: "btn", type: "button", text: `Show ${Math.min(100, hits.length - state.shown)} more`, onclick: () => { state.shown += 100; draw(); } })) : null);
     };
     put(body, filters, results);
@@ -2977,7 +3048,7 @@ function loadArticles() {
 function renderArticles(params) {
   const token = store.token, page = $("#page");
   const state = { t: params.get("t") || "", a: params.get("a") || "", i: params.get("i") || "", r: params.get("r") || "", p: params.get("p") || "", f: params.has("f") ? params.get("f") : "Economics",
-    y: params.get("y") || "", oa: params.get("oa") === "1", np: params.get("np") === "1", sort: params.get("sort") || "new", shown: 100 };
+    y: params.get("y") || "", oa: params.get("oa") === "1", np: params.get("np") === "1", fresh: params.get("new") === "1", sort: params.get("sort") || "new", shown: 100 };
   const body = el("div", {}, el("div", { class: "card" }, el("div", { class: "empty", text: "Loading the list of articles…" })));
   put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Journal articles on Nepal" }),
     el("p", { text: "Studies of Nepal published in ranked journals of economics and business: Elsevier, Wiley, Taylor & Francis, Oxford University Press, the American Economic Association, University of Chicago Press, MIT Press and other publishers. Each journal carries its rating on the Journal Quality List of the Australian Business Deans Council (ABDC). Search by title, by author, or by the institution an author belongs to." }))),
@@ -3005,25 +3076,28 @@ function renderArticles(params) {
         select("ABDC rating", "r", [["", "All ratings"], ...ratingOrder.filter((r) => all.some((i) => i.r === r)).map((r) => [r, `${r} (${fmt(all.filter((i) => i.r === r).length, 0)})`])]),
         select("Publisher", "p", [["", "All publishers"], ...options("pb").map(([v, n]) => [v, `${v} (${fmt(n, 0)})`])]),
         select("Published", "y", [["", "Any year"], ...years.filter((y) => y % 5 === 0 || y >= years[0] - 4).map((y) => [String(y), `${y} or later`])]),
-        select("Order", "sort", [["new", "Newest first"], ["cited", "Most cited first"], ["rating", "Best rated journal first"]]),
+        select("Order", "sort", [["new", "Newest issue first"], ["added", "Newly registered first"], ["cited", "Most cited first"], ["rating", "Best rated journal first"]]),
+        check(`New in the last ${daysText(newDaysArticles())} (${fmt(all.filter(isNewArticle).length, 0)})`, "fresh"),
         check("Open access only", "oa"), check("An author is at an institution in Nepal", "np"),
-        el("button", { class: "btn", type: "button", text: "Clear", onclick: () => { Object.assign(state, { t: "", a: "", i: "", r: "", p: "", f: "", y: "", oa: false, np: false, sort: "new", shown: 100 }); renderArticlesAgain(); } })));
+        el("button", { class: "btn", type: "button", text: "Clear", onclick: () => { Object.assign(state, { t: "", a: "", i: "", r: "", p: "", f: "", y: "", oa: false, np: false, fresh: false, sort: "new", shown: 100 }); renderArticlesAgain(); } })));
     const renderArticlesAgain = () => { history.replaceState(null, "", "#/articles?f="); renderArticles(new URLSearchParams("f=")); };
     const words = (v) => plainText(v).split(/\s+/).filter(Boolean);
     function draw() {
       if (token !== store.token) return;
-      const q = new URLSearchParams(Object.entries({ t: state.t.trim(), a: state.a.trim(), i: state.i.trim(), r: state.r, p: state.p, y: state.y, oa: state.oa ? "1" : "", np: state.np ? "1" : "", sort: state.sort === "new" ? "" : state.sort }).filter(([, v]) => v));
+      const q = new URLSearchParams(Object.entries({ t: state.t.trim(), a: state.a.trim(), i: state.i.trim(), r: state.r, p: state.p, y: state.y, oa: state.oa ? "1" : "", np: state.np ? "1" : "", new: state.fresh ? "1" : "", sort: state.sort === "new" ? "" : state.sort }).filter(([, v]) => v));
       if (state.f !== "Economics") q.set("f", state.f);
       history.replaceState(null, "", `#/articles${q.toString() ? "?" + q : ""}`);
       const wt = words(state.t), wa = words(state.a), wi = words(state.i);
-      const hits = all.filter((i) => (!state.f || i.field === state.f) && (!state.r || i.r === state.r) && (!state.p || i.pb === state.p) && (!state.y || i.y >= +state.y) && (!state.oa || i.oa) && (!state.np || i.np)
+      const hits = all.filter((i) => (!state.f || i.field === state.f) && (!state.r || i.r === state.r) && (!state.p || i.pb === state.p) && (!state.y || i.y >= +state.y) && (!state.oa || i.oa) && (!state.np || i.np) && (!state.fresh || isNewArticle(i))
         && wt.every((w) => i.ht.includes(w)) && wa.every((w) => i.ha.includes(w)) && wi.every((w) => i.hi.includes(w)));
       if (state.sort === "cited") hits.sort((x, y) => (y.c || 0) - (x.c || 0) || (x.d < y.d ? 1 : -1));
+      else if (state.sort === "added") hits.sort((x, y) => ((y.cr || "") > (x.cr || "") ? 1 : (y.cr || "") < (x.cr || "") ? -1 : 0) || (x.d < y.d ? 1 : -1));
       else if (state.sort === "rating") hits.sort((x, y) => ratingOrder.indexOf(x.r) - ratingOrder.indexOf(y.r) || (x.d < y.d ? 1 : -1));
       const open = hits.filter((i) => i.oa).length, known = all.filter((i) => i.hi).length;
       const row = (i) => el("tr", {},
         el("td", { class: "pub-date", text: String(i.y) }),
         el("td", { class: "wrapcell" }, el("a", { class: "pub-title", href: `https://doi.org/${i.doi}`, target: "_blank", rel: "noopener", text: i.t }),
+          isNewArticle(i) ? [" ", el("span", { class: "new-badge", title: `Registered in the last ${daysText(newDaysArticles())}`, text: "New" })] : null,
           el("div", { class: "art-authors", text: (i.au || []).join(", ") + (i.more ? ` and ${i.more} more` : "") || "Authors not listed" }),
           i.in && i.in.length ? el("div", { class: "art-inst", text: i.in.join(" · ") }) : null),
         el("td", { class: "wrapcell" }, i.j, el("div", { class: "art-inst", text: `${i.pb}${i.c ? ` · cited ${fmt(i.c, 0)} time${i.c === 1 ? "" : "s"}` : ""}` })),
@@ -3035,10 +3109,10 @@ function renderArticles(params) {
         hits.length ? el("section", { class: "card flush" }, el("div", { class: "table-wrap", style: "max-height:none" }, el("table", { class: "flat pub-table art-table" },
           el("thead", {}, el("tr", {}, el("th", { text: "Year" }), el("th", { text: "Article, authors and their institutions" }), el("th", { text: "Journal" }), el("th", { text: "ABDC" }), el("th", { text: "Access" }))),
           el("tbody", {}, hits.slice(0, state.shown).map(row)))))
-          : el("div", { class: "card" }, el("div", { class: "empty", text: wi.length && known < all.length ? "Nothing matches. Institutions are known for most but not all articles; try the title or the author instead." : "Nothing matches. Try fewer words, another spelling of the name, or all fields." })),
+          : el("div", { class: "card" }, el("div", { class: "empty", text: wi.length && known < all.length ? "Nothing matches. Institutions are known for most but not all articles; try the title or the author instead." : state.fresh && !wt.length && !wa.length && !wi.length ? `No article was registered here in the last ${daysText(newDaysArticles())}. Untick New, or choose all fields.` : "Nothing matches. Try fewer words, another spelling of the name, or all fields." })),
         hits.length > state.shown ? el("p", { style: "margin-top:12px" }, el("button", { class: "btn", type: "button", text: `Show ${Math.min(100, hits.length - state.shown)} more`, onclick: () => { state.shown += 100; draw(); } })) : null,
         el("p", { class: "note", text: `${fmt(all.length, 0)} articles that name Nepal in the title (Nepal, Nepal's, Nepalese, Nepali or Kathmandu), in ${fmt(new Set(all.map((i) => i.j)).size, 0)} journals on the ABDC Journal Quality List ${data.abdc_year || ""}. Refreshed ${nepalStamp(data.generated_utc)}; checked every day. `
-          + `Articles and authors are from Crossref, the register of DOIs; institutions (known for ${fmt(known, 0)} articles), open access status and citations are from OpenAlex. A study of Nepal whose title does not name the country is not listed.` }),
+          + `Articles and authors are from Crossref, the register of DOIs; institutions (known for ${fmt(known, 0)} articles), open access status and citations are from OpenAlex. A study of Nepal whose title does not name the country is not listed. An article is marked New for ${daysText(newDaysArticles())} after its DOI is registered; the year shown is that of the journal issue, which can run ahead.` }),
         el("p", { class: "note" }, "Ratings are matched to journals by ISSN from the list the ABDC publishes; A* is the highest of four ratings, then A, B and C. The ABDC's own list is the authoritative one: ",
           el("a", { href: "https://abdc.edu.au/abdc-journal-quality-list/", target: "_blank", rel: "noopener", text: "abdc.edu.au" }), ". This page is not affiliated with or endorsed by the ABDC."));
     }
@@ -3078,7 +3152,8 @@ function renderNav(current) {
   bar.addEventListener("focusout", () => setTimeout(() => { if (!bar.contains(document.activeElement)) close(); }, 0));
   put(nav, ...top.map((x) => el("a", { href: `#/${x.key}`, "aria-current": x.key === current ? "page" : null }, x.label,
       x.key === "releases" && newReleases().length ? el("span", { class: "count", text: String(newReleases().length) }) : null,
-      x.key === "publications" && newPubs().length ? el("span", { class: "count blink", title: `${newPubs().length} new in the last ${NEW_DAYS} days`, text: String(newPubs().length) }) : null)),
+      x.key === "publications" && newPubs().length ? el("span", { class: "count blink", title: `${newPubs().length} new in the last ${daysText(newDays())}`, text: String(newPubs().length) }) : null,
+      x.key === "articles" && newArticleCount() ? el("span", { class: "count blink", title: `${newArticleCount()} new in the last ${daysText(newDaysArticles())}`, text: String(newArticleCount()) }) : null)),
     el("span", { class: "sep", "aria-hidden": "true" }), button);
   bar.append(menu);
   for (const a of document.querySelectorAll('#adminLink, #foot a[href="#/admin"]')) a.textContent = store.session ? "Administrator" : "Administrator sign in";
@@ -3129,8 +3204,10 @@ function renderFoot() {
 async function loadPublic() {
   try { store.public = await rest("/rest/v1/rpc/observatory_public", { method: "POST", body: "{}" }); }
   catch (e) { store.public = null; }                            // not installed, or the database is unreachable: no notice, no credits
+  const changed = store.public && store.public.display ? setDisplay(store.public.display) : false;
   showNotice();
   renderFoot();
+  return changed;
 }
 
 function showNotice() {
@@ -3170,11 +3247,15 @@ async function start() {
     $("#status").textContent = "Data could not be loaded.";
     return;
   }
-  await Promise.race([Promise.all([loadReleases(), loadDaily(), loadRecent(), loadArticleSummary()]), new Promise((done) => setTimeout(done, 2500))]);
+  try { store.display = readDisplay(JSON.parse(localStorage.getItem("neoDisplay") || "null")); } catch (e) { /* the defaults stand */ }
+  let begun = false;
+  // If the periods arrive after the first page is drawn and differ from the remembered ones, the counts in the menu are redrawn.
+  const settings = loadPublic().then((changed) => { if (changed && begun) renderNav((location.hash.replace(/^#\/?/, "") || "overview").split("?")[0]); });
+  await Promise.race([Promise.all([loadReleases(), loadDaily(), loadRecent(), loadArticleSummary(), settings]), new Promise((done) => setTimeout(done, 2500))]);
   showStatus();
   renderFoot();
-  loadPublic();
   window.addEventListener("hashchange", route);
+  begun = true;
   route();
 }
 
