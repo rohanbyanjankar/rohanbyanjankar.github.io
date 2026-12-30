@@ -17,6 +17,7 @@ Where the facts come from:
 """
 from __future__ import annotations
 
+import csv
 import html
 import io
 import json
@@ -138,6 +139,97 @@ TITLE_WORDS = "Nepal Nepal's Nepal\u2019s Nepals Nepalese Nepali Kathmandu"
 ABOUT_NEPAL = re.compile(r"\b(Nepal|Kathmandu)", re.I)
 
 
+# --------------------------------------------------------------------------- SCImago quartiles
+# SCImago Journal Rank (scimagojr.com, built on Scopus data) publishes one table of all journals with the best quartile
+# of each. It is asked for once a run. If the site does not give it to this server, the copy kept from an earlier run is
+# used, then a copy placed by hand at data/articles/scimagojr.csv (the "Download data" file of the site's Journal
+# Rankings page), then the quartiles already held for the journals in the list.
+SJR_URL = "https://www.scimagojr.com/journalrank.php?out=xls"
+SJR_KEEP = ABDC_KEEP.parent / "scimagojr.csv"
+SJR_GIVEN = OUT.parent / "scimagojr.csv"
+SJR_HELD = OUT.parent / "sjr.json"
+journal_key = lambda title: re.sub(r"\W+", "", str(title or "")).lower()   # noqa: E731
+
+
+def sjr_table(session):
+    """(text of SCImago's journal table, where it came from) or (None, "")."""
+    try:
+        r = session.get(SJR_URL, headers=AGENT, timeout=(15, 180))
+        r.raise_for_status()
+        text = r.content.decode("utf-8-sig", "replace")
+        if "SJR Best Quartile" not in text[:4000]:
+            raise RuntimeError("the answer is not the journal table")
+        SJR_KEEP.parent.mkdir(parents=True, exist_ok=True)
+        SJR_KEEP.write_text(text, encoding="utf-8")
+        print(f"SCImago list: downloaded ({len(r.content):,} bytes)", flush=True)
+        return text, "scimagojr.com"
+    except Exception as exc:                                    # noqa: BLE001
+        print(f"SCImago list: not downloaded ({str(exc)[:120]})", flush=True)
+    for path, how in ((SJR_GIVEN, "the copy placed in data/articles"), (SJR_KEEP, "the copy kept from an earlier run")):
+        if path.exists():
+            print(f"SCImago list: using {how}")
+            return path.read_text(encoding="utf-8-sig", errors="replace"), how
+    return None, ""
+
+
+def sjr_quartiles(text):
+    """({issn: quartile}, {journal title key: quartile}, year of the ranking) from SCImago's semicolon-separated table."""
+    rows = csv.reader(io.StringIO(text), delimiter=";")
+    head = [h.strip() for h in next(rows)]
+    col = {h.lower(): n for n, h in enumerate(head)}
+    if "issn" not in col or "sjr best quartile" not in col:
+        raise RuntimeError(f"columns not recognised: {head[:8]}")
+    years = [int(y) for y in re.findall(r"\((\d{4})\)", ";".join(head))]
+    by_issn, by_title = {}, {}
+    for r in rows:
+        if len(r) <= max(col["issn"], col["sjr best quartile"]):
+            continue
+        quartile = r[col["sjr best quartile"]].strip().upper()
+        if quartile not in {"Q1", "Q2", "Q3", "Q4"} or ("type" in col and r[col["type"]].strip().lower() != "journal"):
+            continue
+        for code in re.split(r"[,\s]+", r[col["issn"]]):
+            code = re.sub(r"[^0-9Xx]", "", code).upper()
+            if 6 <= len(code) <= 8:
+                code = code.zfill(8)
+                by_issn[f"{code[:4]}-{code[4:]}"] = quartile
+        if "title" in col:
+            by_title.setdefault(journal_key(r[col["title"]]), quartile)
+    return by_issn, by_title, (max(years) if years else 0)
+
+
+def apply_quartiles(session, items, ratings, old):
+    """Set q (SCImago best quartile) on every article; returns the year of the ranking."""
+    held = json.loads(SJR_HELD.read_text(encoding="utf-8")) if SJR_HELD.exists() else {}
+    year, journals = held.get("year") or old.get("sjr_year", 0), dict(held.get("journals") or {})
+    text, how = sjr_table(session)
+    if text:
+        try:
+            by_issn, by_title, listed = sjr_quartiles(text)
+            issns = {}
+            for code, (_, title, _f) in ratings.items():        # a journal's other ISSNs, through the ABDC list
+                issns.setdefault(journal_key(title), []).append(code.upper())
+            journals = {}
+            for item in items:
+                codes = ([item["is"]] if item.get("is") else []) + issns.get(journal_key(item["j"]), [])
+                quartile = next((by_issn[c] for c in codes if c in by_issn), None) or by_title.get(journal_key(item["j"]))
+                if quartile:
+                    journals[item["j"]] = quartile
+            year = listed or year
+            SJR_HELD.write_text(json.dumps({"year": year, "source": "SCImago Journal Rank, scimagojr.com (Scopus data)", "read_from": how,
+                                            "journals": dict(sorted(journals.items()))}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            print(f"SCImago list: {len(by_issn):,} ISSNs with a quartile, ranking of {year}", flush=True)
+        except Exception as exc:                                # noqa: BLE001
+            print(f"SCImago list: could not be read ({str(exc)[:160]}); the quartiles already held are kept")
+    for item in items:
+        if item["j"] in journals:
+            item["q"] = journals[item["j"]]
+        else:
+            item.pop("q", None)
+    with_q = sum(1 for i in items if i.get("q"))
+    print(f"SCImago quartiles: {with_q} of {len(items)} articles, in {len(journals)} journals" + ("" if journals else " (none: the list has not been read yet)"), flush=True)
+    return year if journals else 0
+
+
 def record(w, ratings):
     title = clean(" ".join(w.get("title") or []))
     sub = clean(" ".join(w.get("subtitle") or []))
@@ -145,7 +237,8 @@ def record(w, ratings):
         title = f"{title}: {sub}"
     if not w.get("DOI") or not ABOUT_NEPAL.search(title):
         return None
-    rated = next((ratings[i] for i in (w.get("ISSN") or []) if i.upper() in ratings), None)
+    matched = next((i.upper() for i in (w.get("ISSN") or []) if i.upper() in ratings), None)
+    rated = ratings.get(matched)
     if not rated:
         return None
     parts = ((w.get("issued") or {}).get("date-parts") or [[None]])[0]
@@ -163,7 +256,7 @@ def record(w, ratings):
     publisher = clean(w.get("publisher"))
     item = {"t": title[:400], "au": people[:15], "j": clean(" ".join(w.get("container-title") or [])) or rated[1], "pb": next((n for p, n in PUBLISHERS if re.search(p, publisher, re.I)), publisher),
             "y": int(parts[0]), "d": f"{parts[0]:04d}-{(parts[1] if len(parts) > 1 else 1):02d}-{(parts[2] if len(parts) > 2 else 1):02d}",
-            "doi": w["DOI"].lower(), "r": rated[0]}
+            "doi": w["DOI"].lower(), "r": rated[0], "is": matched}
     registered = str((w.get("created") or {}).get("date-time") or "")[:10]
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}", registered):
         item["cr"] = registered                                 # the day the DOI was registered: what "New" is counted from
@@ -336,15 +429,16 @@ def main():
             if now:
                 item["r"] = now
     items = sorted(merged.values(), key=lambda i: (i["d"], i["t"]), reverse=True)
+    sjr_year = apply_quartiles(session, items, ratings, old)
     enrich(session, items)
     for item in items:
         if item.get("in"):
             item["in"] = list(dict.fromkeys(p for p in (tidy_place(x) for x in item["in"]) if p))
     count = lambda key: {k: sum(1 for i in items if i.get(key) == k) for k in sorted({i.get(key) for i in items if i.get(key)})}   # noqa: E731
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    payload = {"generated_utc": stamp, "abdc_year": year, "full": full,
+    payload = {"generated_utc": stamp, "abdc_year": year, "sjr_year": sjr_year, "full": full,
                "note": "t title, au authors (more: how many beyond the first 15), in institutions of the authors, np an author is at an institution in Nepal, j journal, pb publisher, "
-                       "y year, d date of the issue, cr day the DOI was registered, doi, r ABDC rating of the journal, f field of research code, oa open access, fu a free copy elsewhere, c citations (OpenAlex), x asked of OpenAlex",
+                       "y year, d date of the issue, cr day the DOI was registered, doi, r ABDC rating of the journal, is ISSN of the journal, q best quartile of the journal in SCImago Journal Rank, f field of research code, oa open access, fu a free copy elsewhere, c citations (OpenAlex), x asked of OpenAlex",
                "items": items}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
@@ -354,7 +448,7 @@ def main():
     for i in items:
         if i.get("cr", "") >= window:
             new_by_day[i["cr"]] = new_by_day.get(i["cr"], 0) + 1
-    SUMMARY.write_text(json.dumps({"generated_utc": stamp, "new_by_day": dict(sorted(new_by_day.items())), "abdc_year": year, "total": len(items), "by_rating": count("r"), "open_access": sum(1 for i in items if i.get("oa")),
+    SUMMARY.write_text(json.dumps({"generated_utc": stamp, "new_by_day": dict(sorted(new_by_day.items())), "abdc_year": year, "sjr_year": sjr_year, "total": len(items), "by_rating": count("r"), "by_quartile": count("q"), "open_access": sum(1 for i in items if i.get("oa")),
                                    "journals": len({i["j"] for i in items}), "recent": [i for i in items if i["d"] >= newest][:40]}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"Articles: {len(items)} in {len({i['j'] for i in items})} journals ({'full' if full else 'update'}); by rating {count('r')}; "
           f"{sum(1 for i in items if i.get('oa'))} open access; {OUT.stat().st_size:,} bytes")

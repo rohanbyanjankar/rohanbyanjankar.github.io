@@ -2993,7 +2993,7 @@ function siteSearchForm() {
     for (const x of indicators) { const p = points(plainText(x.label)); if (p) { counts.data++; found.push({ p: p + 0.5, d: "9999", kind: "Indicator", label: x.label, sub: `${x.frequency}, ${x.category}`, href: `#/explorer?s=${encodeURIComponent(x.id)}` }); } }
     for (const x of sitePages()) { const p = points(plainText(x.text)); if (p) found.push({ p: p + 0.25, d: "9998", kind: "Page", label: x.label, sub: "on this site", href: x.href }); }
     if (docs) for (const x of docs.items) { const p = points(x.ht); if (p) { counts.pubs++; found.push({ p, d: x.d || "", kind: "Publication", label: x.t, sub: `${AGENCY_NAMES[x.a] || x.a}${x.e ? ` · ${x.e}` : ""} · ${pubDate(x)}`, href: x.f || x.u, out: true }); } }
-    if (papers) for (const x of papers.items) { const p = points(x.ht); if (p) { counts.arts++; found.push({ p, d: x.d || String(x.y), kind: "Journal article", label: x.t, sub: `${x.j}, ${x.y} · ABDC ${x.r}`, href: `https://doi.org/${x.doi}`, out: true }); } }
+    if (papers) for (const x of papers.items) { const p = points(x.ht); if (p) { counts.arts++; found.push({ p, d: x.d || String(x.y), kind: "Journal article", label: x.t, sub: `${x.j}, ${x.y} · ABDC ${x.r}${x.q ? ` · SJR ${x.q}` : ""}`, href: `https://doi.org/${x.doi}`, out: true }); } }
     found.sort((x, y) => y.p - x.p || (x.d < y.d ? 1 : x.d > y.d ? -1 : 0));        // the best match first; among equals, the newest
     const best = [], per = {};
     for (const x of found) { per[x.kind] = (per[x.kind] || 0) + 1; if (per[x.kind] <= 2 || found.length < 6) best.push(x); if (best.length === 5) break; }
@@ -3131,7 +3131,7 @@ function loadArticles() {
 /** Journal articles on Nepal in journals rated by the ABDC: searchable by title, author and the authors' institutions. */
 function renderArticles(params) {
   const token = store.token, page = $("#page");
-  const state = { t: params.get("t") || "", a: params.get("a") || "", i: params.get("i") || "", r: params.get("r") || "", p: params.get("p") || "", f: params.has("f") ? params.get("f") : "Economics",
+  const state = { t: params.get("t") || "", a: params.get("a") || "", i: params.get("i") || "", r: params.get("r") || "", q: params.get("q") || "", p: params.get("p") || "", f: params.has("f") ? params.get("f") : "Economics",
     y: params.get("y") || "", oa: params.get("oa") === "1", np: params.get("np") === "1", fresh: params.get("new") === "1", sort: params.get("sort") || "new", shown: 100 };
   const body = el("div", {}, el("div", { class: "card" }, el("div", { class: "empty", text: "Loading the list of articles…" })));
   put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Journal articles on Nepal" }),
@@ -3144,7 +3144,8 @@ function renderArticles(params) {
     if (token !== store.token) return;
     const all = data.items, results = el("div", {}), filters = el("div", { class: "art-filters" });
     const options = (key, order) => { const m = new Map(); for (const i of all) if (i[key]) m.set(i[key], (m.get(i[key]) || 0) + 1); return [...m].sort(order || ((x, y) => y[1] - x[1])); };
-    const ratingOrder = ["A*", "A", "B", "C"];
+    const ratingOrder = ["A*", "A", "B", "C"], quartiles = ["Q1", "Q2", "Q3", "Q4"];
+    const ranked = all.some((i) => i.q);                        // SCImago quartiles arrive with the articles file; without them the column is not shown
     let timer = null;
     const later = () => { clearTimeout(timer); timer = setTimeout(draw, 200); };
     const text = (label, key, hint) => el("div", { class: "field" }, el("label", { text: label }),
@@ -3158,25 +3159,27 @@ function renderArticles(params) {
       el("div", { class: "pub-filters" },
         select("Field", "f", [["", "All fields"], ...options("field").map(([v, n]) => [v, `${v} (${fmt(n, 0)})`])]),
         select("ABDC rating", "r", [["", "All ratings"], ...ratingOrder.filter((r) => all.some((i) => i.r === r)).map((r) => [r, `${r} (${fmt(all.filter((i) => i.r === r).length, 0)})`])]),
+        ranked ? select("SJR quartile", "q", [["", "All quartiles"], ...quartiles.filter((q) => all.some((i) => i.q === q)).map((q) => [q, `${q} (${fmt(all.filter((i) => i.q === q).length, 0)})`]),
+          ["none", `Not ranked (${fmt(all.filter((i) => !i.q).length, 0)})`]]) : null,
         select("Publisher", "p", [["", "All publishers"], ...options("pb").map(([v, n]) => [v, `${v} (${fmt(n, 0)})`])]),
         select("Published", "y", [["", "Any year"], ...years.filter((y) => y % 5 === 0 || y >= years[0] - 4).map((y) => [String(y), `${y} or later`])]),
         select("Order", "sort", [["new", "Newest issue first"], ["added", "Newly registered first"], ["cited", "Most cited first"], ["rating", "Best rated journal first"]]),
         check(`New in the last ${daysText(newDaysArticles())} (${fmt(all.filter(isNewArticle).length, 0)})`, "fresh"),
         check("Open access only", "oa"), check("An author is at an institution in Nepal", "np"),
-        el("button", { class: "btn", type: "button", text: "Clear", onclick: () => { Object.assign(state, { t: "", a: "", i: "", r: "", p: "", f: "", y: "", oa: false, np: false, fresh: false, sort: "new", shown: 100 }); renderArticlesAgain(); } })));
+        el("button", { class: "btn", type: "button", text: "Clear", onclick: () => { Object.assign(state, { t: "", a: "", i: "", r: "", q: "", p: "", f: "", y: "", oa: false, np: false, fresh: false, sort: "new", shown: 100 }); renderArticlesAgain(); } })));
     const renderArticlesAgain = () => { history.replaceState(null, "", "#/articles?f="); renderArticles(new URLSearchParams("f=")); };
     const words = (v) => plainText(v).split(/\s+/).filter(Boolean);
     function draw() {
       if (token !== store.token) return;
-      const q = new URLSearchParams(Object.entries({ t: state.t.trim(), a: state.a.trim(), i: state.i.trim(), r: state.r, p: state.p, y: state.y, oa: state.oa ? "1" : "", np: state.np ? "1" : "", new: state.fresh ? "1" : "", sort: state.sort === "new" ? "" : state.sort }).filter(([, v]) => v));
+      const q = new URLSearchParams(Object.entries({ t: state.t.trim(), a: state.a.trim(), i: state.i.trim(), r: state.r, q: state.q, p: state.p, y: state.y, oa: state.oa ? "1" : "", np: state.np ? "1" : "", new: state.fresh ? "1" : "", sort: state.sort === "new" ? "" : state.sort }).filter(([, v]) => v));
       if (state.f !== "Economics") q.set("f", state.f);
       history.replaceState(null, "", `#/articles${q.toString() ? "?" + q : ""}`);
       const wt = words(state.t), wa = words(state.a), wi = words(state.i);
-      const hits = all.filter((i) => (!state.f || i.field === state.f) && (!state.r || i.r === state.r) && (!state.p || i.pb === state.p) && (!state.y || i.y >= +state.y) && (!state.oa || i.oa) && (!state.np || i.np) && (!state.fresh || isNewArticle(i))
+      const hits = all.filter((i) => (!state.f || i.field === state.f) && (!state.r || i.r === state.r) && (!state.q || (state.q === "none" ? !i.q : i.q === state.q)) && (!state.p || i.pb === state.p) && (!state.y || i.y >= +state.y) && (!state.oa || i.oa) && (!state.np || i.np) && (!state.fresh || isNewArticle(i))
         && wt.every((w) => i.ht.includes(w)) && wa.every((w) => i.ha.includes(w)) && wi.every((w) => i.hi.includes(w)));
       if (state.sort === "cited") hits.sort((x, y) => (y.c || 0) - (x.c || 0) || (x.d < y.d ? 1 : -1));
       else if (state.sort === "added") hits.sort((x, y) => ((y.cr || "") > (x.cr || "") ? 1 : (y.cr || "") < (x.cr || "") ? -1 : 0) || (x.d < y.d ? 1 : -1));
-      else if (state.sort === "rating") hits.sort((x, y) => ratingOrder.indexOf(x.r) - ratingOrder.indexOf(y.r) || (x.d < y.d ? 1 : -1));
+      else if (state.sort === "rating") hits.sort((x, y) => ratingOrder.indexOf(x.r) - ratingOrder.indexOf(y.r) || (x.q || "Q9").localeCompare(y.q || "Q9") || (x.d < y.d ? 1 : -1));
       const open = hits.filter((i) => i.oa).length, known = all.filter((i) => i.hi).length;
       const row = (i) => el("tr", {},
         el("td", { class: "pub-date", text: String(i.y) }),
@@ -3186,19 +3189,24 @@ function renderArticles(params) {
           i.in && i.in.length ? el("div", { class: "art-inst", text: i.in.join(" · ") }) : null),
         el("td", { class: "wrapcell" }, i.j, el("div", { class: "art-inst", text: `${i.pb}${i.c ? ` · cited ${fmt(i.c, 0)} time${i.c === 1 ? "" : "s"}` : ""}` })),
         el("td", {}, el("span", { class: `abdc abdc-${i.r === "A*" ? "astar" : i.r.toLowerCase()}`, title: `ABDC rating ${i.r}`, text: i.r })),
+        ranked ? el("td", {}, i.q ? el("span", { class: `abdc sjr-${i.q.toLowerCase()}`, title: `SCImago Journal Rank ${data.sjr_year || ""}: best quartile ${i.q}`, text: i.q })
+          : el("span", { class: "sjr-none", title: "The journal has no quartile in SCImago Journal Rank, or could not be matched to it", text: "–" })) : null,
         el("td", { class: "wrapcell art-access" }, i.oa ? el("span", { class: "oa-yes", text: "Open access" }) : el("span", { class: "oa-no", text: "Subscription may be needed" }),
           i.fu ? el("a", { href: i.fu, target: "_blank", rel: "noopener", text: "Free copy" }) : null));
       put(results, el("p", { class: "daily-line" }, el("b", { text: fmt(hits.length, 0) }), ` article${hits.length === 1 ? "" : "s"}`, state.f ? ` in ${state.f.toLowerCase()} journals` : " in all ranked fields",
           hits.length ? `; ${fmt(open, 0)} open access` : "", "."),
         hits.length ? el("section", { class: "card flush" }, el("div", { class: "table-wrap", style: "max-height:none" }, el("table", { class: "flat pub-table art-table" },
-          el("thead", {}, el("tr", {}, el("th", { text: "Year" }), el("th", { text: "Article, authors and their institutions" }), el("th", { text: "Journal" }), el("th", { text: "ABDC" }), el("th", { text: "Access" }))),
+          el("thead", {}, el("tr", {}, el("th", { text: "Year" }), el("th", { text: "Article, authors and their institutions" }), el("th", { text: "Journal" }), el("th", { text: "ABDC" }), ranked ? el("th", { text: "SJR" }) : null, el("th", { text: "Access" }))),
           el("tbody", {}, hits.slice(0, state.shown).map(row)))))
           : el("div", { class: "card" }, el("div", { class: "empty", text: wi.length && known < all.length ? "Nothing matches. Institutions are known for most but not all articles; try the title or the author instead." : state.fresh && !wt.length && !wa.length && !wi.length ? `No article was registered here in the last ${daysText(newDaysArticles())}. Untick New, or choose all fields.` : "Nothing matches. Try fewer words, another spelling of the name, or all fields." })),
         hits.length > state.shown ? el("p", { style: "margin-top:12px" }, el("button", { class: "btn", type: "button", text: `Show ${Math.min(100, hits.length - state.shown)} more`, onclick: () => { state.shown += 100; draw(); } })) : null,
         el("p", { class: "note", text: `${fmt(all.length, 0)} articles that name Nepal in the title (Nepal, Nepal's, Nepalese, Nepali or Kathmandu), in ${fmt(new Set(all.map((i) => i.j)).size, 0)} journals on the ABDC Journal Quality List ${data.abdc_year || ""}. Refreshed ${nepalStamp(data.generated_utc)}; checked every day. `
           + `Articles and authors are from Crossref, the register of DOIs; institutions (known for ${fmt(known, 0)} articles), open access status and citations are from OpenAlex. A study of Nepal whose title does not name the country is not listed. An article is marked New for ${daysText(newDaysArticles())} after its DOI is registered; the year shown is that of the journal issue, which can run ahead.` }),
         el("p", { class: "note" }, "Ratings are matched to journals by ISSN from the list the ABDC publishes; A* is the highest of four ratings, then A, B and C. The ABDC's own list is the authoritative one: ",
-          el("a", { href: "https://abdc.edu.au/abdc-journal-quality-list/", target: "_blank", rel: "noopener", text: "abdc.edu.au" }), ". This page is not affiliated with or endorsed by the ABDC."));
+          el("a", { href: "https://abdc.edu.au/abdc-journal-quality-list/", target: "_blank", rel: "noopener", text: "abdc.edu.au" }), ". This page is not affiliated with or endorsed by the ABDC."),
+        ranked ? el("p", { class: "note" }, `Quartiles are from SCImago Journal Rank ${data.sjr_year || ""}, which is built on Scopus data. Within each subject category journals are ranked by their SJR score and divided into four equal groups, Q1 the highest; a journal in several categories is shown with its best quartile. `
+          + `${fmt(all.filter((i) => i.q).length, 0)} of the ${fmt(all.length, 0)} articles are in a journal with a quartile. The authoritative list is `,
+          el("a", { href: "https://www.scimagojr.com/journalrank.php", target: "_blank", rel: "noopener", text: "scimagojr.com" }), "; this page is not affiliated with SCImago or Scopus.") : null);
     }
     put(body, filters, results);
     draw();

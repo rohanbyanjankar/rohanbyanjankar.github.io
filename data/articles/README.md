@@ -13,3 +13,15 @@ articles are added every day, and everything is read again on Saturdays.
   is the authoritative one, and this site is not affiliated with the ABDC.
 
 A study of Nepal whose title does not name the country is not found by this method.
+
+## SCImago quartiles
+
+Each article also carries `q`, the best quartile (Q1 to Q4) of its journal in SCImago Journal Rank, which is built on
+Scopus data. `scripts/build_articles.py` asks scimagojr.com for its journal table once a run and matches journals by ISSN
+(through the article's own ISSN and the ABDC list), then by title. `sjr.json` keeps the quartile of every journal in the
+list, with the year of the ranking, so the quartiles stay when the site cannot be read.
+
+If scimagojr.com does not give the table to GitHub's servers, download it by hand: on the site's Journal Rankings page
+press "Download data", and add the file to this folder as `scimagojr.csv`. The next run reads it. SCImago publishes a new
+ranking once a year, so the file needs replacing once a year.
+

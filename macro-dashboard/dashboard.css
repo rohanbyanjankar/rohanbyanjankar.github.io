@@ -511,6 +511,10 @@ td.spark svg { display: block; }
 .abdc-astar { background: var(--navy); color: #fff; border-color: var(--navy); }
 .abdc-a { background: #e6ecf5; border-color: #9fb0c9; }
 .abdc-c { color: var(--muted); }
+.sjr-q1 { background: var(--navy); color: #fff; border-color: var(--navy); }
+.sjr-q2 { background: #e6ecf5; border-color: #9fb0c9; }
+.sjr-q4 { color: var(--muted); }
+.sjr-none { color: var(--muted); }
 @media (max-width: 760px) { .art-search { grid-template-columns: minmax(0, 1fr); } }
 
 /* home page: the three doors (data, documents, research) */
