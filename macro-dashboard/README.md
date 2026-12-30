@@ -1,4 +1,4 @@
-# Nepal Macroeconomic Dashboard
+# Nepal Economic Observatory
 
 A static page (`index.html`, `dashboard.css`, `dashboard.js`, no build step and no external libraries)
 served by GitHub Pages at `/macro-dashboard/`.

@@ -1,4 +1,4 @@
-/* Nepal Macroeconomic Dashboard. A statistical data portal: title banner, tab navigation, flat panels and
+/* Nepal Economic Observatory. A statistical data portal: title banner, tab navigation, flat panels and
    dense tables. Palette follows the Revenue Intelligence site (navy and gold). */
 :root {
   color-scheme: light;
@@ -267,9 +267,9 @@ tr.grp td { background: var(--band); color: var(--navy); font-weight: 650; font-
 /* ---------- responsive ---------- */
 
 /* ---- home page: hero, daily box, fiscal-year ribbon, tiles ---- */
-.hero { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(310px, 1fr); gap: 30px; align-items: start;
+.hero { position: relative; isolation: isolate; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(310px, 1fr); gap: 30px; align-items: start;
   background: var(--navy); color: #fff; border-radius: 6px; padding: 26px 28px 62px; margin-bottom: 16px; }
-.hero-ridge { position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 110px; pointer-events: none; }
+.hero-ridge { position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 110px; pointer-events: none; overflow: hidden; border-radius: 0 0 6px 6px; }
 .hero-ridge svg { display: block; width: 100%; height: 100%; }
 .hero-ridge .fill { fill: #172d4d; }
 .hero-ridge .line { fill: none; stroke: rgba(197, 161, 92, .6); stroke-width: 1.3; }
@@ -526,3 +526,41 @@ td.spark svg { display: block; }
 @media (max-width: 760px) { .doors { grid-template-columns: minmax(0, 1fr); gap: 8px; } .door-figure b { font-size: 21px; } }
 @media (prefers-reduced-motion: reduce) { .door { transition: none; } }
 @media (min-width: 1241px) and (max-width: 1420px) { .tabs a { padding-left: 8px; padding-right: 8px; font-size: 13px; } .tabs .sep { margin-left: 4px; margin-right: 4px; } }
+
+/* menu: the sector pages in a submenu */
+.tabs-bar { position: relative; }
+.tab-more { display: inline-flex; align-items: center; gap: 7px; padding: 13px 11px 10px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 550; white-space: nowrap; cursor: pointer; }
+.tab-more:hover, .tab-more[aria-expanded="true"] { color: var(--navy); }
+.tab-more.current { color: var(--navy); font-weight: 700; border-bottom-color: var(--gold); }
+.tab-more .caret { width: 7px; height: 7px; border-right: 1.8px solid currentColor; border-bottom: 1.8px solid currentColor; transform: rotate(45deg) translateY(-2px); }
+.tab-more[aria-expanded="true"] .caret { transform: rotate(225deg) translateY(-2px); }
+.submenu { position: absolute; top: 100%; z-index: 40; width: 292px; max-width: calc(100vw - 16px); background: #fff; border: 1px solid var(--line); border-top: 2px solid var(--gold); border-radius: 0 0 5px 5px; box-shadow: 0 14px 30px rgba(16, 33, 58, .16); padding: 6px; }
+.submenu[hidden] { display: none; }
+.submenu a { display: block; padding: 8px 11px; border-radius: 3px; text-decoration: none; color: var(--ink); }
+.submenu a b { display: block; font-size: 13.5px; font-weight: 650; color: var(--navy); }
+.submenu a span { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
+.submenu a:hover, .submenu a:focus-visible { background: #eef2f8; }
+.submenu a[aria-current="page"] { background: #f6efdf; }
+/* home search: the list of matches that drops down while typing */
+.site-search { position: relative; }
+.site-search-box { position: relative; flex: 1; min-width: 0; display: flex; }
+.site-search-box input { width: 100%; }
+.matches { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; background: #fff; color: var(--ink); border: 1px solid #b9c4d2; border-radius: 5px; box-shadow: 0 16px 34px rgba(8, 18, 34, .34); padding: 5px; max-height: 440px; overflow-y: auto; text-align: left; }
+.matches[hidden] { display: none; }
+.match { display: flex; gap: 11px; align-items: baseline; padding: 8px 10px; border-radius: 3px; text-decoration: none; color: var(--ink); font-size: 13.5px; line-height: 1.35; }
+a.match:hover, a.match.on, a.match:focus-visible { background: #eef2f8; }
+.match-kind { flex: 0 0 96px; font-size: 11.5px; font-weight: 650; color: #8a6a2c; }
+.match-text { min-width: 0; }
+.match-text b { display: block; font-weight: 600; color: var(--navy); overflow-wrap: anywhere; }
+.match-text small { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; overflow-wrap: anywhere; }
+.match.all { border-top: 1px solid var(--line-2, #e6eaf0); border-radius: 0; color: var(--link, #1a56a8); font-size: 13px; }
+.match.wait { color: var(--muted); font-size: 12.5px; }
+/* home: the sectors */
+.sector-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sector-card { display: block; background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--c); border-radius: 3px; padding: 11px 14px 10px; text-decoration: none; color: var(--ink); }
+.sector-card:hover, .sector-card:focus-visible { border-color: var(--c); box-shadow: 0 2px 10px rgba(16, 33, 58, .08); }
+.sector-card b { display: block; font-size: 15px; color: var(--navy); }
+.sector-card span { display: block; font-size: 12.5px; color: #3d4b5f; line-height: 1.45; margin-top: 3px; }
+.sector-card small { display: block; font-size: 12px; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .sector-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .sector-cards { grid-template-columns: minmax(0, 1fr); } .match { flex-direction: column; gap: 1px; } .match-kind { flex-basis: auto; } }

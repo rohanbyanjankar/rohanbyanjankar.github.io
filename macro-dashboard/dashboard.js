@@ -1,4 +1,4 @@
-/* Nepal Macroeconomic Dashboard
+/* Nepal Economic Observatory
  *
  * Data: observations and administrator-edited names come from Supabase (macro_series,
  * macro_observations). Navigation, categories and data nature come from the catalog that the build
@@ -29,10 +29,10 @@ const MONEY_UNITS = ["NPR million", "NPR billion", "Number", "USD", "Million", "
 const SECTIONS = [
   { key: "overview", label: "Nepal today" },
   { key: "explorer", label: "Data explorer" },
-  { key: "releases", label: "Data releases" },
   { key: "daily", label: "Daily data" },
   { key: "publications", label: "Publications" },
   { key: "articles", label: "Journal articles" },
+  { key: "releases", label: "Data releases" },
   { key: "real", label: "Real sector", sep: true, category: "Real sector", range: 20,
     lead: "Output and income: annual and quarterly GDP, growth by activity, and how the economy is structured." },
   { key: "prices", label: "Prices", category: "Prices", range: 10,
@@ -866,7 +866,7 @@ function exportImage(title, blocks, file) {
     root.append(g);
     y += vb.height * k + 18;
   }
-  text(`Source: Nepal Rastra Bank. Nepal Macroeconomic Dashboard, ${location.host}${location.pathname}`, pad, y + 8, 11.5, 400, "#5a6a7e");
+  text(`Source: Nepal Rastra Bank. Nepal Economic Observatory, ${location.host}${location.pathname}`, pad, y + 8, 11.5, 400, "#5a6a7e");
   y += 8 + pad;
   root.setAttribute("height", y);
   root.setAttribute("viewBox", `0 0 ${W} ${y}`);
@@ -1398,7 +1398,7 @@ function heroBlock(list, live, token) {
     el("p", { class: "hero-date" }, `${WEEKDAYS[now.getUTCDay()]}, ${now.getUTCDate()} ${LONG_MONTHS[now.getUTCMonth()]} ${now.getUTCFullYear()}`,
       el("span", { text: `${month}fiscal year ${ft.fy + 57}/${String(ft.fy + 58).slice(2)}` })),
     el("h1", { class: "hero-title", text: "Nepal's economy today" }), line, basis, chips,
-    el("div", { class: "hero-find" }, pubSearchForm(""),
+    el("div", { class: "hero-find" }, siteSearchForm(),
       el("p", {}, "Find documents: ", PUB_SHORTCUTS.slice(0, 11).flatMap(([text, query], n) => [n ? " · " : "", el("a", { href: `#/publications?${query}`, text })]))));
 
   const fig = (text, href, title) => el("a", { class: "fig", href, title, text });
@@ -1458,6 +1458,14 @@ function fiscalRibbon(list) {
     el("div", { class: "sub", text: "The twelve Nepali months of the fiscal year, and how far the published monthly data of each sector has reached." }))), body);
 }
 
+/** Home page: one card for each sector page, with what it covers and how many indicators it holds. */
+function sectorCards(list) {
+  return el("div", { class: "sector-cards" }, SECTIONS.filter((x) => x.category).map((x) => {
+    const mine = list.filter((z) => z.category === x.category);
+    return el("a", { class: "sector-card", href: `#/${x.key}`, style: `--c:${SECTOR_COLOR[x.key] || "var(--navy)"}` }, el("b", { text: x.label }),
+      el("span", { text: x.lead }), el("small", { text: `${fmt(mine.length, 0)} indicators` }));
+  }));
+}
 function pulseTiles(token) {
   const grid = el("div", { class: "tiles" });
   for (const [id, name, kind, sector] of TILES) {
@@ -1535,6 +1543,7 @@ function renderOverview() {
   const title = (text, small) => el("h2", { class: "section-title" }, text, small ? el("small", { text: small }) : null);
   put(page, heroBlock(list, live, token), releaseNotice(), newPublications(), fiscalRibbon(list),
     title("The economy at a glance", "Eight readings, each with its change on a year earlier. Select one to chart it."), pulseTiles(token),
+    title("The economy by sector", "Six sectors, each with its charts and the full list of its indicators."), sectorCards(list),
     title("Charts to start with"), grid,
     title("Key indicators", "Latest reading, change on a year earlier and recent path. Select an indicator to chart it."), board,
     title("What the database holds", "How many indicators are live, at what frequency, and where they come from."), facts, el("div", { class: "split" }, coverage, sources));
@@ -1617,6 +1626,7 @@ function renderExplorer(params) {
   if (params.has("r")) { x.range = +params.get("r") || 0; x.from = x.to = null; }
   if (params.has("a") || params.has("b")) { x.from = +params.get("a") || null; x.to = +params.get("b") || null; }
   if (params.has("c")) { x.cat = CATEGORIES.includes(params.get("c")) ? params.get("c") : ""; x.q = ""; }
+  if (params.has("q")) { x.q = params.get("q"); x.cat = ""; }
 
   const list = el("div", { class: "picker-list" });
   const search = el("input", { class: "input", type: "search", placeholder: "Search, e.g. inflation, remittances, debt", "aria-label": "Search indicators", value: x.q });
@@ -1863,7 +1873,7 @@ function renderExplorer(params) {
         const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
         const lines = [["period", ...shown.map((d) => `${d.name} [${d.sc.raw}]`)].map(q).join(",")];
         for (const r of [...rows].reverse()) lines.push([q(r.label), ...shown.map((_, i) => (r.vals[i] === undefined ? "" : String(+r.vals[i].toPrecision(12))))].join(","));
-        lines.push("", q(`Source: Nepal Rastra Bank. ${freq} data. Downloaded from the Nepal Macroeconomic Dashboard.`));
+        lines.push("", q(`Source: Nepal Rastra Bank. ${freq} data. Downloaded from the Nepal Economic Observatory.`));
         lines.push(...shown.map((d) => q(`${d.name}: series ${d.s.id}; shown as ${modeText(groups.find((g) => g.type === d.type).st.mode, freq, d.type).toLowerCase()}; published ${d.s.frequency.toLowerCase()} in ${d.s.unit}; source file ${d.s.source}.`)));
         const a = el("a", { href: URL.createObjectURL(new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" })), download: "nepal-macro-data.csv" });
         document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -2319,10 +2329,8 @@ const fileKind = (url) => ((/\.([a-z0-9]{2,4})(?:$|\?)/i.exec(url) || [])[1] || 
 
 /** The search box used on the home page and on the publications page. */
 /** Types the size of the collection, then example searches, into the empty search box, letter by letter. */
-function typePlaceholder(input) {
-  const indicators = [...store.series.values()].filter((s) => s.active).length, pubs = (store.recent || {}).total;
-  const lead = `Search ${fmt(indicators, 0)} indicators${pubs ? ` and ${fmt(pubs, 0)} publications` : " and publications"}`;
-  const lines = [lead, "budget speech 2083/84", "monetary policy", "sixteenth plan", "non-performing loans", "IMF Article IV", "key financial indicators"];
+function typePlaceholder(input, lead, examples) {
+  const lines = [lead, ...examples];
   input.placeholder = lead;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   let line = 0, at = 0, hold = 0, back = false;
@@ -2337,12 +2345,87 @@ function typePlaceholder(input) {
     input.placeholder = (line ? "Try: " : "") + text.slice(0, at) + (back && at === text.length ? "" : "▏");
   }, 70);
 }
+/** The search box of the Publications page: publications only. */
 function pubSearchForm(value, onInput) {
-  const input = el("input", { type: "search", value: value || "", placeholder: "Search indicators and publications", "aria-label": "Search indicators and publications", autocomplete: "off" });
-  setTimeout(() => typePlaceholder(input), 0);
-  const form = el("form", { class: "pub-search", role: "search", onsubmit: (e) => { e.preventDefault(); if (onInput) onInput(input.value, true); else location.hash = `#/publications?q=${encodeURIComponent(input.value.trim())}`; } },
+  const pubs = (store.recent || {}).total;
+  const input = el("input", { type: "search", value: value || "", placeholder: "Search publications", "aria-label": "Search publications", autocomplete: "off" });
+  setTimeout(() => typePlaceholder(input, pubs ? `Search ${fmt(pubs, 0)} publications` : "Search publications", ["budget speech 2083/84", "monetary policy", "sixteenth plan", "IMF Article IV", "key financial indicators"]), 0);
+  const form = el("form", { class: "pub-search", role: "search", onsubmit: (e) => { e.preventDefault(); onInput(input.value, true); } },
     input, el("button", { class: "btn primary", type: "submit", text: "Search" }));
-  if (onInput) input.addEventListener("input", () => onInput(input.value, false));
+  input.addEventListener("input", () => onInput(input.value, false));
+  return form;
+}
+/** Pages of the site that the home search can lead to. */
+const sitePages = () => SECTIONS.map((x) => ({ label: x.label, text: `${x.label} ${x.lead || ""}`, href: `#/${x.key}` })).concat(
+  [{ label: "Kalimati vegetable and fruit prices", text: "kalimati vegetable fruit prices arrivals market daily", href: "#/daily" },
+   { label: "Exchange rates, daily", text: "exchange rate dollar forex currency daily", href: "#/daily" },
+   { label: "Interest rates, daily", text: "interbank rate treasury bill deposit lending daily", href: "#/daily" }]);
+/**
+ * The search box of the home page: as the visitor types, a list drops down with the five best matches from everything
+ * on the site (indicators, publications, journal articles and pages), and one line per collection to see all of its matches.
+ */
+function siteSearchForm() {
+  const indicators = [...store.series.values()].filter((x) => x.active), pubs = (store.recent || {}).total, arts = (store.articles || {}).total;
+  const input = el("input", { type: "search", placeholder: "Search the site", "aria-label": "Search indicators, publications and journal articles", autocomplete: "off",
+    role: "combobox", "aria-expanded": "false", "aria-controls": "siteMatches", "aria-autocomplete": "list" });
+  const lead = `Search ${fmt(indicators.length, 0)} indicators${pubs ? `, ${fmt(pubs, 0)} publications` : ""}${arts ? ` and ${fmt(arts, 0)} journal articles` : ""}`;
+  setTimeout(() => typePlaceholder(input, lead, ["inflation", "budget speech 2083/84", "remittances", "non-performing loans", "monetary policy", "sixteenth plan"]), 0);
+  const list = el("div", { class: "matches", id: "siteMatches", role: "listbox", hidden: "" });
+  let docs = null, papers = null, asked = false, active = -1, rows = [];
+  const fetchAll = () => {
+    if (asked) return;
+    asked = true;
+    loadLibrary().then((lib) => { docs = lib; show(); }).catch(() => { docs = { items: [] }; show(); });
+    loadArticles().then((data) => { papers = data; show(); }).catch(() => { papers = { items: [] }; show(); });
+  };
+  const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); active = -1; };
+  function show() {
+    const q = input.value.trim(), words = plainText(q).split(/\s+/).filter(Boolean);
+    if (!words.length || !input.isConnected) { close(); return; }
+    const whole = words.map((w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?($|[^a-z0-9])`));
+    const points = (text) => words.every((w) => text.includes(w)) ? words.reduce((n, w, k) => n + (whole[k].test(text) ? 2 : 1), 0) + (text.startsWith(words[0]) ? 1 : 0) : 0;
+    const found = [], counts = { pubs: 0, arts: 0, data: 0 };
+    for (const x of indicators) { const p = points(plainText(x.label)); if (p) { counts.data++; found.push({ p: p + 0.5, d: "9999", kind: "Indicator", label: x.label, sub: `${x.frequency}, ${x.category}`, href: `#/explorer?s=${encodeURIComponent(x.id)}` }); } }
+    for (const x of sitePages()) { const p = points(plainText(x.text)); if (p) found.push({ p: p + 0.25, d: "9998", kind: "Page", label: x.label, sub: "on this site", href: x.href }); }
+    if (docs) for (const x of docs.items) { const p = points(x.ht); if (p) { counts.pubs++; found.push({ p, d: x.d || "", kind: "Publication", label: x.t, sub: `${AGENCY_NAMES[x.a] || x.a}${x.e ? ` · ${x.e}` : ""} · ${pubDate(x)}`, href: x.f || x.u, out: true }); } }
+    if (papers) for (const x of papers.items) { const p = points(x.ht); if (p) { counts.arts++; found.push({ p, d: x.d || String(x.y), kind: "Journal article", label: x.t, sub: `${x.j}, ${x.y} · ABDC ${x.r}`, href: `https://doi.org/${x.doi}`, out: true }); } }
+    found.sort((x, y) => y.p - x.p || (x.d < y.d ? 1 : x.d > y.d ? -1 : 0));        // the best match first; among equals, the newest
+    const best = [], per = {};
+    for (const x of found) { per[x.kind] = (per[x.kind] || 0) + 1; if (per[x.kind] <= 2 || found.length < 6) best.push(x); if (best.length === 5) break; }
+    for (const x of found) { if (best.length >= 5) break; if (!best.includes(x)) best.push(x); }
+    const option = (x) => el("a", { class: "match", role: "option", href: x.href, target: x.out ? "_blank" : null, rel: x.out ? "noopener" : null },
+      el("span", { class: "match-kind", text: x.kind }), el("span", { class: "match-text" }, el("b", { text: x.label }), el("small", { text: x.sub })));
+    const more = [];
+    if (counts.pubs) more.push(el("a", { class: "match all", role: "option", href: `#/publications?q=${encodeURIComponent(q)}` }, `All ${fmt(counts.pubs, 0)} publications matching “${q}”`));
+    if (counts.arts) more.push(el("a", { class: "match all", role: "option", href: `#/articles?f=&t=${encodeURIComponent(q)}` }, `All ${fmt(counts.arts, 0)} journal articles matching “${q}”`));
+    if (counts.data > 2) more.push(el("a", { class: "match all", role: "option", href: `#/explorer?q=${encodeURIComponent(q)}` }, `All ${fmt(counts.data, 0)} indicators matching “${q}”`));
+    put(list, best.map(option), !docs || !papers ? el("div", { class: "match wait", text: "Looking through publications and journal articles…" }) : null,
+      !best.length && docs && papers ? el("div", { class: "match wait", text: "Nothing on the site matches. Try fewer or different words." }) : null, more);
+    rows = [...list.querySelectorAll("a.match")];
+    active = -1;
+    list.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+  }
+  let timer = null;
+  input.addEventListener("input", () => { fetchAll(); clearTimeout(timer); timer = setTimeout(show, 120); });
+  input.addEventListener("focus", () => { fetchAll(); if (input.value.trim()) show(); });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { close(); return; }
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && rows.length) {
+      e.preventDefault();
+      active = (active + (e.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length;
+      rows.forEach((r, k) => r.classList.toggle("on", k === active));
+      rows[active].scrollIntoView({ block: "nearest" });
+    }
+  });
+  const form = el("form", { class: "pub-search site-search", role: "search", onsubmit: (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (active >= 0 && rows[active]) rows[active].click();
+    else if (rows.length) rows[0].click();
+    else if (q) location.hash = `#/publications?q=${encodeURIComponent(q)}`;
+  } }, el("div", { class: "site-search-box" }, input, list), el("button", { class: "btn primary", type: "submit", text: "Search" }));
+  form.addEventListener("focusout", () => setTimeout(() => { if (!form.contains(document.activeElement)) close(); }, 150));
   return form;
 }
 
@@ -2407,11 +2490,7 @@ function renderPublications(params) {
           el("div", { class: "pub-meta" }, i.f ? el("a", { class: "pub-file", href: i.f, target: "_blank", rel: "noopener", text: `${fileKind(i.f)}${i.s ? " · " + fileSize(i.s) : ""}` }) : null,
             el("span", { text: catName(i) }), i.o && i.a === "NRB" ? el("span", { text: i.o }) : null)),
         el("td", { text: labels[i.g] || "" }), el("td", { text: i.a })));
-      const series = words.length ? [...store.series.values()].filter((x) => x.active && words.every((w) => `${x.label} ${x.group} ${x.category}`.toLowerCase().includes(w))) : [];
-      series.sort((a, b) => words.reduce((n, w) => n + (b.label.toLowerCase().includes(w) ? 1 : 0) - (a.label.toLowerCase().includes(w) ? 1 : 0), 0) || a.label.length - b.label.length);
-      put(results, series.length ? el("section", { class: "card pub-series" }, el("h3", {}, `${fmt(series.length, 0)} indicator${series.length === 1 ? "" : "s"} in the database match`),
-        el("ul", {}, series.slice(0, 8).map((x) => el("li", {}, el("a", { href: `#/explorer?s=${encodeURIComponent(x.id)}`, text: x.label }), el("small", { text: ` ${x.frequency}, ${x.unit}` })))),
-        series.length > 8 ? el("p", {}, el("a", { href: `#/explorer?s=${series.slice(0, 4).map((x) => encodeURIComponent(x.id)).join(",")}`, text: "Open the first four together in the data explorer" }), `, or filter by name there to see all ${fmt(series.length, 0)}.`) : null) : null,
+      put(results,
         el("p", { class: "daily-line" }, el("b", { text: fmt(hits.length, 0) }), ` publication${hits.length === 1 ? "" : "s"} found`, state.q.trim() ? ` for “${state.q.trim()}”` : "", state.g ? ` in ${labels[state.g]}` : "", state.g && state.c ? `, ${(lib.items.find((i) => i.g === state.g && i.c === state.c) || {}).ce || state.c}` : "", state.y ? `, ${state.y}` : "", state.fresh ? `, new in the last ${NEW_DAYS} days` : "", words.length ? ". Closest matches first, then newest." : ". Newest first."),
         hits.length ? el("section", { class: "card flush" }, el("div", { class: "table-wrap", style: "max-height:none" }, el("table", { class: "flat pub-table" }, el("thead", {}, el("tr", {}, el("th", { text: "Date" }), el("th", { text: "Publication" }), el("th", { text: "Collection" }), el("th", { text: "Agency" }))), el("tbody", {}, rows))))
           : el("div", { class: "card" }, el("div", { class: "empty", text: state.fresh && !words.length ? `Nothing was published here in the last ${NEW_DAYS} days.` : "Nothing matches. Try fewer or different words; titles in Nepali can be found with English words such as budget speech, annual, report or a province name." })),
@@ -2519,11 +2598,40 @@ function renderArticles(params) {
   }).catch(() => { if (token === store.token) put(body, el("div", { class: "card" }, el("div", { class: "empty", text: "The list of articles could not be loaded. It is rebuilt every day; please try again later." }))); });
 }
 
+const SECTOR_BRIEF = { real: "GDP, growth and the structure of the economy", prices: "Inflation, price indices and wages", monetary: "Money supply, credit and deposits",
+  financial: "Interest rates, banks and access to banking", fiscal: "Revenue, expenditure and public debt", external: "Trade, remittances, reserves and the balance of payments" };
 function renderNav(current) {
-  put($("#nav"), ...SECTIONS.flatMap((s) => [s.sep ? el("span", { class: "sep", "aria-hidden": "true" }) : null,
-    el("a", { href: `#/${s.key}`, "aria-current": s.key === current ? "page" : null }, s.label,
-      s.key === "releases" && newReleases().length ? el("span", { class: "count", text: String(newReleases().length) }) : null,
-      s.key === "publications" && newPubs().length ? el("span", { class: "count blink", title: `${newPubs().length} new in the last ${NEW_DAYS} days`, text: String(newPubs().length) }) : null)]).filter(Boolean));
+  const nav = $("#nav"), bar = nav.parentElement;
+  const top = SECTIONS.filter((x) => !x.category), sectors = SECTIONS.filter((x) => x.category), here = sectors.find((x) => x.key === current);
+  const old = bar.querySelector(".submenu");
+  if (old) old.remove();
+  // The sector pages sit in a submenu that opens when the pointer rests on "Sectors", on a click or tap, and from the keyboard.
+  const menu = el("div", { class: "submenu", id: "sectorMenu", hidden: "" }, sectors.map((x) => el("a", { href: `#/${x.key}`, "aria-current": x.key === current ? "page" : null },
+    el("b", { text: x.label }), el("span", { text: SECTOR_BRIEF[x.key] || "" }))));
+  const button = el("button", { type: "button", class: "tab-more" + (here ? " current" : ""), "aria-expanded": "false", "aria-controls": "sectorMenu", "aria-haspopup": "true" },
+    here ? `Sectors: ${here.label}` : "Sectors", el("span", { class: "caret", "aria-hidden": "true" }));
+  let closing = null, openedAt = 0;
+  const place = () => { const r = button.getBoundingClientRect(), host = bar.getBoundingClientRect(); menu.style.left = `${Math.max(8, Math.min(r.left - host.left, host.width - 300))}px`; };
+  const open = () => { clearTimeout(closing); place(); if (menu.hidden) openedAt = Date.now(); menu.hidden = false; button.setAttribute("aria-expanded", "true"); };
+  const close = () => { menu.hidden = true; button.setAttribute("aria-expanded", "false"); };
+  const closeSoon = () => { clearTimeout(closing); closing = setTimeout(close, 220); };
+  for (const part of [button, menu]) { part.addEventListener("mouseenter", open); part.addEventListener("mouseleave", closeSoon); }
+  // A tap first "hovers" and then clicks: a click right after the menu opened leaves it open.
+  button.addEventListener("click", () => (menu.hidden || Date.now() - openedAt < 400 ? open() : close()));
+  button.addEventListener("keydown", (e) => { if (e.key === "ArrowDown") { e.preventDefault(); open(); menu.querySelector("a").focus(); } });
+  menu.addEventListener("keydown", (e) => {
+    const links = [...menu.querySelectorAll("a")], at = links.indexOf(document.activeElement);
+    if (e.key === "Escape") { close(); button.focus(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); links[(at + 1) % links.length].focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); links[(at - 1 + links.length) % links.length].focus(); }
+  });
+  menu.addEventListener("click", close);
+  bar.addEventListener("focusout", () => setTimeout(() => { if (!bar.contains(document.activeElement)) close(); }, 0));
+  put(nav, ...top.map((x) => el("a", { href: `#/${x.key}`, "aria-current": x.key === current ? "page" : null }, x.label,
+      x.key === "releases" && newReleases().length ? el("span", { class: "count", text: String(newReleases().length) }) : null,
+      x.key === "publications" && newPubs().length ? el("span", { class: "count blink", title: `${newPubs().length} new in the last ${NEW_DAYS} days`, text: String(newPubs().length) }) : null)),
+    el("span", { class: "sep", "aria-hidden": "true" }), button);
+  bar.append(menu);
   $("#adminLink").textContent = store.session ? "Administrator" : "Administrator sign in";
 }
 
@@ -2545,7 +2653,7 @@ function route() {
   const params = new URLSearchParams(query || "");
   const section = SECTIONS.find((s) => s.key === path);
   renderNav(section ? section.key : path === "admin" ? "admin" : "overview");
-  document.title = section && section.key !== "overview" ? `${section.label} | Nepal Macroeconomic Dashboard` : "Nepal Macroeconomic Dashboard: data, documents and research on Nepal's economy";
+  document.title = section && section.key !== "overview" ? `${section.label} | Nepal Economic Observatory` : "Nepal Economic Observatory: data, documents and research on Nepal's economy";
   if (path === "admin") renderAdmin();
   else if (path === "releases") renderReleases();
   else if (path === "daily") renderDaily();
