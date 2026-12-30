@@ -69,6 +69,7 @@ government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2023-2024
 government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2024-25,19,60,13,59,data/nrb/extracted/government_budgetary_operation__19__GBO_2024-25.csv
 government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2025-26,20,59,13,59,data/nrb/extracted/government_budgetary_operation__20__GBO_2025-26.csv
 balance_of_payments_bpm6,Balance-of-Payments-BPM6.xlsx,BOP BPM6,1,118,146,118,data/nrb/extracted/balance_of_payments_bpm6__01__BOP_BPM6.csv
+balance_of_payments_bpm5,Balance-of-Payments-BPM5.xlsx,BOP BPM5,1,71,293,70,data/nrb/extracted/balance_of_payments_bpm5__01__BOP_BPM5.csv
 quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Cover,1,41,1,3,data/nrb/extracted/quarterly_economic_bulletin__01__Cover.csv
 quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Address,2,59,3,10,data/nrb/extracted/quarterly_economic_bulletin__02__Address.csv
 quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Contents,3,167,3,152,data/nrb/extracted/quarterly_economic_bulletin__03__Contents.csv
@@ -333,3 +334,9 @@ economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 17b,35,23
 economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 18a,36,9,6,9,data/nrb/extracted/economic_activities_tables__36__Table_18a.csv
 economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table 18b,37,16,21,15,data/nrb/extracted/economic_activities_tables__37__Table_18b.csv
 economic_activities_tables,Economic-Activities-Study-Tables.xlsx,Table19,38,12,6,12,data/nrb/extracted/economic_activities_tables__38__Table19.csv
+quarterly_gdp_nso,Quarterly-GDP-NSO.xlsx,Cover page,1,36,1,7,data/nrb/extracted/quarterly_gdp_nso__01__Cover_page.csv
+quarterly_gdp_nso,Quarterly-GDP-NSO.xlsx,Content,2,5,1,5,data/nrb/extracted/quarterly_gdp_nso__02__Content.csv
+quarterly_gdp_nso,Quarterly-GDP-NSO.xlsx,Table1,3,23,66,23,data/nrb/extracted/quarterly_gdp_nso__03__Table1.csv
+quarterly_gdp_nso,Quarterly-GDP-NSO.xlsx,Table2,4,23,66,23,data/nrb/extracted/quarterly_gdp_nso__04__Table2.csv
+quarterly_gdp_nso,Quarterly-GDP-NSO.xlsx,Table3,5,23,66,23,data/nrb/extracted/quarterly_gdp_nso__05__Table3.csv
+quarterly_gdp_nso,Quarterly-GDP-NSO.xlsx,Table4,6,24,66,24,data/nrb/extracted/quarterly_gdp_nso__06__Table4.csv

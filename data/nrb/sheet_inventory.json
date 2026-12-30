@@ -12805,6 +12805,230 @@
     ]
   },
   {
+    "dataset": "balance_of_payments_bpm5",
+    "source_file": "Balance-of-Payments-BPM5.xlsx",
+    "sheet": "BOP BPM5",
+    "sheet_index": 1,
+    "max_row": 71,
+    "max_column": 293,
+    "nonempty_rows": 70,
+    "extracted_csv": "data/nrb/extracted/balance_of_payments_bpm5__01__BOP_BPM5.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "Summary of Balance of Payment as per BPM 5"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "(in million rupees)"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "Particulers",
+          null,
+          null,
+          null,
+          null,
+          "2000/01",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          "Aug",
+          "Sep",
+          "Oct",
+          "Nov",
+          "Dec",
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          "A. Current Account",
+          null,
+          null,
+          null,
+          null,
+          -195.2000000000014,
+          -23.000000000000142,
+          6045.3,
+          10746.2,
+          10831.6,
+          11216.4,
+          13428.5,
+          14860.900000000001,
+          16993.999999999993,
+          16766.2
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          "Goods: Exports f.o.b.",
+          null,
+          null,
+          null,
+          5105.1,
+          11199.5,
+          16619.699999999997,
+          23648.6,
+          31091.8,
+          36129.1,
+          41234.1,
+          47128.9,
+          52743,
+          57857.100000000006
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          null,
+          "Oil",
+          null,
+          null,
+          1165.5,
+          2346.4,
+          3318.5,
+          4782.1,
+          6910.7,
+          7698.7,
+          7992.6,
+          8915.3,
+          10141.3,
+          11017.6
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          null,
+          "Other",
+          null,
+          null,
+          3939.6,
+          8853.1,
+          13301.2,
+          18866.5,
+          24181.1,
+          28430.4,
+          33241.5,
+          38213.600000000006,
+          42601.7,
+          46839.5
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          "Goods: Imports f.o.b.",
+          null,
+          null,
+          null,
+          -9467.9,
+          -19789.8,
+          -28287,
+          -37592.5,
+          -51233.2,
+          -61607.5,
+          -72239.2,
+          -83007.4,
+          -93397.5,
+          -104677.7
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          null,
+          "Oil",
+          null,
+          null,
+          -2423.4,
+          -4391,
+          -5784.5,
+          -5337,
+          -9925.400000000001,
+          -11593,
+          -13126.2,
+          -15759.599999999999,
+          -17202.4,
+          -19987.9
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          null,
+          "Other",
+          null,
+          null,
+          -7044.5,
+          -15398.8,
+          -22502.5,
+          -32255.5,
+          -41307.8,
+          -50014.5,
+          -59113,
+          -67247.8,
+          -76195.1,
+          -84689.8
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          "Balance on Goods",
+          null,
+          null,
+          null,
+          -4362.800000000001,
+          -8590.3,
+          -11667.3,
+          -13943.9,
+          -20141.4,
+          -25478.4,
+          -31005.1,
+          -35878.5,
+          -40654.5,
+          -46820.6
+        ]
+      }
+    ]
+  },
+  {
     "dataset": "quarterly_economic_bulletin",
     "source_file": "Quarterly-Economic-Bulletin.xlsx",
     "sheet": "Cover",
@@ -60416,6 +60640,1054 @@
         "excel_row": 12,
         "values": [
           ";|f]t M g]kfn b\"/;~rf/ k|flws/0f . "
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "quarterly_gdp_nso",
+    "source_file": "Quarterly-GDP-NSO.xlsx",
+    "sheet": "Cover page",
+    "sheet_index": 1,
+    "max_row": 36,
+    "max_column": 1,
+    "nonempty_rows": 7,
+    "extracted_csv": "data/nrb/extracted/quarterly_gdp_nso__01__Cover_page.csv",
+    "preview": [
+      {
+        "excel_row": 3,
+        "values": [
+          "Quarterly National Accounts Estimates"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "(2025/26 Fourth quarter)"
+        ]
+      },
+      {
+        "excel_row": 32,
+        "values": [
+          "Government of Nepal"
+        ]
+      },
+      {
+        "excel_row": 33,
+        "values": [
+          "Office of Priminister and Council of Ministers"
+        ]
+      },
+      {
+        "excel_row": 34,
+        "values": [
+          "National Statistics Office"
+        ]
+      },
+      {
+        "excel_row": 35,
+        "values": [
+          "Thapathali, Kathmandu"
+        ]
+      },
+      {
+        "excel_row": 36,
+        "values": [
+          "2083 Asoj 28"
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "quarterly_gdp_nso",
+    "source_file": "Quarterly-GDP-NSO.xlsx",
+    "sheet": "Content",
+    "sheet_index": 2,
+    "max_row": 5,
+    "max_column": 1,
+    "nonempty_rows": 5,
+    "extracted_csv": "data/nrb/extracted/quarterly_gdp_nso__02__Content.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "Content"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "Table 1: Seasonally Unadjusted (Year on Year) Growth Rate of QGDP and QGVA by Economic Activities (at basic Price, 2010/11)"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "Table 2: Seasonally Adjusted (Quarter on Quarter) Growth Rate of QGDP and QGVA by Economic Activities (at basic Price, 2010/11)"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "Table 3: Seasonally Unadjusted QGDP and QGVA by Economic Activities (at constant basic Price, 2010/11, in million Rs.)"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          "Table 4:  Seasonally Adjusted QGDP and QGVA by Economic Activities (at constant basic Price, 2010/11, in million Rs.)"
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "quarterly_gdp_nso",
+    "source_file": "Quarterly-GDP-NSO.xlsx",
+    "sheet": "Table1",
+    "sheet_index": 3,
+    "max_row": 23,
+    "max_column": 66,
+    "nonempty_rows": 23,
+    "extracted_csv": "data/nrb/extracted/quarterly_gdp_nso__03__Table1.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "Table 1: Seasonally Unadjusted (Year on Year) Growth Rate of QGDP and QGVA by Economic Activities (at basic Price, 2010/11)"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "ISIC",
+          "Industrial Classification",
+          "2067/68",
+          null,
+          null,
+          null,
+          "2068/69",
+          null,
+          null,
+          null,
+          "2069/70",
+          null,
+          null,
+          null,
+          "2070/71"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          null,
+          "2010/11",
+          null,
+          null,
+          null,
+          "2011/12",
+          null,
+          null,
+          null,
+          "2012/13",
+          null,
+          null,
+          null,
+          "2013/14"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          null,
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q1"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          "A",
+          "Agriculture, forestry and fishing",
+          null,
+          null,
+          null,
+          null,
+          6.222119518453113,
+          -4.0212306104317825,
+          6.8906196372450506,
+          14.687366441919078,
+          8.791146004852092,
+          2.619918019906489,
+          2.823843325579515,
+          -6.376024610182338,
+          -4.4250102850357145
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "B",
+          "Mining and quarrying",
+          null,
+          null,
+          null,
+          null,
+          -16.593480407557394,
+          1.3854168086203533,
+          21.26456303201852,
+          17.068590625193263,
+          19.29100875531126,
+          -3.242443006961218,
+          -6.237008697191017,
+          2.5503169716051257,
+          -5.064135363730854
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "C",
+          "Manufacturing",
+          null,
+          null,
+          null,
+          null,
+          -0.1699207104081289,
+          8.96147798500541,
+          17.097791838892842,
+          14.462319280621202,
+          13.92818908435327,
+          5.203052709644576,
+          -1.0299139338906094,
+          -4.473428395311211,
+          3.69330874867218
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "D",
+          "Electricity, gas, steam and air conditioning supply",
+          null,
+          null,
+          null,
+          null,
+          20.421704253982437,
+          18.024236829302602,
+          18.481213007735022,
+          4.693342151414228,
+          1.82955150344295,
+          -4.956938899317829,
+          -2.3820658371645376,
+          7.775903680084319,
+          5.439184679733814
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "E",
+          "Water supply; sewerage, waste management ",
+          null,
+          null,
+          null,
+          null,
+          5.77985086163961,
+          7.6044573904482755,
+          12.782964895816923,
+          13.648191384189381,
+          8.880256008582425,
+          11.01690080764365,
+          10.677724501716487,
+          9.010201282658317,
+          10.844779793382067
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "F",
+          "Construction",
+          null,
+          null,
+          null,
+          null,
+          -19.76663251574292,
+          -2.0635820649201175,
+          15.802541800375627,
+          8.733137273154895,
+          22.23245026558897,
+          -3.5242371780449604,
+          -7.4993210292133545,
+          2.0290828381050225,
+          -7.837312687059225
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "G",
+          "Wholesale and retail trade; repair of motor vehicles & motorcycles",
+          null,
+          null,
+          null,
+          null,
+          -1.8065191817067137,
+          0.025335156535032093,
+          2.821035760722752,
+          8.29282206413749,
+          11.013841018690748,
+          -2.9036892421639013,
+          0.49769342842014946,
+          3.848164041285923,
+          -1.02873626320598
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "H",
+          "Transportation and storage",
+          null,
+          null,
+          null,
+          null,
+          10.911427080907824,
+          6.376563980963597,
+          4.256354683487633,
+          6.057359226289137,
+          4.35474103269355,
+          6.11994220120297,
+          10.816413059430056,
+          11.84768017193654,
+          6.262025647605098
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "quarterly_gdp_nso",
+    "source_file": "Quarterly-GDP-NSO.xlsx",
+    "sheet": "Table2",
+    "sheet_index": 4,
+    "max_row": 23,
+    "max_column": 66,
+    "nonempty_rows": 23,
+    "extracted_csv": "data/nrb/extracted/quarterly_gdp_nso__04__Table2.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "Table 2: Seasonally Adjusted (Quarter on Quarter) Growth Rate of QGDP and QGVA by Economic Activities (at basic Price, 2010/11)"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "ISIC",
+          "Industrial Classification",
+          "2067/68",
+          null,
+          null,
+          null,
+          "2068/69",
+          null,
+          null,
+          null,
+          "2069/70",
+          null,
+          null,
+          null,
+          "2070/71"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          null,
+          "2010/11",
+          null,
+          null,
+          null,
+          "2011/12",
+          null,
+          null,
+          null,
+          "2012/13",
+          null,
+          null,
+          null,
+          "2013/14"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          null,
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q1"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          "A",
+          "Agriculture, forestry and fishing",
+          null,
+          11.110346843671005,
+          -7.357538613922679,
+          -3.912462412295356,
+          6.190236100003477,
+          0.5124552829555408,
+          3.7757670035754134,
+          4.697886500443419,
+          -1.9302125107754582,
+          -3.41970496063594,
+          3.5851087403843107,
+          -5.15104747642987,
+          2.055677277999742
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "B",
+          "Mining and quarrying",
+          null,
+          -7.895824720959074,
+          -12.70197486535009,
+          -0.8226221079691516,
+          5.6505961638154485,
+          12.021589793915604,
+          3.416557161629435,
+          -4.023718763235918,
+          6.928508384819064,
+          -7.71770532397854,
+          -2.1019677996422184,
+          4.157149383280037,
+          3.3333333333333335
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "C",
+          "Manufacturing",
+          null,
+          -3.2585049757000695,
+          -1.9137840294722739,
+          3.1071655041217503,
+          2.2802535717664867,
+          5.263644773358002,
+          4.292995869584322,
+          3.383189382768064,
+          0.1222593528404923,
+          -2.4259198957994137,
+          -3.007675621558485,
+          1.101027912777945,
+          8.80588760794657
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "D",
+          "Electricity, gas, steam and air conditioning supply",
+          null,
+          5.683836589698046,
+          1.2324929971988796,
+          5.976757055893747,
+          5.926892950391645,
+          3.8945033275819574,
+          1.9454329774614472,
+          -7.0048871305562015,
+          3.7037037037037033,
+          -3.209459459459459,
+          4.387933183744702,
+          2.388344877000239,
+          2.635875903895498
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "E",
+          "Water supply; sewerage, waste management ",
+          null,
+          0.26258205689277897,
+          -1.2221737232649499,
+          1.8117543084401235,
+          4.904513888888888,
+          2.2341745966073643,
+          3.1566167543504657,
+          2.5107885445272657,
+          0.7654037504783774,
+          4.443600455753892,
+          2.4363636363636365,
+          0.8519701810436635,
+          2.710313269975361
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "F",
+          "Construction",
+          null,
+          -7.30572714100511,
+          -13.282599753187988,
+          -0.37474503107063234,
+          2.171221788401105,
+          11.175319228259857,
+          3.114520456069752,
+          -6.947436887678362,
+          13.368283093053734,
+          -10.867052023121387,
+          -2.3043666234327715,
+          2.818958268796743,
+          4.226564517517431
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "G",
+          "Wholesale and retail trade; repair of motor vehicles & motorcycles",
+          null,
+          4.290030211480363,
+          -2.8196214754731557,
+          -3.889651683769331,
+          1.4079212015263445,
+          6.48587528731371,
+          -0.9974411196407124,
+          2.6883989169040334,
+          1.2002808074927658,
+          -5.292365998917163,
+          1.355938259253966,
+          8.181898299109896,
+          -4.322466070352086
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "H",
+          "Transportation and storage",
+          null,
+          4.018861858321723,
+          1.6690706779311768,
+          -1.7531414673692742,
+          6.766374419804022,
+          0.10143947444691333,
+          -0.9795878975051875,
+          -0.1949317738791423,
+          5.8740234375,
+          1.9831204169164784,
+          2.3741690408357075,
+          0.4814912978178284,
+          1.8244164065591066
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "quarterly_gdp_nso",
+    "source_file": "Quarterly-GDP-NSO.xlsx",
+    "sheet": "Table3",
+    "sheet_index": 5,
+    "max_row": 23,
+    "max_column": 66,
+    "nonempty_rows": 23,
+    "extracted_csv": "data/nrb/extracted/quarterly_gdp_nso__05__Table3.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "Table 3: Seasonally Unadjusted QGDP and QGVA by Economic Activities (at constant basic Price, 2010/11, in million Rs.)"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "ISIC",
+          "Industrial Classification",
+          "2067/68",
+          null,
+          null,
+          null,
+          "2068/69",
+          null,
+          null,
+          null,
+          "2069/70",
+          null,
+          null,
+          null,
+          "2070/71"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          null,
+          "2010/11",
+          null,
+          null,
+          null,
+          "2011/12",
+          null,
+          null,
+          null,
+          "2012/13",
+          null,
+          null,
+          null,
+          "2013/14"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          null,
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q1"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          "A",
+          "Agriculture, forestry and fishing",
+          91712.47512863742,
+          154133.77547173848,
+          109516.07953490893,
+          124963.7519531675,
+          97418.93494447283,
+          147935.70091145474,
+          117062.41601728227,
+          143317.63612210003,
+          105983.17575181331,
+          151811.4949975089,
+          120368.07523874842,
+          134179.66837222336,
+          101293.40932438809
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "B",
+          "Mining and quarrying",
+          2281.7694527573153,
+          2119.2607810660197,
+          2055.1094285553695,
+          2068.6473274869386,
+          1903.1444856684006,
+          2148.6213761454073,
+          2492.1194683674817,
+          2421.736271294685,
+          2270.2802550249153,
+          2078.9535525885067,
+          2336.6857603810113,
+          2483.4982224290306,
+          2155.3101897743995
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "C",
+          "Manufacturing",
+          20868.366858753205,
+          20759.53214276197,
+          19843.27856405535,
+          22678.544634429512,
+          20832.907181536237,
+          22619.893045525707,
+          23236.041026949177,
+          25958.388167658897,
+          23734.553885548416,
+          23796.818003549637,
+          22996.72980272809,
+          24797.15826040174,
+          24611.144240661688
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "D",
+          "Electricity, gas, steam and air conditioning supply",
+          4144.365824038812,
+          3513.97010474759,
+          2630.45804532046,
+          4059.3863176832356,
+          4990.7159558271405,
+          4147.336398538188,
+          3116.598599755237,
+          4249.907206819805,
+          5082.023674629543,
+          3941.755467313482,
+          3042.359169228919,
+          4580.375897715075,
+          5358.444327760439
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "E",
+          "Water supply; sewerage, waste management ",
+          2568.2320921808414,
+          2357.3490037327533,
+          2087.2546699063987,
+          2132.204346800767,
+          2716.6720768896607,
+          2536.6126042657675,
+          2354.067701646833,
+          2423.2116767541406,
+          2957.9195122311357,
+          2816.0686987519134,
+          2605.428565412571,
+          2641.5479263345683,
+          3278.6993697980834
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "F",
+          "Construction",
+          24455.052936195505,
+          22853.578671983516,
+          22419.672667892166,
+          22937.986071801424,
+          19621.11249076734,
+          22381.976321316055,
+          25962.550812743215,
+          24941.191883148993,
+          23983.366566832454,
+          21593.182390619015,
+          24015.53577992296,
+          25447.269327268812,
+          22103.715136106173
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "G",
+          "Wholesale and retail trade; repair of motor vehicles & motorcycles",
+          45508.47248255402,
+          59005.337053954725,
+          50545.58619159247,
+          65744.38509326385,
+          44686.35319785496,
+          59020.28614846137,
+          51971.495253524234,
+          71196.44996620955,
+          49608.03709611733,
+          57306.520448874144,
+          52230.153970052714,
+          73936.20615248135,
+          49097.7012290449
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "H",
+          "Transportation and storage",
+          19056.194111372442,
+          19142.53822718035,
+          19370.411914761884,
+          19625.215807289183,
+          21135.496836231097,
+          20363.17442481692,
+          20194.885349506698,
+          20813.98562767117,
+          22055.8929894221,
+          21609.38892994586,
+          22379.247565787668,
+          23279.960075870487,
+          23437.038665228047
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "quarterly_gdp_nso",
+    "source_file": "Quarterly-GDP-NSO.xlsx",
+    "sheet": "Table4",
+    "sheet_index": 6,
+    "max_row": 24,
+    "max_column": 66,
+    "nonempty_rows": 24,
+    "extracted_csv": "data/nrb/extracted/quarterly_gdp_nso__06__Table4.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "Table 4:  Seasonally Adjusted QGDP and QGVA by Economic Activities (at constant basic Price, 2010/11, in million Rs.)"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "ISIC",
+          "Industrial Classification",
+          "2067/68",
+          null,
+          null,
+          null,
+          "2068/69",
+          null,
+          null,
+          null,
+          "2069/70",
+          null,
+          null,
+          null,
+          "2070/71"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          null,
+          "2010/11",
+          null,
+          null,
+          null,
+          "2011/12",
+          null,
+          null,
+          null,
+          "2012/13",
+          null,
+          null,
+          null,
+          "2013/14"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          null,
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q1"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          "A",
+          "Agriculture, forestry and fishing",
+          116306,
+          129228,
+          119720,
+          115036,
+          122157,
+          122783,
+          127419,
+          133405,
+          130830,
+          126356,
+          130886,
+          124144,
+          126696
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "B",
+          "Mining and quarrying",
+          2419,
+          2228,
+          1945,
+          1929,
+          2038,
+          2283,
+          2361,
+          2266,
+          2423,
+          2236,
+          2189,
+          2280,
+          2356
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "C",
+          "Manufacturing",
+          21605,
+          20901,
+          20501,
+          21138,
+          21620,
+          22758,
+          23735,
+          24538,
+          24568,
+          23972,
+          23251,
+          23507,
+          25577
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "D",
+          "Electricity, gas, steam and air conditioning supply",
+          3378,
+          3570,
+          3614,
+          3830,
+          4057,
+          4215,
+          4297,
+          3996,
+          4144,
+          4011,
+          4187,
+          4287,
+          4400
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "E",
+          "Water supply; sewerage, waste management ",
+          2285,
+          2291,
+          2263,
+          2304,
+          2417,
+          2471,
+          2549,
+          2613,
+          2633,
+          2750,
+          2817,
+          2841,
+          2918
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "F",
+          "Construction",
+          26226,
+          24310,
+          21081,
+          21002,
+          21458,
+          23856,
+          24599,
+          22890,
+          25950,
+          23130,
+          22597,
+          23234,
+          24216
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "G",
+          "Wholesale and retail trade; repair of motor vehicles & motorcycles",
+          54615,
+          56958,
+          55352,
+          53199,
+          53948,
+          57447,
+          56874,
+          58403,
+          59104,
+          55976,
+          56735,
+          61377,
+          58724
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "H",
+          "Transportation and storage",
+          18662,
+          19412,
+          19736,
+          19390,
+          20702,
+          20723,
+          20520,
+          20480,
+          21683,
+          22113,
+          22638,
+          22747,
+          23162
         ]
       }
     ]
