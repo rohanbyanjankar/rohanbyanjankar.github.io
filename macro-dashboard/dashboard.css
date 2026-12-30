@@ -631,3 +631,19 @@ table.updates td { vertical-align: top; }
   table.updates td.acts { text-align: left; }
   table.updates td.acts .btn:first-child { margin-left: 0; }
 }
+
+/* ------------------------------------------------------------------ economic news */
+.newsbox { border-left-color: var(--gold); }
+.news-day { margin-bottom: 14px; }
+.news-day .card-head { align-items: baseline; }
+.news-list { list-style: none; margin: 0; padding: 0; }
+.news-list li { display: flex; gap: 14px; padding: 9px 16px; border-top: 1px solid var(--line-2); line-height: 1.4; }
+.news-list li:first-child { border-top: 0; }
+.news-list time { flex: none; width: 44px; color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; padding-top: 1px; }
+.news-list a { font-size: 14px; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.news-list a:hover { text-decoration: underline; }
+.news-list a:visited { color: #5b4a8a; }
+.news-list small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.news-list small b { font-weight: 600; color: #45566b; }
+.news-list [lang="ne"], .newsbox [lang="ne"] { font-family: "Noto Sans Devanagari", "Mangal", "Kohinoor Devanagari", Inter, "Segoe UI", system-ui, sans-serif; line-height: 1.55; }
+@media (max-width: 560px) { .news-list li { gap: 10px; padding: 9px 12px; } .news-list time { width: 38px; } }

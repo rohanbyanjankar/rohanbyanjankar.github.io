@@ -33,6 +33,7 @@ const SECTIONS = [
   { key: "publications", label: "Publications" },
   { key: "articles", label: "Journal articles" },
   { key: "releases", label: "Data releases" },
+  { key: "news", label: "News" },
   { key: "real", label: "Real sector", sep: true, category: "Real sector", range: 20,
     lead: "Output and income: annual and quarterly GDP, growth by activity, and how the economy is structured." },
   { key: "prices", label: "Prices", category: "Prices", range: 10,
@@ -1546,7 +1547,7 @@ function renderOverview() {
   const grid = el("div", { class: "grid" });
   const picks = [CHARTS.prices[0], CHARTS.monetary[0], CHARTS.real[1], CHARTS.financial[0]].map((spec) => ({ ...spec, wide: false, years: spec.last ? undefined : 10 }));
   const title = (text, small) => el("h2", { class: "section-title" }, text, small ? el("small", { text: small }) : null);
-  put(page, heroBlock(list, live, token), releaseNotice(), newPublications(), fiscalRibbon(list),
+  put(page, heroBlock(list, live, token), releaseNotice(), newPublications(), newsBox(), fiscalRibbon(list),
     title("The economy at a glance", "Eight readings, each with its change on a year earlier. Select one to chart it."), pulseTiles(token),
     title("The economy by sector", "Six sectors, each with its charts and the full list of its indicators."), sectorCards(list),
     title("Charts to start with"), grid,
@@ -2152,7 +2153,7 @@ function renderAdmin() {
       refresh.addEventListener("click", async () => { refresh.disabled = true; await read(); draw(); });
       const all = can ? el("button", { class: "btn", type: "button", text: "Run every update now" }) : null;
       if (all) all.addEventListener("click", async () => {
-        if (!confirm("Start all five updates? They read the source sites again and take up to an hour in all.")) return;
+        if (!confirm(`Start all ${config.jobs.length} updates? They read the source sites again and take up to an hour in all.`)) return;
         all.disabled = true;
         const failed = [];
         for (const job of config.jobs) { try { await rpc("observatory_request_run", { p_job: job.key }); } catch (err) { failed.push(`${job.label}: ${reason(err)}`); } }
@@ -3121,6 +3122,105 @@ function renderArticles(params) {
   }).catch(() => { if (token === store.token) put(body, el("div", { class: "card" }, el("div", { class: "empty", text: "The list of articles could not be loaded. It is rebuilt every day; please try again later." }))); });
 }
 
+// ------------------------------------------------------------------ economic news
+/* scripts/collect_news.py reads the feeds Nepal's news outlets publish and keeps the economic headlines of the last ten
+   days: headline, link, outlet and time. Nothing else is copied; every headline opens the story at its publisher. */
+const NEWS_URL = "../data/news/";
+async function loadNewsLatest() {
+  try {
+    const r = await fetch(`${NEWS_URL}latest.json?d=${hourStamp()}`, { cache: "no-cache" });
+    if (r.ok) store.news = await r.json();
+  } catch (e) { /* the box on the home page is optional */ }
+}
+let newsPromise = null;
+function loadNews() {
+  if (!newsPromise) {
+    newsPromise = fetch(`${NEWS_URL}news.json?d=${new Date().toISOString().slice(0, 15)}`, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((data) => {
+      const names = Object.fromEntries(data.sources.map((x) => [x.key, x.name]));
+      for (const i of data.items) { i.ht = plainText(i.t); i.outlet = names[i.s] || i.s; Object.assign(i, nepalMoment(i.d)); }
+      return data;
+    }).catch((e) => { newsPromise = null; throw e; });
+  }
+  return newsPromise;
+}
+/** The Nepali calendar day and clock time of a moment: { day: "2026-12-30", hm: "10:08" }. */
+function nepalMoment(iso) {
+  const d = new Date(new Date(iso).getTime() + 345 * 60000);
+  return isNaN(d) ? { day: "", hm: "" } : { day: d.toISOString().slice(0, 10), hm: d.toISOString().slice(11, 16) };
+}
+function dayHeading(day) {
+  const today = nepalMoment(new Date().toISOString()).day, d = new Date(day + "T00:00:00Z");
+  const long = `${WEEKDAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${LONG_MONTHS[d.getUTCMonth()]}`;
+  const gap = Math.round((Date.parse(today + "T00:00:00Z") - d) / 864e5);
+  return gap === 0 ? `Today, ${long}` : gap === 1 ? `Yesterday, ${long}` : long;
+}
+const safeLink = (u) => (/^https:\/\//.test(u || "") ? u : "#");
+
+/** Home page: the newest economic headlines, a spread of outlets. */
+function newsBox() {
+  const n = store.news;
+  if (!n || !n.items || !n.items.length) return null;
+  return el("section", { class: "card newpubs newsbox", "aria-label": "Economic news" },
+    el("div", { class: "newpubs-head" }, el("h2", { text: "Economic news" }),
+      el("span", { text: `${fmt(n.last_24_hours, 0)} headline${n.last_24_hours === 1 ? "" : "s"} in the last 24 hours, from ${n.outlets} outlets; refreshed ${nepalStamp(n.generated_utc)}` }),
+      el("a", { href: "#/news", text: "All news" })),
+    el("ul", {}, n.items.slice(0, 10).map((i) => el("li", {}, el("a", { href: safeLink(i.u), target: "_blank", rel: "noopener noreferrer", lang: i.l === "ne" ? "ne" : null, text: i.t }),
+      el("small", { text: `${(n.names || {})[i.s] || i.s} · ${dayHeading(nepalMoment(i.d).day).split(",")[0]} ${nepalMoment(i.d).hm}` })))));
+}
+
+function renderNews(params) {
+  const token = store.token, page = $("#page");
+  const state = { q: params.get("q") || "", l: params.get("l") || "", s: params.get("s") || "", k: params.get("k") || "", p: params.get("p") || "", shown: 150 };
+  const body = el("div", {}, el("div", { class: "card" }, el("div", { class: "empty", text: "Loading the headlines…" })));
+  put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Economic news" }),
+    el("p", { text: "Headlines on Nepal's economy from the country's news outlets, newest first. Each headline opens the story at its publisher; only the headline, the outlet and the time are shown here." }))), body);
+  loadNews().then((data) => {
+    if (token !== store.token) return;
+    const all = data.items, results = el("div", {}), filters = el("div", { class: "pub-filters" });
+    const tally = (key, list) => { const m = new Map(); for (const i of list) m.set(i[key], (m.get(i[key]) || 0) + 1); return m; };
+    const today = nepalMoment(new Date().toISOString()).day;
+    const since = (days) => new Date(Date.parse(today + "T00:00:00Z") - (days - 1) * 864e5).toISOString().slice(0, 10);
+    let timer = null;
+    const select = (label, key, opts) => el("div", { class: "field" }, el("label", { text: label }),
+      el("select", { "aria-label": label, onchange: (e) => { state[key] = e.target.value; state.shown = 150; drawFilters(); draw(); } }, opts.map(([v, t]) => el("option", { value: v, selected: v === state[key] ? "" : null, text: t }))));
+    const search = el("input", { type: "search", value: state.q, placeholder: "bank, budget, नेप्से, remittance…", "aria-label": "Search the headlines", autocomplete: "off",
+      oninput: (e) => { state.q = e.target.value; state.shown = 150; clearTimeout(timer); timer = setTimeout(draw, 180); } });
+    typePlaceholder(search, `Search ${fmt(all.length, 0)} headlines: `, ["remittance", "नेप्से", "budget", "ब्याजदर", "hydropower", "राजस्व"]);
+    function drawFilters() {
+      const inLang = all.filter((i) => !state.l || i.l === state.l), outlets = tally("s", inLang), subjects = tally("k", inLang);
+      if (state.s && !outlets.has(state.s)) state.s = "";
+      put(filters,
+        select("Language of the outlet", "l", [["", `English and Nepali (${fmt(all.length, 0)})`], ["en", `English (${fmt(all.filter((i) => i.l === "en").length, 0)})`], ["ne", `Nepali (${fmt(all.filter((i) => i.l === "ne").length, 0)})`]]),
+        select("Outlet", "s", [["", "All outlets"], ...data.sources.filter((x) => outlets.has(x.key)).map((x) => [x.key, `${x.name} (${outlets.get(x.key)})`])]),
+        select("Subject", "k", [["", "All subjects"], ...[...subjects].sort((a, b) => b[1] - a[1]).map(([v, n]) => [v, `${v} (${n})`])]),
+        select("Period", "p", [["", `Last ${data.days} days`], ["1", "Today"], ["2", "Today and yesterday"], ["7", "Last 7 days"]]),
+        el("button", { class: "btn", type: "button", text: "Clear", onclick: () => { Object.assign(state, { q: "", l: "", s: "", k: "", p: "", shown: 150 }); search.value = ""; drawFilters(); draw(); } }));
+    }
+    function draw() {
+      if (token !== store.token) return;
+      const q = new URLSearchParams(Object.entries({ q: state.q.trim(), l: state.l, s: state.s, k: state.k, p: state.p }).filter(([, v]) => v));
+      history.replaceState(null, "", `#/news${q.toString() ? "?" + q : ""}`);
+      const words = plainText(state.q).split(/\s+/).filter(Boolean), from = state.p ? since(+state.p) : "";
+      const hits = all.filter((i) => (!state.l || i.l === state.l) && (!state.s || i.s === state.s) && (!state.k || i.k === state.k) && (!from || i.day >= from) && words.every((w) => i.ht.includes(w)));
+      const days = [];
+      for (const i of hits.slice(0, state.shown)) { if (!days.length || days[days.length - 1].day !== i.day) days.push({ day: i.day, items: [] }); days[days.length - 1].items.push(i); }
+      put(results, el("p", { class: "daily-line" }, el("b", { text: fmt(hits.length, 0) }), ` headline${hits.length === 1 ? "" : "s"}`, state.q.trim() ? ` for “${state.q.trim()}”` : "", `, from ${new Set(hits.map((i) => i.s)).size} outlet${new Set(hits.map((i) => i.s)).size === 1 ? "" : "s"}.`),
+        hits.length ? days.map((g) => el("section", { class: "card flush news-day" }, el("div", { class: "card-head" }, el("h3", { text: dayHeading(g.day) }), el("div", { class: "sub", text: `${hits.filter((i) => i.day === g.day).length} headlines` })),
+          el("ul", { class: "news-list" }, g.items.map((i) => el("li", {}, el("time", { datetime: i.d, text: i.hm }),
+            el("div", {}, el("a", { href: safeLink(i.u), target: "_blank", rel: "noopener noreferrer", lang: i.l === "ne" ? "ne" : null, text: i.t }),
+              el("small", {}, el("b", { text: i.outlet }), ` · ${i.k}`)))))))
+          : el("div", { class: "card" }, el("div", { class: "empty", text: "No headline matches. Try another word, a longer period, or all outlets." })),
+        hits.length > state.shown ? el("p", { style: "margin-top:12px" }, el("button", { class: "btn", type: "button", text: `Show ${Math.min(150, hits.length - state.shown)} more`, onclick: () => { state.shown += 150; draw(); } })) : null,
+        el("p", { class: "note" }, `Refreshed ${nepalStamp(data.generated_utc)}; times are Nepal time, and for outlets whose feed gives no time, the time the headline was first seen. Read from the feeds of: `,
+          data.sources.filter((x) => x.count).flatMap((x, n) => [n ? ", " : "", el("a", { href: safeLink(x.site), target: "_blank", rel: "noopener noreferrer", text: x.name })]), "."),
+        el("p", { class: "note", text: "Headlines belong to their publishers. From an outlet's economy or business feed every headline is listed; from a feed of all its news, only headlines with economic words in them, so now and then an unrelated story slips in and an economic one is missed. Outlets that publish no feed are not covered. Subjects are assigned by words in the headline." }));
+    }
+    put(body, el("div", { class: "pub-search" }, search), filters, results);
+    drawFilters();
+    draw();
+  }).catch(() => { if (token === store.token) put(body, el("div", { class: "card" }, el("div", { class: "empty", text: "The headlines could not be loaded. They are collected several times a day; please try again later." }))); });
+}
+
 const SECTOR_BRIEF = { real: "GDP, growth and the structure of the economy", prices: "Inflation, price indices and wages", monetary: "Money supply, credit and deposits",
   financial: "Interest rates, banks and access to banking", fiscal: "Revenue, expenditure and public debt", external: "Trade, remittances, reserves and the balance of payments" };
 function renderNav(current) {
@@ -3230,6 +3330,7 @@ function route() {
   else if (path === "daily") renderDaily();
   else if (path === "publications") renderPublications(params);
   else if (path === "articles") renderArticles(params);
+  else if (path === "news") renderNews(params);
   else if (path === "explorer") renderExplorer(params);
   else if (section && CHARTS[section.key]) renderSection(section);
   else renderOverview();
@@ -3251,7 +3352,7 @@ async function start() {
   let begun = false;
   // If the periods arrive after the first page is drawn and differ from the remembered ones, the counts in the menu are redrawn.
   const settings = loadPublic().then((changed) => { if (changed && begun) renderNav((location.hash.replace(/^#\/?/, "") || "overview").split("?")[0]); });
-  await Promise.race([Promise.all([loadReleases(), loadDaily(), loadRecent(), loadArticleSummary(), settings]), new Promise((done) => setTimeout(done, 2500))]);
+  await Promise.race([Promise.all([loadReleases(), loadDaily(), loadRecent(), loadArticleSummary(), loadNewsLatest(), settings]), new Promise((done) => setTimeout(done, 2500))]);
   showStatus();
   renderFoot();
   window.addEventListener("hashchange", route);

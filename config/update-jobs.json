@@ -16,6 +16,9 @@
       "frequency": "daily", "at": "09:17" },
     { "key": "daily", "workflow": "daily-data.yml", "label": "Daily data",
       "what": "Kalimati market prices and arrivals, NRB daily banking figures, interest and exchange rates.",
-      "frequency": "twice_daily", "at": "10:08", "at2": "17:08" }
+      "frequency": "twice_daily", "at": "10:08", "at2": "17:08" },
+    { "key": "news", "workflow": "news.yml", "label": "Economic news",
+      "what": "Headlines, links and times from the feeds of Nepal's news outlets.",
+      "frequency": "every_3_hours", "at": "06:10" }
   ]
 }

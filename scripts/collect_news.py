@@ -106,25 +106,24 @@ SOURCES = [
 # Words that mark a headline as economic, for feeds that carry all news. Whole words in English; any occurrence in Nepali.
 ECON_EN = re.compile(r"\b(econom\w*|budget\w*|fiscal|monetary|inflation|prices?|revenue|tax(es|ation)?|customs|tariffs?|banks?|banking|nrb|rastra bank|"
                      r"interest rates?|loans?|credit|deposits?|liquidity|nepse|share market|stock market|stocks?|ipo|bonds?|treasury|public debt|investment|investors?|fdi|"
-                     r"remittances?|exports?|imports?|trade|forex|foreign exchange|exchange rate|dollar|rupees?|gdp|recession|"
-                     r"insurance|microfinance|cooperatives?|hydropower|electricity|nea|petroleum|fuel|lpg|noc|tourism|tourists?|airlines?|"
+                     r"remittances?|exports?|imports?|trade deficit|trade|forex|foreign exchange|exchange rate|rupees?|gdp|recession|"
+                     r"insurance|microfinance|cooperatives?|hydropower|electricity|nea|petroleum|fuel|lpg|noc|tourism|airlines?|"
                      r"industry|industries|manufactur\w*|business(es)?|market|markets|entrepreneur\w*|startups?|companies|corporate|profits?|dividends?|"
-                     r"wages?|salary|salaries|employment|unemployment|jobs|migrant workers?|labou?r|agricultur\w*|farmers?|paddy|fertili[sz]ers?|"
-                     r"gold prices?|bullion|real estate|land prices?|capital expenditure|spending|subsid\w*|privati[sz]ation|world bank|imf|adb|"
-                     r"rs\.?\s?\d|billion|million|crore|arba|kharba)\b", re.I)
+                     r"wages?|salary|salaries|employment|unemployment|migrant workers?|agricultur\w*|paddy|fertili[sz]ers?|"
+                     r"gold prices?|bullion|real estate|land prices?|capital expenditure|subsid\w*|privati[sz]ation|world bank|imf|adb)\b", re.I)
 # Nepali has no word boundaries a pattern can lean on, so only stems that do not sit inside common unrelated words are used
 # ("धान" alone would match प्रधानमन्त्री, "सुन" सुनुवाइ, "कर" शंकर).
 ECON_NE = re.compile("अर्थतन्त्र|अर्थमन्त्री|अर्थ मन्त्रालय|अर्थ समिति|आर्थिक|बजेट|राजस्व|आयकर|भ्याट|करदाता|कर छुट|भन्सार|महसुल|बैंक|ब्याज|कर्जा|निक्षेप|तरलता|"
-                     "नेप्से|सेयर|शेयर|आईपीओ|ऋणपत्र|लगानी|रेमिट्यान्स|विप्रेषण|निर्यात|आयात|व्यापार|विदेशी मुद्रा|विनिमय दर|डलर|मूल्यवृद्धि|मूल्य वृद्धि|महँगी|"
-                     "मुद्रास्फीति|जीडीपी|वृद्धिदर|बीमा|लघुवित्त|सहकारी|जलविद्युत|विद्युत|पेट्रोल|इन्धन|ग्यास|पर्यटन|पर्यटक|उद्योग|व्यवसाय|बजार|कम्पनी|नाफा|"
-                     "लाभांश|रोजगार|वैदेशिक रोजगार|कृषि|किसान|धान खेती|धान उत्पादन|धानको|चामल|रासायनिक मल|सुनको|सुनचाँदी|घरजग्गा|पुँजीगत|विश्व बैंक|करोड|अर्ब|खर्ब|राष्ट्र बैंक")
+                     "नेप्से|सेयर|शेयर बजार|आईपीओ|ऋणपत्र|लगानी|रेमिट्यान्स|विप्रेषण|निर्यात|आयात|व्यापार|विदेशी मुद्रा|विनिमय दर|डलर|मूल्यवृद्धि|मूल्य वृद्धि|महँगी|"
+                     "मुद्रास्फीति|जीडीपी|वृद्धिदर|बीमा|लघुवित्त|सहकारी|जलविद्युत|विद्युत|पेट्रोल|इन्धन|ग्यास|पर्यटन व्यवसाय|उद्योग|व्यवसायी|बजार|कम्पनी|नाफा|"
+                     "लाभांश|वैदेशिक रोजगार|कृषि|धान खेती|धान उत्पादन|धानको|चामल|रासायनिक मल|सुनको|सुनचाँदी|घरजग्गा|पुँजीगत|विश्व बैंक|राष्ट्र बैंक")
 ECON_CATEGORY = re.compile(r"econom|business|money|market|finance|bank|corporate|share|अर्थ|बजार|बैंक|कर्पोरेट|सेयर|व्यापार|किनमेल", re.I)
 
 # Subjects a reader can filter by. The first that matches a headline is its subject.
 TOPICS = [
     ("Banking and finance", r"\b(banks?|banking|nrb|rastra bank|interest rates?|loans?|credit|deposits?|liquidity|microfinance|cooperatives?|insurance|monetary)\b",
      "बैंक|ब्याज|कर्जा|निक्षेप|तरलता|लघुवित्त|सहकारी|बीमा|मौद्रिक"),
-    ("Share market", r"\b(nepse|share market|stock market|stocks?|ipo|fpo|dividends?|bonus shares?|right shares?|sebon|debentures?)\b", "नेप्से|सेयर|शेयर|आईपीओ|लाभांश|धितोपत्र|ऋणपत्र"),
+    ("Share market", r"\b(nepse|share market|stock market|stocks?|ipo|fpo|dividends?|bonus shares?|right shares?|sebon|debentures?)\b", "नेप्से|सेयर|शेयर बजार|आईपीओ|लाभांश|धितोपत्र|ऋणपत्र"),
     ("Public finance", r"\b(budget\w*|revenue|tax(es|ation)?|customs|fiscal|treasury|public debt|capital expenditure|spending|finance minist\w*|subsid\w*)\b",
      "बजेट|राजस्व|भन्सार|आयकर|भ्याट|करदाता|सार्वजनिक ऋण|पुँजीगत|अर्थमन्त्री|अर्थ मन्त्रालय"),
     ("Prices", r"\b(inflation|prices?|costlier|cheaper|gold|silver|bullion|petrol|diesel|lpg|fuel)\b", "मूल्यवृद्धि|मूल्य वृद्धि|महँगी|मुद्रास्फीति|सुनको|सुनचाँदी|पेट्रोल|डिजेल|ग्यास|भाउ"),
@@ -255,6 +254,11 @@ def announced_feeds(page: bytes, base: str) -> list[str]:
     return list(dict.fromkeys(found))
 
 
+def written_in(title: str) -> str:
+    """The language of a headline, by its script: some outlets carry Nepali and English in one feed."""
+    return "ne" if len(re.findall(r"[\u0900-\u097F]", title)) > len(title) / 4 else "en"
+
+
 def topic_of(title: str) -> str:
     for name, english, nepali in TOPICS:
         if english.search(title) or nepali.search(title):
@@ -269,6 +273,11 @@ def is_economic(entry: dict) -> bool:
 def read_source(web: Web, source, remembered: dict) -> tuple[list[dict], dict]:
     key, name, lang, domain, economy_only, feeds, page = source
     state = dict(remembered or {})
+    asked = when(state.get("asked"))
+    if not state.get("feed") and state.get("failures") and asked and datetime.now(timezone.utc) - asked < timedelta(hours=22):
+        print(f"  {name}: no feed found earlier today; asked again tomorrow")
+        return [], state
+    state["asked"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     candidates = ([state["feed"]] if state.get("feed") else []) + [f for f in feeds if f != state.get("feed")]
     tried, entries, used = [], None, None
     for url in candidates:
@@ -300,7 +309,7 @@ def read_source(web: Web, source, remembered: dict) -> tuple[list[dict], dict]:
         return [], state
     whole_feed = economy_only and used in feeds                     # a feed found on the outlet's page may carry all news
     items = []
-    for e in entries:
+    for place, e in enumerate(entries):
         link = e["link"]
         host = urlparse(link).netloc.split(":")[0].lower()
         if not link.startswith(("https://", "http://")) or not (host == domain or host.endswith("." + domain)):
@@ -311,7 +320,10 @@ def read_source(web: Web, source, remembered: dict) -> tuple[list[dict], dict]:
         moment = e["when"] or now
         if moment > now + timedelta(hours=6):
             moment = now
-        items.append({"t": title, "u": link.replace("http://", "https://", 1), "s": key, "l": lang, "d": moment.strftime("%Y-%m-%dT%H:%M:%SZ"), "k": topic_of(title)})
+        item = {"t": title, "u": link.replace("http://", "https://", 1), "s": key, "l": written_in(title), "d": moment.strftime("%Y-%m-%dT%H:%M:%SZ"), "k": topic_of(title)}
+        if not e["when"]:
+            item["o"] = place                                       # the feed gives no time: d is when the headline was first seen, o its place in the feed
+        items.append(item)
     state.update({"feed": used, "failures": 0, "last_ok": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "note": ""})
     print(f"  {name}: {len(items)} economic headlines of {len(entries)} in {used}")
     return items, state
@@ -339,14 +351,18 @@ def main() -> int:
         before = known.get(i["u"])
         if before:
             i["d"] = min(i["d"], before["d"])                       # a feed that re-dates an old story does not make it new again
+            if "o" in before and "o" in i:
+                i["o"] = before["o"]
         merged[i["u"]] = i
     names = {s[0]: s for s in SOURCES}
     seen, items = set(), []
-    for i in sorted(merged.values(), key=lambda x: x["d"], reverse=True):
+    # Newest first; headlines first seen in the same minute keep their feed's order, the outlets taking turns.
+    for i in sorted(merged.values(), key=lambda x: (-datetime.strptime(x["d"][:16], "%Y-%m-%dT%H:%M").timestamp(), x.get("o", 0), x["s"])):
         mark = (i["s"], re.sub(r"\W+", "", i["t"]).lower())
         if i["d"] < cut or i["s"] not in names or mark in seen:
             continue
         seen.add(mark)
+        i["l"], i["k"] = written_in(i["t"]), topic_of(i["t"])       # headlines kept from earlier runs follow today's rules too
         items.append(i)
     items = items[:MAX_ITEMS]
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -356,20 +372,20 @@ def main() -> int:
     sources = [{"key": s[0], "name": s[1], "lang": s[2], "site": "https://" + urlparse(s[6]).netloc, "count": counts.get(s[0], 0), "last_ok": states.get(s[0], {}).get("last_ok")}
                for s in SOURCES if counts.get(s[0]) or states.get(s[0], {}).get("last_ok")]
     payload = {"generated_utc": stamp, "days": KEEP_DAYS,
-               "note": "t headline, u link at the publisher, s outlet, l language, d time first published (UTC), k subject. Headlines belong to their publishers.",
+               "note": "t headline, u link at the publisher, s outlet, l language, d time published (UTC), or first seen when the feed gives no time (then o is the headline's place in the feed), k subject. Headlines belong to their publishers.",
                "sources": sources, "items": items}
     if not fresh and old.get("items"):
         print("No feed answered on this run; the earlier file is kept.")
     else:
         (OUT / "news.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         day = (now - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
-        latest, per = [], {}
-        for i in items:                                             # a spread of outlets on the home page, not one outlet's burst
-            if per.get(i["s"], 0) < 2:
+        latest, per, by_language = [], {}, {"en": 0, "ne": 0}
+        for i in items:                                             # the home page: five in each language, at most two from one outlet
+            if per.get(i["s"], 0) < 2 and by_language[i["l"]] < 5:
                 latest.append(i)
                 per[i["s"]] = per.get(i["s"], 0) + 1
-            if len(latest) == 14:
-                break
+                by_language[i["l"]] += 1
+        latest.sort(key=lambda x: (x["l"] != "en", items.index(x)))   # English first: the site is in English
         (OUT / "latest.json").write_text(json.dumps({"generated_utc": stamp, "total": len(items), "last_24_hours": sum(1 for i in items if i["d"] >= day),
                                                      "outlets": len([s for s in sources if s["count"]]), "names": {s["key"]: s["name"] for s in sources},
                                                      "items": latest}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

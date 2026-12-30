@@ -87,13 +87,13 @@ database project.** Until then an administrator can still sign in and edit indic
 script with a copy button.
 
 ```
-config/update-jobs.json                 the five update jobs and their default schedule (Nepal time)
+config/update-jobs.json                 the update jobs and their default schedule (Nepal time)
 .github/workflows/update-scheduler.yml  looks every ten minutes
 scripts/update_scheduler.py             starts a job when its start time has passed and no run began since,
                                         or when an administrator asked for a run; writes what it did to the log
 ```
 
-The five update workflows no longer carry their own timetable: the scheduler starts them. It reads the
+The update workflows no longer carry their own timetable: the scheduler starts them. It reads the
 administrator's schedule from the database (`observatory_jobs`) and "Run now" requests from
 `observatory_run_requests`; if the database cannot be read, the schedule in `config/update-jobs.json` applies,
 so the site keeps updating. Only workflows named in that file can be started. The same update can be asked
@@ -109,6 +109,9 @@ create and store the token. Without it, "On GitHub" on the Updates tab starts an
 
 Documents added by hand are merged into the publications index by `scripts/build_library.py` at the next
 publications update, in a collection of their own; one the collectors also find is not listed twice.
+
+The News page (`renderNews`) lists economic headlines from the feeds of Nepal's news outlets, each linking to its
+publisher; `data/news/README.md` says what is collected and how. The home page shows the newest ten.
 
 How long things are marked "New" is an administrator setting (Display tab): one period for publications and
 data releases, one for journal articles, 7 days each until changed. It needs
