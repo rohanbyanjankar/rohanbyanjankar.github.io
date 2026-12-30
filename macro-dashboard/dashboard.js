@@ -30,7 +30,7 @@ const SECTIONS = [
   { key: "overview", label: "Nepal today" },
   { key: "explorer", label: "Data explorer" },
   { key: "daily", label: "Daily data" },
-  { key: "publications", label: "Publications" },
+  { key: "publications", label: "Publications & notices" },
   { key: "articles", label: "Journal articles" },
   { key: "releases", label: "Data releases" },
   { key: "news", label: "News" },
@@ -2956,7 +2956,7 @@ function renderPublications(params) {
   const body = el("div", {}, el("div", { class: "card" }, el("div", { class: "empty", text: "Loading the publications index…" })));
   let timer = null, draw = () => {};
   const form = pubSearchForm(state.q, (v, now) => { state.q = v; state.shown = 100; clearTimeout(timer); timer = setTimeout(draw, now ? 0 : 180); });
-  put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Publications" }),
+  put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Publications & notices" }),
     el("p", { text: "Budget speeches, economic surveys, periodic plans, monetary policy, macroeconomic reports, study reports, key financial indicators of banks, provincial economic activity studies, directives and statistics, indexed every day from Nepal Rastra Bank, the Ministry of Finance, the National Planning Commission and the National Statistics Office, with what the World Bank, the IMF and the Asian Development Bank publish on Nepal. A title in Nepali is followed by its English name. Each entry opens the original page or file." }))),
     form, body);
   loadLibrary().then((lib) => {

@@ -270,7 +270,7 @@ def is_economic(entry: dict) -> bool:
     return bool(ECON_EN.search(entry["title"]) or ECON_NE.search(entry["title"]) or any(ECON_CATEGORY.search(c) for c in entry["categories"]))
 
 
-def read_source(web: Web, source, remembered: dict) -> tuple[list[dict], dict]:
+def read_source(web: Web, source, remembered: dict, started: datetime) -> tuple[list[dict], dict]:
     key, name, lang, domain, economy_only, feeds, page = source
     state = dict(remembered or {})
     asked = when(state.get("asked"))
@@ -317,9 +317,9 @@ def read_source(web: Web, source, remembered: dict) -> tuple[list[dict], dict]:
         title = e["title"][:300]
         if len(title) < 8 or not (whole_feed or is_economic(e)):
             continue
-        moment = e["when"] or now
+        moment = e["when"] or started                               # one time for the whole run, so outlets without times take turns
         if moment > now + timedelta(hours=6):
-            moment = now
+            moment = started
         item = {"t": title, "u": link.replace("http://", "https://", 1), "s": key, "l": written_in(title), "d": moment.strftime("%Y-%m-%dT%H:%M:%SZ"), "k": topic_of(title)}
         if not e["when"]:
             item["o"] = place                                       # the feed gives no time: d is when the headline was first seen, o its place in the feed
@@ -335,10 +335,11 @@ def main() -> int:
     states = json.loads((OUT / "sources.json").read_text(encoding="utf-8")) if (OUT / "sources.json").exists() else {}
     web = Web()
     fresh = []
+    started = datetime.now(timezone.utc)
     print("Reading the outlets' feeds")
     for source in SOURCES:
         try:
-            items, states[source[0]] = read_source(web, source, states.get(source[0]))
+            items, states[source[0]] = read_source(web, source, states.get(source[0]), started)
         except Exception as exc:                                    # noqa: BLE001 - one outlet never stops the others
             print(f"  {source[1]}: skipped ({type(exc).__name__}: {str(exc)[:100]})")
             items = []
