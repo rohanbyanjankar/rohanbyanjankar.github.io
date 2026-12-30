@@ -96,9 +96,16 @@ scripts/update_scheduler.py             starts a job when its start time has pas
 The five update workflows no longer carry their own timetable: the scheduler starts them. It reads the
 administrator's schedule from the database (`observatory_jobs`) and "Run now" requests from
 `observatory_run_requests`; if the database cannot be read, the schedule in `config/update-jobs.json` applies,
-so the site keeps updating. Only workflows named in that file can be started. A run asked for on the page
-starts at the scheduler's next look, within about ten minutes; the same update can be asked for at most eight
-times in 24 hours, out of courtesy to the source sites.
+so the site keeps updating. Only workflows named in that file can be started. The same update can be asked
+for at most eight times in 24 hours, out of courtesy to the source sites.
+
+GitHub starts timed workflows late when it is busy (by hours at times, on this repository) and may drop them.
+Each look starts everything that has become due, so a late look delays an update but does not lose it; a look
+also follows every deployment of the site. To have updates start on time, and "Run now" start within a minute
+or two, run the optional second script, `supabase/migrations/20261230100000_observatory_wake_scheduler.sql`:
+the database then wakes the scheduler every ten minutes and at once after "Run now", using a GitHub token kept
+in the database's vault that may only start workflows in this repository. The script's first lines say how to
+create and store the token. Without it, "On GitHub" on the Updates tab starts an update at once.
 
 Documents added by hand are merged into the publications index by `scripts/build_library.py` at the next
 publications update, in a collection of their own; one the collectors also find is not listed twice.

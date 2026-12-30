@@ -1905,6 +1905,7 @@ function renderExplorer(params) {
 const REPO = "rohanbyanjankar/rohanbyanjankar.github.io";
 const JOBS_URL = "../config/update-jobs.json";
 const ADMIN_SQL_URL = "../supabase/migrations/20261230090000_observatory_admin.sql";
+const WAKE_SQL_URL = "../supabase/migrations/20261230100000_observatory_wake_scheduler.sql";
 const PROJECT_CONSOLE = "https://supabase.com/dashboard/project/subseknorsuwopwozgkv";
 const FREQUENCIES = [["every_3_hours", "Every 3 hours"], ["every_6_hours", "Every 6 hours"], ["twice_daily", "Twice a day"], ["daily", "Every day"],
   ["every_2_days", "Every 2 days"], ["weekly", "Once a week"], ["paused", "Paused"]];
@@ -2010,23 +2011,39 @@ function renderAdmin() {
     signIn();
   };
 
-  /** Shown to an administrator until the database script has been run. */
-  const setupCard = () => {
-    const copy = el("button", { class: "btn primary", type: "button", text: "Copy the script" });
+  const copyButton = (url, text, done) => {
+    const copy = el("button", { class: "btn primary", type: "button", text });
     copy.addEventListener("click", async () => {
       try {
-        const text = await (await fetch(ADMIN_SQL_URL, { cache: "no-cache" })).text();
-        await navigator.clipboard.writeText(text);
-        say("The script is copied. Paste it into the SQL Editor, press Run, then reload this page.", "ok");
+        const response = await fetch(url, { cache: "no-cache" });
+        if (!response.ok) throw new Error("not found");
+        await navigator.clipboard.writeText(await response.text());
+        say(done, "ok");
       } catch (e) { say("The script could not be copied here. Open it with “View the script” and copy it from there.", "warn"); }
     });
+    return copy;
+  };
+  /** Shown to an administrator until the database script has been run. */
+  const setupCard = () => {
+    const copy = copyButton(ADMIN_SQL_URL, "Copy the script", "The script is copied. Paste it into the SQL Editor, press Run, then reload this page.");
     return el("div", { class: "card setup" }, el("h3", { text: "One step is left: run the database script" }),
       el("p", { text: "Run now, schedules, contributors, added documents, the site notice and the activity log keep their settings in the database. The script that creates them has to be run once by the owner of the database; it changes no existing table or account." }),
       el("ol", {}, el("li", { text: "Copy the script." }), el("li", { text: "Open the SQL Editor of the database project, paste it and press Run." }), el("li", { text: "Reload this page and sign in again." })),
       el("div", { class: "row-gap" }, copy, el("a", { class: "btn", href: ADMIN_SQL_URL, target: "_blank", rel: "noopener", text: "View the script" }),
         el("a", { class: "btn", href: `${PROJECT_CONSOLE}/sql/new`, target: "_blank", rel: "noopener", text: "Open the SQL Editor" })),
-      el("p", { class: "note", text: "Until then the updates keep running on their usual schedule, and each can be started from its page on GitHub." }));
+      el("p", { class: "note", text: "Until then the updates keep to their usual schedule, and each can be started from its page on GitHub." }));
   };
+  /** GitHub starts timed workflows late; the database can wake the scheduler instead. Shown until that is set up. */
+  const wakeCard = (wake) => el("div", { class: "card setup", style: "margin-top:14px" }, el("h3", { text: wake && wake.token ? "Finish the wake-up" : "Make updates start on time (optional)" }),
+    el("p", { text: "The scheduler is a GitHub workflow. GitHub is asked to start it every ten minutes, but it starts timed workflows late when it is busy, by hours at times, and now and then not at all. The database can wake the scheduler instead: every ten minutes, and at once when you press Run now." }),
+    el("ol", {}, el("li", {}, "At GitHub, create a fine-grained access token for this repository only, with the single permission Actions: Read and write. ",
+        el("a", { href: "https://github.com/settings/personal-access-tokens/new", target: "_blank", rel: "noopener", text: "Open GitHub's token page" }), "."),
+      el("li", { text: "Store the token in the database's vault with the one line given at the top of the wake-up script. The token never passes through this page." }),
+      el("li", { text: "Run the wake-up script in the SQL Editor, then press Refresh here." })),
+    el("div", { class: "row-gap" }, copyButton(WAKE_SQL_URL, "Copy the wake-up script", "The wake-up script is copied. Its first lines say how to store the token; then paste the script into the SQL Editor and press Run."),
+      el("a", { class: "btn", href: WAKE_SQL_URL, target: "_blank", rel: "noopener", text: "View the script" }),
+      el("a", { class: "btn", href: `${PROJECT_CONSOLE}/sql/new`, target: "_blank", rel: "noopener", text: "Open the SQL Editor" })),
+    el("p", { class: "note", text: "Without it everything still works: updates start at the scheduler's next look, and “On GitHub” starts one at once for whoever is signed in to GitHub as the owner." }));
 
   // ---------------------------------------------------------------- updates: status, run now, schedule
   const panelUpdates = async (host) => {
@@ -2035,7 +2052,7 @@ function renderAdmin() {
     try { config = await fetchJSON(JOBS_URL, { cache: "no-cache" }); }
     catch (e) { put(host, el("div", { class: "msg error", text: "The list of update jobs could not be read." })); return; }
     const can = isAdmin() && store.tools;
-    let saved = {}, requests = [];
+    let saved = {}, requests = [], wake = null;      // wake: null until the wake-up script is installed
     const runs = {};
     const read = async () => {
       const tasks = [...config.jobs.map((j) => [j.key, j.workflow]), ["scheduler", "update-scheduler.yml"]].map(async ([key, file]) => {
@@ -2044,8 +2061,11 @@ function renderAdmin() {
       });
       if (store.tools) tasks.push(rest("/rest/v1/observatory_jobs?select=job,frequency,at_time,at_time_2,weekday,updated_at,updated_by").then((rows) => { saved = Object.fromEntries((rows || []).map((r) => [r.job, r])); }).catch(() => {}));
       if (can) tasks.push(rest("/rest/v1/observatory_run_requests?select=id,job,requested_email,requested_at,status,note,run_url&order=requested_at.desc&limit=10").then((rows) => { requests = rows || []; }).catch(() => {}));
+      if (can) tasks.push(rpc("observatory_wake_status").then((w) => { wake = w || null; }).catch(() => { wake = null; }));
       await Promise.all(tasks);
     };
+    /** True when the database wakes the scheduler and GitHub accepted the last wake-up (or none has been answered yet). */
+    const prompt = () => !!(wake && wake.token && wake.timer && (wake.last_answer === null || wake.last_answer === undefined || wake.last_answer === 204));
     const setting = (job) => { const r = saved[job.key]; return { frequency: r?.frequency || job.frequency, at: r?.at_time || job.at, at2: r?.at_time_2 || job.at2 || null, weekday: r?.weekday ?? job.weekday ?? 0 }; };
     const label = (key) => config.jobs.find((j) => j.key === key)?.label || key;
     const pill = (run) => {
@@ -2100,7 +2120,8 @@ function renderAdmin() {
           go.disabled = true;
           try {
             const r = await rpc("observatory_request_run", { p_job: job.key });
-            say(r?.already ? `${job.label}: a run is already waiting to start.` : `${job.label}: run requested. The scheduler looks every ten minutes, so it starts within about ten minutes; press Refresh to follow it.`, "ok");
+            say(r?.already ? `${job.label}: a run is already waiting to start.` : prompt() ? `${job.label}: run requested and the scheduler is woken. It starts within a minute or two; press Refresh to follow it.`
+              : `${job.label}: run requested. It starts at the scheduler's next look, which GitHub may delay, by hours at times. To start it at once use “On GitHub”, or set up the wake-up below.`, "ok");
             requests = await rest("/rest/v1/observatory_run_requests?select=id,job,requested_email,requested_at,status,note,run_url&order=requested_at.desc&limit=10").catch(() => requests);
             draw();
           } catch (err) { say(`${job.label} was not started. ${reason(err)}`, "error"); go.disabled = false; }
@@ -2116,8 +2137,11 @@ function renderAdmin() {
       const health = look === undefined ? null
         : !look ? el("div", { class: "msg warn", text: "The scheduler has not run yet. It starts by itself within ten minutes of being published." })
         : look.status === "completed" && look.conclusion === "failure" ? el("div", { class: "msg error" }, "The scheduler's last look failed, so scheduled runs may not start. ", el("a", { href: look.html_url, target: "_blank", rel: "noopener", text: "Open its log" }), ".")
-        : lookAge > 50 ? el("div", { class: "msg warn", text: `The scheduler last looked ${Math.round(lookAge)} minutes ago. GitHub sometimes starts it late; if this lasts, open its page on GitHub.` })
-        : el("p", { class: "note", style: "margin:0 0 10px", text: `The scheduler last looked at ${nepalStamp(look.run_started_at || look.created_at)} and looks every ten minutes. All times are Nepal time.` });
+        : lookAge > 50 ? el("div", { class: "msg warn" }, `The scheduler last looked ${lookAge > 150 ? `${Math.round(lookAge / 60)} hours` : `${Math.round(lookAge)} minutes`} ago, at ${nepalStamp(look.run_started_at || look.created_at)}. `,
+            prompt() ? "The database's wake-ups are not getting through; open the scheduler's page on GitHub." : "GitHub is starting it late. Updates that are due start at its next look; “On GitHub” starts one at once.")
+        : el("p", { class: "note", style: "margin:0 0 10px", text: `The scheduler last looked at ${nepalStamp(look.run_started_at || look.created_at)}. ${prompt() ? "The database wakes it every ten minutes, and at once after Run now." : "GitHub is asked to start it every ten minutes."} All times are Nepal time.` });
+      const refused = wake && wake.token && [401, 403, 404, 422].includes(wake.last_answer)
+        ? el("div", { class: "msg error", text: `GitHub refused the last wake-up (answer ${wake.last_answer}). The stored token is wrong, has expired, or lacks the permission Actions: Read and write for this repository. Create a new one and replace it as the wake-up script describes.` }) : null;
       const refresh = el("button", { class: "btn", type: "button", text: "Refresh" });
       refresh.addEventListener("click", async () => { refresh.disabled = true; await read(); draw(); });
       const all = can ? el("button", { class: "btn", type: "button", text: "Run every update now" }) : null;
@@ -2126,12 +2150,12 @@ function renderAdmin() {
         all.disabled = true;
         const failed = [];
         for (const job of config.jobs) { try { await rpc("observatory_request_run", { p_job: job.key }); } catch (err) { failed.push(`${job.label}: ${reason(err)}`); } }
-        say(failed.length ? `Some updates were not requested. ${failed.join(" ")}` : "All updates are requested and start within about ten minutes.", failed.length ? "warn" : "ok");
+        say(failed.length ? `Some updates were not requested. ${failed.join(" ")}` : prompt() ? "All updates are requested and start within a minute or two." : "All updates are requested and start at the scheduler's next look.", failed.length ? "warn" : "ok");
         await read(); draw();
       });
       put(host,
         isAdmin() && !store.tools ? setupCard() : null,
-        health,
+        health, refused,
         unread ? el("div", { class: "msg warn", text: "Some run states could not be read from GitHub just now. It allows about ten refreshes an hour from one connection; try again in a few minutes." }) : null,
         el("div", { class: "card flush" },
           el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Data updates" }),
@@ -2146,7 +2170,8 @@ function renderAdmin() {
             el("thead", {}, el("tr", {}, ["Asked", "Update", "By", "State", "Note"].map((t) => el("th", { scope: "col", text: t })))),
             el("tbody", {}, requests.map((r) => el("tr", {}, el("td", { class: "when", text: stampOrDash(r.requested_at) }), el("td", { text: label(r.job) }), el("td", { text: r.requested_email || "" }),
               el("td", {}, el("span", { class: "pill " + ({ queued: "run", started: "ok", failed: "bad" }[r.status] || ""), text: { queued: "Waiting", started: "Started", skipped: "Skipped", expired: "Dropped", failed: "Not started" }[r.status] || r.status })),
-              el("td", {}, r.note || "", /^https:\/\/github\.com\//.test(r.run_url || "") ? [" ", el("a", { href: r.run_url, target: "_blank", rel: "noopener", text: "Open" })] : null))))))) : null);
+              el("td", {}, r.note || (r.status === "queued" ? "Starts at the scheduler's next look." : ""), /^https:\/\/github\.com\//.test(r.run_url || "") ? [" ", el("a", { href: r.run_url, target: "_blank", rel: "noopener", text: "Open" })] : null))))))) : null,
+        can && !prompt() ? wakeCard(wake) : null);
     };
     await read();
     draw();
