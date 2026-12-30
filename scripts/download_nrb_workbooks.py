@@ -53,8 +53,12 @@ DATASETS = {
                                        BASE + "/contents/uploads/2026/09/Government-budgetary-operation.xlsx"),
     "balance_of_payments_bpm6": ("external", r"^Balance-of-Payments-BPM6.*\.xlsx$",
                                  BASE + "/contents/uploads/2026/09/Balance-of-Payments-BPM6.xlsx"),
+    # The same accounts in the earlier presentation, monthly from 2000/01: the history behind the BPM6 series.
+    "balance_of_payments_bpm5": ("external", r"^Balance-of-Payments-BPM5.*\.xlsx$",
+                                 BASE + "/contents/uploads/2026/09/Balance-of-Payments-BPM5.xlsx"),
 }
-OPTIONAL = {"monthly_statistics", "quarterly_economic_bulletin", "current_macroeconomic_situation", "economic_activities_tables"}
+OPTIONAL = {"monthly_statistics", "quarterly_economic_bulletin", "current_macroeconomic_situation", "economic_activities_tables",
+            "balance_of_payments_bpm5", "quarterly_gdp_nso"}
 # Datasets whose archive links to a post that serves the workbook, rather than to the file itself.
 # They are saved under a fixed name so that each new issue replaces the previous one in the repository.
 POSTS = {"quarterly_economic_bulletin": (r"/red/economic-bulletin[^\"'/]*/?$", "Quarterly-Economic-Bulletin")}
@@ -151,6 +155,39 @@ def discover_activity_tables(session):
     return None
 
 
+# The National Statistics Office publishes the quarterly national accounts workbook on its own site, usually months
+# before NRB's database page carries it. The newest issue is found through the publications index of this repository
+# (data/library/library.json, which lists NSO's pages every day) and saved under a fixed name.
+NSO_SITE = "https://nsonepal.gov.np"
+NSO_QUARTERLY = re.compile(r"त्रैमासिक.*(राष्ट्रिय लेखा|कुल गार्हस्थ्य उत्पादन|GDP)|Quarterly[ _-]*GDP|Quarterly National Accounts", re.I)
+DATASETS["quarterly_gdp_nso"] = ("nso", None, None)
+POSTS["quarterly_gdp_nso"] = (r"$^", "Quarterly-GDP-NSO")
+
+
+def discover_nso_quarterly_gdp(session):
+    """(address of the newest quarterly GDP workbook on the NSO site, where it was found) or None."""
+    try:
+        items = json.loads(Path("data/library/library.json").read_text(encoding="utf-8"))["items"]
+    except Exception as exc:                              # noqa: BLE001
+        print(f"WARNING: the publications index could not be read to find NSO's quarterly GDP: {exc}")
+        return None
+    pages = [i for i in items if i.get("a") == "NSO" and i.get("u", "").startswith(NSO_SITE + "/content/")
+             and NSO_QUARTERLY.search(i.get("t", "")) and "प्रादेशिक" not in i.get("t", "")]
+    for item in sorted(pages, key=lambda i: i.get("d") or "", reverse=True)[:4]:
+        try:
+            response = session.get(item["u"], timeout=(20, 90))
+            response.raise_for_status()
+        except Exception as exc:                          # noqa: BLE001
+            print(f"WARNING: could not read the NSO page {item['u']}: {exc}")
+            continue
+        links = [urljoin(response.url, h.replace("&amp;", "&")) for h in re.findall(r"""href\s*=\s*["']([^"']+\.xlsx?)(?:\?[^"']*)?["']""", response.text, flags=re.I)]
+        print(f"NSO page of {item.get('d')}: {item['u']} lists {len(links)} workbook(s): {', '.join(x.rsplit('/', 1)[-1] for x in links) or 'none'}")
+        named = [x for x in links if re.search(r"gdp|quarter|national", x.rsplit("/", 1)[-1], re.I)]
+        if named or links:
+            return (named or links)[0], f"NSO page of {item.get('d')} ({item['u']})"
+    return None
+
+
 def make_session():
     import requests
     from requests.adapters import HTTPAdapter
@@ -186,6 +223,13 @@ def discover(session):
                 found[dataset] = hit
             else:
                 print("WARNING: the current macroeconomic situation tables were not found on the NRB site.")
+            continue
+        if dataset == "quarterly_gdp_nso":
+            hit = discover_nso_quarterly_gdp(session)
+            if hit:
+                found[dataset] = hit
+            else:
+                print("WARNING: no quarterly GDP workbook was found on the NSO site.")
             continue
         if dataset == "economic_activities_tables":
             hit = discover_activity_tables(session)
