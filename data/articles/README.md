@@ -1,6 +1,6 @@
 # Journal articles on Nepal
 
-`articles.json` lists journal articles with "Nepal" in the title, published in a journal on the Journal Quality List of
+`articles.json` lists journal articles that name Nepal in the title ("Nepal", "Nepal's", "Nepalese", "Nepali" or "Kathmandu"), published in a journal on the Journal Quality List of
 the Australian Business Deans Council (ABDC). `summary.json` is a small file with the totals for the home page.
 Both are rebuilt by `scripts/build_articles.py` (workflow "Build the list of journal articles"): newly registered
 articles are added every day, and everything is read again on Saturdays.

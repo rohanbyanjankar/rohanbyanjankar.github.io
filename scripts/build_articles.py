@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Journal articles on Nepal in ranked business and economics journals, for the dashboard's "Journal articles" page.
 
-What is listed: journal articles with "Nepal" in the title, published in a journal that is on the Journal Quality
+What is listed: journal articles that name Nepal in the title ("Nepal", "Nepal's", "Nepalese", "Nepali" or "Kathmandu"), published in a journal that is on the Journal Quality
 List of the Australian Business Deans Council (ABDC), whoever the publisher is (Elsevier, Wiley, Taylor & Francis,
 Oxford University Press, the American Economic Association, University of Chicago Press, MIT Press and others).
 
@@ -131,12 +131,19 @@ def tidy_place(text) -> str:
     return re.sub(r"\s+", " ", text).strip(" .;,")[:140]
 
 
+# Crossref's title search matches whole words: "Nepal" alone does not find "Nepal's", "Nepalese" or "Nepali". Several
+# words in one query are alternatives, so every form is asked for at once; ABOUT_NEPAL then keeps the titles that
+# really name the country or its capital.
+TITLE_WORDS = "Nepal Nepal's Nepal\u2019s Nepals Nepalese Nepali Kathmandu"
+ABOUT_NEPAL = re.compile(r"\b(Nepal|Kathmandu)", re.I)
+
+
 def record(w, ratings):
     title = clean(" ".join(w.get("title") or []))
     sub = clean(" ".join(w.get("subtitle") or []))
     if sub and sub.lower() not in title.lower():
         title = f"{title}: {sub}"
-    if not w.get("DOI") or not re.search(r"\bNepal", title, re.I):
+    if not w.get("DOI") or not ABOUT_NEPAL.search(title):
         return None
     rated = next((ratings[i] for i in (w.get("ISSN") or []) if i.upper() in ratings), None)
     if not rated:
@@ -169,11 +176,11 @@ def record(w, ratings):
 
 
 def crossref(session, filters: str):
-    """Journal articles with Nepal in the title that pass the filters, read to the end."""
+    """Journal articles that name Nepal in the title (see TITLE_WORDS) and pass the filters, read to the end."""
     works, cursor = [], "*"
     for _ in range(60):
         time.sleep(PAUSE)
-        r = session.get(CROSSREF, params={"query.title": "Nepal", "filter": "type:journal-article," + filters, "rows": 200, "cursor": cursor,
+        r = session.get(CROSSREF, params={"query.title": TITLE_WORDS, "filter": "type:journal-article," + filters, "rows": 200, "cursor": cursor,
                                           "select": "DOI,title,subtitle,author,container-title,issued,ISSN,publisher,license"}, headers=AGENT, timeout=(15, 120))
         r.raise_for_status()
         message = r.json().get("message", {})
@@ -214,7 +221,7 @@ def collect(session, ratings, since):
             print(f"  ISSN group {n + 1}: not read ({str(exc)[:100]})", flush=True)
         if n % 20 == 19:
             print(f"  {n + 1} of {len(batches)} groups of journals read, {len(items)} articles so far", flush=True)
-    print(f"Crossref: {len(items)} articles with Nepal in the title in rated journals; {failed} of {len(batches)} groups failed", flush=True)
+    print(f"Crossref: {len(items)} articles naming Nepal in the title in rated journals; {failed} of {len(batches)} groups failed", flush=True)
     return items, failed > len(batches) / 4
 
 
