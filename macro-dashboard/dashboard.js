@@ -27,7 +27,7 @@ const CATEGORIES = ["Real sector", "Prices", "Monetary", "Financial sector", "Fi
 const MONEY_UNITS = ["NPR million", "NPR billion", "Number", "USD", "Million", "USD million", "NPR per USD"];
 
 const SECTIONS = [
-  { key: "overview", label: "Overview" },
+  { key: "overview", label: "Nepal today" },
   { key: "explorer", label: "Data explorer" },
   { key: "releases", label: "Data releases" },
   { key: "daily", label: "Daily data" },
@@ -1386,12 +1386,14 @@ function heroBlock(list, live, token) {
   const basis = el("p", { class: "hero-basis" });
   const ridge = el("div", { class: "hero-ridge", "aria-hidden": "true" });
   const count = (f) => list.filter((s) => s.frequency === f).length;
-  const chips = el("div", { class: "hero-chips" },
-    el("span", { class: "hchip lead" }, el("i", { class: live ? "dot live" : "dot" }), el("b", { text: fmt(list.length, 0) }), live ? " indicators live" : " indicators"),
-    ["Monthly", "Quarterly", "Annual"].map((f) => el("span", { class: "hchip" }, el("b", { text: fmt(count(f), 0) }), ` ${f.toLowerCase()}`)),
-    store.recent && store.recent.total ? el("a", { class: "hchip", href: "#/publications", style: "text-decoration:none" }, el("b", { text: fmt(store.recent.total, 0) }), " publications") : null,
-    store.articles && store.articles.total ? el("a", { class: "hchip", href: "#/articles", style: "text-decoration:none" }, el("b", { text: fmt(store.articles.total, 0) }), " journal articles") : null,
-    el("a", { class: "hchip link", href: "#/explorer", text: "Open the data explorer" }));
+  // The three collections of the site, each a door from the home page.
+  const fresh = newPubs().length, pubs = store.recent && store.recent.total, arts = store.articles && store.articles.total;
+  const door = (href, name, figure, unit, detail) => el("a", { class: "door", href }, el("span", { class: "door-name", text: name }),
+    el("span", { class: "door-figure" }, el("b", { text: figure }), ` ${unit}`), el("span", { class: "door-detail", text: detail }));
+  const chips = el("div", { class: "doors" },
+    door("#/explorer", "Data", fmt(list.length, 0), "indicators", `${fmt(count("Monthly"), 0)} monthly, ${fmt(count("Quarterly"), 0)} quarterly, ${fmt(count("Annual"), 0)} annual${live ? "; live database" : ""}`),
+    pubs ? door("#/publications", "Documents", fmt(pubs, 0), "publications", `from ${Object.keys(store.recent.by_agency || {}).length} agencies${fresh ? `; ${fresh} new in ${NEW_DAYS} days` : ""}`) : null,
+    arts ? door("#/articles", "Research", fmt(arts, 0), "journal articles", `on Nepal, in journals rated by the ABDC`) : null);
   const main = el("div", { class: "hero-main" },
     el("p", { class: "hero-date" }, `${WEEKDAYS[now.getUTCDay()]}, ${now.getUTCDate()} ${LONG_MONTHS[now.getUTCMonth()]} ${now.getUTCFullYear()}`,
       el("span", { text: `${month}fiscal year ${ft.fy + 57}/${String(ft.fy + 58).slice(2)}` })),
@@ -2543,7 +2545,7 @@ function route() {
   const params = new URLSearchParams(query || "");
   const section = SECTIONS.find((s) => s.key === path);
   renderNav(section ? section.key : path === "admin" ? "admin" : "overview");
-  document.title = `${section && section.key !== "overview" ? section.label + " | " : ""}Nepal Macroeconomic Dashboard`;
+  document.title = section && section.key !== "overview" ? `${section.label} | Nepal Macroeconomic Dashboard` : "Nepal Macroeconomic Dashboard: data, documents and research on Nepal's economy";
   if (path === "admin") renderAdmin();
   else if (path === "releases") renderReleases();
   else if (path === "daily") renderDaily();
