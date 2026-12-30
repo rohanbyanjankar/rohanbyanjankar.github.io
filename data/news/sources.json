@@ -1,0 +1,166 @@
+{
+ "abhiyan": {
+  "failures": 0,
+  "feed": "https://www.abhiyandaily.com/rss",
+  "last_ok": "2026-12-30T04:23:20Z",
+  "note": ""
+ },
+ "annapurnaexpress": {
+  "failures": 0,
+  "feed": "https://theannapurnaexpress.com/rss",
+  "last_ok": "2026-12-30T04:22:29Z",
+  "note": ""
+ },
+ "annapurnapost": {
+  "failures": 0,
+  "feed": "https://annapurnapost.com/rss",
+  "last_ok": "2026-12-30T04:23:14Z",
+  "note": ""
+ },
+ "arthadabali": {
+  "failures": 0,
+  "feed": "https://www.arthadabali.com/feed",
+  "last_ok": "2026-12-30T04:23:47Z",
+  "note": ""
+ },
+ "arthasarokar": {
+  "failures": 0,
+  "feed": "https://www.arthasarokar.com/feed",
+  "last_ok": "2026-12-30T04:23:45Z",
+  "note": ""
+ },
+ "bizmandu": {
+  "failures": 0,
+  "feed": "https://www.bizmandu.com/rss",
+  "last_ok": "2026-12-30T04:23:31Z",
+  "note": ""
+ },
+ "bizshala": {
+  "failures": 1,
+  "note": "https://www.bizshala.com/feed -> HTTP 404; https://www.bizshala.com/rss -> HTTP 404; https://www.bizshala.com/ -> ok"
+ },
+ "clickmandu": {
+  "failures": 0,
+  "feed": "https://clickmandu.com/feed",
+  "last_ok": "2026-12-30T04:23:33Z",
+  "note": ""
+ },
+ "corporatenepal": {
+  "failures": 0,
+  "feed": "https://www.corporatenepal.com/rss",
+  "last_ok": "2026-12-30T04:23:50Z",
+  "note": ""
+ },
+ "ekantipur": {
+  "failures": 1,
+  "note": "https://ekantipur.com/rss -> HTTP 404; https://ekantipur.com/feed -> HTTP 404; https://ekantipur.com/business -> ok"
+ },
+ "fiscalnepal": {
+  "failures": 1,
+  "note": "https://www.fiscalnepal.com/feed/ -> not a feed; https://fiscalnepal.com/feed/ -> not a feed; https://www.fiscalnepal.com/ -> ok"
+ },
+ "gorkhapatra": {
+  "failures": 0,
+  "feed": "https://gorkhapatraonline.com/rss",
+  "last_ok": "2026-12-30T04:23:17Z",
+  "note": ""
+ },
+ "himalayantimes": {
+  "failures": 0,
+  "feed": "https://thehimalayantimes.com/rssFeed/15",
+  "last_ok": "2026-12-30T04:21:50Z",
+  "note": ""
+ },
+ "karobar": {
+  "failures": 0,
+  "feed": "https://www.karobardaily.com/rss",
+  "last_ok": "2026-12-30T04:23:25Z",
+  "note": ""
+ },
+ "kathmandupost": {
+  "failures": 0,
+  "feed": "https://kathmandupost.com/rss",
+  "last_ok": "2026-12-30T04:21:47Z",
+  "note": ""
+ },
+ "khabarhub": {
+  "failures": 1,
+  "note": "https://www.khabarhub.com/category/economy/feed -> feed, 0 entries; https://www.khabarhub.com/category/artha/feed -> feed, 0 entries; https://www.khabarhub.com/ -> ok"
+ },
+ "khabarhub_en": {
+  "failures": 1,
+  "note": "https://english.khabarhub.com/category/economy/feed -> feed, 0 entries; https://english.khabarhub.com/category/economy -> HTTP 404"
+ },
+ "nagarik": {
+  "failures": 1,
+  "note": "https://nagariknews.nagariknetwork.com/feed -> HTTP 404; https://nagariknews.nagariknetwork.com/rss -> HTTP 404; https://nagariknews.nagariknetwork.com/economy -> ok"
+ },
+ "nepalitimes": {
+  "failures": 0,
+  "feed": "https://nepalitimes.com/feed",
+  "last_ok": "2026-12-30T04:22:19Z",
+  "note": ""
+ },
+ "nepallivetoday": {
+  "failures": 0,
+  "feed": "https://www.nepallivetoday.com/category/economy/feed/",
+  "last_ok": "2026-12-30T04:22:34Z",
+  "note": ""
+ },
+ "nepalnews": {
+  "failures": 0,
+  "feed": "https://nepalnews.com/feed",
+  "last_ok": "2026-12-30T04:22:38Z",
+  "note": ""
+ },
+ "newbusinessage": {
+  "failures": 0,
+  "feed": "https://www.newbusinessage.com/rss",
+  "last_ok": "2026-12-30T04:22:06Z",
+  "note": ""
+ },
+ "onlinekhabar": {
+  "failures": 0,
+  "feed": "https://www.onlinekhabar.com/content/business/feed",
+  "last_ok": "2026-12-30T04:22:45Z",
+  "note": ""
+ },
+ "onlinekhabar_en": {
+  "failures": 0,
+  "feed": "https://english.onlinekhabar.com/category/economy/feed",
+  "last_ok": "2026-12-30T04:21:55Z",
+  "note": ""
+ },
+ "ratopati": {
+  "failures": 0,
+  "feed": "https://www.ratopati.com/feed",
+  "last_ok": "2026-12-30T04:22:52Z",
+  "note": ""
+ },
+ "republica": {
+  "failures": 0,
+  "feed": "https://myrepublica.nagariknetwork.com/feeds",
+  "last_ok": "2026-12-30T04:21:52Z",
+  "note": ""
+ },
+ "risingnepal": {
+  "failures": 0,
+  "feed": "https://risingnepaldaily.com/rss",
+  "last_ok": "2026-12-30T04:22:03Z",
+  "note": ""
+ },
+ "setopati": {
+  "failures": 0,
+  "feed": "https://www.setopati.com/feed",
+  "last_ok": "2026-12-30T04:22:48Z",
+  "note": ""
+ },
+ "setopati_en": {
+  "failures": 1,
+  "note": "https://en.setopati.com/feed -> HTTP 500; https://en.setopati.com/rss -> HTTP 404; https://en.setopati.com/market -> ok; https://en.setopati.com/notify (announced) -> feed, 0 entries"
+ },
+ "sharesansar": {
+  "failures": 1,
+  "note": "https://www.sharesansar.com/rss -> HTTP 404; https://www.sharesansar.com/feed -> HTTP 404; https://www.sharesansar.com/category/latest -> ok"
+ }
+}
