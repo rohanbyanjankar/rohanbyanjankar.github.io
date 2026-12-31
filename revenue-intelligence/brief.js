@@ -81,26 +81,41 @@
     const days = {}; let first = null, lastDate = null;
     for (const r of calendar) if (r.fiscal_year === fy) { days[r.gregorian_date] = r.fiscal_day; if (!first || r.gregorian_date < first) first = r.gregorian_date; if (!lastDate || r.gregorian_date > lastDate) lastDate = r.gregorian_date; }
     if (!first) return { heads: {}, rows: 0, lastDay: 0 };
-    const end = upto && upto < lastDate ? upto : lastDate, key = `${stamp}|${fy}|${first}|${end}`;
+    const end = upto && upto < lastDate ? upto : lastDate, base = `${stamp}|${fy}|${first}`, key = `${base}|${end}|${window.revenueSpeed ? window.revenueSpeed.version() : ""}`;
     const mem = years.get(fy); if (mem && mem.key === key) return mem;
     if (pending.has(key)) return pending.get(key);                   // two tables asking for the same year share one reading
-    const job = readYear(fy, days, first, end, key, upto, note); pending.set(key, job);
+    const job = readYear(fy, days, first, end, base, key, note); pending.set(key, job);
     try { return await job; } finally { pending.delete(key); }
   }
   const pending = new Map();
-  async function readYear(fy, days, first, end, key, upto, note) {
-    const old = await kept(key);
-    if (old && Date.now() - old.t < (upto ? 6 : 168) * 3600 * 1000) { old.key = key; years.set(fy, old); return old; }
-    const heads = {}; let rows = 0, next = 0, done = false, lastDay = 0;
-    const worker = async () => { while (!done) { const from = next; next += 1000;
-      const { data, error } = await db.from("revenue_daily").select("collection_date,revenue_head_id,collection_amount").gte("collection_date", first).lte("collection_date", end).order("id", { ascending: true }).range(from, from + 999);
-      if (error) throw new Error(error.message);
-      for (const r of data || []) { const k = days[r.collection_date]; if (!k) continue; const code = String(r.revenue_head_id), h = heads[code] || (heads[code] = {}); h[k] = (h[k] || 0) + num(r.collection_amount); if (k > lastDay) lastDay = k; }
-      rows += (data || []).length; if (note) note(fy, rows);
-      if (!data || data.length < 1000) done = true; } };
-    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
-    const out = { t: Date.now(), heads, rows, lastDay, key };
-    years.set(fy, out); keep(key, out); return out;
+  /** Reads a year's records, or only what is new. A kept copy is used when the number of records in the database
+      still matches it; when later dates have been added only those are read; anything else is read in full. */
+  async function readYear(fy, days, first, end, base, key, note) {
+    const old = await kept(base);
+    const counted = await db.from("revenue_daily").select("id", { count: "exact", head: true }).gte("collection_date", first).lte("collection_date", end);
+    const count = counted.error ? null : counted.count;
+    const finish = (year) => { year.key = key; years.set(fy, year); return year; };
+    if (old && count !== null && old.end === end && old.rows === count) return finish(old);
+    const read = async (after, heads, tally) => {                    // records after a date (or from the start), merged into heads
+      let rows = 0, next = 0, done = false, lastDay = tally.lastDay || 0;
+      const worker = async () => { while (!done) { const from = next; next += 1000;
+        let q = db.from("revenue_daily").select("collection_date,revenue_head_id,collection_amount").lte("collection_date", end).order("id", { ascending: true });
+        q = after ? q.gt("collection_date", after) : q.gte("collection_date", first);
+        const { data, error } = await q.range(from, from + 999);
+        if (error) throw new Error(error.message);
+        for (const r of data || []) { const k = days[r.collection_date]; if (!k) continue; const code = String(r.revenue_head_id), h = heads[code] || (heads[code] = {}); h[k] = (h[k] || 0) + num(r.collection_amount); if (k > lastDay) lastDay = k; }
+        rows += (data || []).length; if (note) note(fy, (tally.rows || 0) + rows);
+        if (!data || data.length < 1000) done = true; } };
+      await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+      return { rows, lastDay };
+    };
+    if (old && count !== null && old.end < end && old.end >= first) {
+      const heads = JSON.parse(JSON.stringify(old.heads)), added = await read(old.end, heads, old);
+      if (old.rows + added.rows === count) { const out = { t: Date.now(), heads, rows: count, lastDay: added.lastDay, end }; keep(base, out); return finish(out); }
+    }
+    const heads = {}, got = await read(null, heads, {});
+    const out = { t: Date.now(), heads, rows: got.rows, lastDay: got.lastDay, end };
+    keep(base, out); return finish(out);
   }
   /** Sum of a year's heads through a fiscal day, grouped by a function of the code (null leaves the head out). */
   function sumBy(year, day, groupOf) {
@@ -373,12 +388,16 @@
   async function render() {
     const box = $("ministerBrief"); if (!box || typeof dash === "undefined" || !dash || !dash.ready) return;
     const mine = ++token, d = dash;
-    if (last !== d.fiscal_year + "|" + d.as_of) box.innerHTML = `<p class="brief-wait">Working out the brief for ${safe(d.fiscal_year)}…</p>`;
+    if (last !== d.fiscal_year + "|" + d.as_of) {
+      let was = ""; try { was = localStorage.getItem("ri-brief|" + d.fiscal_year + "|" + d.as_of) || ""; } catch (e) { /* nothing kept */ }
+      box.innerHTML = was || `<p class="brief-wait">Working out the brief for ${safe(d.fiscal_year)}…</p>`;
+    }
     try {
       const g = await gather(d, (n) => { const waitLine = box.querySelector(".brief-wait"); if (waitLine && mine === token) waitLine.textContent = `Working out the brief for ${d.fiscal_year}… ${n.toLocaleString("en-US")} records read`; }); if (mine !== token) return;
       const w = work(d, g);
       const cal = monthsOf(g.calendar.filter((r) => r.fiscal_year === d.fiscal_year)); w.monthStarts = Object.keys(cal).map((m) => [Number(m), cal[m].first]).sort((a, b) => a[1] - b[1]);
       window.__brief = w; draw(w); last = d.fiscal_year + "|" + d.as_of;
+      try { const copy = box.cloneNode(true), out = copy.querySelector("#briefCheckOut"); if (out) out.innerHTML = ""; localStorage.setItem("ri-brief|" + last, copy.innerHTML); } catch (e) { /* not kept */ }
       if (!tabled && typeof refreshExecutiveComparison === "function") { tabled = true; refreshExecutiveComparison(); }   // the page may have drawn its table before this file loaded
     } catch (e) {
       if (mine !== token) return;
@@ -396,7 +415,7 @@
     if (controls) { const b = document.createElement("button"); b.type = "button"; b.className = "btn secondary"; b.id = "printBrief"; b.textContent = "Print brief"; b.addEventListener("click", () => { document.body.classList.add("print-brief"); window.print(); }); controls.append(b); }
     window.addEventListener("afterprint", () => document.body.classList.remove("print-brief"));
     new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(render, 60); }).observe(mark, { childList: true, characterData: true, subtree: true });   // the page writes this figure on every refresh
-    const fresh = $("refreshBtn"); if (fresh) fresh.addEventListener("click", () => { forget(); }, true);   // Refresh reads the records again
+    for (const id of ["refreshBtn", "logout"]) { const b = $(id); if (b) b.addEventListener("click", () => { forget(); last = null; }, true); }   // Refresh and Sign out drop the kept records
     let wide = 0; window.addEventListener("resize", () => { clearTimeout(wide); wide = setTimeout(() => { if (window.__brief) plot(window.__brief); }, 150); });
     render();
   }

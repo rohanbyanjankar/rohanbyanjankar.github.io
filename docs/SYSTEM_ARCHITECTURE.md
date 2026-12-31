@@ -139,3 +139,14 @@ The five-year comparison and the day window now take their figures from `window.
 - Each counted head is placed under a heading by the classification rules. A tax head that the rules do not place under VAT, Income Tax, Excise or Customs duty is shown as "Other tax revenue"; a non-tax head without a heading is shown as "Other revenue". Heads that are not revenue under the definition (grants, codes received through sharing) are not in these tables, whatever the rules say.
 - The records are read once per fiscal year by head and fiscal day and kept in the browser (IndexedDB, database `revenue-intelligence`): a finished year for a week, the current year for six hours or until its last date changes. The five-year table reads five years the first time it is opened in a browser. "Refresh" clears the kept copies.
 - If `brief.js` fails to load, both fall back to the earlier figures from the database functions.
+
+### Speed (31 December 2026)
+
+`revenue-intelligence/speed.js` is loaded in the page head and keeps every read from the database in the browser (IndexedDB, database `revenue-intelligence-speed`): table reads and calls to functions named `get_…`. A page opened once opens again without the network.
+
+- Freshness: at most once a minute a fingerprint of the data is read (row counts, the newest record, the newest change to targets, rules and heads). When it changes, the kept answers are dropped, the open page is redrawn from the database and the requests used before are fetched again in the background, two at a time.
+- A write from this browser drops the kept answers at once. "Refresh" and "Sign out" clear everything kept, including the brief's kept records.
+- Never kept: sign-in, access codes, audit entries, upload history, anything that writes. The signed-in person's own profile row is kept for five minutes; the database still enforces the role.
+- `brief.js` keeps each fiscal year's records and re-reads only what is new: a kept year is reused when the number of records in the database still matches it, and when later dates were added only those are read.
+- Measured on a local test copy with a quarter-second delay added to every request: reload to the brief 0.8 s before, 0.14 s after; a tab already opened needs no request. The first opening in a browser is not faster: it reads five years of records (about 170 requests) and each tab's first opening waits for its database functions.
+- Kept data stays in the browser until Sign out or Refresh, so on a shared computer always sign out.
