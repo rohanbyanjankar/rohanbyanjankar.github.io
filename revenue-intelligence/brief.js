@@ -241,7 +241,7 @@
     const byHead = {}; for (const code of Object.keys(g.now.heads)) byHead[code] = Object.values(g.now.heads[code]).reduce((x, y) => x + y, 0);
     return { fy, prev, day, month, yearDays, ytd, priorYtd, growth: priorYtd > 0 ? (ytd / priorYtd - 1) * 100 : null, targetToDate, gap: targetToDate ? ytd - targetToDate : null,
       achievement: targetToDate ? pct(ytd, targetToDate) : null, loadedDays, annualTarget: anyTarget ? annualTarget : null, latest: nowDaily[day] || 0, sameDayPrior: priorDaily[day] ?? null,
-      stale: age !== null && age > 3 && day < yearDays, weekAverage: week.length ? week.reduce((x, y) => x + y, 0) / week.length : null, path, headings, age, asOf: d.as_of, nepali: d.nepali_date, complete, classified: num(d.ytd), byHead, rules: g.rules };
+      stale: age !== null && age > 3 && day < yearDays, weekAverage: week.length ? week.reduce((x, y) => x + y, 0) / week.length : null, path, headings, age, asOf: d.as_of, nepali: d.nepali_date, complete, classified: num(d.ytd), byHead, rules: g.rules, year: g.now };
   }
 
   /* What the rest of the page asks for, so that its tables use the same total. */
@@ -386,6 +386,18 @@
       counted += amount; const where = place(code), g = where[0] === TAX ? where[1] : where[0];
       groups[g] = (groups[g] || 0) + amount;
     }
+    // Day by day and month by month, to set against the Financial Comptroller General Office's daily status.
+    const heads = (w.year && w.year.heads) || {};
+    const slice = (from, to) => { const o = { n: 0, tax: 0, pool: 0, non: 0, recd: 0 };
+      for (const code of Object.keys(heads)) { let v = 0, any = false; const h = heads[code]; for (let k = from; k <= to; k++) if (h[k]) { v += h[k]; any = true; } if (!any) continue; o.n++;
+        const why = leftOut(code); if (why === "received through sharing") o.recd += v; if (why) continue; if (/^333[13]/.test(code)) o.pool += v; if (code.startsWith("14")) o.non += v; else o.tax += v; }
+      return o; };
+    const line = (name, o, flag) => `<tr${flag ? ' class="brief-flag"' : ""}><th scope="row">${safe(name)}</th><td>${o.n}</td><td>${bn(o.tax + o.non, 2)}</td><td>${bn(o.tax, 2)}</td><td>${bn(o.pool, 2)}</td><td>${bn(o.non, 2)}</td><td>${bn(o.recd, 2)}</td></tr>`;
+    const head7 = `<thead><tr><th scope="col">Period</th><th scope="col">Heads with records</th><th scope="col">Total revenue</th><th scope="col">Tax revenue</th><th scope="col">of which shared VAT and excise pools</th><th scope="col">Non-tax revenue</th><th scope="col">Received through sharing (not counted)</th></tr></thead>`;
+    let daily = "", odd = 0; for (let k = w.day; k > Math.max(0, w.day - 15); k--) { const o = slice(k, k), flag = o.n > 0 && o.pool === 0 && o.recd > 0; if (flag) odd++; daily += line(nepaliDay(w.fy, w.monthStarts, k) || "Day " + k, o, flag); }
+    let monthly = ""; const sofar = { n: 0, tax: 0, pool: 0, non: 0, recd: 0 };
+    const starts = (w.monthStarts || []).slice().sort((a, b) => a[1] - b[1]);
+    starts.forEach((m, i) => { if (m[1] > w.day) return; const to = Math.min(w.day, i + 1 < starts.length ? starts[i + 1][1] - 1 : w.yearDays), o = slice(m[1], to); for (const key of ["tax", "pool", "non", "recd"]) sofar[key] += o[key]; sofar.n = o.n; monthly += line(`To the end of ${FM[m[0] - 1]}${to === w.day && to < (i + 1 < starts.length ? starts[i + 1][1] - 1 : w.yearDays) ? " (so far)" : ""}`, Object.assign({}, sofar)); });
     const rows = omitted.sort((a, b) => b[1] - a[1]).slice(0, 80).map(([code, amount, why]) => `<tr><th scope="row">${safe(code)}</th><td class="brief-name">${safe(headName[code] || "")}</td><td class="brief-name">${safe(why)}</td><td>${bn(amount, 2)}</td></tr>`).join("");
     out.innerHTML = `
       <div class="brief-check-sum"><div><span>All records in ${safe(w.fy)}</span><strong>Rs ${bn(total)} bn</strong></div><div><span>Counted as total revenue</span><strong>Rs ${bn(counted)} bn</strong></div><div><span>Not counted</span><strong>Rs ${bn(left)} bn</strong></div><div><span>Counted by the classification rules</span><strong>Rs ${bn(w.classified)} bn</strong></div></div>
@@ -393,6 +405,9 @@
         <div class="brief-table"><table><caption>Not counted as total revenue (${omitted.length} heads), Rs billion</caption><thead><tr><th scope="col">Code</th><th scope="col">Revenue head</th><th scope="col">Why</th><th scope="col">Amount</th></tr></thead><tbody>${rows || `<tr><td colspan="4">Every head is counted.</td></tr>`}</tbody></table></div>
         <div class="brief-table"><table><caption>Counted as total revenue, Rs billion</caption><thead><tr><th scope="col">Heading</th><th scope="col">Amount</th></tr></thead><tbody>${Object.entries(groups).sort((a, b) => b[1] - a[1]).map(([g, v]) => `<tr><th scope="row">${safe(g)}</th><td>${bn(v, 2)}</td></tr>`).join("")}</tbody></table></div>
       </div>
+      <div class="brief-table brief-wide"><table><caption>The last 15 days, Rs billion: compare "Total revenue" with the "Today" column of the daily status for the same date</caption>${head7}<tbody>${daily}</tbody></table></div>
+      ${odd ? `<p class="brief-method warn"><b>${odd} of these days have "received through sharing" records but no shared-pool VAT or excise records.</b> On those days VAT and excise collection is missing from total revenue: the import for those dates probably used a different set of revenue codes.</p>` : ""}
+      <div class="brief-table brief-wide"><table><caption>Cumulative to each month end, Rs billion: compare with the "Up to Today" column on the month's last day</caption>${head7}<tbody>${monthly}</tbody></table></div>
       <p class="brief-method">The five-year comparison and the day window use this same total. The classification rules on their own count Rs ${bn(w.classified)} billion, because they place some heads that are not revenue (such as grants) and leave out others.</p>`;
   }
 
