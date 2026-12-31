@@ -24,6 +24,45 @@
   const bsDate = (text) => { const m = String(text || "").match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/); return m && BS[m[2] - 1] ? `${Number(m[3])} ${BS[m[2] - 1]} ${m[1]}` : String(text || ""); };
   const nepalToday = () => { const n = new Date(Date.now() + 5.75 * 3600 * 1000); return Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate()); };
 
+  /* Total revenue: all tax and non-tax collection, on the basis the Financial Comptroller General Office publishes.
+     Counted: codes beginning 11 (tax) and 14 (non-tax) and the shared VAT and excise pools (3331, 3333).
+     Not counted: codes that record money received through sharing (they repeat the pools), grants (13), other
+     receipts (15), financing (32) and the vehicle-tax and royalty pools. The pollution control fee (14521) is also
+     left out: with it the total sits about Rs 3 billion above the published figure in both 2081/82 and 2082/83.
+     Checked against the published totals for those two years (within 0.04%). Change the lists here if the
+     definition changes; "How the total is made up" on the page lists every head on each side. */
+  const TOTAL = { include: ["11", "14", "3331", "3333"], exclude: ["11411", "11421", "11456", "11315", "14153", "14154", "14155", "14156", "14157", "14158", "14521"], shared: (name) => /^बाँडफा/.test(name) && /प्राप्त/.test(name) && !/बाहेक|नहुने/.test(name) };   // "received through sharing", not "other than shared"
+  const stamp = "t3";                                                // change when TOTAL changes, so kept copies are not reused
+  let headName = {};
+  function leftOut(code) {                                           // why a head is not in total revenue, or "" when it is counted
+    const c = String(code || "");
+    if (!TOTAL.include.some((p) => c.startsWith(p))) return "not a tax or non-tax code";
+    if (TOTAL.exclude.includes(c)) return c === "14521" ? "pollution control fee" : "received through sharing";
+    if (/^1[14]/.test(c) && TOTAL.shared(String(headName[c] || "").trim())) return "received through sharing";
+    return "";
+  }
+
+  /** One fiscal year's records, added up by fiscal day (total revenue) and by head (everything). Kept in the browser
+      so that a finished year is read once; the current year is read again whenever its last date changes. */
+  async function yearData(fy, calendar, upto, note) {
+    const days = {}; let first = null, lastDate = null;
+    for (const r of calendar) if (r.fiscal_year === fy) { days[r.gregorian_date] = r.fiscal_day; if (!first || r.gregorian_date < first) first = r.gregorian_date; if (!lastDate || r.gregorian_date > lastDate) lastDate = r.gregorian_date; }
+    if (!first) return { daily: {}, byHead: {}, rows: 0 };
+    const end = upto && upto < lastDate ? upto : lastDate, key = `ri-year|${stamp}|${fy}|${first}|${end}`;
+    try { const kept = JSON.parse(localStorage.getItem(key) || "null"); if (kept && Date.now() - kept.t < (upto ? 6 : 168) * 3600 * 1000) return kept; } catch (e) { /* no kept copy */ }
+    const daily = {}, byHead = {}; let rows = 0, next = 0, done = false;
+    const worker = async () => { while (!done) { const from = next; next += 1000;
+      const { data, error } = await db.from("revenue_daily").select("collection_date,revenue_head_id,collection_amount").gte("collection_date", first).lte("collection_date", end).order("id", { ascending: true }).range(from, from + 999);
+      if (error) throw new Error(error.message);
+      for (const r of data || []) { const amount = num(r.collection_amount), code = String(r.revenue_head_id); byHead[code] = (byHead[code] || 0) + amount; const k = days[r.collection_date]; if (k && !leftOut(code)) daily[k] = (daily[k] || 0) + amount; }
+      rows += (data || []).length; if (note) note(rows);
+      if (!data || data.length < 1000) done = true; } };
+    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+    const out = { t: Date.now(), daily, byHead, rows };
+    try { localStorage.setItem(key, JSON.stringify(out)); } catch (e) { /* storage full or closed: read again next time */ }
+    return out;
+  }
+
   let token = 0, timer = null, last = null;
 
   async function all(table, columns, apply) {                       // every row of a filtered table, a thousand at a time
@@ -52,16 +91,18 @@
     return m;
   }
 
-  async function gather(d) {
+  async function gather(d, note) {
     const fy = d.fiscal_year, prev = d.previous_fiscal_year;
-    const [prior, targets, rules, calendar, five] = await Promise.all([
-      prev ? db.rpc("get_revenue_dashboard", { p_fiscal_year: prev }).then((r) => (r.error ? null : r.data)) : null,
+    const [targets, rules, calendar, five, heads] = await Promise.all([
       all("monthly_targets", "fiscal_month,revenue_head_id,target_amount", (q) => q.eq("fiscal_year", fy).order("id", { ascending: true })).catch(() => []),
       all("revenue_classification_rules", "code_prefix,classification1,classification2,classification,action,is_active", (q) => q.order("code_prefix", { ascending: true })).catch(() => []),
-      all("fiscal_calendar", "fiscal_year,fiscal_month,fiscal_day", (q) => q.in("fiscal_year", prev ? [fy, prev] : [fy]).order("gregorian_date", { ascending: true })),
+      all("fiscal_calendar", "fiscal_year,fiscal_month,fiscal_day,gregorian_date", (q) => q.in("fiscal_year", prev ? [fy, prev] : [fy]).order("gregorian_date", { ascending: true })),
       db.rpc("get_executive_five_year_comparison", { p_fiscal_year: fy, p_cutoff_date: null }).then((r) => (r.error ? null : r.data)),
+      all("revenue_heads", "code,description", (q) => q.order("code", { ascending: true })).catch(() => []),
     ]);
-    return { prior, targets, rules: rules.filter((r) => r.is_active !== false), calendar, five };
+    headName = {}; for (const h of heads) headName[h.code] = h.description;
+    const now = await yearData(fy, calendar, d.as_of, note), before = prev ? await yearData(prev, calendar, null, note) : { daily: {}, byHead: {}, rows: 0 };
+    return { targets, rules: rules.filter((r) => r.is_active !== false), calendar, five, now, before };
   }
 
   function work(d, g) {
@@ -69,8 +110,7 @@
     const cal = monthsOf(g.calendar.filter((r) => r.fiscal_year === fy)), calPrev = monthsOf(g.calendar.filter((r) => r.fiscal_year === prev));
     const loadedDays = Math.max(0, ...Object.values(cal).map((m) => m.last));
     const yearDays = Math.max(day, loadedDays >= 354 ? loadedDays : 365);      // a calendar that stops early must not shorten the year
-    const priorDaily = {}; for (const r of (g.prior && g.prior.ready && g.prior.daily_fiscal) || []) priorDaily[r.day] = num(r.amount);
-    const nowDaily = {}; for (const r of d.daily_fiscal || []) nowDaily[r.day] = num(r.amount);
+    const priorDaily = g.before.daily || {}, nowDaily = g.now.daily || {};
 
     // The share of a month's collection that had arrived by the same point of that month last year.
     const share = (m, dayOfYear) => {
@@ -86,10 +126,9 @@
     const byLabel = {}, totalByMonth = {}; let anyTarget = false;
     for (const t of g.targets) {
       const code = t.revenue_head_id == null ? null : String(t.revenue_head_id), rule = code ? ruleFor(g.rules, code) : null;
-      if (rule && rule.action === "omit") continue;
-      const amount = num(t.target_amount), m = num(t.fiscal_month); anyTarget = anyTarget || amount > 0;
-      totalByMonth[m] = (totalByMonth[m] || 0) + amount;
-      if (!code) continue;
+      const amount = num(t.target_amount), m = num(t.fiscal_month);
+      if (!code || !leftOut(code)) { totalByMonth[m] = (totalByMonth[m] || 0) + amount; anyTarget = anyTarget || amount > 0; }   // the target for total revenue
+      if (!code || (rule && rule.action === "omit")) continue;
       const name = rule ? label(rule.classification1, rule.classification2 || rule.classification) : "Unclassified";
       (byLabel[name] = byLabel[name] || {})[m] = ((byLabel[name] || {})[m] || 0) + amount;
     }
@@ -116,17 +155,22 @@
       return { name, actual: now[name] || 0, target, gap: target ? (now[name] || 0) - target : null, achievement: target ? pct(now[name] || 0, target) : null, growth: before[name] > 0 ? ((now[name] || 0) / before[name] - 1) * 100 : null };
     }).sort((x, y) => y.actual - x.actual);
 
-    const ytd = num(d.ytd), priorYtd = num(d.prior_ytd);
+    const complete = loadedDays >= 354 && day >= loadedDays, priorDays = complete ? 400 : day;      // a finished year is set against the whole of the year before
+    let ytd = 0, priorYtd = 0; for (let k = 1; k <= day; k++) ytd += nowDaily[k] || 0; for (let k = 1; k <= priorDays; k++) priorYtd += priorDaily[k] || 0;
+    // What the headings do not cover, so that the table adds up to total revenue.
+    const covered = headings.reduce((a, h) => a + h.actual, 0), coveredBefore = headings.reduce((a, h) => a + (before[h.name] || 0), 0), coveredTarget = headings.reduce((a, h) => a + (h.target || 0), 0);
+    if (ytd - covered > ytd * 0.005) { const actual = ytd - covered, was = priorYtd - coveredBefore, target = targetToDate !== null && targetToDate - coveredTarget > 0 ? targetToDate - coveredTarget : null;
+      headings.push({ name: "Other tax and non-tax revenue", actual, target, gap: target ? actual - target : null, achievement: target ? pct(actual, target) : null, growth: was > 0 ? (actual / was - 1) * 100 : null }); }
     const week = []; for (let k = day; k > Math.max(0, day - 7); k--) week.push(nowDaily[k] || 0);
     const age = d.as_of ? Math.round((nepalToday() - Date.parse(d.as_of + "T00:00:00Z")) / 86400000) : null;
     return { fy, prev, day, month, yearDays, ytd, priorYtd, growth: priorYtd > 0 ? (ytd / priorYtd - 1) * 100 : null, targetToDate, gap: targetToDate ? ytd - targetToDate : null,
-      achievement: targetToDate ? pct(ytd, targetToDate) : null, loadedDays, annualTarget: anyTarget ? annualTarget : null, latest: num(d.latest_day), sameDayPrior: priorDaily[day] ?? null,
-      stale: age !== null && age > 3 && day < yearDays, weekAverage: week.length ? week.reduce((x, y) => x + y, 0) / week.length : null, path, headings, age, asOf: d.as_of, nepali: d.nepali_date, priorFull: g.prior && g.prior.ready ? num(g.prior.ytd) : null };
+      achievement: targetToDate ? pct(ytd, targetToDate) : null, loadedDays, annualTarget: anyTarget ? annualTarget : null, latest: nowDaily[day] || 0, sameDayPrior: priorDaily[day] ?? null,
+      stale: age !== null && age > 3 && day < yearDays, weekAverage: week.length ? week.reduce((x, y) => x + y, 0) / week.length : null, path, headings, age, asOf: d.as_of, nepali: d.nepali_date, complete, classified: num(d.ytd), byHead: g.now.byHead || {}, rules: g.rules };
   }
 
   function sentence(w) {
-    const parts = [`Revenue collection stands at <b>${rs(w.ytd)}</b> on ${safe(bsDate(w.nepali))}`];
-    if (w.growth !== null) parts.push(`<span class="${tone(w.growth)}">${Math.abs(w.growth).toFixed(1)}% ${w.growth >= 0 ? "more" : "less"}</span> than on the same fiscal day last year`);
+    const parts = [`Total revenue collection stands at <b>${rs(w.ytd)}</b> on ${safe(bsDate(w.nepali))}`];
+    if (w.growth !== null) parts.push(`<span class="${tone(w.growth)}">${Math.abs(w.growth).toFixed(1)}% ${w.growth >= 0 ? "more" : "less"}</span> than ${w.complete ? "in the whole of " + safe(w.prev) : "on the same fiscal day last year"}`);
     let text = parts.join(", ");
     if (w.gap !== null) text += ` and <span class="${tone(w.gap)}">${rs(Math.abs(w.gap))} ${w.gap >= 0 ? "ahead of" : "behind"}</span> the target to date`;
     return text + ".";
@@ -150,8 +194,7 @@
     return out.slice(0, 6);
   }
 
-  /** How much of the year the chart shows: all of it once the year is half gone, otherwise to a little under twice the days so far. */
-  const span = (w) => (w.day > w.yearDays / 2 ? w.yearDays : Math.min(w.yearDays, Math.max(90, Math.round(w.day * 1.8))));
+  const span = (w) => w.yearDays;                                    // always to the end of Asar
   function geometry(box) { const width = Math.max(320, Math.min(760, Math.round((box && box.clientWidth) || 760))), small = width < 560; return { W: width, H: small ? 260 : 330, L: small ? 40 : 52, R: small ? 10 : 118, T: 16, B: 34, small }; }
 
   function chart(w, box) {
@@ -203,7 +246,7 @@
   function table(w) {
     const scale = 130, bar = (a) => (a === null ? `<span class="brief-none">no target</span>` : `<span class="brief-bar" title="${a.toFixed(1)}% of the target to date"><i class="${a >= 100 ? "gain" : a >= 90 ? "near" : "loss"}" style="width:${Math.min(a, scale) / scale * 100}%"></i><u style="left:${100 / scale * 100}%"></u></span><b>${a > 999 ? "over 999" : a.toFixed(0)}%</b>`);
     const row = (h, total) => `<tr${total ? ' class="brief-total"' : ""}><th scope="row">${safe(h.name)}</th><td>${bn(h.actual)}</td><td>${h.target === null ? "" : bn(h.target)}</td><td class="brief-ach">${bar(h.achievement)}</td><td class="${h.gap === null ? "" : tone(h.gap)}">${h.gap === null ? "" : signed(h.gap / 1e9)}</td><td class="${h.growth === null ? "" : tone(h.growth)}">${h.growth === null ? "" : (h.growth > 0 ? "▲ " : h.growth < 0 ? "▼ " : "") + (h.growth > 999 ? "over +999" : signed(h.growth)) + "%"}</td></tr>`;
-    return `<table><caption>By revenue heading, Rs billion, to fiscal day ${w.day}</caption><thead><tr><th scope="col">Heading</th><th scope="col">Collected</th><th scope="col">Target to date</th><th scope="col">Achieved</th><th scope="col">Ahead or behind</th><th scope="col">On last year</th></tr></thead><tbody>${row({ name: "All revenue", actual: w.ytd, target: w.targetToDate, achievement: w.achievement, gap: w.gap, growth: w.growth }, true)}${w.headings.slice(0, 9).map((h) => row(h)).join("")}</tbody></table>`;
+    return `<table><caption>By revenue heading, Rs billion, to fiscal day ${w.day}</caption><thead><tr><th scope="col">Heading</th><th scope="col">Collected</th><th scope="col">Target to date</th><th scope="col">Achieved</th><th scope="col">Ahead or behind</th><th scope="col">On last year</th></tr></thead><tbody>${row({ name: "Total revenue", actual: w.ytd, target: w.targetToDate, achievement: w.achievement, gap: w.gap, growth: w.growth }, true)}${w.headings.slice(0, 9).map((h) => row(h)).join("")}</tbody></table>`;
   }
 
   function draw(w) {
@@ -215,18 +258,18 @@
       <p class="brief-line">${sentence(w)}</p>
       <p class="brief-meta">Data to ${safe(bsDate(w.nepali))} (${safe(longDate(w.asOf))}), fiscal day ${w.day} of ${w.yearDays}, fiscal year ${safe(w.fy)}.${w.stale ? ` <b class="warn">${w.age} days old.</b>` : ""}</p>
       <div class="brief-kpis">
-        ${card("Collected this fiscal year", `Rs ${bn(w.ytd)} bn`, share === null ? "No annual target set" : `<span class="brief-progress"><i style="width:${Math.min(share, 100)}%"></i>${expected === null ? "" : `<u style="left:${Math.min(expected, 100)}%" title="Expected by today"></u>`}</span>${share.toFixed(1)}% of the annual target of Rs ${bn(w.annualTarget, 0)} bn`)}
+        ${card("Total revenue this fiscal year", `Rs ${bn(w.ytd)} bn`, share === null ? "No annual target set" : `<span class="brief-progress"><i style="width:${Math.min(share, 100)}%"></i>${expected === null ? "" : `<u style="left:${Math.min(expected, 100)}%" title="Expected by today"></u>`}</span>${share.toFixed(1)}% of the annual target of Rs ${bn(w.annualTarget, 0)} bn`)}
         ${card("Against target to date", w.gap === null ? "Not set" : `<span class="${tone(w.gap)}">${signed(w.gap / 1e9)} bn</span>`, w.gap === null ? "Set monthly targets to see this" : `${w.achievement.toFixed(1)}% of Rs ${bn(w.targetToDate)} bn expected by now`)}
-        ${card("Against last year", w.growth === null ? "No data" : `<span class="${tone(w.growth)}">${w.growth > 0 ? "▲" : w.growth < 0 ? "▼" : ""} ${signed(w.growth)}%</span>`, w.growth === null ? "No collection on record a year earlier" : `Rs ${bn(w.priorYtd)} bn by the same fiscal day of ${safe(w.prev)}`)}
+        ${card("Against last year", w.growth === null ? "No data" : `<span class="${tone(w.growth)}">${w.growth > 0 ? "▲" : w.growth < 0 ? "▼" : ""} ${signed(w.growth)}%</span>`, w.growth === null ? "No collection on record a year earlier" : `Rs ${bn(w.priorYtd)} bn ${w.complete ? "in the whole of" : "by the same fiscal day of"} ${safe(w.prev)}`)}
         ${card("Latest day", `Rs ${bn(w.latest, 2)} bn`, `${safe(longDate(w.asOf))}${w.sameDayPrior ? `; Rs ${bn(w.sameDayPrior, 2)} bn on the same day last year` : ""}${w.weekAverage ? `; 7-day average Rs ${bn(w.weekAverage, 2)} bn` : ""}`)}
       </div>
       <div class="brief-grid">
-        <figure class="brief-chart"><figcaption><b>Collection through the fiscal year</b><span>Cumulative, Rs billion.${w.targetToDate === null ? "" : " The target path follows last year's daily pattern within each month."}</span></figcaption><div class="brief-plot"></div></figure>
+        <figure class="brief-chart"><figcaption><b>Total revenue through the fiscal year, to the end of Asar</b><span>Cumulative, Rs billion.${w.targetToDate === null ? "" : " The target path follows last year's daily pattern within each month."}</span></figcaption><div class="brief-plot"></div></figure>
         <div class="brief-attn"><h3>Needs attention</h3>${notes.length ? `<ul>${notes.map(([c, t]) => `<li class="${c}">${safe(t)}</li>`).join("")}</ul>` : `<p>Nothing needs attention: collection is on or ahead of target and above last year under every heading.</p>`}</div>
       </div>
       <div class="brief-table">${table(w)}</div>
-      <div class="brief-check" id="briefCheck"><div class="brief-check-head"><div><b>How the total is made up</b><span>The total counts every revenue head except those the classification rules mark as left out. Use this to reconcile it with a published figure.</span></div><button type="button" class="btn secondary" id="briefCheckRun">Show what is counted and what is left out</button></div><div id="briefCheckOut"></div></div>
-      <p class="brief-method">Target to date counts completed months in full and the month in progress by the share of that month's collection that had arrived by the same point last year. Classified totals leave out revenue heads marked as omitted in the classification rules. Source: daily collection records in the Revenue Intelligence database.</p>`;
+      <div class="brief-check" id="briefCheck"><div class="brief-check-head"><div><b>How the total is made up</b><span>Total revenue counts tax and non-tax heads and the shared VAT and excise pools. Use this to reconcile it with a published figure.</span></div><button type="button" class="btn secondary" id="briefCheckRun">Show what is counted and what is left out</button></div><div id="briefCheckOut"></div></div>
+      <p class="brief-method">Target to date counts completed months in full and the month in progress by the share of that month's collection that had arrived by the same point last year. Total revenue is all tax and non-tax collection, including the shared VAT and excise pools and leaving out the codes that record money received through sharing and the pollution control fee; the headings follow the classification rules. Source: daily collection records in the Revenue Intelligence database.</p>`;
     plot(w);
     const run = $("briefCheckRun"); if (run) run.addEventListener("click", () => reconcile(w));
   }
@@ -234,42 +277,24 @@
   /** Every record of the fiscal year, added up by revenue head and set against the rules: what the total counts and what it leaves out. */
   async function reconcile(w) {
     const out = $("briefCheckOut"), run = $("briefCheckRun"); if (!out || !run) return;
-    run.disabled = true; out.innerHTML = `<p class="brief-wait">Reading the records of ${safe(w.fy)}…</p>`;
-    try {
-      const edge = async (ascending) => { const { data, error } = await db.from("fiscal_calendar").select("gregorian_date").eq("fiscal_year", w.fy).order("gregorian_date", { ascending }).limit(1); if (error) throw new Error(error.message); return data && data[0] && data[0].gregorian_date; };
-      const [first, lastDay] = await Promise.all([edge(true), edge(false)]);
-      if (!first) throw new Error("the fiscal calendar has no days for " + w.fy);
-      const sums = {}; let read = 0, done = false, next = 0;
-      const page = async () => { while (!done) { const from = next; next += 1000;
-        const { data, error } = await db.from("revenue_daily").select("revenue_head_id,collection_amount").gte("collection_date", first).lte("collection_date", lastDay).order("id", { ascending: true }).range(from, from + 999);
-        if (error) throw new Error(error.message);
-        for (const r of data || []) sums[r.revenue_head_id] = (sums[r.revenue_head_id] || 0) + num(r.collection_amount);
-        read += (data || []).length; out.firstChild.textContent = `Reading the records of ${w.fy}… ${read.toLocaleString("en-US")} so far`;
-        if (!data || data.length < 1000) done = true; } };
-      await Promise.all([page(), page(), page(), page()]);
-      const [rules, heads] = await Promise.all([
-        all("revenue_classification_rules", "code_prefix,classification1,classification2,classification,action,is_active", (q) => q.order("code_prefix", { ascending: true })),
-        all("revenue_heads", "code,description", (q) => q.order("code", { ascending: true })).catch(() => []) ]);
-      const active = rules.filter((r) => r.is_active !== false), name = {}; for (const h of heads) name[h.code] = h.description;
-      let total = 0, counted = 0, left = 0, loose = 0; const omitted = [], unruled = [], groups = {};
-      for (const [code, amount] of Object.entries(sums)) {
-        total += amount; const rule = ruleFor(active, String(code));
-        if (rule && rule.action === "omit") { left += amount; omitted.push([code, amount, rule.code_prefix]); continue; }
-        counted += amount; if (!rule) { loose += amount; unruled.push([code, amount, ""]); }
-        const g = rule ? label(rule.classification1, rule.classification2 || rule.classification) : "No rule (counted as unclassified)"; groups[g] = (groups[g] || 0) + amount;
-      }
-      const rows = (list, withRule) => list.sort((a, b) => b[1] - a[1]).slice(0, 60).map(([code, amount, prefix]) => `<tr><th scope="row">${safe(code)}</th><td class="brief-name">${safe(name[code] || "")}</td>${withRule ? `<td>${safe(prefix)}</td>` : ""}<td>${bn(amount, 2)}</td></tr>`).join("");
-      out.innerHTML = `
-        <div class="brief-check-sum"><div><span>All records in ${safe(w.fy)}</span><strong>Rs ${bn(total)} bn</strong></div><div><span>Counted in the total</span><strong>Rs ${bn(counted)} bn</strong></div><div><span>Left out by the rules</span><strong>Rs ${bn(left)} bn</strong></div><div><span>Counted without any rule</span><strong>Rs ${bn(loose)} bn</strong></div></div>
-        <div class="brief-check-cols">
-          <div class="brief-table"><table><caption>Left out of the total (${omitted.length} heads), Rs billion</caption><thead><tr><th scope="col">Code</th><th scope="col">Revenue head</th><th scope="col">Rule</th><th scope="col">Amount</th></tr></thead><tbody>${rows(omitted, true) || `<tr><td colspan="4">No head is left out.</td></tr>`}</tbody></table></div>
-          <div><div class="brief-table"><table><caption>Counted, by heading, Rs billion</caption><thead><tr><th scope="col">Heading</th><th scope="col">Amount</th></tr></thead><tbody>${Object.entries(groups).sort((a, b) => b[1] - a[1]).map(([g, v]) => `<tr><th scope="row">${safe(g)}</th><td>${bn(v, 2)}</td></tr>`).join("")}</tbody></table></div>
-          ${unruled.length ? `<div class="brief-table"><table><caption>Counted without any rule (${unruled.length} heads), Rs billion</caption><thead><tr><th scope="col">Code</th><th scope="col">Revenue head</th><th scope="col">Amount</th></tr></thead><tbody>${rows(unruled, false)}</tbody></table></div>` : ""}</div>
-        </div>
-        <p class="brief-method">To change what the total counts, edit the rules on the Classification rules page: a head is left out when the longest rule that matches its code is marked as omitted. Codes named "received through sharing" repeat money already recorded in the shared pool and are normally left out.</p>`;
-    } catch (e) { out.innerHTML = `<p class="brief-wait">The check could not be completed: ${safe(e && e.message ? e.message : e)}.</p>`; }
-    run.disabled = false;
+    let total = 0, counted = 0, left = 0; const omitted = [], groups = {};
+    for (const [code, amount] of Object.entries(w.byHead)) {
+      total += amount; const why = leftOut(code);
+      if (why) { left += amount; omitted.push([code, amount, why]); continue; }
+      counted += amount; const rule = ruleFor(w.rules, String(code));
+      const g = /^3331/.test(code) ? "VAT (shared pool)" : /^3333/.test(code) ? "Excise (shared pool)" : rule && rule.action !== "omit" ? label(rule.classification1, rule.classification2 || rule.classification) : code.startsWith("14") ? "Other non-tax revenue" : "Other taxes";
+      groups[g] = (groups[g] || 0) + amount;
+    }
+    const rows = omitted.sort((a, b) => b[1] - a[1]).slice(0, 80).map(([code, amount, why]) => `<tr><th scope="row">${safe(code)}</th><td class="brief-name">${safe(headName[code] || "")}</td><td class="brief-name">${safe(why)}</td><td>${bn(amount, 2)}</td></tr>`).join("");
+    out.innerHTML = `
+      <div class="brief-check-sum"><div><span>All records in ${safe(w.fy)}</span><strong>Rs ${bn(total)} bn</strong></div><div><span>Counted as total revenue</span><strong>Rs ${bn(counted)} bn</strong></div><div><span>Not counted</span><strong>Rs ${bn(left)} bn</strong></div><div><span>Counted by the classification rules</span><strong>Rs ${bn(w.classified)} bn</strong></div></div>
+      <div class="brief-check-cols">
+        <div class="brief-table"><table><caption>Not counted as total revenue (${omitted.length} heads), Rs billion</caption><thead><tr><th scope="col">Code</th><th scope="col">Revenue head</th><th scope="col">Why</th><th scope="col">Amount</th></tr></thead><tbody>${rows || `<tr><td colspan="4">Every head is counted.</td></tr>`}</tbody></table></div>
+        <div class="brief-table"><table><caption>Counted as total revenue, Rs billion</caption><thead><tr><th scope="col">Heading</th><th scope="col">Amount</th></tr></thead><tbody>${Object.entries(groups).sort((a, b) => b[1] - a[1]).map(([g, v]) => `<tr><th scope="row">${safe(g)}</th><td>${bn(v, 2)}</td></tr>`).join("")}</tbody></table></div>
+      </div>
+      <p class="brief-method">The tables further down this page (five-year comparison, largest heads) still follow the classification rules, which count Rs ${bn(w.classified)} billion; they match total revenue once the rules count the same heads.</p>`;
   }
+
   function plot(w) { const holder = document.querySelector("#ministerBrief .brief-plot"); if (!holder) return; holder.innerHTML = chart(w, holder); hover(holder, w); }
 
   async function render() {
@@ -277,7 +302,7 @@
     const mine = ++token, d = dash;
     if (last !== d.fiscal_year + "|" + d.as_of) box.innerHTML = `<p class="brief-wait">Working out the brief for ${safe(d.fiscal_year)}…</p>`;
     try {
-      const g = await gather(d); if (mine !== token) return;
+      const g = await gather(d, (n) => { const waitLine = box.querySelector(".brief-wait"); if (waitLine && mine === token) waitLine.textContent = `Working out the brief for ${d.fiscal_year}… ${n.toLocaleString("en-US")} records read`; }); if (mine !== token) return;
       const w = work(d, g);
       const cal = monthsOf(g.calendar.filter((r) => r.fiscal_year === d.fiscal_year)); w.monthStarts = Object.keys(cal).map((m) => [Number(m), cal[m].first]).sort((a, b) => a[1] - b[1]);
       window.__brief = w; draw(w); last = d.fiscal_year + "|" + d.as_of;
@@ -297,6 +322,7 @@
     if (controls) { const b = document.createElement("button"); b.type = "button"; b.className = "btn secondary"; b.id = "printBrief"; b.textContent = "Print brief"; b.addEventListener("click", () => { document.body.classList.add("print-brief"); window.print(); }); controls.append(b); }
     window.addEventListener("afterprint", () => document.body.classList.remove("print-brief"));
     new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(render, 60); }).observe(mark, { childList: true, characterData: true, subtree: true });   // the page writes this figure on every refresh
+    const fresh = $("refreshBtn"); if (fresh) fresh.addEventListener("click", () => { try { for (const k of Object.keys(localStorage)) if (k.startsWith("ri-year|")) localStorage.removeItem(k); } catch (e) { /* nothing kept */ } }, true);   // Refresh reads the records again
     let wide = 0; window.addEventListener("resize", () => { clearTimeout(wide); wide = setTimeout(() => { if (window.__brief) plot(window.__brief); }, 150); });
     render();
   }

@@ -125,3 +125,9 @@ The Executive overview opens with a brief built by `revenue-intelligence/brief.j
 - Target to date: completed fiscal months count in full; the month in progress counts by the share of that month's collection that had arrived by the same point last year (days elapsed over days in the month where last year has no data). The older overview figure counted the whole current month, which understates achievement until the month ends; that card and the four older figures are hidden while the brief is shown.
 - `brief.css` also carries the visual identity shared with the Nepal Economic Observatory (colours, Roboto and Mukta from `revenue-intelligence/fonts/`); an increase is green and a decline is red.
 - Tested against a private local copy of the database scripts with earlier data; it has not been run against the live database by its author.
+
+### Total revenue in the brief
+
+The brief reports total revenue, not the total of the headings the classification rules count. `TOTAL` at the top of `brief.js` holds the definition: codes beginning 11 (tax) and 14 (non-tax) and the shared VAT and excise pools (3331, 3333); without the codes that record money received through sharing (they repeat the pools) and without the pollution control fee (14521). On the earlier data file this gives Rs 1,241.6 billion for 2082/83 and Rs 1,178.5 billion for 2081/82, against published totals of 1,241.31 and 1,178.82. Leaving out 14521 is an inference from that match, not a documented rule; confirm it with the Financial Comptroller General Office's definition.
+
+The brief reads the year's records from `revenue_daily` in the browser (about 25,000 rows a year, six requests at a time) and keeps the daily totals in the browser's storage: a finished year for a week, the current year for six hours or until its last date changes. "Refresh" reads them again. The chart always runs to the end of Asar. The older tables lower on the page still follow the classification rules.
