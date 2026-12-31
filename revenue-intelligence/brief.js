@@ -225,8 +225,50 @@
         <div class="brief-attn"><h3>Needs attention</h3>${notes.length ? `<ul>${notes.map(([c, t]) => `<li class="${c}">${safe(t)}</li>`).join("")}</ul>` : `<p>Nothing needs attention: collection is on or ahead of target and above last year under every heading.</p>`}</div>
       </div>
       <div class="brief-table">${table(w)}</div>
+      <div class="brief-check" id="briefCheck"><div class="brief-check-head"><div><b>How the total is made up</b><span>The total counts every revenue head except those the classification rules mark as left out. Use this to reconcile it with a published figure.</span></div><button type="button" class="btn secondary" id="briefCheckRun">Show what is counted and what is left out</button></div><div id="briefCheckOut"></div></div>
       <p class="brief-method">Target to date counts completed months in full and the month in progress by the share of that month's collection that had arrived by the same point last year. Classified totals leave out revenue heads marked as omitted in the classification rules. Source: daily collection records in the Revenue Intelligence database.</p>`;
     plot(w);
+    const run = $("briefCheckRun"); if (run) run.addEventListener("click", () => reconcile(w));
+  }
+
+  /** Every record of the fiscal year, added up by revenue head and set against the rules: what the total counts and what it leaves out. */
+  async function reconcile(w) {
+    const out = $("briefCheckOut"), run = $("briefCheckRun"); if (!out || !run) return;
+    run.disabled = true; out.innerHTML = `<p class="brief-wait">Reading the records of ${safe(w.fy)}…</p>`;
+    try {
+      const edge = async (ascending) => { const { data, error } = await db.from("fiscal_calendar").select("gregorian_date").eq("fiscal_year", w.fy).order("gregorian_date", { ascending }).limit(1); if (error) throw new Error(error.message); return data && data[0] && data[0].gregorian_date; };
+      const [first, lastDay] = await Promise.all([edge(true), edge(false)]);
+      if (!first) throw new Error("the fiscal calendar has no days for " + w.fy);
+      const sums = {}; let read = 0, done = false, next = 0;
+      const page = async () => { while (!done) { const from = next; next += 1000;
+        const { data, error } = await db.from("revenue_daily").select("revenue_head_id,collection_amount").gte("collection_date", first).lte("collection_date", lastDay).order("id", { ascending: true }).range(from, from + 999);
+        if (error) throw new Error(error.message);
+        for (const r of data || []) sums[r.revenue_head_id] = (sums[r.revenue_head_id] || 0) + num(r.collection_amount);
+        read += (data || []).length; out.firstChild.textContent = `Reading the records of ${w.fy}… ${read.toLocaleString("en-US")} so far`;
+        if (!data || data.length < 1000) done = true; } };
+      await Promise.all([page(), page(), page(), page()]);
+      const [rules, heads] = await Promise.all([
+        all("revenue_classification_rules", "code_prefix,classification1,classification2,classification,action,is_active", (q) => q.order("code_prefix", { ascending: true })),
+        all("revenue_heads", "code,description", (q) => q.order("code", { ascending: true })).catch(() => []) ]);
+      const active = rules.filter((r) => r.is_active !== false), name = {}; for (const h of heads) name[h.code] = h.description;
+      let total = 0, counted = 0, left = 0, loose = 0; const omitted = [], unruled = [], groups = {};
+      for (const [code, amount] of Object.entries(sums)) {
+        total += amount; const rule = ruleFor(active, String(code));
+        if (rule && rule.action === "omit") { left += amount; omitted.push([code, amount, rule.code_prefix]); continue; }
+        counted += amount; if (!rule) { loose += amount; unruled.push([code, amount, ""]); }
+        const g = rule ? label(rule.classification1, rule.classification2 || rule.classification) : "No rule (counted as unclassified)"; groups[g] = (groups[g] || 0) + amount;
+      }
+      const rows = (list, withRule) => list.sort((a, b) => b[1] - a[1]).slice(0, 60).map(([code, amount, prefix]) => `<tr><th scope="row">${safe(code)}</th><td class="brief-name">${safe(name[code] || "")}</td>${withRule ? `<td>${safe(prefix)}</td>` : ""}<td>${bn(amount, 2)}</td></tr>`).join("");
+      out.innerHTML = `
+        <div class="brief-check-sum"><div><span>All records in ${safe(w.fy)}</span><strong>Rs ${bn(total)} bn</strong></div><div><span>Counted in the total</span><strong>Rs ${bn(counted)} bn</strong></div><div><span>Left out by the rules</span><strong>Rs ${bn(left)} bn</strong></div><div><span>Counted without any rule</span><strong>Rs ${bn(loose)} bn</strong></div></div>
+        <div class="brief-check-cols">
+          <div class="brief-table"><table><caption>Left out of the total (${omitted.length} heads), Rs billion</caption><thead><tr><th scope="col">Code</th><th scope="col">Revenue head</th><th scope="col">Rule</th><th scope="col">Amount</th></tr></thead><tbody>${rows(omitted, true) || `<tr><td colspan="4">No head is left out.</td></tr>`}</tbody></table></div>
+          <div><div class="brief-table"><table><caption>Counted, by heading, Rs billion</caption><thead><tr><th scope="col">Heading</th><th scope="col">Amount</th></tr></thead><tbody>${Object.entries(groups).sort((a, b) => b[1] - a[1]).map(([g, v]) => `<tr><th scope="row">${safe(g)}</th><td>${bn(v, 2)}</td></tr>`).join("")}</tbody></table></div>
+          ${unruled.length ? `<div class="brief-table"><table><caption>Counted without any rule (${unruled.length} heads), Rs billion</caption><thead><tr><th scope="col">Code</th><th scope="col">Revenue head</th><th scope="col">Amount</th></tr></thead><tbody>${rows(unruled, false)}</tbody></table></div>` : ""}</div>
+        </div>
+        <p class="brief-method">To change what the total counts, edit the rules on the Classification rules page: a head is left out when the longest rule that matches its code is marked as omitted. Codes named "received through sharing" repeat money already recorded in the shared pool and are normally left out.</p>`;
+    } catch (e) { out.innerHTML = `<p class="brief-wait">The check could not be completed: ${safe(e && e.message ? e.message : e)}.</p>`; }
+    run.disabled = false;
   }
   function plot(w) { const holder = document.querySelector("#ministerBrief .brief-plot"); if (!holder) return; holder.innerHTML = chart(w, holder); hover(holder, w); }
 
