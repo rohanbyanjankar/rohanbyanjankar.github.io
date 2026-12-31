@@ -9,6 +9,7 @@ const CACHE = "neo-frame-1";
 const INDEX = self.registration.scope;                       // …/macro-dashboard/
 const HOME = new URL(INDEX).pathname;
 const ASSET = /\/(?:dashboard\.(?:css|js)|icon\.svg)$/;
+const FONT = /\/fonts\/[\w.-]+\.woff2$/;              // a font file never changes under its name: kept once, read from the copy
 
 /** Reads the frame from the site, keeps it, and says whether index.html differs from the copy kept before. */
 async function refresh(cache) {
@@ -23,7 +24,7 @@ async function refresh(cache) {
     if (file.ok) await cache.put(address, file);
   }));
   await cache.put(INDEX, response);                           // last, so the kept index never points at files that are not kept
-  for (const key of await cache.keys()) if (key.url !== INDEX && !wanted.includes(key.url)) await cache.delete(key);
+  for (const key of await cache.keys()) if (key.url !== INDEX && !wanted.includes(key.url) && !FONT.test(new URL(key.url).pathname)) await cache.delete(key);
   return old !== null && old !== text;
 }
 
@@ -47,8 +48,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(HOME)) return;
   const index = request.mode === "navigate" && (url.pathname === HOME || url.pathname === HOME + "index.html");
-  const asset = ASSET.test(url.pathname);
-  if (!index && !asset) return;
+  const asset = ASSET.test(url.pathname), font = FONT.test(url.pathname);
+  if (!index && !asset && !font) return;
   event.respondWith((async () => {
     try {
       const cache = await caches.open(CACHE);
@@ -63,6 +64,11 @@ self.addEventListener("fetch", (event) => {
       } else {
         const kept = await cache.match(url.href);
         if (kept) return kept;
+        if (font) {
+          const file = await fetch(request);
+          if (file.ok) await cache.put(url.href, file.clone());
+          return file;
+        }
       }
     } catch (e) { /* the browser's storage is closed or full: read from the site */ }
     return fetch(request);

@@ -170,3 +170,29 @@ in) and `neo-drawn` (first page drawn), in milliseconds from the start of the vi
 ## Growth forecasts
 
 The box on the home page reads `data/forecasts/growth.json`, which is kept by hand; see `data/forecasts/README.md`.
+
+## Visual identity
+
+Light only; there is no dark mode. The tokens sit at the top of `dashboard.css`.
+
+| Role | Colour |
+| --- | --- |
+| Background (Himalayan White) | `#F4F2EC` |
+| Text, headlines and the one dark panel (Charcoal) | `#19232D` |
+| Brand colour, links, active tab (Observatory Blue) | `#0F3B7A` |
+| Rules, the ridge line, large shapes (Terracotta) | `#B66A42`; `#8A4A28` where it carries small text |
+| Small accents only: the New mark, the dot on the logo (Nepal Crimson) | `#C8102E` |
+| Secondary text / rules / panels | `#55606B` / `#DCD9D0` / `#E9E6DD` |
+| Increase / decrease | `#1B6E4C` / `#C2102F`, always with a sign or arrow |
+
+Chart series, in fixed order, six at most: Blue `#0F3B7A`, Terracotta `#B66A42`, Teal `#0A8F84`, Plum `#8A4F8F`,
+Sky `#3E86D6`, Umber `#6B4A2F` (`PALETTE` in `dashboard.js`). Red is never a series. The order was checked on the
+page background for colour-blind readers; Ochre and Slate from the first brief were dropped because Ochre could not
+be told from Terracotta, nor Slate from Plum. The explorer compares up to six indicators for the same reason.
+
+Type: Inter for English and all numbers in tables and charts (tabular figures), Mukta for Nepali, Khand for large
+headline numbers only. The files are in `fonts/` and are served from this site. No text is smaller than 12px.
+
+The mark is one line that reads as a ridge and as a rising series, ending in a crimson dot; `icon.svg` is the same
+line reversed on blue. The line across the foot of the home page panel is real data (consumer price inflation).
+No gradients or shadows.
