@@ -971,7 +971,7 @@ function parseRevenueName(value){
  const name=String(value??"").trim(),match=name.match(/^([0-9]+)\s*[-–—]\s*(.+?)\s*$/);
  return match?{code:match[1],description:match[2].trim()}:{code:"",description:name};
 }
-async async function validateCsv(){
+async function validateCsv(){
  const file=$("csvFile").files[0];if(!file)return toast("Select a CSV or Excel file first.");
  selectedFile=file;$("csvStatus").textContent="Reading and validating file…";$("importCsv").disabled=true;parsedRows=[];invalidRows=[];invalidPage=0;
  try{
