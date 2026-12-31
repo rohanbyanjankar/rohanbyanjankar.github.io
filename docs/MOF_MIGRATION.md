@@ -55,7 +55,7 @@ Before provisioning:
 - Inventory Supabase Auth users and provider configuration without exporting secrets into Git.
 - Identify all frontend Supabase endpoints and client-side configuration.
 - Inventory GitHub Actions, calendar inputs, generated data and FCGO snapshots.
-- Inspect `data/revenue.csv` and establish whether it is test, demonstration or approved production data.
+- `data/revenue.csv` is no longer in the repository (removed 31 December 2026); it remains in earlier history, so establish whether it held test, demonstration or approved production data before the history is carried into a government environment.
 - Identify any hard-coded domains, callback URLs, redirect URLs and external services.
 - Document the current live behavior and take baseline screenshots and reconciliation totals.
 

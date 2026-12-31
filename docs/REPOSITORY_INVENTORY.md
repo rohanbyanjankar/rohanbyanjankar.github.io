@@ -15,7 +15,6 @@ This inventory identifies the principal files and folders present in the reposit
 | `.github/workflows/update-nepali-calendar.yml` | Calendar validation, tests and publication workflow |
 | `calendar/` | Published calendar CSV/JSON and status metadata |
 | `calendar_engine/` | Calendar input schema, generator, validation and tests |
-| `data/revenue.csv` | Revenue CSV file stored in the repository |
 | `data/fiscal_calendar.csv` | Older calendar copy; do not assume it is authoritative |
 | `data/fcgo-latest.json` | Generated FCGO snapshot when successfully fetched |
 | `templates/` | Data-operation templates |
@@ -82,7 +81,7 @@ Do not assume that a migration in GitHub has already been executed against the c
 
 ## Files that need special handling
 
-- `data/revenue.csv` is a large data file. Check whether it contains test, demonstration or production data before moving it into a government environment.
+- `data/revenue.csv` was removed from the repository on 31 December 2026; nothing read it. Revenue data lives only in the database. The file remains in the repository's earlier history.
 - `data/fcgo-latest.json` is generated output, not a source of truth for historical daily revenue.
 - Do not copy secrets from local development environments into GitHub.
 - Confirm whether `templates/` contains current upload templates and document their expected columns before issuing them to users.
