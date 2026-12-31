@@ -971,44 +971,30 @@ function parseRevenueName(value){
  const name=String(value??"").trim(),match=name.match(/^([0-9]+)\s*[-–—]\s*(.+?)\s*$/);
  return match?{code:match[1],description:match[2].trim()}:{code:"",description:name};
 }
-async function validateCsv(){
+async async function validateCsv(){
  const file=$("csvFile").files[0];if(!file)return toast("Select a CSV or Excel file first.");
  selectedFile=file;$("csvStatus").textContent="Reading and validating file…";$("importCsv").disabled=true;parsedRows=[];invalidRows=[];invalidPage=0;
  try{
   const parsed=await readDailyRevenueUpload(file),fields=parsed.fields||[],headerMap=new Map(fields.map(h=>[normalizeUploadHeader(h),h]));
-  const excelFormat=parsed.format==="excel";
-  const selectedDate=$("uploadCollectionDate")?.value||"";
-  const required=excelFormat?["NAME","CURRENT"]:["COLLECTIONDATE","REVENUEHEADID","REVENUEDESC","COLLECTIONAMOUNT"];
+  const required=["COLLECTIONDATE","REVENUEHEADID","REVENUEDESC","COLLECTIONAMOUNT"];
   const missing=required.filter(k=>!headerMap.has(k));
-  if(missing.length)throw new Error(excelFormat
-   ?"The Excel sheet must contain columns named Name and Current. Found: "+fields.join(", ")
-   :"Missing required columns: COLLECTION_DATE, REVENUE_HEAD_ID, REVENUE_DESC, COLLECTION_AMOUNT.");
-  const dateHeader=excelFormat?["COLLECTIONDATE","DATE","TRANSACTIONDATE","REVENUEDATE"].find(k=>headerMap.has(k)):null;
-  if(excelFormat&&!dateHeader&&!selectedDate)throw new Error("The Excel sheet has no collection date column. Choose a fallback collection date.");
+  if(missing.length)throw new Error("Missing required columns: COLLECTION_DATE, REVENUE_HEAD_ID, REVENUE_DESC, COLLECTION_AMOUNT.");
   const get=(row,key)=>row[headerMap.get(key)];
   let bad=0,dups=0,seen=new Set();
-  const dateValues=excelFormat&&dateHeader?parsed.rows.map(r=>get(r,dateHeader)):parsed.rows.map(r=>get(r,"COLLECTIONDATE"));
-  const dateOrder=inferDateOrder(dateValues);
+  const dateOrder=inferDateOrder(parsed.rows.map(r=>get(r,"COLLECTIONDATE")));
   for(let rowIndex=0;rowIndex<parsed.rows.length;rowIndex++){
    const row=parsed.rows[rowIndex];if(Object.values(row).every(v=>String(v??"").trim()===""))continue;
-   let rawDate,code,description,rawAmount;
-   if(excelFormat){
-    const extracted=parseRevenueName(get(row,"NAME"));
-    rawDate=dateHeader?get(row,dateHeader):selectedDate;code=extracted.code;description=extracted.description;rawAmount=get(row,"CURRENT");
-   }else{
-    rawDate=get(row,"COLLECTIONDATE");code=String(get(row,"REVENUEHEADID")??"").trim();
-    description=String(get(row,"REVENUEDESC")??"").trim();rawAmount=get(row,"COLLECTIONAMOUNT");
-   }
-   const date=normalizeCollectionDate(rawDate,dateOrder);
-   const amountText=String(rawAmount??"").trim();
+   const rawDate=get(row,"COLLECTIONDATE"),code=String(get(row,"REVENUEHEADID")??"").trim();
+   const description=String(get(row,"REVENUEDESC")??"").trim(),rawAmount=get(row,"COLLECTIONAMOUNT");
+   const date=normalizeCollectionDate(rawDate,dateOrder),amountText=String(rawAmount??"").trim();
    const amount=typeof rawAmount==="number"?rawAmount:Number(amountText.replace(/,/g,""));
    const reasons=[];
    if(!date||!validateDate(date))reasons.push("Missing or invalid collection date");
-   if(!code)reasons.push(excelFormat?"Name must begin with a revenue code followed by a hyphen and description":"Missing revenue head ID");
+   if(!code)reasons.push("Missing revenue head ID");
    if(!description)reasons.push("Missing revenue description");
    if(!amountText||!Number.isFinite(amount))reasons.push("Missing or non-numeric collection amount");
    if(reasons.length){
-    bad++;invalidRows.push({source_row:rowIndex+2,collection_date:rawDate||selectedDate,revenue_head_id:code,revenue_description:description,collection_amount:amountText,reason:reasons.join("; ")});continue;
+    bad++;invalidRows.push({source_row:rowIndex+2,collection_date:rawDate,revenue_head_id:code,revenue_description:description,collection_amount:amountText,reason:reasons.join("; ")});continue;
    }
    const key=date+"|"+code;if(seen.has(key)){dups++;continue;}seen.add(key);
    parsedRows.push({collection_date:date,revenue_head_id:code,revenue_description:description,collection_amount:amount});
@@ -1016,7 +1002,7 @@ async function validateCsv(){
   const sample=parsedRows.slice(0,6);
   $("csvPreview").innerHTML=sample.length?'<table><thead><tr><th>Date</th><th>Code</th><th>Description</th><th class="right">Amount</th></tr></thead><tbody>'+sample.map(r=>'<tr><td>'+r.collection_date+'</td><td>'+esc(r.revenue_head_id)+'</td><td>'+esc(r.revenue_description)+'</td><td class="right">'+fmt(r.collection_amount)+'</td></tr>').join("")+'</tbody></table>':"";
   const distinctDates=new Set(parsedRows.map(r=>r.collection_date)).size;
-  $("csvStatus").textContent="File: "+file.name+" · "+parsed.rows.length.toLocaleString()+" source rows · "+parsedRows.length.toLocaleString()+" valid unique rows · "+distinctDates.toLocaleString()+" dates · "+bad.toLocaleString()+" invalid rows · "+dups.toLocaleString()+" within-file duplicates."+(excelFormat&&!dateHeader?" · Fallback date applied: "+selectedDate:"");
+  $("csvStatus").textContent="File: "+file.name+" · "+parsed.rows.length.toLocaleString()+" source rows · "+parsedRows.length.toLocaleString()+" valid unique rows · "+distinctDates.toLocaleString()+" dates · "+bad.toLocaleString()+" invalid rows · "+dups.toLocaleString()+" within-file duplicates.";
   $("viewInvalidBtn").classList.toggle("hidden",!invalidRows.length);$("viewInvalidBtn").textContent="View "+bad.toLocaleString()+" invalid rows";
   $("importCsv").disabled=!parsedRows.length;
   if(parsed.errors?.length)toast("File parser reported "+parsed.errors.length+" warning(s).");
