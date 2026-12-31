@@ -101,9 +101,15 @@ script with a copy button.
 ```
 config/update-jobs.json                 the update jobs and their default schedule (Nepal time)
 .github/workflows/update-scheduler.yml  looks every ten minutes
+.github/workflows/update-timer.yml      waits for the next start time and starts the scheduler at that minute
 scripts/update_scheduler.py             starts a job when its start time has passed and no run began since,
                                         or when an administrator asked for a run; writes what it did to the log
 ```
+
+Every job runs twice a day, at 5 am and 1 pm Nepal time, unless the Administrator page sets another schedule.
+GitHub starts timed workflows late here, often by hours, so the update timer waits in a runner for up to five
+and a half hours before a start time and starts the scheduler at the minute; if GitHub does not start the timer
+in that window, the update begins when GitHub next looks.
 
 The update workflows no longer carry their own timetable: the scheduler starts them. It reads the
 administrator's schedule from the database (`observatory_jobs`) and "Run now" requests from

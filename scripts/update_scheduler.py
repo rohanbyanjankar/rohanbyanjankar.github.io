@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -271,5 +272,51 @@ def main() -> int:
     return 1 if failed else 0
 
 
+WINDOW = timedelta(minutes=330)            # how far ahead of a start time the timer will wait for it
+SCHEDULER = "update-scheduler.yml"
+
+
+def timer() -> int:
+    """Wait for the next start time and start the scheduler at that minute.
+
+    GitHub starts timed workflows late in this repository, by hours at times. Whenever it does start this one (or a
+    deployment of the site does) and a start time lies within the next five and a half hours, this waits for it and
+    then starts the scheduler, so the updates begin at the minute set and not whenever GitHub next looks. While it
+    waits it also passes on a "Run now" pressed on the Administrator page. With no start time in reach it ends at once.
+    """
+    config = json.loads(CONFIG.read_text(encoding="utf-8"))
+    jobs = {j["key"]: j for j in config["jobs"] if re.fullmatch(r"[a-z0-9._-]+\.yml", j.get("workflow", ""))}
+    github = GitHub(os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"])
+    database = Database(os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_SERVICE_ROLE_KEY"))
+    began = datetime.now(timezone.utc)
+    limit, told, poked = began + WINDOW, None, None
+    print(f"Update timer, {nepal(began)} Nepal time; it can wait until {nepal(limit)}")
+    while True:
+        now = datetime.now(timezone.utc)
+        stored = database.settings()
+        ahead = [x for x in (next_slot(clean_setting(job, stored.get(key)), now) for key, job in jobs.items()) if x]
+        target = min(ahead) if ahead else None
+        if database.requests() and (poked is None or now - poked > timedelta(minutes=10)):
+            print(f"{nepal(now)}: an update was asked for on the Administrator page; starting the scheduler")
+            if not DRY:
+                github.start(SCHEDULER)
+            poked = now
+        if target is None or target > limit:
+            print(f"The next start time ({nepal(target) if target else 'none: every job is paused'}) is out of reach of this run; ending.")
+            return 0
+        if target != told:
+            print(f"Waiting for {nepal(target)}")
+            told = target
+        left = (target - now).total_seconds()
+        if left > 150:
+            time.sleep(120)                                         # the schedule is read again: it may be changed meanwhile
+            continue
+        time.sleep(max(0.0, left) + 5)
+        print(f"{nepal(datetime.now(timezone.utc))}: start time reached; starting the scheduler")
+        if not DRY:
+            github.start(SCHEDULER)
+        time.sleep(90)                                              # past the start time, so the same one is not found again
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(timer() if "--timer" in sys.argv else main())

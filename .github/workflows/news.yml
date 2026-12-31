@@ -40,6 +40,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -q -m "Update economic news headlines [skip ci]"
-          git fetch -q origin main
-          git rebase -q -X theirs origin/main
-          git push -q origin HEAD:main
+          # Several updates finish close together: if main moved meanwhile, take it in and try again; this run's files win.
+          for attempt in 1 2 3 4 5; do
+            git fetch -q origin main
+            git rebase -q -X theirs origin/main
+            if git push -q origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 8))
+          done
+          echo "The push was refused five times."; exit 1

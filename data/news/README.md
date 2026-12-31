@@ -3,7 +3,7 @@
 `news.json` holds the economic headlines of the last ten days from the feeds Nepal's news outlets publish for
 readers and aggregators: the headline, its link at the publisher, the outlet, the time and a subject.
 `latest.json` is the short list on the home page. `sources.json` records which feed answered for each outlet.
-All three are written by `scripts/collect_news.py`, started every three hours by the update scheduler (job
+All three are written by `scripts/collect_news.py`, started twice a day (5 am and 1 pm Nepal time) by the update scheduler (job
 `news` in `config/update-jobs.json`; an administrator can change the schedule or press Run now).
 
 Nothing but the headline is copied: no article text, no summary, no picture. Headlines belong to their

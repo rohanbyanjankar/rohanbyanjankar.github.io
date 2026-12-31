@@ -2633,7 +2633,7 @@ function releaseNotice() {
 function renderReleases() {
   const page = $("#page"), rel = store.releases;
   const head = el("div", { class: "head" }, el("div", {}, el("h1", { text: "Data releases" }),
-    el("p", { text: "The publication pages of Nepal Rastra Bank, the National Statistics Office and the Ministry of Finance are read every day at about 9 am Nepal time. Anything newly published is listed here, and a new NRB data file starts the dashboard's data update on its own." })));
+    el("p", { text: "The publication pages of Nepal Rastra Bank, the National Statistics Office and the Ministry of Finance are read twice a day, at about 5 am and 1 pm Nepal time. Anything newly published is listed here, and a new NRB data file starts the dashboard's data update on its own." })));
   if (!rel) { put(page, head, el("div", { class: "card" }, el("div", { class: "empty", text: "The release list has not been created yet. It appears after the first daily check." }))); return; }
   const fresh = newReleases(), freshKeys = new Set(fresh.map((i) => i.source + i.key));
   const state = { agency: "" };
@@ -2856,7 +2856,7 @@ function dailyFcgo(sum) {
 function renderDaily() {
   const token = store.token, page = $("#page"), sum = store.daily;
   const head = el("div", { class: "head" }, el("div", {}, el("h1", { text: "Daily data" }),
-    el("p", { text: "Figures that change every day: wholesale vegetable and fruit prices and arrivals at Kalimati market, NRB's daily banking figures, interest rates and exchange rates, and FCGO's receipts and payments. Collected twice a day, at about 10 am and 5 pm Nepal time." })));
+    el("p", { text: "Figures that change every day: wholesale vegetable and fruit prices and arrivals at Kalimati market, NRB's daily banking figures, interest rates and exchange rates, and FCGO's receipts and payments. Collected twice a day, at about 5 am and 1 pm Nepal time." })));
   if (!sum) { put(page, head, el("div", { class: "card" }, el("div", { class: "empty", text: "The daily figures have not been collected yet. They appear after the first run of the daily workflow." }))); return; }
   const status = el("div", { class: "daily-status" }, Object.values(sum.sources || {}).map((s) => el("div", { class: "src " + (s.ok ? "ok" : "bad") }, el("i", {}), el("b", { text: s.name }),
     el("span", { text: s.ok ? `read ${dayText(s.checked)}${s.latest ? `, data to ${fullDay(s.latest)}` : ""}` : `not reached on ${dayText(s.checked)}${s.last_success ? `; last read ${dayText(s.last_success)}` : ""}` }))));

@@ -1,0 +1,43 @@
+name: Update timer
+
+# Makes the updates begin at the minute set (5 am and 1 pm Nepal time unless the Administrator page says otherwise).
+#
+# GitHub starts timed workflows late in this repository, often by hours. This workflow is started by GitHub's timer and
+# after every deployment of the site. If a start time lies within the next five and a half hours it waits for it and
+# then starts the update scheduler; otherwise it ends within seconds. One run waits at a time. While waiting it also
+# passes on a "Run now" pressed on the Administrator page within two minutes.
+on:
+  schedule:
+    - cron: "9,29,49 * * * *"
+  workflow_run:
+    workflows: ["pages-build-deployment", "pages build and deployment"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  actions: write       # to start the update scheduler
+  contents: read
+
+concurrency:
+  group: update-timer
+  cancel-in-progress: false
+
+jobs:
+  wait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            config
+            scripts/update_scheduler.py
+          sparse-checkout-cone-mode: false
+      - name: Wait for the next start time
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SUPABASE_URL: https://subseknorsuwopwozgkv.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          PYTHONUNBUFFERED: "1"
+        run: python3 scripts/update_scheduler.py --timer

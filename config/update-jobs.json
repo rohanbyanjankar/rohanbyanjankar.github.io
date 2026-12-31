@@ -1,24 +1,24 @@
 {
-  "note": "The update jobs of the Nepal Economic Observatory and the schedule each one keeps until an administrator sets another on the Administrator page. Times are Nepal time (UTC+5:45).",
+  "note": "The update jobs of the Nepal Economic Observatory and the schedule each one keeps until an administrator sets another on the Administrator page. Times are Nepal time (UTC+5:45). Every job runs twice a day: at 5 am and eight hours later, at 1 pm.",
   "repository": "rohanbyanjankar/rohanbyanjankar.github.io",
   "jobs": [
     { "key": "indicators", "workflow": "nrb-ingest.yml", "label": "Indicators database",
       "what": "Downloads Nepal Rastra Bank's workbooks and monthly statistics, checks them and publishes the indicators.",
-      "frequency": "daily", "at": "07:15" },
+      "frequency": "twice_daily", "at": "05:00", "at2": "13:00" },
     { "key": "publications", "workflow": "library.yml", "label": "Publications",
       "what": "Reads the publication lists of NRB, the Ministry of Finance, NPC, NSO, the World Bank, the IMF and ADB.",
-      "frequency": "daily", "at": "08:32" },
+      "frequency": "twice_daily", "at": "05:00", "at2": "13:00" },
     { "key": "releases", "workflow": "release-watch.yml", "label": "Release check",
       "what": "Looks for new statistical releases on the NRB, NSO and Ministry of Finance pages.",
-      "frequency": "daily", "at": "09:02" },
+      "frequency": "twice_daily", "at": "05:00", "at2": "13:00" },
     { "key": "articles", "workflow": "articles.yml", "label": "Journal articles",
       "what": "Adds newly registered journal articles on Nepal's economy.",
-      "frequency": "daily", "at": "09:17" },
+      "frequency": "twice_daily", "at": "05:00", "at2": "13:00" },
     { "key": "daily", "workflow": "daily-data.yml", "label": "Daily data",
       "what": "Kalimati market prices and arrivals, NRB daily banking figures, interest and exchange rates.",
-      "frequency": "twice_daily", "at": "10:08", "at2": "17:08" },
+      "frequency": "twice_daily", "at": "05:00", "at2": "13:00" },
     { "key": "news", "workflow": "news.yml", "label": "Economic news",
       "what": "Headlines, links and times from the feeds of Nepal's news outlets.",
-      "frequency": "every_3_hours", "at": "06:10" }
+      "frequency": "twice_daily", "at": "05:00", "at2": "13:00" }
   ]
 }

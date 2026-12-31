@@ -1,6 +1,6 @@
 # Daily data
 
-Written by `scripts/collect_daily.py`, which `.github/workflows/daily-data.yml` runs twice a day (about 10 am and 5 pm Nepal time). Do not edit these files by hand.
+Written by `scripts/collect_daily.py`, which `.github/workflows/daily-data.yml` runs twice a day (5 am and 1 pm Nepal time). Do not edit these files by hand.
 
 | File | Content | Source |
 |---|---|---|
