@@ -115,3 +115,13 @@ A static frontend can be hosted separately from PostgreSQL, but the browser must
 - Domain, TLS certificates, firewall and reverse proxy.
 - Backup retention, recovery objectives and audit requirements.
 - Public versus restricted information and access roles.
+
+
+## Daily revenue brief (added 31 December 2026)
+
+The Executive overview opens with a brief built by `revenue-intelligence/brief.js` and styled by `revenue-intelligence/brief.css`: one sentence, four figures, a cumulative chart (this year, last year, target path), the points that need attention and a table by revenue heading. "Print brief" prints it on one A4 page.
+
+- It reads what the page has loaded and adds read-only requests for last year's daily series, monthly targets, classification rules, the fiscal calendar and the five-year comparison. It needs no database change.
+- Target to date: completed fiscal months count in full; the month in progress counts by the share of that month's collection that had arrived by the same point last year (days elapsed over days in the month where last year has no data). The older overview figure counted the whole current month, which understates achievement until the month ends; that card and the four older figures are hidden while the brief is shown.
+- `brief.css` also carries the visual identity shared with the Nepal Economic Observatory (colours, Roboto and Mukta from `revenue-intelligence/fonts/`); an increase is green and a decline is red.
+- Tested against a private local copy of the database scripts with earlier data; it has not been run against the live database by its author.
