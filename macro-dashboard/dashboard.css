@@ -1,15 +1,13 @@
 /* Nepal Economic Observatory. A statistical data portal: title banner, tab navigation, flat panels and
    dense tables. Palette follows the Revenue Intelligence site (navy and gold). */
-/* Fonts are served from this site (macro-dashboard/fonts). Inter for English, Mukta for Nepali (fetched only when a page
-   shows Devanagari), Khand for large headline numbers only. */
-@font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/inter-latin.woff2") format("woff2");
+/* Fonts are served from this site (macro-dashboard/fonts). Roboto for English and every number; Mukta for Nepali
+   (fetched only when a page shows Devanagari). */
+@font-face { font-family: Roboto; font-style: normal; font-weight: 100 900; font-stretch: 100%; font-display: swap; src: url("fonts/roboto-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: Mukta; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/mukta-devanagari-400.woff2") format("woff2");
   unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
 @font-face { font-family: Mukta; font-style: normal; font-weight: 600 700; font-display: swap; src: url("fonts/mukta-devanagari-600.woff2") format("woff2");
   unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
-@font-face { font-family: Khand; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/khand-latin-600.woff2") format("woff2");
-  unicode-range: U+0020-007E, U+00A0, U+2212; }
 
 :root {
   color-scheme: light;
@@ -46,7 +44,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 Inter, Mukta, "Segoe UI", ui-sans-serif, system-ui, -apple-system, Roboto, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 Roboto, Mukta, "Segoe UI", ui-sans-serif, system-ui, -apple-system, Roboto, Arial, sans-serif; font-variant-numeric: tabular-nums; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: var(--link); }
@@ -188,7 +186,7 @@ tr.grp td { background: var(--band); color: var(--navy); font-weight: 650; font-
 /* ---------- overview ---------- */
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-bottom: 14px; }
 .fact { background: #fff; padding: 13px 16px 12px; box-shadow: 1px 0 0 var(--line-2), 0 1px 0 var(--line-2); }
-.fact b { display: block; font-family: Khand, Inter, sans-serif; font-size: 31px; line-height: 1.05; font-weight: 600; color: var(--navy); font-variant-numeric: tabular-nums; letter-spacing: -.3px; white-space: nowrap; }
+.fact b { display: block; font-size: 25px; line-height: 1.15; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; letter-spacing: -.3px; white-space: nowrap; }
 .fact span { display: block; font-size: 12.5px; color: var(--ink); font-weight: 550; margin-top: 2px; }
 .fact small { display: block; font-size: 12px; color: var(--muted); }
 .fact.lead { background: var(--navy); }
@@ -327,8 +325,8 @@ a.hchip.link:hover { background: #e9c2ad; }
 .today-row small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); line-height: 1.4; }
 .today-row .val { text-align: right; font-size: 13px; line-height: 1.35; font-variant-numeric: tabular-nums; }
 .today-row .val b { color: var(--navy); font-weight: 700; font-size: 14px; }
-.today-row .val b.up { color: #c2102f; }
-.today-row .val b.down { color: #1b6e4c; }
+.today-row .val b.up { color: var(--pos); }
+.today-row .val b.down { color: var(--neg); }
 .today-more { display: inline-block; margin-top: 8px; font-size: 12.5px; font-weight: 650; }
 .muted { color: var(--muted); }
 
@@ -358,7 +356,7 @@ a.hchip.link:hover { background: #e9c2ad; }
 .tile-sector { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .tile-sector::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
 .tile-name { font-size: 13px; font-weight: 600; margin-top: 2px; }
-.tile-value { font-family: Khand, Inter, sans-serif; font-size: 31px; line-height: 1.1; font-weight: 600; color: var(--navy); letter-spacing: -.3px; margin-top: 5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tile-value { font-size: 25px; line-height: 1.2; font-weight: 700; color: var(--navy); letter-spacing: -.3px; margin-top: 5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tile-period, .tile-change { font-size: 12px; color: var(--muted); line-height: 1.45; }
 .tile-spark { display: block; height: 46px; margin: auto -14px 0; padding-top: 6px; }
 .tile-spark svg { display: block; width: 100%; height: 100%; }
@@ -441,8 +439,8 @@ a.hchip.link:hover { background: #e9c2ad; }
 .linkish:hover { text-decoration: underline; }
 tr.picked td { background: #eff3f9 !important; }
 td.strong { font-weight: 700; color: var(--navy); }
-td.move.up { color: #c2102f; }
-td.move.down { color: #1b6e4c; }
+td.move.up { color: var(--pos); }
+td.move.down { color: var(--neg); }
 td.move.flat { color: var(--muted); }
 td.spark { padding-top: 2px; padding-bottom: 2px; }
 td.spark svg { display: block; }
@@ -553,7 +551,7 @@ td.spark svg { display: block; }
 .door:hover, .door:focus-visible { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .34); border-top-color: var(--gold); }
 .door-name { display: block; font-size: 12.5px; font-weight: 650; color: var(--gold-light); }
 .door-figure { display: block; font-size: 13.5px; margin-top: 3px; white-space: nowrap; }
-.door-figure b { font-family: Khand, Inter, sans-serif; font-size: 30px; line-height: 1; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -.2px; }
+.door-figure b { font-size: 25px; line-height: 1.1; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -.2px; }
 .door-detail { display: block; font-size: 12px; color: #c4bfb1; margin-top: 3px; line-height: 1.4; }
 @media (max-width: 760px) { .doors { grid-template-columns: minmax(0, 1fr); gap: 8px; } .door-figure b { font-size: 21px; } }
 @media (prefers-reduced-motion: reduce) { .door { transition: none; } }
@@ -678,7 +676,7 @@ table.updates td { vertical-align: top; }
 .news-list a:visited { color: #5b4a8a; }
 .news-list small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
 .news-list small b { font-weight: 600; color: #4c5964; }
-.news-list [lang="ne"], .newsbox [lang="ne"] { font-family: Mukta, "Noto Sans Devanagari", "Mangal", "Kohinoor Devanagari", Inter, system-ui, sans-serif; line-height: 1.55; }
+.news-list [lang="ne"], .newsbox [lang="ne"] { font-family: Mukta, "Noto Sans Devanagari", "Mangal", "Kohinoor Devanagari", Roboto, system-ui, sans-serif; line-height: 1.55; }
 @media (max-width: 560px) { .news-list li { gap: 10px; padding: 9px 12px; } .news-list time { width: 38px; } }
 
 /* ------------------------------------------------------------------ growth forecasts on the home page */
@@ -689,7 +687,7 @@ table.updates td { vertical-align: top; }
 .forecast:hover { background: var(--band); }
 .forecast-who { font-size: 12.5px; font-weight: 650; color: var(--navy); }
 .forecast-figure { font-size: 15px; color: var(--muted); }
-.forecast-figure b { font-family: Khand, Inter, sans-serif; font-size: 38px; line-height: 1; font-weight: 600; color: var(--navy); font-variant-numeric: tabular-nums; letter-spacing: -.3px; margin-right: 1px; }
+.forecast-figure b { font-size: 32px; line-height: 1.05; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; letter-spacing: -.3px; margin-right: 1px; }
 .forecast-before { font-size: 12.5px; color: #4c5964; }
 .forecast-from { font-size: 12px; color: var(--muted); }
 .forecast:hover .forecast-from { text-decoration: underline; }
@@ -709,3 +707,10 @@ h1, h2, h3, .brand-title { letter-spacing: -.3px; }
 .btn.primary, .btn-primary { background: var(--brand); border-color: var(--brand); }
 .foot-name .brand-mark { color: var(--bg); }
 .submenu, .matches { box-shadow: none; border: 1px solid var(--axis); }
+/* An increase is green and a decline is red, wherever a change is shown; the sign or arrow says the same thing without colour. */
+.gain { color: var(--pos); font-weight: 600; }
+.loss { color: var(--neg); font-weight: 600; }
+.chg.gain .arrow.up { border-bottom-color: var(--pos); }
+.chg.loss .arrow.down { border-top-color: var(--neg); }
+.brand-title { font-weight: 700; letter-spacing: -.3px; }
+.head h1 { font-weight: 700; letter-spacing: -.3px; }

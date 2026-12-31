@@ -183,15 +183,18 @@ Light only; there is no dark mode. The tokens sit at the top of `dashboard.css`.
 | Rules, the ridge line, large shapes (Terracotta) | `#B66A42`; `#8A4A28` where it carries small text |
 | Small accents only: the New mark, the dot on the logo (Nepal Crimson) | `#C8102E` |
 | Secondary text / rules / panels | `#55606B` / `#DCD9D0` / `#E9E6DD` |
-| Increase / decrease | `#1B6E4C` / `#C2102F`, always with a sign or arrow |
+| Increase / decline | green `#1B6E4C` / red `#C2102F`, always with a sign or arrow |
 
 Chart series, in fixed order, six at most: Blue `#0F3B7A`, Terracotta `#B66A42`, Teal `#0A8F84`, Plum `#8A4F8F`,
 Sky `#3E86D6`, Umber `#6B4A2F` (`PALETTE` in `dashboard.js`). Red is never a series. The order was checked on the
 page background for colour-blind readers; Ochre and Slate from the first brief were dropped because Ochre could not
 be told from Terracotta, nor Slate from Plum. The explorer compares up to six indicators for the same reason.
 
-Type: Inter for English and all numbers in tables and charts (tabular figures), Mukta for Nepali, Khand for large
-headline numbers only. The files are in `fonts/` and are served from this site. No text is smaller than 12px.
+Type: Roboto for English and every number (tabular figures), Mukta for Nepali. The files are in `fonts/` and are
+served from this site. No text is smaller than 12px.
+
+Direction: wherever a change is shown, an increase is green and a decline is red (`.gain`, `.loss`, `tone()` in
+`dashboard.js`), always with its sign or an arrow. A change that rounds to zero reads "no change" with no colour.
 
 The mark is one line that reads as a ridge and as a rising series, ending in a crimson dot; `icon.svg` is the same
 line reversed on blue. The line across the foot of the home page panel is real data (consumer price inflation).

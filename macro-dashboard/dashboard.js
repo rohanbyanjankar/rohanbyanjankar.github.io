@@ -1343,8 +1343,9 @@ const BOARD = [
 function changeCell(value, unit, suffix) {
   const cell = el("td", { class: "change" });
   if (value === null || value === undefined) return cell;
-  cell.append(el("span", { class: "chg" }, el("span", { class: "arrow " + (value >= 0 ? "up" : "down"), "aria-hidden": "true" }),
-    `${value >= 0 ? "+" : "−"}${fmt(Math.abs(value), unit === "pp" ? 2 : 1)}${unit === "pp" ? " pp" : "%"}`), " ", el("small", { text: suffix }));
+  const digits = unit === "pp" ? 2 : 1, shown = +value.toFixed(digits);           // a change that rounds to nothing is no change: no arrow, no colour
+  cell.append(el("span", { class: "chg " + tone(shown) }, shown ? el("span", { class: "arrow " + (shown > 0 ? "up" : "down"), "aria-hidden": "true" }) : null,
+    shown ? `${shown > 0 ? "+" : "−"}${fmt(Math.abs(value), digits)}${unit === "pp" ? " pp" : "%"}` : "no change"), " ", el("small", { text: suffix }));
   return cell;
 }
 
@@ -1406,6 +1407,9 @@ const TILES = [
 const nepalNow = () => new Date(Date.now() + 5.75 * 36e5);          // read it with the UTC getters
 const fullDay = (iso) => `${+iso.slice(8, 10)} ${MONTHS[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}`;
 const shortDay = (iso) => `${+iso.slice(8, 10)} ${MONTHS[+iso.slice(5, 7) - 1]}${+iso.slice(0, 4) === nepalNow().getUTCFullYear() ? "" : " " + iso.slice(0, 4)}`;
+/** A change is coloured by its direction everywhere on the site: an increase is green, a decline is red. The sign stays in the text. */
+const tone = (v) => (v > 0 ? "gain" : v < 0 ? "loss" : "");
+const moved = (v, text) => el("span", { class: tone(v) }, text);
 const delta = (v, digits = 1) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v), digits)}`;
 
 /** Where today falls in the Nepali fiscal year. Nepali months turn over around the 16th of a Gregorian month. */
@@ -1444,16 +1448,16 @@ function todayBox() {
   if (k.price_date && k.day) {
     const top = k.day.risers[0], low = k.day.fallers[0];
     rows.push(row("Kalimati vegetable market", shortDay(k.price_date), el("span", {}, el("b", { class: "up", text: String(k.day.up) }), " dearer, ", el("b", { class: "down", text: String(k.day.down) }), ` cheaper of ${k.day.compared} items`),
-      [top ? `${top.name} ${delta(top.change, 0)}%` : "", low ? `${low.name} ${delta(low.change, 0)}%` : ""].filter(Boolean).join(" · ")));
+      el("span", {}, top ? moved(top.change, `${top.name} ${delta(top.change, 0)}%`) : null, top && low ? " · " : null, low ? moved(low.change, `${low.name} ${delta(low.change, 0)}%`) : null)));
   }
   if (k.arrival_total_kg) {
     const chg = k.arrival_previous_kg ? 100 * (k.arrival_total_kg / k.arrival_previous_kg - 1) : null;
-    rows.push(row("Produce arriving at Kalimati", shortDay(k.arrival_date), el("b", { text: `${fmt(k.arrival_total_kg / 1000, 0)} tonnes` }), chg === null ? "" : `${delta(chg, 0)}% on the day before`));
+    rows.push(row("Produce arriving at Kalimati", shortDay(k.arrival_date), el("b", { text: `${fmt(k.arrival_total_kg / 1000, 0)} tonnes` }), chg === null ? "" : el("span", {}, moved(chg, `${delta(chg, 0)}%`), " on the day before")));
   }
   const fx = n.forex;
   if (fx?.rates?.USD) {
     const [buy, sell] = fx.rates.USD, wk = fx.week?.USD;
-    rows.push(row("US dollar", shortDay(fx.date), el("span", {}, "Rs ", el("b", { text: fmt(sell, 2) }), " selling"), `Rs ${fmt(buy, 2)} buying${wk ? ` · ${delta(sell - wk[1], 2)} in a week` : ""}`));
+    rows.push(row("US dollar", shortDay(fx.date), el("span", {}, "Rs ", el("b", { text: fmt(sell, 2) }), " selling"), el("span", {}, `Rs ${fmt(buy, 2)} buying`, wk ? " · " : null, wk ? moved(sell - wk[1], delta(sell - wk[1], 2)) : null, wk ? " in a week" : null)));
   }
   const ib = n.rates?.interbank, tb = n.rates?.tbill_91;
   if (ib) rows.push(row("Interbank rate", shortDay(ib.date), el("b", { text: `${fmt(ib.value, 2)}%` }), tb ? `91-day Treasury bill ${fmt(tb.value, 2)}% (${shortDay(tb.date)})` : ""));
@@ -1569,8 +1573,8 @@ function pulseTiles(token) {
       if (!r) { tile.lastChild.textContent = "n/a"; return; }
       tile.lastChild.textContent = r.value;
       const change = r.change === null ? (r.before ? `${r.before} a year earlier` : "")
-        : `${delta(r.change, r.unit === "pp" ? 2 : 1)}${r.unit === "pp" ? " points" : "%"} on a year earlier`;
-      tile.append(el("span", { class: "tile-period", text: r.period.replace("Mid-", "mid-") }), el("span", { class: "tile-change", text: change }), el("span", { class: "tile-spark" }, sparkArea(r.spark, color)));
+        : el("span", {}, moved(r.change, `${delta(r.change, r.unit === "pp" ? 2 : 1)}${r.unit === "pp" ? " points" : "%"}`), " on a year earlier");
+      tile.append(el("span", { class: "tile-period", text: r.period.replace("Mid-", "mid-") }), el("span", { class: "tile-change" }, change), el("span", { class: "tile-spark" }, sparkArea(r.spark, color)));
     }).catch(() => { if (token === store.token) tile.lastChild.textContent = "n/a"; });
   }
   return grid;
@@ -2761,7 +2765,7 @@ function dailyArrivals(host, data) {
   const total = data.totals[latest], prev = dates.length > 1 ? data.totals[dates[dates.length - 2]] : null;
   const bars = el("div", {}), top = el("div", {});
   put(host, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: `Produce arriving at Kalimati market, ${fullDay(latest)}` }),
-      el("div", { class: "sub", text: `${fmt(total / 1000, 0)} tonnes arrived${prev ? `, ${delta(100 * (total / prev - 1), 0)}% on the day before` : ""}. The market reports arrivals a day after they happen.` })),
+      el("div", { class: "sub" }, `${fmt(total / 1000, 0)} tonnes arrived`, prev ? ", " : null, prev ? moved(total - prev, `${delta(100 * (total / prev - 1), 0)}%`) : null, prev ? " on the day before" : null, ". The market reports arrivals a day after they happen.")),
       el("div", { class: "card-actions" }, el("a", { class: "btn", href: data.source + "/daily-arrivals", target: "_blank", rel: "noopener", text: "Source" }))),
     el("div", { class: "daily-body daily-split even" }, el("div", {}, el("h4", { text: "Total arrivals by day, tonnes" }), bars), el("div", {}, el("h4", { text: `Largest arrivals on ${shortDay(latest)}, tonnes` }), top)));
   columnChart(bars, { points: dates.slice(-90).map((d) => dayPoint(d, data.totals[d] / 1000)), div: 1, digits: 0, name: "Arrivals", suffix: " tonnes", height: 250, tick: (p) => p.label.replace(/ \d{4}$/, "") });
@@ -2777,7 +2781,7 @@ function dailyBanks(host, sum, rates) {
     const rows = Object.keys(ind.labels).filter((k) => ind.values[k] !== undefined).map((k) => {
       const v = ind.values[k], p = ind.previous?.[k], pct = ind.units[k] === "Percent", money = (x) => (pct ? `${fmt(x, 2)}%` : `Rs ${fmt(x, 0)} billion`);
       return el("tr", {}, el("td", { text: ind.labels[k] }), el("td", { class: "num strong", text: money(v) }), el("td", { class: "num", text: p === undefined ? "" : money(p) }),
-        el("td", { class: "num", text: p === undefined ? "" : v === p ? "no change" : pct ? `${delta(v - p, 2)} points` : `${delta(v - p, 0)} billion` }));
+        el("td", { class: "num " + (p === undefined ? "" : tone(v - p)), text: p === undefined ? "" : v === p ? "no change" : pct ? `${delta(v - p, 2)} points` : `${delta(v - p, 0)} billion` }));
     });
     cards.push(el("section", { class: "card flush" }, head("Deposits and lending of banks and financial institutions", "NRB shows the two latest days on its home page; a longer history builds up here day by day.", "https://www.nrb.org.np/"),
       el("div", { class: "table-wrap" }, el("table", { class: "flat" }, el("thead", {}, el("tr", {}, el("th", { text: "Indicator" }), el("th", { class: "num", text: fullDay(ind.date) }),
