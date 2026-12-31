@@ -22,6 +22,13 @@
   const pct = (a, b) => (b > 0 ? (a / b) * 100 : null);
   const longDate = (iso) => { const p = String(iso || "").split("-").map(Number); return p.length === 3 && p.every(Number.isFinite) ? new Date(Date.UTC(p[0], p[1] - 1, p[2])).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : String(iso || ""); };
   const bsDate = (text) => { const m = String(text || "").match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/); return m && BS[m[2] - 1] ? `${Number(m[3])} ${BS[m[2] - 1]} ${m[1]}` : String(text || ""); };
+  /** The Nepali date of a fiscal day, such as "20 Poush 2083": starts is [[fiscal month, first fiscal day], ...] for that fiscal year. */
+  function nepaliDay(fy, starts, k, withYear = true) {
+    let hit = null; for (const s of starts || []) if (s[1] <= k && (!hit || s[1] > hit[1])) hit = s;
+    if (!hit) return "";
+    const base = parseInt(String(fy), 10), year = Number.isFinite(base) ? (hit[0] <= 9 ? base : base + 1) : "";
+    return `${k - hit[1] + 1} ${FM[hit[0] - 1]}${withYear && year ? " " + year : ""}`;
+  }
   const nepalToday = () => { const n = new Date(Date.now() + 5.75 * 3600 * 1000); return Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate()); };
 
   /* Total revenue: all tax and non-tax collection, on the basis the Financial Comptroller General Office publishes.
@@ -222,6 +229,8 @@
       }
       return out;
     },
+    /** The Nepali date of a fiscal day in a year whose calendar has been read, without the year: "20 Poush". */
+    dayLabel(fy, day) { const cal = monthsOf(calendarRows.filter((r) => r.fiscal_year === fy)); return nepaliDay(fy, Object.keys(cal).map((m) => [Number(m), cal[m].first]), day, false); },
     /** Cumulative figures through a fiscal day, for the day window: total, the four main taxes, other tax revenue and non-tax revenue. */
     day(fy, day) {
       const now = years.get(fy), w = window.__brief; if (!now || !w || w.fy !== fy) return null;
@@ -244,7 +253,7 @@
   function attention(w) {
     const out = [];
     if (w.stale) out.push(["warn", `The figures stop at ${longDate(w.asOf)}: ${w.age} days without new data.`]);
-    if (w.loadedDays < 354) out.push(["warn", `The fiscal calendar for ${w.fy} is loaded only to fiscal day ${w.loadedDays}; later months cannot be placed until it is completed.`]);
+    if (w.loadedDays < 354) out.push(["warn", `The fiscal calendar for ${w.fy} is loaded only to ${nepaliDay(w.fy, w.monthStarts, w.loadedDays) || "part of the year"}; later months cannot be placed until it is completed.`]);
     if (w.targetToDate === null) out.push(["warn", `No monthly targets are set for ${w.fy}, so performance against target cannot be shown.`]);
     if (w.gap !== null && w.gap < 0) out.push(["loss", `Collection is ${rs(-w.gap)} behind the target to date (${w.achievement.toFixed(1)}% achieved).`]);
     for (const h of w.headings) {
@@ -287,7 +296,7 @@
     for (const e of ends) { if (e.legend) continue; const ly = Math.max(e.y, floor + 30); floor = ly; const lx = e.now && e.x < W - R - 150 ? e.x - 6 : W - R + 8, anchor = e.now && e.x < W - R - 150 ? "end" : "start"; if (anchor === "end") { g += `<text x="${lx.toFixed(1)}" y="${(e.y - 26).toFixed(1)}" text-anchor="end" fill="${INK}" font-size="12" font-weight="600"><tspan fill="${e.color}">■ </tspan>${safe(e.name)}</text><text x="${lx.toFixed(1)}" y="${(e.y - 11).toFixed(1)}" text-anchor="end" fill="${MUTED}" font-size="12">Rs ${bn(e.value)} bn</text>`; floor -= 30; continue; }
       g += `<text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" fill="${INK}" font-size="12" font-weight="600"><tspan fill="${e.color}">■ </tspan>${safe(e.name)}</text><text x="${lx.toFixed(1)}" y="${(ly + 13).toFixed(1)}" fill="${MUTED}" font-size="12">Rs ${bn(e.value)} bn</text>`; }
     const legend = small ? `<div class="brief-legend">${ends.slice().reverse().map((e) => `<span><i style="background:${e.color}"></i>${safe(e.name)} <b>Rs ${bn(e.value)} bn</b></span>`).join("")}</div>` : "";
-    return `${legend}<svg data-l="${L}" data-r="${R}" data-w="${W}" data-days="${days}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative revenue collection by fiscal day: ${safe(w.fy)}, ${safe(w.prev || "last year")} and the target path">${g}<rect class="brief-hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/><g class="brief-cross" visibility="hidden"><line y1="${T}" y2="${H - B}" stroke="${INK}" stroke-width="1"/></g></svg><div class="brief-tip" hidden></div>`;
+    return `${legend}<svg data-l="${L}" data-r="${R}" data-w="${W}" data-days="${days}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative total revenue through the fiscal year: ${safe(w.fy)}, ${safe(w.prev || "last year")} and the target path">${g}<rect class="brief-hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/><g class="brief-cross" visibility="hidden"><line y1="${T}" y2="${H - B}" stroke="${INK}" stroke-width="1"/></g></svg><div class="brief-tip" hidden></div>`;
   }
 
   function hover(box, w) {
@@ -301,7 +310,7 @@
       if (!rows.length) return leave();
       const sx = L + ((d - 1) / Math.max(days - 1, 1)) * (W - L - R);
       cross.setAttribute("visibility", "visible"); cross.firstChild.setAttribute("x1", sx); cross.firstChild.setAttribute("x2", sx);
-      tip.hidden = false; tip.innerHTML = `<b>Fiscal day ${d}</b>` + rows.map((x) => `<span><i style="background:${x[2]}"></i>${safe(x[0])}<em>Rs ${bn(x[1])} bn</em></span>`).join("");
+      tip.hidden = false; tip.innerHTML = `<b>${safe(nepaliDay(w.fy, w.monthStarts, d) || "Day " + d)}</b>` + rows.map((x) => `<span><i style="background:${x[2]}"></i>${safe(x[0])}<em>Rs ${bn(x[1])} bn</em></span>`).join("");
       const b = box.getBoundingClientRect(); tip.style.left = Math.min(Math.max(ev.clientX - b.left + 14, 0), b.width - 200) + "px"; tip.style.top = Math.max(ev.clientY - b.top - 20, 0) + "px";
     };
     const leave = () => { cross.setAttribute("visibility", "hidden"); tip.hidden = true; };
@@ -311,7 +320,7 @@
   function table(w) {
     const scale = 130, bar = (a) => (a === null ? `<span class="brief-none">no target</span>` : `<span class="brief-bar" title="${a.toFixed(1)}% of the target to date"><i class="${a >= 100 ? "gain" : a >= 90 ? "near" : "loss"}" style="width:${Math.min(a, scale) / scale * 100}%"></i><u style="left:${100 / scale * 100}%"></u></span><b>${a > 999 ? "over 999" : a.toFixed(0)}%</b>`);
     const row = (h, total) => `<tr${total ? ' class="brief-total"' : ""}><th scope="row">${safe(h.name)}</th><td>${bn(h.actual)}</td><td>${h.target === null ? "" : bn(h.target)}</td><td class="brief-ach">${bar(h.achievement)}</td><td class="${h.gap === null ? "" : tone(h.gap)}">${h.gap === null ? "" : signed(h.gap / 1e9)}</td><td class="${h.growth === null ? "" : tone(h.growth)}">${h.growth === null ? "" : (h.growth > 0 ? "▲ " : h.growth < 0 ? "▼ " : "") + (h.growth > 999 ? "over +999" : signed(h.growth)) + "%"}</td></tr>`;
-    return `<table><caption>By revenue heading, Rs billion, to fiscal day ${w.day}</caption><thead><tr><th scope="col">Heading</th><th scope="col">Collected</th><th scope="col">Target to date</th><th scope="col">Achieved</th><th scope="col">Ahead or behind</th><th scope="col">On last year</th></tr></thead><tbody>${row({ name: "Total revenue", actual: w.ytd, target: w.targetToDate, achievement: w.achievement, gap: w.gap, growth: w.growth }, true)}${w.headings.slice(0, 14).map((h) => row(h)).join("")}</tbody></table>`;
+    return `<table><caption>By revenue heading, Rs billion, to ${safe(bsDate(w.nepali))}</caption><thead><tr><th scope="col">Heading</th><th scope="col">Collected</th><th scope="col">Target to date</th><th scope="col">Achieved</th><th scope="col">Ahead or behind</th><th scope="col">On last year</th></tr></thead><tbody>${row({ name: "Total revenue", actual: w.ytd, target: w.targetToDate, achievement: w.achievement, gap: w.gap, growth: w.growth }, true)}${w.headings.slice(0, 14).map((h) => row(h)).join("")}</tbody></table>`;
   }
 
   function draw(w) {
@@ -321,11 +330,11 @@
     const notes = attention(w);
     box.innerHTML = `
       <p class="brief-line">${sentence(w)}</p>
-      <p class="brief-meta">Data to ${safe(bsDate(w.nepali))} (${safe(longDate(w.asOf))}), fiscal day ${w.day} of ${w.yearDays}, fiscal year ${safe(w.fy)}.${w.stale ? ` <b class="warn">${w.age} days old.</b>` : ""}</p>
+      <p class="brief-meta">Data to ${safe(bsDate(w.nepali))} (${safe(longDate(w.asOf))}), fiscal year ${safe(w.fy)}.${w.stale ? ` <b class="warn">${w.age} days old.</b>` : ""}</p>
       <div class="brief-kpis">
         ${card("Total revenue this fiscal year", `Rs ${bn(w.ytd)} bn`, share === null ? "No annual target set" : `<span class="brief-progress"><i style="width:${Math.min(share, 100)}%"></i>${expected === null ? "" : `<u style="left:${Math.min(expected, 100)}%" title="Expected by today"></u>`}</span>${share.toFixed(1)}% of the annual target of Rs ${bn(w.annualTarget, 0)} bn`)}
         ${card("Against target to date", w.gap === null ? "Not set" : `<span class="${tone(w.gap)}">${signed(w.gap / 1e9)} bn</span>`, w.gap === null ? "Set monthly targets to see this" : `${w.achievement.toFixed(1)}% of Rs ${bn(w.targetToDate)} bn expected by now`)}
-        ${card("Against last year", w.growth === null ? "No data" : `<span class="${tone(w.growth)}">${w.growth > 0 ? "▲" : w.growth < 0 ? "▼" : ""} ${signed(w.growth)}%</span>`, w.growth === null ? "No collection on record a year earlier" : `Rs ${bn(w.priorYtd)} bn ${w.complete ? "in the whole of" : "by the same fiscal day of"} ${safe(w.prev)}`)}
+        ${card("Against last year", w.growth === null ? "No data" : `<span class="${tone(w.growth)}">${w.growth > 0 ? "▲" : w.growth < 0 ? "▼" : ""} ${signed(w.growth)}%</span>`, w.growth === null ? "No collection on record a year earlier" : `Rs ${bn(w.priorYtd)} bn ${w.complete ? "in the whole of" : "by the same day of"} ${safe(w.prev)}`)}
         ${card("Latest day", `Rs ${bn(w.latest, 2)} bn`, `${safe(longDate(w.asOf))}${w.sameDayPrior ? `; Rs ${bn(w.sameDayPrior, 2)} bn on the same day last year` : ""}${w.weekAverage ? `; 7-day average Rs ${bn(w.weekAverage, 2)} bn` : ""}`)}
       </div>
       <div class="brief-grid">
