@@ -88,6 +88,7 @@
     try { return await job; } finally { pending.delete(key); }
   }
   const pending = new Map();
+  let matrixFunction = null;                                         // null: not tried yet; true or false once known
   /** Reads a year's records, or only what is new. A kept copy is used when the number of records in the database
       still matches it; when later dates have been added only those are read; anything else is read in full. */
   async function readYear(fy, days, first, end, base, key, note) {
@@ -112,6 +113,18 @@
     if (old && count !== null && old.end < end && old.end >= first) {
       const heads = JSON.parse(JSON.stringify(old.heads)), added = await read(old.end, heads, old);
       if (old.rows + added.rows === count) { const out = { t: Date.now(), heads, rows: count, lastDay: added.lastDay, end }; keep(base, out); return finish(out); }
+    }
+    // One request when the database has the year function (migration 20261231190000); otherwise a thousand rows at a time.
+    if (matrixFunction !== false) {
+      const whole = await db.rpc("get_revenue_year_matrix", { p_fiscal_year: fy, p_upto: end });
+      if (!whole.error && whole.data && whole.data.ready && whole.data.heads) {
+        matrixFunction = true; const heads = whole.data.heads;
+        for (const code of Object.keys(heads)) for (const k of Object.keys(heads[code])) heads[code][k] = num(heads[code][k]);
+        const out = { t: Date.now(), heads, rows: num(whole.data.rows), lastDay: num(whole.data.last_day), end };
+        if (note) note(fy, out.rows);
+        keep(base, out); return finish(out);
+      }
+      if (whole.error) matrixFunction = false;                       // not installed, or not allowed: read the rows
     }
     const heads = {}, got = await read(null, heads, {});
     const out = { t: Date.now(), heads, rows: got.rows, lastDay: got.lastDay, end };
