@@ -239,7 +239,10 @@ def main() -> int:
         state = "running" if running else (run or {}).get("conclusion") or "never run"
         status[key] = {"last_started": last.isoformat() if last else None, "state": state, "frequency": setting["frequency"],
                        "next": (next_slot(setting, now) or now).isoformat() if setting["frequency"] != "paused" else None}
-        line = f"{job['label']}: {setting['frequency'].replace('_', ' ')}, last run {nepal(last)} ({state})"
+        times = setting["at"] + (f" and {setting['at2']}" if setting["frequency"] == "twice_daily" and setting.get("at2") else "")
+        line = f"{job['label']}: {setting['frequency'].replace('_', ' ')} at {times}, last run {nepal(last)} ({state})"
+        if setting.get("changed"):
+            line += f", schedule saved on the administrator page {nepal(setting['changed'])}"
         if reason and running:
             line += "; already running, not started again"
             if wanted:
