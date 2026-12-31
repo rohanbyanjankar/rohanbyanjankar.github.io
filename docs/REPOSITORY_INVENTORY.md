@@ -6,7 +6,9 @@ This inventory identifies the principal files and folders present in the reposit
 
 | Path | Purpose |
 |---|---|
-| `index.html` | Main browser application and user interface |
+| `revenue-intelligence/index.html` | Main browser application and user interface (Revenue Intelligence) |
+| `index.html` | Front address; forwards to the Nepal Economic Observatory in `macro-dashboard/` |
+| `suggestions/index.html` | Suggestions portal |
 | `supabase/migrations/` | Ordered PostgreSQL/Supabase schema and function migrations |
 | `scripts/fetch_fcgo.py` | Python client for the FCGO daily report API |
 | `.github/workflows/fcgo-sync.yml` | Scheduled FCGO snapshot workflow |

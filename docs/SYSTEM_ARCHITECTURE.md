@@ -2,7 +2,7 @@
 
 ## 1. Current logical architecture
 
-The current implementation is a browser-based application. The frontend is in `index.html`; PostgreSQL data, authentication, row-level security (RLS), database functions and reporting calculations are provided through Supabase.
+The current implementation is a browser-based application. The frontend is in `revenue-intelligence/index.html`; PostgreSQL data, authentication, row-level security (RLS), database functions and reporting calculations are provided through Supabase.
 
 ```text
 User browser
@@ -31,7 +31,7 @@ This is a logical view of the repository design, not a network-security diagram.
 ## 2. Main components
 
 ### Frontend
-- Main application entry point: `index.html`.
+- Main application entry point: `revenue-intelligence/index.html`.
 - Hosted currently as a GitHub Pages static site.
 - Uses a browser Supabase client for authenticated data access.
 - Includes dashboard, data operations and administration interfaces.

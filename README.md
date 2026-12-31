@@ -1,3 +1,15 @@
+# rohanbyanjankar.github.io
+
+Three products are served from this repository, each at its own address:
+
+| Product | Address | Files | Status |
+| --- | --- | --- | --- |
+| Nepal Economic Observatory | `/macro-dashboard/` (the front address forwards here) | `macro-dashboard/`, `data/`, `scripts/`, `config/` | public |
+| Revenue Intelligence | `/revenue-intelligence/` | `revenue-intelligence/index.html`, `calendar/`, `calendar_engine/`, `supabase/`, `docs/` | in development; opens only by its address, linked from nowhere on the site, hidden from search engines |
+| Suggestions | `/suggestions/` | `suggestions/index.html`, `supabase/functions/suggestions-ai/` | in development; same as above |
+
+The notes below are for Revenue Intelligence.
+
 # Nepal Revenue Intelligence
 
 A responsive, Supabase-backed revenue monitoring application for Nepal's fiscal-year reporting. The frontend is hosted on GitHub Pages; authentication, data storage, classification rules and reporting functions run in Supabase.
