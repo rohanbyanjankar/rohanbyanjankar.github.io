@@ -30,10 +30,18 @@
      receipts (15), financing (32) and the vehicle-tax and royalty pools. The pollution control fee (14521) is also
      left out: with it the total sits about Rs 3 billion above the published figure in both 2081/82 and 2082/83.
      Checked against the published totals for those two years (within 0.04%). Change the lists here if the
-     definition changes; "How the total is made up" on the page lists every head on each side. */
-  const TOTAL = { include: ["11", "14", "3331", "3333"], exclude: ["11411", "11421", "11456", "11315", "14153", "14154", "14155", "14156", "14157", "14158", "14521"], shared: (name) => /^बाँडफा/.test(name) && /प्राप्त/.test(name) && !/बाहेक|नहुने/.test(name) };   // "received through sharing", not "other than shared"
-  const stamp = "t3";                                                // change when TOTAL changes, so kept copies are not reused
-  let headName = {};
+     definition changes; "How the total is made up" on the page lists every head on each side.
+
+     Every figure in the brief, the five-year table and the day window is added up from the same records with this
+     definition, so they agree with each other: the headings come from the classification rules, and whatever the
+     rules do not place under a heading is shown as "Other tax revenue" or "Other revenue". */
+  const TOTAL = { include: ["11", "14", "3331", "3333"], exclude: ["11411", "11421", "11456", "11315", "14153", "14154", "14155", "14156", "14157", "14158", "14521"],
+    shared: (name) => /^बाँडफा/.test(name) && /प्राप्त/.test(name) && !/बाहेक|नहुने/.test(name) };   // "received through sharing", not "other than shared"
+  const stamp = "t4";                                                // change when TOTAL changes, so kept copies are not reused
+  const MAJOR = { "vat": "VAT", "value added tax": "VAT", "income tax": "Income Tax", "income-tax": "Income Tax", "excise": "Excise", "excise duty": "Excise", "customs duty": "Customs duty", "customs": "Customs duty", "custom duty": "Customs duty" };
+  const OTHER_TAX = "Other tax revenue", OTHER = "Other revenue", TAX = "Tax revenue";
+  let headName = {}, ruleList = [], calendarRows = [], calendarFor = "";
+  const years = new Map();                                           // fiscal year -> its records, added up
   function leftOut(code) {                                           // why a head is not in total revenue, or "" when it is counted
     const c = String(code || "");
     if (!TOTAL.include.some((p) => c.startsWith(p))) return "not a tax or non-tax code";
@@ -41,29 +49,70 @@
     if (/^1[14]/.test(c) && TOTAL.shared(String(headName[c] || "").trim())) return "received through sharing";
     return "";
   }
+  /** Where a counted head sits in the tables: [broad heading, specific heading]. */
+  function place(code) {
+    const c = String(code), rule = ruleFor(ruleList, c), live = rule && rule.action !== "omit";
+    const specific = live ? String(rule.classification1 || "").trim() : "", broad = live ? String(rule.classification2 || rule.classification || "").trim() : "";
+    if (!c.startsWith("14")) return [TAX, MAJOR[specific.toLowerCase()] || MAJOR[broad.toLowerCase()] || OTHER_TAX];
+    if (!live || !broad || /^(tax revenue|unclassified)$/i.test(broad) || /grant|अनुदान/i.test(broad)) return [OTHER, OTHER];
+    return [broad, specific && specific.toLowerCase() !== "unclassified" ? specific : broad];
+  }
 
-  /** One fiscal year's records, added up by fiscal day (total revenue) and by head (everything). Kept in the browser
-      so that a finished year is read once; the current year is read again whenever its last date changes. */
-  async function yearData(fy, calendar, upto, note) {
+  // A small store in the browser, so that a finished year's records are read once.
+  const idb = () => new Promise((done) => { try { const r = indexedDB.open("revenue-intelligence", 1); r.onupgradeneeded = () => r.result.createObjectStore("years"); r.onsuccess = () => done(r.result); r.onerror = () => done(null); } catch (e) { done(null); } });
+  const kept = async (key) => { const d = await idb(); if (!d) return null; return new Promise((done) => { const q = d.transaction("years").objectStore("years").get(key); q.onsuccess = () => done(q.result || null); q.onerror = () => done(null); }); };
+  const keep = async (key, value) => { const d = await idb(); if (!d) return; try { d.transaction("years", "readwrite").objectStore("years").put(value, key); } catch (e) { /* read again next time */ } };
+  const forget = async () => { const d = await idb(); if (d) try { d.transaction("years", "readwrite").objectStore("years").clear(); } catch (e) { /* nothing kept */ } years.clear(); };
+
+  async function calendarOf(list) {
+    const want = list.slice().sort().join(","); if (calendarFor === want) return calendarRows;
+    calendarRows = await all("fiscal_calendar", "fiscal_year,fiscal_month,fiscal_day,gregorian_date", (q) => q.in("fiscal_year", list).order("gregorian_date", { ascending: true })); calendarFor = want; return calendarRows;
+  }
+
+  /** One fiscal year's records by head and fiscal day: { heads: { code: { day: amount } }, lastDay }. */
+  async function yearOf(fy, calendar, upto, note) {
     const days = {}; let first = null, lastDate = null;
     for (const r of calendar) if (r.fiscal_year === fy) { days[r.gregorian_date] = r.fiscal_day; if (!first || r.gregorian_date < first) first = r.gregorian_date; if (!lastDate || r.gregorian_date > lastDate) lastDate = r.gregorian_date; }
-    if (!first) return { daily: {}, byHead: {}, rows: 0 };
-    const end = upto && upto < lastDate ? upto : lastDate, key = `ri-year|${stamp}|${fy}|${first}|${end}`;
-    try { const kept = JSON.parse(localStorage.getItem(key) || "null"); if (kept && Date.now() - kept.t < (upto ? 6 : 168) * 3600 * 1000) return kept; } catch (e) { /* no kept copy */ }
-    const daily = {}, byHead = {}; let rows = 0, next = 0, done = false;
+    if (!first) return { heads: {}, rows: 0, lastDay: 0 };
+    const end = upto && upto < lastDate ? upto : lastDate, key = `${stamp}|${fy}|${first}|${end}`;
+    const mem = years.get(fy); if (mem && mem.key === key) return mem;
+    if (pending.has(key)) return pending.get(key);                   // two tables asking for the same year share one reading
+    const job = readYear(fy, days, first, end, key, upto, note); pending.set(key, job);
+    try { return await job; } finally { pending.delete(key); }
+  }
+  const pending = new Map();
+  async function readYear(fy, days, first, end, key, upto, note) {
+    const old = await kept(key);
+    if (old && Date.now() - old.t < (upto ? 6 : 168) * 3600 * 1000) { old.key = key; years.set(fy, old); return old; }
+    const heads = {}; let rows = 0, next = 0, done = false, lastDay = 0;
     const worker = async () => { while (!done) { const from = next; next += 1000;
       const { data, error } = await db.from("revenue_daily").select("collection_date,revenue_head_id,collection_amount").gte("collection_date", first).lte("collection_date", end).order("id", { ascending: true }).range(from, from + 999);
       if (error) throw new Error(error.message);
-      for (const r of data || []) { const amount = num(r.collection_amount), code = String(r.revenue_head_id); byHead[code] = (byHead[code] || 0) + amount; const k = days[r.collection_date]; if (k && !leftOut(code)) daily[k] = (daily[k] || 0) + amount; }
-      rows += (data || []).length; if (note) note(rows);
+      for (const r of data || []) { const k = days[r.collection_date]; if (!k) continue; const code = String(r.revenue_head_id), h = heads[code] || (heads[code] = {}); h[k] = (h[k] || 0) + num(r.collection_amount); if (k > lastDay) lastDay = k; }
+      rows += (data || []).length; if (note) note(fy, rows);
       if (!data || data.length < 1000) done = true; } };
     await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
-    const out = { t: Date.now(), daily, byHead, rows };
-    try { localStorage.setItem(key, JSON.stringify(out)); } catch (e) { /* storage full or closed: read again next time */ }
+    const out = { t: Date.now(), heads, rows, lastDay, key };
+    years.set(fy, out); keep(key, out); return out;
+  }
+  /** Sum of a year's heads through a fiscal day, grouped by a function of the code (null leaves the head out). */
+  function sumBy(year, day, groupOf) {
+    const out = {};
+    for (const code of Object.keys(year.heads)) { const g = groupOf(code); if (g === null) continue; const h = year.heads[code]; let v = 0; for (const k of Object.keys(h)) if (Number(k) <= day) v += h[k]; if (v) out[g] = (out[g] || 0) + v; }
     return out;
   }
+  const counted = (code) => (leftOut(code) ? null : "total");
+  const placed = (code) => (leftOut(code) ? null : place(code).join("\u0001"));
+  function dailyTotals(year) { const d = {}; for (const code of Object.keys(year.heads)) { if (leftOut(code)) continue; const h = year.heads[code]; for (const k of Object.keys(h)) d[k] = (d[k] || 0) + h[k]; } return d; }
 
-  let token = 0, timer = null, last = null;
+  async function basics() {                                          // rules and head names, read once per refresh
+    const [rules, heads] = await Promise.all([
+      all("revenue_classification_rules", "code_prefix,classification1,classification2,classification,action,is_active", (q) => q.order("code_prefix", { ascending: true })).catch(() => []),
+      all("revenue_heads", "code,description", (q) => q.order("code", { ascending: true })).catch(() => []) ]);
+    ruleList = rules.filter((r) => r.is_active !== false); headName = {}; for (const h of heads) headName[h.code] = h.description;
+  }
+
+  let token = 0, timer = null, last = null, tabled = false;
 
   async function all(table, columns, apply) {                       // every row of a filtered table, a thousand at a time
     const rows = [];
@@ -93,16 +142,12 @@
 
   async function gather(d, note) {
     const fy = d.fiscal_year, prev = d.previous_fiscal_year;
-    const [targets, rules, calendar, five, heads] = await Promise.all([
+    const [targets, calendar] = await Promise.all([
       all("monthly_targets", "fiscal_month,revenue_head_id,target_amount", (q) => q.eq("fiscal_year", fy).order("id", { ascending: true })).catch(() => []),
-      all("revenue_classification_rules", "code_prefix,classification1,classification2,classification,action,is_active", (q) => q.order("code_prefix", { ascending: true })).catch(() => []),
-      all("fiscal_calendar", "fiscal_year,fiscal_month,fiscal_day,gregorian_date", (q) => q.in("fiscal_year", prev ? [fy, prev] : [fy]).order("gregorian_date", { ascending: true })),
-      db.rpc("get_executive_five_year_comparison", { p_fiscal_year: fy, p_cutoff_date: null }).then((r) => (r.error ? null : r.data)),
-      all("revenue_heads", "code,description", (q) => q.order("code", { ascending: true })).catch(() => []),
-    ]);
-    headName = {}; for (const h of heads) headName[h.code] = h.description;
-    const now = await yearData(fy, calendar, d.as_of, note), before = prev ? await yearData(prev, calendar, null, note) : { daily: {}, byHead: {}, rows: 0 };
-    return { targets, rules: rules.filter((r) => r.is_active !== false), calendar, five, now, before };
+      calendarOf(prev ? [fy, prev] : [fy]), basics() ]);
+    const tell = (y, n) => note && note(n);
+    const now = await yearOf(fy, calendar, d.as_of, tell), before = prev ? await yearOf(prev, calendar, null, tell) : { heads: {}, rows: 0, lastDay: 0 };
+    return { targets, rules: ruleList, calendar, now, before };
   }
 
   function work(d, g) {
@@ -110,7 +155,7 @@
     const cal = monthsOf(g.calendar.filter((r) => r.fiscal_year === fy)), calPrev = monthsOf(g.calendar.filter((r) => r.fiscal_year === prev));
     const loadedDays = Math.max(0, ...Object.values(cal).map((m) => m.last));
     const yearDays = Math.max(day, loadedDays >= 354 ? loadedDays : 365);      // a calendar that stops early must not shorten the year
-    const priorDaily = g.before.daily || {}, nowDaily = g.now.daily || {};
+    const priorDaily = dailyTotals(g.before), nowDaily = dailyTotals(g.now);
 
     // The share of a month's collection that had arrived by the same point of that month last year.
     const share = (m, dayOfYear) => {
@@ -122,14 +167,14 @@
       return total > 0 ? part / total : done / length;
     };
 
-    // Monthly targets by heading, leaving out heads the rules omit.
+    // Monthly targets for total revenue and for each heading, with the same placing as the collection.
     const byLabel = {}, totalByMonth = {}; let anyTarget = false;
     for (const t of g.targets) {
-      const code = t.revenue_head_id == null ? null : String(t.revenue_head_id), rule = code ? ruleFor(g.rules, code) : null;
-      const amount = num(t.target_amount), m = num(t.fiscal_month);
-      if (!code || !leftOut(code)) { totalByMonth[m] = (totalByMonth[m] || 0) + amount; anyTarget = anyTarget || amount > 0; }   // the target for total revenue
-      if (!code || (rule && rule.action === "omit")) continue;
-      const name = rule ? label(rule.classification1, rule.classification2 || rule.classification) : "Unclassified";
+      const code = t.revenue_head_id == null ? null : String(t.revenue_head_id), amount = num(t.target_amount), m = num(t.fiscal_month);
+      if (code && leftOut(code)) continue;
+      totalByMonth[m] = (totalByMonth[m] || 0) + amount; anyTarget = anyTarget || amount > 0;
+      if (!code) continue;
+      const where = place(code), name = where[0] === TAX ? where[1] : where[0];
       (byLabel[name] = byLabel[name] || {})[m] = ((byLabel[name] || {})[m] || 0) + amount;
     }
     const toDate = (months, uptoDay) => { let v = 0; for (const m of Object.keys(months)) { const c = cal[m]; if (!c || c.first > uptoDay) continue; v += months[m] * share(Number(m), uptoDay); } return v; };
@@ -144,29 +189,49 @@
       if (anyTarget) path.target.push([k, toDate(totalByMonth, k)]);
     }
 
-    // Headings: this year and last year at the same fiscal day, from the five-year comparison.
-    const now = {}, before = {};
-    for (const r of (g.five && g.five.rows) || []) {
-      const name = label(r.classification1, r.classification2), bucket = r.fiscal_year === fy ? now : r.fiscal_year === prev ? before : null;
-      if (bucket) bucket[name] = (bucket[name] || 0) + num(r.amount);
-    }
-    const headings = Object.keys(now).filter((n) => now[n] > 0 || byLabel[n]).map((name) => {
-      const target = byLabel[name] ? toDate(byLabel[name], day) : null;
-      return { name, actual: now[name] || 0, target, gap: target ? (now[name] || 0) - target : null, achievement: target ? pct(now[name] || 0, target) : null, growth: before[name] > 0 ? ((now[name] || 0) / before[name] - 1) * 100 : null };
-    }).sort((x, y) => y.actual - x.actual);
-
     const complete = loadedDays >= 354 && day >= loadedDays, priorDays = complete ? 400 : day;      // a finished year is set against the whole of the year before
     let ytd = 0, priorYtd = 0; for (let k = 1; k <= day; k++) ytd += nowDaily[k] || 0; for (let k = 1; k <= priorDays; k++) priorYtd += priorDaily[k] || 0;
-    // What the headings do not cover, so that the table adds up to total revenue.
-    const covered = headings.reduce((a, h) => a + h.actual, 0), coveredBefore = headings.reduce((a, h) => a + (before[h.name] || 0), 0), coveredTarget = headings.reduce((a, h) => a + (h.target || 0), 0);
-    if (ytd - covered > ytd * 0.005) { const actual = ytd - covered, was = priorYtd - coveredBefore, target = targetToDate !== null && targetToDate - coveredTarget > 0 ? targetToDate - coveredTarget : null;
-      headings.push({ name: "Other tax and non-tax revenue", actual, target, gap: target ? actual - target : null, achievement: target ? pct(actual, target) : null, growth: was > 0 ? (actual / was - 1) * 100 : null }); }
+
+    // Headings: the four main taxes, other tax revenue, each non-tax heading and other revenue. They add up to total revenue.
+    const headingOf = (code) => { if (leftOut(code)) return null; const w = place(code); return w[0] === TAX ? w[1] : w[0]; };
+    const now = sumBy(g.now, day, headingOf), before = sumBy(g.before, priorDays, headingOf);
+    const order = ["VAT", "Income Tax", "Excise", "Customs duty", OTHER_TAX];
+    const headings = Object.keys(now).map((name) => {
+      const target = byLabel[name] ? toDate(byLabel[name], day) : null;
+      return { name, actual: now[name] || 0, target, gap: target ? (now[name] || 0) - target : null, achievement: target ? pct(now[name] || 0, target) : null, growth: before[name] > 0 ? ((now[name] || 0) / before[name] - 1) * 100 : null };
+    }).sort((x, y) => { const i = order.indexOf(x.name), j = order.indexOf(y.name); return (i < 0 ? 9 : i) - (j < 0 ? 9 : j) || (x.name === OTHER) - (y.name === OTHER) || y.actual - x.actual; });
+
     const week = []; for (let k = day; k > Math.max(0, day - 7); k--) week.push(nowDaily[k] || 0);
     const age = d.as_of ? Math.round((nepalToday() - Date.parse(d.as_of + "T00:00:00Z")) / 86400000) : null;
+    const byHead = {}; for (const code of Object.keys(g.now.heads)) byHead[code] = Object.values(g.now.heads[code]).reduce((x, y) => x + y, 0);
     return { fy, prev, day, month, yearDays, ytd, priorYtd, growth: priorYtd > 0 ? (ytd / priorYtd - 1) * 100 : null, targetToDate, gap: targetToDate ? ytd - targetToDate : null,
       achievement: targetToDate ? pct(ytd, targetToDate) : null, loadedDays, annualTarget: anyTarget ? annualTarget : null, latest: nowDaily[day] || 0, sameDayPrior: priorDaily[day] ?? null,
-      stale: age !== null && age > 3 && day < yearDays, weekAverage: week.length ? week.reduce((x, y) => x + y, 0) / week.length : null, path, headings, age, asOf: d.as_of, nepali: d.nepali_date, complete, classified: num(d.ytd), byHead: g.now.byHead || {}, rules: g.rules };
+      stale: age !== null && age > 3 && day < yearDays, weekAverage: week.length ? week.reduce((x, y) => x + y, 0) / week.length : null, path, headings, age, asOf: d.as_of, nepali: d.nepali_date, complete, classified: num(d.ytd), byHead, rules: g.rules };
   }
+
+  /* What the rest of the page asks for, so that its tables use the same total. */
+  window.revenueTotals = {
+    /** Rows for the five-year table: [{ fiscal_year, classification1, classification2, amount }] through the same fiscal day of each year. */
+    async comparisonRows(list, day, note) {
+      await basics(); const calendar = await calendarOf(list); const out = [];
+      const latest = typeof dash !== "undefined" && dash && dash.ready ? dash : null;
+      for (const fy of list) {
+        const year = await yearOf(fy, calendar, latest && latest.fiscal_year === fy ? latest.as_of : null, (y, n) => note && note(`Reading the records of ${y}… ${n.toLocaleString("en-US")} so far`));
+        const sums = sumBy(year, day, placed);
+        for (const key of Object.keys(sums)) { const [broad, specific] = key.split("\u0001"); out.push({ fiscal_year: fy, classification2: broad, classification1: specific, amount: sums[key] }); }
+      }
+      return out;
+    },
+    /** Cumulative figures through a fiscal day, for the day window: total, the four main taxes, other tax revenue and non-tax revenue. */
+    day(fy, day) {
+      const now = years.get(fy), w = window.__brief; if (!now || !w || w.fy !== fy) return null;
+      const before = years.get(w.prev) || { heads: {} };
+      const group = (code) => { if (leftOut(code)) return null; const p = place(code); return p[0] === TAX ? p[1] : "Non-tax revenue"; };
+      const a = sumBy(now, day, group), b = sumBy(before, day, group), total = Object.values(a).reduce((x, y) => x + y, 0), was = Object.values(b).reduce((x, y) => x + y, 0);
+      const growth = (x, y) => (y > 0 ? (x / y - 1) * 100 : null);
+      return { total, growth: growth(total, was), rows: ["VAT", "Income Tax", "Customs duty", "Excise", OTHER_TAX, "Non-tax revenue"].map((name) => ({ name, amount: a[name] || 0, growth: growth(a[name] || 0, b[name] || 0) })) };
+    },
+  };
 
   function sentence(w) {
     const parts = [`Total revenue collection stands at <b>${rs(w.ytd)}</b> on ${safe(bsDate(w.nepali))}`];
@@ -246,7 +311,7 @@
   function table(w) {
     const scale = 130, bar = (a) => (a === null ? `<span class="brief-none">no target</span>` : `<span class="brief-bar" title="${a.toFixed(1)}% of the target to date"><i class="${a >= 100 ? "gain" : a >= 90 ? "near" : "loss"}" style="width:${Math.min(a, scale) / scale * 100}%"></i><u style="left:${100 / scale * 100}%"></u></span><b>${a > 999 ? "over 999" : a.toFixed(0)}%</b>`);
     const row = (h, total) => `<tr${total ? ' class="brief-total"' : ""}><th scope="row">${safe(h.name)}</th><td>${bn(h.actual)}</td><td>${h.target === null ? "" : bn(h.target)}</td><td class="brief-ach">${bar(h.achievement)}</td><td class="${h.gap === null ? "" : tone(h.gap)}">${h.gap === null ? "" : signed(h.gap / 1e9)}</td><td class="${h.growth === null ? "" : tone(h.growth)}">${h.growth === null ? "" : (h.growth > 0 ? "▲ " : h.growth < 0 ? "▼ " : "") + (h.growth > 999 ? "over +999" : signed(h.growth)) + "%"}</td></tr>`;
-    return `<table><caption>By revenue heading, Rs billion, to fiscal day ${w.day}</caption><thead><tr><th scope="col">Heading</th><th scope="col">Collected</th><th scope="col">Target to date</th><th scope="col">Achieved</th><th scope="col">Ahead or behind</th><th scope="col">On last year</th></tr></thead><tbody>${row({ name: "Total revenue", actual: w.ytd, target: w.targetToDate, achievement: w.achievement, gap: w.gap, growth: w.growth }, true)}${w.headings.slice(0, 9).map((h) => row(h)).join("")}</tbody></table>`;
+    return `<table><caption>By revenue heading, Rs billion, to fiscal day ${w.day}</caption><thead><tr><th scope="col">Heading</th><th scope="col">Collected</th><th scope="col">Target to date</th><th scope="col">Achieved</th><th scope="col">Ahead or behind</th><th scope="col">On last year</th></tr></thead><tbody>${row({ name: "Total revenue", actual: w.ytd, target: w.targetToDate, achievement: w.achievement, gap: w.gap, growth: w.growth }, true)}${w.headings.slice(0, 14).map((h) => row(h)).join("")}</tbody></table>`;
   }
 
   function draw(w) {
@@ -281,8 +346,7 @@
     for (const [code, amount] of Object.entries(w.byHead)) {
       total += amount; const why = leftOut(code);
       if (why) { left += amount; omitted.push([code, amount, why]); continue; }
-      counted += amount; const rule = ruleFor(w.rules, String(code));
-      const g = /^3331/.test(code) ? "VAT (shared pool)" : /^3333/.test(code) ? "Excise (shared pool)" : rule && rule.action !== "omit" ? label(rule.classification1, rule.classification2 || rule.classification) : code.startsWith("14") ? "Other non-tax revenue" : "Other taxes";
+      counted += amount; const where = place(code), g = where[0] === TAX ? where[1] : where[0];
       groups[g] = (groups[g] || 0) + amount;
     }
     const rows = omitted.sort((a, b) => b[1] - a[1]).slice(0, 80).map(([code, amount, why]) => `<tr><th scope="row">${safe(code)}</th><td class="brief-name">${safe(headName[code] || "")}</td><td class="brief-name">${safe(why)}</td><td>${bn(amount, 2)}</td></tr>`).join("");
@@ -292,7 +356,7 @@
         <div class="brief-table"><table><caption>Not counted as total revenue (${omitted.length} heads), Rs billion</caption><thead><tr><th scope="col">Code</th><th scope="col">Revenue head</th><th scope="col">Why</th><th scope="col">Amount</th></tr></thead><tbody>${rows || `<tr><td colspan="4">Every head is counted.</td></tr>`}</tbody></table></div>
         <div class="brief-table"><table><caption>Counted as total revenue, Rs billion</caption><thead><tr><th scope="col">Heading</th><th scope="col">Amount</th></tr></thead><tbody>${Object.entries(groups).sort((a, b) => b[1] - a[1]).map(([g, v]) => `<tr><th scope="row">${safe(g)}</th><td>${bn(v, 2)}</td></tr>`).join("")}</tbody></table></div>
       </div>
-      <p class="brief-method">The tables further down this page (five-year comparison, largest heads) still follow the classification rules, which count Rs ${bn(w.classified)} billion; they match total revenue once the rules count the same heads.</p>`;
+      <p class="brief-method">The five-year comparison and the day window use this same total. The classification rules on their own count Rs ${bn(w.classified)} billion, because they place some heads that are not revenue (such as grants) and leave out others.</p>`;
   }
 
   function plot(w) { const holder = document.querySelector("#ministerBrief .brief-plot"); if (!holder) return; holder.innerHTML = chart(w, holder); hover(holder, w); }
@@ -306,6 +370,7 @@
       const w = work(d, g);
       const cal = monthsOf(g.calendar.filter((r) => r.fiscal_year === d.fiscal_year)); w.monthStarts = Object.keys(cal).map((m) => [Number(m), cal[m].first]).sort((a, b) => a[1] - b[1]);
       window.__brief = w; draw(w); last = d.fiscal_year + "|" + d.as_of;
+      if (!tabled && typeof refreshExecutiveComparison === "function") { tabled = true; refreshExecutiveComparison(); }   // the page may have drawn its table before this file loaded
     } catch (e) {
       if (mine !== token) return;
       box.innerHTML = `<p class="brief-wait">The brief could not be worked out: ${safe(e && e.message ? e.message : e)}. The figures below are unaffected.</p>`;
@@ -322,7 +387,7 @@
     if (controls) { const b = document.createElement("button"); b.type = "button"; b.className = "btn secondary"; b.id = "printBrief"; b.textContent = "Print brief"; b.addEventListener("click", () => { document.body.classList.add("print-brief"); window.print(); }); controls.append(b); }
     window.addEventListener("afterprint", () => document.body.classList.remove("print-brief"));
     new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(render, 60); }).observe(mark, { childList: true, characterData: true, subtree: true });   // the page writes this figure on every refresh
-    const fresh = $("refreshBtn"); if (fresh) fresh.addEventListener("click", () => { try { for (const k of Object.keys(localStorage)) if (k.startsWith("ri-year|")) localStorage.removeItem(k); } catch (e) { /* nothing kept */ } }, true);   // Refresh reads the records again
+    const fresh = $("refreshBtn"); if (fresh) fresh.addEventListener("click", () => { forget(); }, true);   // Refresh reads the records again
     let wide = 0; window.addEventListener("resize", () => { clearTimeout(wide); wide = setTimeout(() => { if (window.__brief) plot(window.__brief); }, 150); });
     render();
   }

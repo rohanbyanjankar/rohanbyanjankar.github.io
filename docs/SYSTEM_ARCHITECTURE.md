@@ -131,3 +131,11 @@ The Executive overview opens with a brief built by `revenue-intelligence/brief.j
 The brief reports total revenue, not the total of the headings the classification rules count. `TOTAL` at the top of `brief.js` holds the definition: codes beginning 11 (tax) and 14 (non-tax) and the shared VAT and excise pools (3331, 3333); without the codes that record money received through sharing (they repeat the pools) and without the pollution control fee (14521). On the earlier data file this gives Rs 1,241.6 billion for 2082/83 and Rs 1,178.5 billion for 2081/82, against published totals of 1,241.31 and 1,178.82. Leaving out 14521 is an inference from that match, not a documented rule; confirm it with the Financial Comptroller General Office's definition.
 
 The brief reads the year's records from `revenue_daily` in the browser (about 25,000 rows a year, six requests at a time) and keeps the daily totals in the browser's storage: a finished year for a week, the current year for six hours or until its last date changes. "Refresh" reads them again. The chart always runs to the end of Asar. The older tables lower on the page still follow the classification rules.
+
+### One total across the overview (31 December 2026)
+
+The five-year comparison and the day window now take their figures from `window.revenueTotals` in `brief.js`, so they show the same total revenue as the brief and their rows add up to it.
+
+- Each counted head is placed under a heading by the classification rules. A tax head that the rules do not place under VAT, Income Tax, Excise or Customs duty is shown as "Other tax revenue"; a non-tax head without a heading is shown as "Other revenue". Heads that are not revenue under the definition (grants, codes received through sharing) are not in these tables, whatever the rules say.
+- The records are read once per fiscal year by head and fiscal day and kept in the browser (IndexedDB, database `revenue-intelligence`): a finished year for a week, the current year for six hours or until its last date changes. The five-year table reads five years the first time it is opened in a browser. "Refresh" clears the kept copies.
+- If `brief.js` fails to load, both fall back to the earlier figures from the database functions.
