@@ -31,48 +31,46 @@
   }
   const nepalToday = () => { const n = new Date(Date.now() + 5.75 * 3600 * 1000); return Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate()); };
 
-  /* Total revenue: all tax and non-tax collection, on the basis the Financial Comptroller General Office publishes.
-     Counted: codes beginning 11 (tax) and 14 (non-tax) and the shared VAT and excise pools (3331, 3333).
-     Not counted: codes that record money received through sharing (they repeat the pools), grants (13), other
-     receipts (15), financing (32) and the vehicle-tax and royalty pools. The pollution control fee (14521) is also
-     left out: with it the total sits about Rs 3 billion above the published figure in both 2081/82 and 2082/83.
-     The driving licence and vehicle registration book fee (14256) is left out from 2083/84 on: the classification
-     manual marks it as province revenue, and with it non-tax revenue sat Rs 3.6 billion above the office's figure
-     at 16 Poush 2083 (without it, total revenue is within 0.1% and tax revenue matches to the lakh). It stays
-     counted in earlier years, where the published totals match with it in.
-     Checked against the published totals for those two years (within 0.04%). Change the lists here if the
-     definition changes; "How the total is made up" on the page lists every head on each side.
+  /* Total revenue follows the classification rules, and nothing else: a head is counted unless the longest active
+     rule that opens its code says "omit", which is the choice the database functions behind the other pages make.
+     So a rule changed on the Classification rules page changes the brief, the five-year table, the day window and
+     every analysis page together. A head with no rule is counted, as it is in the database.
 
-     Every figure in the brief, the five-year table and the day window is added up from the same records with this
-     definition, so they agree with each other: the headings come from the classification rules, and whatever the
-     rules do not place under a heading is shown as "Other tax revenue" or "Other non-tax revenue". The tables show
-     two groups, Tax revenue and Non-tax revenue, each the sum of the headings under it. */
-  const TOTAL = { include: ["11", "14", "3331", "3333"], exclude: ["11411", "11421", "11456", "11315", "14153", "14154", "14155", "14156", "14157", "14158", "14521"],
-    since: { "14256": "2083/84" },                                   // left out from this fiscal year on: province revenue
-    shared: (name) => /^बाँडफा/.test(name) && /प्राप्त/.test(name) && !/बाहेक|नहुने/.test(name) };   // "received through sharing", not "other than shared"
-  const stamp = "t5";                                                // change when TOTAL changes, so kept copies are not reused
+     The groups come from the rules too: Classification 2 "Tax Revenue" is the tax group (VAT, Income Tax, Excise and
+     Customs duty by Classification 1, the rest as "Other tax revenue"); a grants class is shown as its own group;
+     every other class is a heading of the non-tax group. Each group is the sum of the headings under it.
+
+     To agree with the Financial Comptroller General Office's daily status the rules must count the tax (11) and
+     non-tax (14) heads and the shared VAT and excise pools (3331, 3333), and omit the heads that record money
+     received through sharing, the vehicle-tax and royalty pools, grants (13), other receipts (15), financing (32),
+     the pollution control fee (14521) and, for 2083/84, the driving licence and vehicle registration fee (14256).
+     "Match with the FCGO daily status" on the page shows how far any set of rules is from that. */
+  const SHARED = { codes: ["11411", "11421", "11456", "11315", "14153", "14154", "14155", "14156", "14157", "14158"],   // only to name why a head is left out
+    name: (name) => /^बाँडफा/.test(name) && /प्राप्त/.test(name) && !/बाहेक|नहुने/.test(name) };   // "received through sharing", not "other than shared"
+  const stamp = "t6";                                                // change when TOTAL changes, so kept copies are not reused
   const MAJOR = { "vat": "VAT", "value added tax": "VAT", "income tax": "Income Tax", "income-tax": "Income Tax", "excise": "Excise", "excise duty": "Excise", "customs duty": "Customs duty", "customs": "Customs duty", "custom duty": "Customs duty" };
-  const OTHER_TAX = "Other tax revenue", OTHER = "Other revenue", TAX = "Tax revenue", NON = "Non-tax revenue", OTHER_NON = "Other non-tax revenue", FEES = "Fees, fines and other charges";
+  const OTHER_TAX = "Other tax revenue", OTHER = "Other revenue", TAX = "Tax revenue", NON = "Non-tax revenue", GRANTS = "Grants", OTHER_NON = "Other non-tax revenue", FEES = "Fees, fines and other charges";
   // Non-tax headings as shown: the rules' own "Non tax revenue" class would repeat the name of the group it sits in, and it holds fees, fines and charges.
+  const headingName = (w) => (w[0] === TAX ? w[1] : w[0] === GRANTS ? GRANTS : nonTaxName(w[0]));
   const nonTaxName = (broad) => (broad === OTHER ? OTHER_NON : /^non[- ]?tax( revenue)?$/i.test(String(broad).trim()) ? FEES : broad);
   let headName = {}, ruleList = [], calendarRows = [], calendarFor = "";
-  let activeFy = "";                                                 // the fiscal year on screen, for heads whose treatment depends on the year
   const years = new Map();                                           // fiscal year -> its records, added up
-  function leftOut(code, fy) {                                           // why a head is not in total revenue, or "" when it is counted
-    const c = String(code || "");
-    if (!TOTAL.include.some((p) => c.startsWith(p))) return "not a tax or non-tax code";
-    if (TOTAL.exclude.includes(c)) return c === "14521" ? "pollution control fee" : "received through sharing";
-    if (TOTAL.since[c] && String(fy || activeFy) >= TOTAL.since[c]) return "province revenue";
-    if (/^1[14]/.test(c) && TOTAL.shared(String(headName[c] || "").trim())) return "received through sharing";
-    return "";
+  function leftOut(code) {                                           // why a head is not in total revenue, or "" when it is counted
+    const c = String(code || ""), rule = ruleFor(ruleList, c);
+    if (!rule || rule.action !== "omit") return "";
+    if (SHARED.codes.includes(c) || (/^1[14]/.test(c) && SHARED.name(String(headName[c] || "").trim()))) return "received through sharing";
+    return "left out by the classification rules";
   }
   /** Where a counted head sits in the tables: [broad heading, specific heading]. */
   function place(code) {
     const c = String(code), rule = ruleFor(ruleList, c), live = rule && rule.action !== "omit";
     const specific = live ? String(rule.classification1 || "").trim() : "", broad = live ? String(rule.classification2 || rule.classification || "").trim() : "";
-    if (!c.startsWith("14")) return [TAX, MAJOR[specific.toLowerCase()] || MAJOR[broad.toLowerCase()] || OTHER_TAX];
-    if (!live || !broad || /^(tax revenue|unclassified)$/i.test(broad) || /grant|अनुदान/i.test(broad)) return [OTHER, OTHER];
-    return [broad, specific && specific.toLowerCase() !== "unclassified" ? specific : broad];
+    const none = !broad || /^unclassif/i.test(broad);
+    const taxClass = /^tax revenue$/i.test(broad) || !!MAJOR[broad.toLowerCase()] || (/\btax\b/i.test(broad) && !/non/i.test(broad));   // also rules that name the tax itself as the class
+    if (taxClass || (none && /^(11|333[134])/.test(c))) return [TAX, MAJOR[specific.toLowerCase()] || MAJOR[broad.toLowerCase()] || OTHER_TAX];
+    if (none) return [OTHER, OTHER];
+    if (/grant|अनुदान/i.test(broad)) return [GRANTS, specific && !/^unclassif/i.test(specific) ? specific : GRANTS];
+    return [broad, specific && !/^unclassif/i.test(specific) ? specific : broad];
   }
 
   // A small store in the browser, so that a finished year's records are read once.
@@ -191,13 +189,14 @@
     const [targets, calendar] = await Promise.all([
       all("monthly_targets", "fiscal_month,revenue_head_id,target_amount", (q) => q.eq("fiscal_year", fy).order("id", { ascending: true })).catch(() => []),
       calendarOf(prev ? [fy, prev] : [fy]), basics() ]);
+    if (!ruleList.length) throw new Error("the classification rules could not be read, and total revenue follows them");
     const tell = (y, n) => note && note(n);
     const now = await yearOf(fy, calendar, d.as_of, tell), before = prev ? await yearOf(prev, calendar, null, tell) : { heads: {}, rows: 0, lastDay: 0 };
     return { targets, rules: ruleList, calendar, now, before };
   }
 
   function work(d, g) {
-    const fy = d.fiscal_year, prev = d.previous_fiscal_year, day = num(d.fiscal_day), month = num(d.fiscal_month); activeFy = fy;
+    const fy = d.fiscal_year, prev = d.previous_fiscal_year, day = num(d.fiscal_day), month = num(d.fiscal_month);
     const cal = monthsOf(g.calendar.filter((r) => r.fiscal_year === fy)), calPrev = monthsOf(g.calendar.filter((r) => r.fiscal_year === prev));
     const loadedDays = Math.max(0, ...Object.values(cal).map((m) => m.last));
     const yearDays = Math.max(day, loadedDays >= 354 ? loadedDays : 365);      // a calendar that stops early must not shorten the year
@@ -220,7 +219,7 @@
       if (code && leftOut(code, fy)) continue;
       totalByMonth[m] = (totalByMonth[m] || 0) + amount; anyTarget = anyTarget || amount > 0;
       if (!code) continue;
-      const where = place(code), name = where[0] === TAX ? where[1] : nonTaxName(where[0]);
+      const where = place(code), name = headingName(where);
       (byLabel[name] = byLabel[name] || {})[m] = ((byLabel[name] || {})[m] || 0) + amount;
     }
     const toDate = (months, uptoDay) => { let v = 0; for (const m of Object.keys(months)) { const c = cal[m]; if (!c || c.first > uptoDay) continue; v += months[m] * share(Number(m), uptoDay); } return v; };
@@ -239,7 +238,7 @@
     let ytd = 0, priorYtd = 0; for (let k = 1; k <= day; k++) ytd += nowDaily[k] || 0; for (let k = 1; k <= priorDays; k++) priorYtd += priorDaily[k] || 0;
 
     // Headings: the four main taxes, other tax revenue, each non-tax heading and other revenue. They add up to total revenue.
-    const headingOf = (code, y) => { if (leftOut(code, y)) return null; const w = place(code); return w[0] === TAX ? w[1] : nonTaxName(w[0]); };
+    const headingOf = (code) => (leftOut(code) ? null : headingName(place(code)));
     const now = sumBy(g.now, day, headingOf), before = sumBy(g.before, priorDays, headingOf);
     const order = ["VAT", "Income Tax", "Excise", "Customs duty", OTHER_TAX];
     const headings = Object.keys(now).map((name) => {
@@ -252,8 +251,8 @@
       const labels = Object.keys(byLabel).filter(inGroup), target = labels.length ? labels.reduce((a, k) => a + toDate(byLabel[k], day), 0) : null;
       return { name, actual, target: target || null, gap: target ? actual - target : null, achievement: target ? pct(actual, target) : null, growth: was > 0 ? (actual / was - 1) * 100 : null };
     };
-    const groups = { tax: groupLine(TAX, (k) => order.includes(k)), non: groupLine(NON, (k) => !order.includes(k)) };
-    for (const h of headings) h.tax = order.includes(h.name);
+    const groups = { tax: groupLine(TAX, (k) => order.includes(k)), non: groupLine(NON, (k) => !order.includes(k) && k !== GRANTS), grants: groupLine(GRANTS, (k) => k === GRANTS) };
+    for (const h of headings) h.group = order.includes(h.name) ? "tax" : h.name === GRANTS ? "grants" : "non";
 
     const week = []; for (let k = day; k > Math.max(0, day - 7); k--) week.push(nowDaily[k] || 0);
     const age = d.as_of ? Math.round((nepalToday() - Date.parse(d.as_of + "T00:00:00Z")) / 86400000) : null;
@@ -267,12 +266,12 @@
   window.revenueTotals = {
     /** Rows for the five-year table: [{ fiscal_year, classification1, classification2, amount }] through the same fiscal day of each year. */
     async comparisonRows(list, day, note) {
-      await basics(); const calendar = await calendarOf(list); const out = [];
+      await basics(); if (!ruleList.length) return []; const calendar = await calendarOf(list); const out = [];
       const latest = typeof dash !== "undefined" && dash && dash.ready ? dash : null;
       for (const fy of list) {
         const year = await yearOf(fy, calendar, latest && latest.fiscal_year === fy ? latest.as_of : null, (y, n) => note && note(`Reading the records of ${y}… ${n.toLocaleString("en-US")} so far`));
         const sums = sumBy(year, day, placed);
-        for (const key of Object.keys(sums)) { const [broad, specific] = key.split("\u0001"); out.push(broad === TAX ? { fiscal_year: fy, classification2: TAX, classification1: specific, amount: sums[key] } : { fiscal_year: fy, classification2: NON, classification1: nonTaxName(broad), detail: specific === broad ? "" : specific, amount: sums[key] }); }
+        for (const key of Object.keys(sums)) { const [broad, specific] = key.split("\u0001"); out.push(broad === TAX || broad === GRANTS ? { fiscal_year: fy, classification2: broad, classification1: specific, amount: sums[key] } : { fiscal_year: fy, classification2: NON, classification1: nonTaxName(broad), detail: specific === broad ? "" : specific, amount: sums[key] }); }
       }
       return out;
     },
@@ -280,12 +279,12 @@
     dayLabel(fy, day) { const cal = monthsOf(calendarRows.filter((r) => r.fiscal_year === fy)); return nepaliDay(fy, Object.keys(cal).map((m) => [Number(m), cal[m].first]), day, false); },
     /** Cumulative figures through a fiscal day, for the day window: total, the four main taxes, other tax revenue and non-tax revenue. */
     day(fy, day) {
-      const now = years.get(fy), w = window.__brief; if (!now || !w || w.fy !== fy) return null;
+      const now = years.get(fy), w = window.__brief; if (!now || !w || w.fy !== fy || !ruleList.length) return null;
       const before = years.get(w.prev) || { heads: {} };
-      const group = (code, y) => { if (leftOut(code, y)) return null; const p = place(code); return p[0] === TAX ? p[1] : "Non-tax revenue"; };
+      const group = (code) => { if (leftOut(code)) return null; const p = place(code); return p[0] === TAX ? p[1] : p[0] === GRANTS ? GRANTS : NON; };
       const a = sumBy(now, day, group), b = sumBy(before, day, group), total = Object.values(a).reduce((x, y) => x + y, 0), was = Object.values(b).reduce((x, y) => x + y, 0);
       const growth = (x, y) => (y > 0 ? (x / y - 1) * 100 : null);
-      return { total, growth: growth(total, was), rows: ["VAT", "Income Tax", "Customs duty", "Excise", OTHER_TAX, "Non-tax revenue"].map((name) => ({ name, amount: a[name] || 0, growth: growth(a[name] || 0, b[name] || 0) })) };
+      return { total, growth: growth(total, was), rows: ["VAT", "Income Tax", "Customs duty", "Excise", OTHER_TAX, NON].concat(a[GRANTS] || b[GRANTS] ? [GRANTS] : []).map((name) => ({ name, amount: a[name] || 0, growth: growth(a[name] || 0, b[name] || 0) })) };
     },
   };
 
@@ -367,7 +366,7 @@
   function table(w) {
     const scale = 130, bar = (a) => (a === null ? `<span class="brief-none">no target</span>` : `<span class="brief-bar" title="${a.toFixed(1)}% of the target to date"><i class="${a >= 100 ? "gain" : a >= 90 ? "near" : "loss"}" style="width:${Math.min(a, scale) / scale * 100}%"></i><u style="left:${100 / scale * 100}%"></u></span><b>${a > 999 ? "over 999" : a.toFixed(0)}%</b>`);
     const row = (h, kind) => `<tr${kind ? ` class="brief-${kind === true ? "total" : kind}"` : ""}><th scope="row">${safe(h.name)}</th><td>${bn(h.actual)}</td><td>${h.target === null ? "" : bn(h.target)}</td><td class="brief-ach">${bar(h.achievement)}</td><td class="${h.gap === null ? "" : tone(h.gap)}">${h.gap === null ? "" : signed(h.gap / 1e9)}</td><td class="${h.growth === null ? "" : tone(h.growth)}">${h.growth === null ? "" : (h.growth > 0 ? "▲ " : h.growth < 0 ? "▼ " : "") + (h.growth > 999 ? "over +999" : signed(h.growth)) + "%"}</td></tr>`;
-    return `<table><caption>By revenue heading, Rs billion, to ${safe(bsDate(w.nepali))}</caption><thead><tr><th scope="col">Heading</th><th scope="col">Collected</th><th scope="col">Target to date</th><th scope="col">Achieved</th><th scope="col">Ahead or behind</th><th scope="col">On last year</th></tr></thead><tbody>${row({ name: "Total revenue", actual: w.ytd, target: w.targetToDate, achievement: w.achievement, gap: w.gap, growth: w.growth }, true)}${row(w.groups.tax, "group")}${w.headings.filter((h) => h.tax).map((h) => row(h, "child")).join("")}${row(w.groups.non, "group")}${w.headings.filter((h) => !h.tax).slice(0, 10).map((h) => row(h, "child")).join("")}</tbody></table>`;
+    return `<table><caption>By revenue heading, Rs billion, to ${safe(bsDate(w.nepali))}</caption><thead><tr><th scope="col">Heading</th><th scope="col">Collected</th><th scope="col">Target to date</th><th scope="col">Achieved</th><th scope="col">Ahead or behind</th><th scope="col">On last year</th></tr></thead><tbody>${row({ name: "Total revenue", actual: w.ytd, target: w.targetToDate, achievement: w.achievement, gap: w.gap, growth: w.growth }, true)}${row(w.groups.tax, "group")}${w.headings.filter((h) => h.group === "tax").map((h) => row(h, "child")).join("")}${row(w.groups.non, "group")}${w.headings.filter((h) => h.group === "non").slice(0, 10).map((h) => row(h, "child")).join("")}${w.groups.grants.actual || w.groups.grants.target ? row(w.groups.grants, "group") : ""}</tbody></table>`;
   }
 
   function draw(w) {
@@ -389,10 +388,10 @@
         <div class="brief-attn"><h3>Needs attention</h3>${notes.length ? `<ul>${notes.map(([c, t]) => `<li class="${c}">${safe(t)}</li>`).join("")}</ul>` : `<p>Nothing needs attention: collection is on or ahead of target and above last year under every heading.</p>`}</div>
       </div>
       <div class="brief-table">${table(w)}</div>
-      <div class="brief-check" id="briefCheck"><div class="brief-check-head"><div><b>How the total is made up</b><span>Total revenue counts tax and non-tax heads and the shared VAT and excise pools. Use this to reconcile it with a published figure.</span></div><button type="button" class="btn secondary" id="briefCheckRun">Show what is counted and what is left out</button></div>
+      <div class="brief-check" id="briefCheck"><div class="brief-check-head"><div><b>How the total is made up</b><span>Total revenue counts every head the classification rules do not omit. Use this to reconcile it with a published figure.</span></div><button type="button" class="btn secondary" id="briefCheckRun">Show what is counted and what is left out</button></div>
         <div class="brief-match"><label for="briefMatchText"><b>Match with the FCGO daily status</b><span>On the Daily Receipts &amp; Payments Status page, select the table for one or more days (with the line that begins "As of"), copy it and paste it here.</span></label><textarea id="briefMatchText" rows="4" spellcheck="false" placeholder="As of 2083-09-16 (2026-12-31) …"></textarea><button type="button" class="btn secondary" id="briefMatchRun">Match the records</button><div id="briefMatchOut"></div></div>
         <div id="briefCheckOut"></div></div>
-      <p class="brief-method">Target to date counts completed months in full and the month in progress by the share of that month's collection that had arrived by the same point last year. Total revenue is all tax and non-tax collection, including the shared VAT and excise pools and leaving out the codes that record money received through sharing, the pollution control fee and, from 2083/84, the driving licence and vehicle registration fee; the headings follow the classification rules. Source: daily collection records in the Revenue Intelligence database.</p>`;
+      <p class="brief-method">Target to date counts completed months in full and the month in progress by the share of that month's collection that had arrived by the same point last year. Total revenue is every head the classification rules count, so a rule changed on the Classification rules page changes this brief and every other page together; the headings follow the classification rules. Source: daily collection records in the Revenue Intelligence database.</p>`;
     plot(w);
     const run = $("briefCheckRun"); if (run) run.addEventListener("click", () => reconcile(w));
     const match = $("briefMatchRun"); if (match) match.addEventListener("click", () => { const out = $("briefMatchOut"); try { out.innerHTML = matchStatus(window.__brief || w, $("briefMatchText").value); } catch (e) { out.innerHTML = `<p class="brief-wait">The match could not be completed: ${safe(e && e.message ? e.message : e)}.</p>`; } });
@@ -422,7 +421,7 @@
     const heads = (w.year && w.year.heads) || {}, last = Math.max(0, ...Object.values(dayOf));
     const zero = () => new Float64Array(last + 3), S = { tax: zero(), non: zero(), count: zero() }, per = {};
     for (const code of Object.keys(heads)) { const h = heads[code], why = leftOut(code, w.fy), line = (per[code] = zero());
-      for (const k of Object.keys(h)) { const d = Number(k); if (d > last) continue; line[d] = h[k]; S.count[d]++; if (!why) S[code.startsWith("14") ? "non" : "tax"][d] += h[k]; } }
+      for (const k of Object.keys(h)) { const d = Number(k); if (d > last) continue; line[d] = h[k]; S.count[d]++; if (!why) S[place(code)[0] === TAX ? "tax" : "non"][d] += h[k]; } }
     const cum = (series, d) => { let v = 0; for (let k = 1; k <= d; k++) v += series[k]; return v; };
     const days = rows.map((r) => Object.assign({ k: dayOf[r.ad] || 0 }, r)).filter((r) => r.k);
     if (!days.length) return `<p class="brief-wait">The pasted dates (${safe(rows[0].ad)} to ${safe(rows[rows.length - 1].ad)}) are not in fiscal year ${safe(w.fy)}. Choose their fiscal year at the top of the page and match again.</p>`;
@@ -460,7 +459,8 @@
     if (Math.min(sLate, sEarly) < s0 * 0.5 && s0 > 1e9) notes.push(`<b>The dates look shifted by one day.</b> The records here are dated one day ${sLate < sEarly ? "later" : "earlier"} than the office's: moved by a day, the day-by-day difference falls from Rs ${cell(s0)} billion to Rs ${cell(Math.min(sLate, sEarly))} billion. Check the date column of the import.`);
     if (pools === 0 && received > 0) notes.push(`<b>No shared-pool VAT or excise records in these days</b>, but Rs ${cell(received)} billion "received through sharing". The import used a different set of codes, so VAT and excise are missing from the total.`);
     for (const kind of ["tax", "non"]) for (const f of trace(kind)) notes.push(`<b>Head ${safe(f.code)}</b> ${safe(headName[f.code] || "")} (Rs ${cell(f.total)} billion in these days, ${f.inRule ? "counted here" : "not counted here"}) moves with the ${kind === "tax" ? "tax" : "non-tax"} difference: ${f.inRule ? "leaving it out" : "counting it"} would cut the day-by-day difference from Rs ${cell(f.base)} billion to Rs ${cell(f.left)} billion.`);
-    notes.push(`<b>Known differences in the rule:</b> the pollution control fee (14521), left out here, was Rs ${cell(pollution, 3)} billion in these days; the driving licence and vehicle registration fee (14256), a province head ${leftOut("14256", w.fy) ? "left out" : "counted"} here, was Rs ${cell(licence, 3)} billion; the business registration fee (14253), also marked province-level but counted here, was Rs ${cell(province, 3)} billion.`);
+    const does = (c) => (leftOut(c) ? "left out" : "counted");
+    notes.push(`<b>Heads the office treats differently from their code:</b> the pollution control fee (14521), ${does("14521")} by the rules, was Rs ${cell(pollution, 3)} billion in these days; the driving licence and vehicle registration fee (14256), ${does("14256")}, was Rs ${cell(licence, 3)} billion; the business registration fee (14253), ${does("14253")}, was Rs ${cell(province, 3)} billion. The office's 2083/84 figures fit best with the first two left out.`);
     if (end.grants || end.other) { const g = cum((per["__g"] = (() => { const z = zero(); for (const c of Object.keys(per)) if (/^13[12]/.test(c)) for (let k = 1; k <= last; k++) z[k] += per[c][k]; return z; })()), end.k), o = cum((() => { const z = zero(); for (const c of Object.keys(per)) if (/^15/.test(c)) for (let k = 1; k <= last; k++) z[k] += per[c][k]; return z; })(), end.k); delete per["__g"];
       notes.push(`<b>For reference, not part of revenue:</b> foreign grants (codes 131 and 132) Rs ${cell(g)} billion here against Rs ${cell(end.grants ? end.grants.upto : 0)} billion; other receipts (codes 15) Rs ${cell(o)} billion against Rs ${cell(end.other ? end.other.upto : 0)} billion.`); }
     const ok = Math.abs(endPct) < 0.5;
@@ -483,7 +483,7 @@
     const heads = (w.year && w.year.heads) || {};
     const slice = (from, to) => { const o = { n: 0, tax: 0, pool: 0, non: 0, recd: 0 };
       for (const code of Object.keys(heads)) { let v = 0, any = false; const h = heads[code]; for (let k = from; k <= to; k++) if (h[k]) { v += h[k]; any = true; } if (!any) continue; o.n++;
-        const why = leftOut(code, w.fy); if (why === "received through sharing") o.recd += v; if (why) continue; if (/^333[13]/.test(code)) o.pool += v; if (code.startsWith("14")) o.non += v; else o.tax += v; }
+        const why = leftOut(code, w.fy); if (why === "received through sharing") o.recd += v; if (why) continue; if (/^333[13]/.test(code)) o.pool += v; if (place(code)[0] === TAX) o.tax += v; else o.non += v; }
       return o; };
     const line = (name, o, flag) => `<tr${flag ? ' class="brief-flag"' : ""}><th scope="row">${safe(name)}</th><td>${o.n}</td><td>${bn(o.tax + o.non, 2)}</td><td>${bn(o.tax, 2)}</td><td>${bn(o.pool, 2)}</td><td>${bn(o.non, 2)}</td><td>${bn(o.recd, 2)}</td></tr>`;
     const head7 = `<thead><tr><th scope="col">Period</th><th scope="col">Heads with records</th><th scope="col">Total revenue</th><th scope="col">Tax revenue</th><th scope="col">of which shared VAT and excise pools</th><th scope="col">Non-tax revenue</th><th scope="col">Received through sharing (not counted)</th></tr></thead>`;
@@ -493,7 +493,7 @@
     starts.forEach((m, i) => { if (m[1] > w.day) return; const to = Math.min(w.day, i + 1 < starts.length ? starts[i + 1][1] - 1 : w.yearDays), o = slice(m[1], to); for (const key of ["tax", "pool", "non", "recd"]) sofar[key] += o[key]; sofar.n = o.n; monthly += line(`To the end of ${FM[m[0] - 1]}${to === w.day && to < (i + 1 < starts.length ? starts[i + 1][1] - 1 : w.yearDays) ? " (so far)" : ""}`, Object.assign({}, sofar)); });
     const rows = omitted.sort((a, b) => b[1] - a[1]).slice(0, 80).map(([code, amount, why]) => `<tr><th scope="row">${safe(code)}</th><td class="brief-name">${safe(headName[code] || "")}</td><td class="brief-name">${safe(why)}</td><td>${bn(amount, 2)}</td></tr>`).join("");
     out.innerHTML = `
-      <div class="brief-check-sum"><div><span>All records in ${safe(w.fy)}</span><strong>Rs ${bn(total)} bn</strong></div><div><span>Counted as total revenue</span><strong>Rs ${bn(counted)} bn</strong></div><div><span>Not counted</span><strong>Rs ${bn(left)} bn</strong></div><div><span>Counted by the classification rules</span><strong>Rs ${bn(w.classified)} bn</strong></div></div>
+      <div class="brief-check-sum"><div><span>All records in ${safe(w.fy)}</span><strong>Rs ${bn(total)} bn</strong></div><div><span>Counted as total revenue</span><strong>Rs ${bn(counted)} bn</strong></div><div><span>Not counted</span><strong>Rs ${bn(left)} bn</strong></div><div><span>Total on the analysis pages</span><strong>Rs ${bn(w.classified)} bn</strong></div></div>
       <div class="brief-check-cols">
         <div class="brief-table"><table><caption>Not counted as total revenue (${omitted.length} heads), Rs billion</caption><thead><tr><th scope="col">Code</th><th scope="col">Revenue head</th><th scope="col">Why</th><th scope="col">Amount</th></tr></thead><tbody>${rows || `<tr><td colspan="4">Every head is counted.</td></tr>`}</tbody></table></div>
         <div class="brief-table"><table><caption>Counted as total revenue, Rs billion</caption><thead><tr><th scope="col">Heading</th><th scope="col">Amount</th></tr></thead><tbody>${Object.entries(groups).sort((a, b) => b[1] - a[1]).map(([g, v]) => `<tr><th scope="row">${safe(g)}</th><td>${bn(v, 2)}</td></tr>`).join("")}</tbody></table></div>
@@ -501,7 +501,7 @@
       <div class="brief-table brief-wide"><table><caption>The last 15 days, Rs billion: compare "Total revenue" with the "Today" column of the daily status for the same date</caption>${head7}<tbody>${daily}</tbody></table></div>
       ${odd ? `<p class="brief-method warn"><b>${odd} of these days have "received through sharing" records but no shared-pool VAT or excise records.</b> On those days VAT and excise collection is missing from total revenue: the import for those dates probably used a different set of revenue codes.</p>` : ""}
       <div class="brief-table brief-wide"><table><caption>Cumulative to each month end, Rs billion: compare with the "Up to Today" column on the month's last day</caption>${head7}<tbody>${monthly}</tbody></table></div>
-      <p class="brief-method">The five-year comparison and the day window use this same total. The classification rules on their own count Rs ${bn(w.classified)} billion, because they place some heads that are not revenue (such as grants) and leave out others.</p>`;
+      <p class="brief-method${Math.abs(w.classified - counted) > 1e6 ? " warn" : ""}">${Math.abs(w.classified - counted) > 1e6 ? `<b>The analysis pages show Rs ${bn(w.classified)} billion, not Rs ${bn(counted)} billion.</b> Both follow the classification rules, so press Refresh; if the difference stays, two rules overlap (a rule for a longer code under a parent rule that says the opposite).` : "The five-year comparison, the day window and the analysis pages use this same total: all of them follow the classification rules."} To change what is counted, change the rule for that head on the Classification rules page.</p>`;
   }
 
   function plot(w) { const holder = document.querySelector("#ministerBrief .brief-plot"); if (!holder) return; holder.innerHTML = chart(w, holder); hover(holder, w); }
