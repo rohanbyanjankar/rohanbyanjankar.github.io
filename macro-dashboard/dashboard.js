@@ -36,7 +36,7 @@ const SECTIONS = [
   { key: "publications", label: "Publications" },
   { key: "articles", label: "Journal articles", group: "research" },
   { key: "thinktanks", label: "Think tanks", group: "research", find: "think tank research institute policy institute IIDS SAWTEE NEF Samriddhi NIPoRe NDRI PRI ICIMOD" },
-  { key: "commentary", label: "Commentary", group: "research", find: "commentary blogs bloggers economists columnists op-ed opinion writers" },
+  { key: "commentary", label: "Commentary", group: "research", find: "commentary blogs blog posts op-ed op-eds opinion columns" },
   { key: "microdata", label: "Microdata", group: "research", find: "microdata survey data census NLSS living standards labour force DHS household data price how to get" },
   { key: "releases", label: "Data releases" },
   { key: "news", label: "News" },
@@ -3209,7 +3209,7 @@ function siteSearchForm() {
     for (const x of sitePages()) { const p = points(plainText(x.text)); if (p) found.push({ p: p + 0.25, d: "9998", kind: "Page", label: x.label, sub: "on this site", href: x.href }); }
     if (store.research) {
       for (const t of store.research.tanks.items) { const p = points(t.ht); if (p) found.push({ p: p + 0.2, d: "9997", kind: "Think tank", label: `${t.short}: ${t.name}`, sub: t.kind, href: `#/thinktanks?q=${encodeURIComponent(t.short)}` }); }
-      for (const g of store.research.writers.groups) for (const w of g.people) { const p = points(w.ht); if (p) found.push({ p: p + 0.2, d: "9997", kind: "Writer", label: w.name, sub: w.focus, href: `#/commentary?q=${encodeURIComponent(w.name)}` }); }
+      for (const i of store.research.commentary.items) { const p = points(i.ht); if (p) found.push({ p: p - 0.1, d: i.d, kind: i.src.kind === "blog" ? "Blog post" : "Op-ed", label: i.t, sub: `${i.src.name} · ${fullDay(i.d)}`, href: i.u, out: true }); }
       for (const m of store.research.micro.items) { const p = points(m.ht); if (p) found.push({ p: p + 0.2, d: "9997", kind: "Dataset", label: `${m.title}, ${m.years}`, sub: `${m.producer} · ${m.access}`, href: `#/microdata?q=${encodeURIComponent(m.title)}` }); }
     }
     if (docs) for (const x of docs.items) { const p = points(x.ht); if (p) { counts.pubs++; found.push({ p, d: x.d || "", kind: "Publication", label: x.t, sub: `${AGENCY_NAMES[x.a] || x.a}${x.e ? ` · ${x.e}` : ""} · ${pubDate(x)}`, href: x.f || x.u, out: true }); } }
@@ -3558,19 +3558,20 @@ const RESEARCH_URL = "../data/research/";
 const RESEARCH_BRIEF = {
   articles: "Peer-reviewed studies on Nepal's economy, with journal ratings",
   thinktanks: "Research institutes and the papers they publish",
-  commentary: "Economists and writers on the economy, and where to read them",
+  commentary: "Blog posts and op-eds on the economy, each linked to its source",
   microdata: "Survey and census files: who holds them, how to ask, what they cost" };
-const personKey = (name) => "blog:" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 let researchPromise = null;
 function loadResearch() {
   if (!researchPromise) {
     const get = (name, optional) => fetchJSON(`${RESEARCH_URL}${name}.json?d=${hourStamp()}`, { cache: "no-cache" }).catch((e) => { if (optional) return { sources: {} }; throw e; });
-    researchPromise = Promise.all([get("thinktanks"), get("writers"), get("microdata"), get("latest", true)]).then(([tanks, writers, micro, latest]) => {
+    researchPromise = Promise.all([get("thinktanks"), get("commentary", true), get("microdata"), get("latest", true)]).then(([tanks, written, micro, latest]) => {
       const feeds = latest.sources || {};
       for (const t of tanks.items) { t.latest = (feeds["tt:" + t.key] || {}).items || []; t.ht = plainText(`${t.short} ${t.name} ${t.kind} ${t.focus}`); }
-      for (const g of writers.groups) for (const p of g.people) { p.latest = (feeds[personKey(p.name)] || {}).items || []; p.ht = plainText(`${p.name} ${p.role || ""} ${p.focus} ${p.site || ""}`); }
+      const sources = Array.isArray(written.sources) ? written.sources : [], named = Object.fromEntries(sources.map((x) => [x.key, x]));
+      const pieces = (written.items || []).filter((i) => named[i.s]);
+      for (const i of pieces) { i.src = named[i.s]; i.ht = plainText(`${i.t} ${i.src.name}`); }
       for (const m of micro.items) m.ht = plainText(`${m.title} ${m.producer} ${m.topic} ${m.years} ${m.access} ${m.note || ""}`);
-      store.research = { tanks, writers, micro };
+      store.research = { tanks, commentary: { items: pieces, sources }, micro };
       fillResearchCounts();
       return store.research;
     }).catch((e) => { researchPromise = null; throw e; });
@@ -3583,7 +3584,7 @@ function researchCount(key) {
   if (key === "articles") return store.articles && store.articles.total ? `${fmt(store.articles.total, 0)} articles` : "";
   if (!r) return "";
   if (key === "thinktanks") return `${r.tanks.items.length} institutes`;
-  if (key === "commentary") return `${r.writers.groups.reduce((n, g) => n + g.people.length, 0)} writers`;
+  if (key === "commentary") return r.commentary.items.length ? `${fmt(r.commentary.items.length, 0)} titles` : "";
   if (key === "microdata") return `${r.micro.items.length} datasets`;
   return "";
 }
@@ -3643,29 +3644,42 @@ function renderThinkTanks(params) {
   });
 }
 
+const PIECE_KINDS = [["", "Blog posts and op-eds"], ["blog", "Blog posts"], ["oped", "Op-eds"]];
 function renderCommentary(params) {
-  researchPage("Commentary", "Economists and writers on Nepal's economy: what each writes about and where to read them. Names are in alphabetical order within each group. A listing is not a ranking or an endorsement, and the views are each writer's own.", (r, body) => {
-    const state = { q: params.get("q") || "" }, groups = r.writers.groups, results = el("div", {});
-    const card = (p) => el("article", { class: "card rs-card person" },
-      el("h3", { text: `${p.title ? p.title + " " : ""}${p.name}` }),
-      p.role ? el("p", { class: "rs-kind", text: p.role }) : null,
-      el("p", { class: "rs-focus", text: p.focus }),
-      p.latest.length ? latestList(p.latest, 2) : null,
-      p.url ? el("p", { class: "rs-links" }, outLink(p.url, p.site || "Website")) : p.site ? el("p", { class: "rs-links", text: p.site }) : null);
+  researchPage("Commentary", "Blog posts and op-eds on Nepal's economy, newest first. Each title opens the piece at its source; only the title, the source and the date are shown here.", (r, body) => {
+    const all = r.commentary.items, sources = r.commentary.sources, results = el("div", {});
+    if (!all.length) { put(body, el("div", { class: "card" }, el("div", { class: "empty", text: "No titles have been collected yet. The blogs and opinion pages are read twice a day; look again later." }))); return; }
+    const state = { q: params.get("q") || "", k: params.get("k") || "", s: params.get("s") || "", l: params.get("l") || "" }, filters = el("div", { class: "pub-filters" });
+    let shown = 100;
+    const find = el("div", { class: "field rs-find" }, el("label", { text: "Find a title" }), researchSearch(state, "inflation, budget, remittance, बैंक…", "Find a title", () => { shown = 100; draw(); }));
+    const count = (test) => all.filter(test).length;
+    function drawFilters() {
+      const inKind = sources.filter((x) => !state.k || x.kind === state.k);
+      if (state.s && !inKind.some((x) => x.key === state.s)) state.s = "";
+      const change = () => { shown = 100; drawFilters(); draw(); };
+      put(filters, find,
+        researchSelect(state, "k", "Kind", PIECE_KINDS.map(([v, t]) => [v, `${t} (${fmt(count((i) => !v || i.src.kind === v), 0)})`]), change),
+        researchSelect(state, "s", "Source", [["", "All sources"], ...inKind.map((x) => [x.key, `${x.name} (${count((i) => i.s === x.key)})`])], change),
+        researchSelect(state, "l", "Language of the title", [["", "English and Nepali"], ["en", `English (${fmt(count((i) => i.l === "en"), 0)})`], ["ne", `Nepali (${fmt(count((i) => i.l === "ne"), 0)})`]], change));
+    }
     function draw() {
       keepInAddress("commentary", state);
-      const words = wordsOf(state.q), shown = groups.map((g) => ({ g, people: g.people.filter((p) => words.every((w) => p.ht.includes(w) || p.latest.some((i) => plainText(i.t).includes(w)))) })).filter((x) => x.people.length);
-      const total = shown.reduce((n, x) => n + x.people.length, 0);
+      const words = wordsOf(state.q);
+      const hits = all.filter((i) => (!state.k || i.src.kind === state.k) && (!state.s || i.s === state.s) && (!state.l || i.l === state.l) && words.every((w) => i.ht.includes(w)));
+      const from = new Set(hits.map((i) => i.s)).size;
       put(results,
-        el("p", { class: "daily-line" }, el("b", { text: String(total) }), ` writer${total === 1 ? "" : "s"}`, state.q.trim() ? ` for “${state.q.trim()}”` : ""),
-        shown.length ? shown.map(({ g, people }) => el("section", { class: "rs-group" }, el("h2", {}, g.title, el("small", { text: ` ${people.length}` })), el("p", { class: "rs-lead", text: g.lead }),
-          el("div", { class: "rs-grid" }, people.map(card))))
-          : el("div", { class: "card" }, el("div", { class: "empty", text: "No writer matches. Try a name or a subject, such as trade or banking." })));
+        el("p", { class: "daily-line" }, el("b", { text: fmt(hits.length, 0) }), ` title${hits.length === 1 ? "" : "s"}`, state.q.trim() ? ` for “${state.q.trim()}”` : "", hits.length ? `, from ${from} source${from === 1 ? "" : "s"}` : ""),
+        hits.length ? el("section", { class: "card flush" }, el("ul", { class: "cm-list" }, hits.slice(0, shown).map((i) => el("li", {},
+          el("time", { datetime: i.d, text: shortDay(i.d) }),
+          el("div", {}, outLink(i.u, i.t), freshDay(i.d) ? [" ", newBadge()] : null,
+            el("small", {}, i.src.kind === "blog" ? "Blog post" : "Op-ed", " · ", outLink(i.src.url, i.src.name)))))),
+          hits.length > shown ? el("div", { class: "cm-more" }, el("button", { class: "btn", type: "button", text: `Show ${Math.min(100, hits.length - shown)} more`, onclick: () => { shown += 100; draw(); } })) : null)
+          : el("div", { class: "card" }, el("div", { class: "empty", text: "No title matches. Try fewer or different words, or another source." })));
     }
-    put(body,
-      el("div", { class: "pub-filters" }, el("div", { class: "field rs-find" }, el("label", { text: "Find a writer or a subject" }), researchSearch(state, "monetary policy, trade, public finance…", "Find a writer or a subject", draw))),
-      results,
-      el("p", { class: "note" }, `Offices and affiliations were checked against public sources on ${fullDay(r.writers.checked)}; where none is shown, the writer is listed by subject alone. An office is given as a matter of record and implies no connection with this site. Post titles come from each blog's own feed and open on the blog.`));
+    const blogs = sources.filter((x) => x.kind === "blog").length, outlets = sources.length - blogs;
+    put(body, filters, results,
+      el("p", { class: "note" }, `Titles come from ${blogs} blog${blogs === 1 ? "" : "s"} and the opinion pages of ${outlets} news outlet${outlets === 1 ? "" : "s"}, read twice a day and kept for a year. A piece from a news outlet is listed when the outlet files it as opinion, a column or a blog and its title is about the economy. Only the title, its link and its date are kept: no text and no author names. A listing is not an endorsement.`));
+    drawFilters();
     draw();
   });
 }
@@ -3746,7 +3760,7 @@ function renderNav(current) {
   openMenus.clear();
   const fresh = newArticleCount();
   const researchMenu = navMenu(bar, { id: "researchMenu", label: "Research", items: research, current, brief: RESEARCH_BRIEF, count: researchCount,
-    head: "Research on Nepal's economy: the studies, the institutes, the writers and the data behind them.",
+    head: "Research on Nepal's economy: the studies, the institutes, the commentary and the data behind them.",
     note: "Lists are in alphabetical order. A listing is not a ranking or an endorsement.",
     badge: fresh ? el("span", { class: "count blink", title: `${fresh} new journal article${fresh === 1 ? "" : "s"} in the last ${daysText(newDaysArticles())}`, text: String(fresh) }) : null });
   const sectorMenu = navMenu(bar, { id: "sectorMenu", label: "Sectors", items: sectors, current, brief: SECTOR_BRIEF });
