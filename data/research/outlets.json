@@ -1,0 +1,313 @@
+{
+ "note": "Where the Commentary page reads titles from: personal blogs (named by their address) and the opinion pages of news outlets. opinion_feeds are tried first and hold opinion pieces only; in general_feeds a piece counts when its address or its category marks it as opinion, a column or a blog. all_economy marks outlets that cover the economy only. Kept by hand.",
+ "blogs": [
+  {
+   "key": "blog:sapkotac.blogspot.com",
+   "name": "sapkotac.blogspot.com",
+   "home": "https://sapkotac.blogspot.com/",
+   "lang": "en",
+   "kind": "blog"
+  },
+  {
+   "key": "blog:rohanbyanjankar.com.np",
+   "name": "rohanbyanjankar.com.np",
+   "home": "https://rohanbyanjankar.com.np/",
+   "lang": "en",
+   "kind": "blog"
+  },
+  {
+   "key": "blog:siddhabhatta.com.np",
+   "name": "siddhabhatta.com.np",
+   "home": "https://siddhabhatta.com.np/",
+   "lang": "en",
+   "kind": "blog"
+  },
+  {
+   "key": "blog:bbregmi.com",
+   "name": "bbregmi.com",
+   "home": "https://bbregmi.com/",
+   "lang": "en",
+   "kind": "blog"
+  },
+  {
+   "key": "blog:prameshkoirala.com.np",
+   "name": "prameshkoirala.com.np",
+   "home": "https://prameshkoirala.com.np/",
+   "lang": "en",
+   "kind": "blog"
+  },
+  {
+   "key": "blog:surathgiri.com",
+   "name": "surathgiri.com",
+   "home": "https://surathgiri.com/",
+   "lang": "ne",
+   "kind": "blog"
+  }
+ ],
+ "outlets": [
+  {
+   "key": "kathmandupost",
+   "name": "The Kathmandu Post",
+   "home": "https://kathmandupost.com/columns",
+   "lang": "en",
+   "kind": "oped",
+   "opinion_feeds": [
+    "https://kathmandupost.com/rss/columns",
+    "https://kathmandupost.com/columns/rss"
+   ],
+   "general_feeds": [
+    "https://kathmandupost.com/rss"
+   ]
+  },
+  {
+   "key": "himalayantimes",
+   "name": "The Himalayan Times",
+   "home": "https://thehimalayantimes.com/opinion",
+   "lang": "en",
+   "kind": "oped",
+   "opinion_feeds": [
+    "https://thehimalayantimes.com/rssFeed/11",
+    "https://thehimalayantimes.com/opinion/feed"
+   ],
+   "general_feeds": [
+    "https://thehimalayantimes.com/feed",
+    "https://thehimalayantimes.com/rss"
+   ]
+  },
+  {
+   "key": "republica",
+   "name": "Republica",
+   "home": "https://myrepublica.nagariknetwork.com/category/opinion",
+   "lang": "en",
+   "kind": "oped",
+   "opinion_feeds": [
+    "https://myrepublica.nagariknetwork.com/category/opinion/feed",
+    "https://myrepublica.nagariknetwork.com/feeds/opinion"
+   ],
+   "general_feeds": [
+    "https://myrepublica.nagariknetwork.com/feeds"
+   ]
+  },
+  {
+   "key": "onlinekhabar_en",
+   "name": "Onlinekhabar English",
+   "home": "https://english.onlinekhabar.com/category/opinion",
+   "lang": "en",
+   "kind": "oped",
+   "opinion_feeds": [
+    "https://english.onlinekhabar.com/category/opinion/feed"
+   ],
+   "general_feeds": []
+  },
+  {
+   "key": "nepalitimes",
+   "name": "Nepali Times",
+   "home": "https://nepalitimes.com/opinion",
+   "lang": "en",
+   "kind": "oped",
+   "opinion_feeds": [
+    "https://nepalitimes.com/opinion/feed",
+    "https://nepalitimes.com/category/opinion/feed"
+   ],
+   "general_feeds": [
+    "https://nepalitimes.com/feed"
+   ]
+  },
+  {
+   "key": "annapurnaexpress",
+   "name": "The Annapurna Express",
+   "home": "https://theannapurnaexpress.com/category/opinion",
+   "lang": "en",
+   "kind": "oped",
+   "opinion_feeds": [
+    "https://theannapurnaexpress.com/category/opinion/rss",
+    "https://theannapurnaexpress.com/rss/opinion"
+   ],
+   "general_feeds": [
+    "https://theannapurnaexpress.com/rss"
+   ]
+  },
+  {
+   "key": "risingnepal",
+   "name": "The Rising Nepal",
+   "home": "https://risingnepaldaily.com/categories/opinion",
+   "lang": "en",
+   "kind": "oped",
+   "opinion_feeds": [
+    "https://risingnepaldaily.com/categories/opinion/rss",
+    "https://risingnepaldaily.com/rss/opinion"
+   ],
+   "general_feeds": [
+    "https://risingnepaldaily.com/rss"
+   ]
+  },
+  {
+   "key": "nepalnews",
+   "name": "Nepal News",
+   "home": "https://nepalnews.com/category/opinion",
+   "lang": "en",
+   "kind": "oped",
+   "opinion_feeds": [
+    "https://nepalnews.com/category/opinion/feed",
+    "https://nepalnews.com/s/opinion/feed"
+   ],
+   "general_feeds": [
+    "https://nepalnews.com/feed"
+   ]
+  },
+  {
+   "key": "newbusinessage",
+   "name": "New Business Age",
+   "home": "https://www.newbusinessage.com/",
+   "lang": "en",
+   "kind": "oped",
+   "opinion_feeds": [],
+   "general_feeds": [
+    "https://www.newbusinessage.com/rss"
+   ],
+   "all_economy": true
+  },
+  {
+   "key": "khabarhub_en",
+   "name": "Khabarhub English",
+   "home": "https://english.khabarhub.com/category/opinion",
+   "lang": "en",
+   "kind": "oped",
+   "opinion_feeds": [
+    "https://english.khabarhub.com/category/opinion/feed"
+   ],
+   "general_feeds": []
+  },
+  {
+   "key": "onlinekhabar",
+   "name": "अनलाइनखबर",
+   "home": "https://www.onlinekhabar.com/content/opinion",
+   "lang": "ne",
+   "kind": "oped",
+   "opinion_feeds": [
+    "https://www.onlinekhabar.com/content/opinion/feed",
+    "https://www.onlinekhabar.com/content/bichar/feed"
+   ],
+   "general_feeds": []
+  },
+  {
+   "key": "setopati",
+   "name": "सेतोपाटी",
+   "home": "https://www.setopati.com/opinion",
+   "lang": "ne",
+   "kind": "oped",
+   "opinion_feeds": [
+    "https://www.setopati.com/opinion/feed"
+   ],
+   "general_feeds": [
+    "https://www.setopati.com/feed"
+   ]
+  },
+  {
+   "key": "ratopati",
+   "name": "रातोपाटी",
+   "home": "https://www.ratopati.com/category/opinion",
+   "lang": "ne",
+   "kind": "oped",
+   "opinion_feeds": [
+    "https://www.ratopati.com/category/opinion/feed"
+   ],
+   "general_feeds": [
+    "https://www.ratopati.com/feed"
+   ]
+  },
+  {
+   "key": "clickmandu",
+   "name": "क्लिकमाण्डू",
+   "home": "https://clickmandu.com/",
+   "lang": "ne",
+   "kind": "oped",
+   "opinion_feeds": [
+    "https://clickmandu.com/category/bichar/feed",
+    "https://clickmandu.com/category/opinion/feed"
+   ],
+   "general_feeds": [
+    "https://clickmandu.com/feed"
+   ],
+   "all_economy": true
+  },
+  {
+   "key": "arthasarokar",
+   "name": "अर्थ सरोकार",
+   "home": "https://www.arthasarokar.com/",
+   "lang": "ne",
+   "kind": "oped",
+   "opinion_feeds": [
+    "https://www.arthasarokar.com/category/bichar/feed",
+    "https://www.arthasarokar.com/category/opinion/feed"
+   ],
+   "general_feeds": [
+    "https://www.arthasarokar.com/feed"
+   ],
+   "all_economy": true
+  },
+  {
+   "key": "arthadabali",
+   "name": "अर्थ डबली",
+   "home": "https://www.arthadabali.com/",
+   "lang": "ne",
+   "kind": "oped",
+   "opinion_feeds": [
+    "https://www.arthadabali.com/category/bichar/feed",
+    "https://www.arthadabali.com/category/opinion/feed"
+   ],
+   "general_feeds": [
+    "https://www.arthadabali.com/feed"
+   ],
+   "all_economy": true
+  },
+  {
+   "key": "abhiyan",
+   "name": "आर्थिक अभियान",
+   "home": "https://www.abhiyandaily.com/",
+   "lang": "ne",
+   "kind": "oped",
+   "opinion_feeds": [],
+   "general_feeds": [
+    "https://www.abhiyandaily.com/rss"
+   ],
+   "all_economy": true
+  },
+  {
+   "key": "karobar",
+   "name": "कारोबार",
+   "home": "https://www.karobardaily.com/",
+   "lang": "ne",
+   "kind": "oped",
+   "opinion_feeds": [],
+   "general_feeds": [
+    "https://www.karobardaily.com/rss"
+   ],
+   "all_economy": true
+  },
+  {
+   "key": "bizmandu",
+   "name": "बिजमाण्डू",
+   "home": "https://www.bizmandu.com/",
+   "lang": "ne",
+   "kind": "oped",
+   "opinion_feeds": [],
+   "general_feeds": [
+    "https://www.bizmandu.com/rss"
+   ],
+   "all_economy": true
+  },
+  {
+   "key": "corporatenepal",
+   "name": "कर्पोरेट नेपाल",
+   "home": "https://www.corporatenepal.com/",
+   "lang": "ne",
+   "kind": "oped",
+   "opinion_feeds": [],
+   "general_feeds": [
+    "https://www.corporatenepal.com/rss"
+   ],
+   "all_economy": true
+  }
+ ]
+}
