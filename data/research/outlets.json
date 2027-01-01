@@ -65,13 +65,9 @@
    "home": "https://thehimalayantimes.com/opinion",
    "lang": "en",
    "kind": "oped",
-   "opinion_feeds": [
-    "https://thehimalayantimes.com/rssFeed/11",
-    "https://thehimalayantimes.com/opinion/feed"
-   ],
+   "opinion_feeds": [],
    "general_feeds": [
-    "https://thehimalayantimes.com/feed",
-    "https://thehimalayantimes.com/rss"
+    "https://thehimalayantimes.com/rssFeed/15"
    ]
   },
   {
@@ -105,10 +101,7 @@
    "home": "https://nepalitimes.com/opinion",
    "lang": "en",
    "kind": "oped",
-   "opinion_feeds": [
-    "https://nepalitimes.com/opinion/feed",
-    "https://nepalitimes.com/category/opinion/feed"
-   ],
+   "opinion_feeds": [],
    "general_feeds": [
     "https://nepalitimes.com/feed"
    ]
@@ -119,10 +112,7 @@
    "home": "https://theannapurnaexpress.com/category/opinion",
    "lang": "en",
    "kind": "oped",
-   "opinion_feeds": [
-    "https://theannapurnaexpress.com/category/opinion/rss",
-    "https://theannapurnaexpress.com/rss/opinion"
-   ],
+   "opinion_feeds": [],
    "general_feeds": [
     "https://theannapurnaexpress.com/rss"
    ]
@@ -139,6 +129,9 @@
    ],
    "general_feeds": [
     "https://risingnepaldaily.com/rss"
+   ],
+   "trusted": [
+    "https://risingnepaldaily.com/rss/opinion"
    ]
   },
   {

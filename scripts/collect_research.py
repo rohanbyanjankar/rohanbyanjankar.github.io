@@ -154,6 +154,8 @@ def read_outlet(web: Web, source: dict, remembered: dict) -> tuple[list[dict], d
         parsed = parse_feed(body) if body else None
         tried.append(f"{url} -> {note if body is None else ('feed, ' + str(len(parsed)) + ' entries' if parsed is not None else 'not a feed')}")
         if parsed:
+            if url in source.get("trusted", []):
+                sort = "opinion"
             marked = sum(1 for e in parsed if OPINION_PATH.search(urlparse(e["link"]).path) or OPINION_CATEGORY.search(" | ".join(e["categories"])))
             if sort == "opinion" and marked * 2 < len(parsed) and url not in source.get("trusted", []):
                 # Nothing in the feed says that it is the opinion section: it is read as a general feed, and a few of its
