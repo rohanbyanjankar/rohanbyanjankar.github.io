@@ -5,10 +5,11 @@ What the Observatory's **Research** menu shows beside the journal articles.
 | File | Page | Kept by |
 |---|---|---|
 | `thinktanks.json` | Think tanks | hand |
-| `outlets.json` | the blogs and opinion pages the Commentary page is read from | hand |
-| `commentary.json` | Commentary: titles of blog posts and opinion pieces, each with the link to its source | `scripts/collect_research.py` |
-| `microdata.json` | Microdata | hand |
-| `latest.json` | latest titles of the think tanks | `scripts/collect_research.py`, twice a day (`.github/workflows/research.yml`) |
+| `outlets.json` | the blogs and the outlets' opinion pages that titles are read from | hand |
+| `commentary.json` | titles of blog posts (the Blogs page) and of op-eds (the News page, subject Opinion), each with the link to its source | `scripts/collect_research.py` |
+| `microdata_catalog.json` | Microdata: every study on Nepal in the catalogues of NSO, the World Bank, FAO, UNHCR and IHSN | `scripts/collect_microdata.py` |
+| `microdata.json` | Microdata: NSO's access rules, and the short list used until the catalogues have been read | hand |
+| `latest.json` | latest titles of the think tanks | `scripts/collect_research.py` |
 
 Rules the lists follow:
 
@@ -20,3 +21,5 @@ Rules the lists follow:
 - `latest.json` holds titles, links and dates from each site's own feed, nothing else. Vacancies, calls and spam are left out.
   `"titles": false` on an institute keeps its feed off the page (used when a feed carries posts that are not the institute's).
 - To add an institute, add an entry to `thinktanks.json`; to add a blog or an outlet's opinion page, add it to `outlets.json`.
+
+All of it is collected by `.github/workflows/research.yml`, which the update scheduler starts twice a day (job `research` in `config/update-jobs.json`; the Administrator page can run it or change its times).

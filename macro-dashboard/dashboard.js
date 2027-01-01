@@ -36,7 +36,7 @@ const SECTIONS = [
   { key: "publications", label: "Publications" },
   { key: "articles", label: "Journal articles", group: "research" },
   { key: "thinktanks", label: "Think tanks", group: "research", find: "think tank research institute policy institute IIDS SAWTEE NEF Samriddhi NIPoRe NDRI PRI ICIMOD" },
-  { key: "commentary", label: "Commentary", group: "research", find: "commentary blogs blog posts op-ed op-eds opinion columns" },
+  { key: "commentary", label: "Blogs", group: "research", find: "blogs blog posts bloggers commentary" },
   { key: "microdata", label: "Microdata", group: "research", find: "microdata survey data census NLSS living standards labour force DHS household data price how to get" },
   { key: "releases", label: "Data releases" },
   { key: "news", label: "News" },
@@ -3209,8 +3209,10 @@ function siteSearchForm() {
     for (const x of sitePages()) { const p = points(plainText(x.text)); if (p) found.push({ p: p + 0.25, d: "9998", kind: "Page", label: x.label, sub: "on this site", href: x.href }); }
     if (store.research) {
       for (const t of store.research.tanks.items) { const p = points(t.ht); if (p) found.push({ p: p + 0.2, d: "9997", kind: "Think tank", label: `${t.short}: ${t.name}`, sub: t.kind, href: `#/thinktanks?q=${encodeURIComponent(t.short)}` }); }
-      for (const i of store.research.commentary.items) { const p = points(i.ht); if (p) found.push({ p: p - 0.1, d: i.d, kind: i.src.kind === "blog" ? "Blog post" : "Op-ed", label: i.t, sub: `${i.src.name} · ${fullDay(i.d)}`, href: i.u, out: true }); }
-      for (const m of store.research.micro.items) { const p = points(m.ht); if (p) found.push({ p: p + 0.2, d: "9997", kind: "Dataset", label: `${m.title}, ${m.years}`, sub: `${m.producer} · ${m.access}`, href: `#/microdata?q=${encodeURIComponent(m.title)}` }); }
+      for (const i of store.research.commentary.items) { const p = points(i.ht); if (p) found.push({ p: p - 0.1, d: i.d, kind: "Blog post", label: i.t, sub: `${i.src.name} · ${fullDay(i.d)}`, href: i.u, out: true }); }
+      const sets = store.research.catalog.items.length ? store.research.catalog.items.map((m) => ({ ht: m.ht, title: m.t, years: m.years, sub: m.p || store.research.catalog.held[m.c].short }))
+        : store.research.micro.items.map((m) => ({ ht: m.ht, title: m.title, years: m.years, sub: m.producer }));
+      for (const m of sets) { const p = points(m.ht); if (p) found.push({ p: p + 0.1, d: `9${String(m.years).slice(0, 4)}`.slice(0, 4), kind: "Dataset", label: `${m.title}${m.years ? `, ${m.years}` : ""}`, sub: m.sub, href: `#/microdata?q=${encodeURIComponent(m.title)}` }); }
     }
     if (docs) for (const x of docs.items) { const p = points(x.ht); if (p) { counts.pubs++; found.push({ p, d: x.d || "", kind: "Publication", label: x.t, sub: `${AGENCY_NAMES[x.a] || x.a}${x.e ? ` · ${x.e}` : ""} · ${pubDate(x)}`, href: x.f || x.u, out: true }); } }
     if (papers) for (const x of papers.items) { const p = points(x.ht); if (p) { counts.arts++; found.push({ p, d: x.d || String(x.y), kind: "Journal article", label: x.t, sub: `${x.j}, ${x.y} · ABDC ${x.r}${x.q ? ` · SJR ${x.q}` : ""}`, href: `https://doi.org/${x.doi}`, out: true }); } }
@@ -3437,6 +3439,7 @@ function renderArticles(params) {
 /* scripts/collect_news.py reads the feeds Nepal's news outlets publish and keeps the economic headlines of the last ten
    days: headline, link, outlet and time. Nothing else is copied; every headline opens the story at its publisher. */
 const NEWS_URL = "../data/news/";
+const OPINION_DAYS = 45;      // how far back the News page shows opinion pieces; headlines stay as long as the collector keeps them
 async function loadNewsLatest() {
   try {
     store.news = await fetchJSON(`${NEWS_URL}latest.json?d=${hourStamp()}`, { cache: "no-cache" });
@@ -3448,7 +3451,17 @@ function loadNews() {
     newsPromise = fetch(`${NEWS_URL}news.json?d=${new Date().toISOString().slice(0, 15)}`, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((data) => {
       const names = Object.fromEntries(data.sources.map((x) => [x.key, x.name]));
       for (const i of data.items) { i.ht = plainText(i.t); i.outlet = names[i.s] || i.s; Object.assign(i, nepalMoment(i.d)); }
-      return data;
+      // Opinion pieces on the economy, collected apart from the headlines (data/research/commentary.json), join the list under the subject "Opinion".
+      return fetchJSON(`${RESEARCH_URL}commentary.json?d=${hourStamp()}`, { cache: "no-cache" }).then((written) => {
+        const outlets = Object.fromEntries((written.sources || []).filter((x) => x.kind === "oped").map((x) => [x.key, x.name]));
+        const have = new Set(data.items.map((i) => i.u)), cut = new Date(Date.now() - OPINION_DAYS * 864e5).toISOString().slice(0, 10);
+        const pieces = (written.items || []).filter((i) => outlets[i.s] && i.d >= cut && !have.has(i.u))
+          .map((i) => ({ t: i.t, u: i.u, s: i.s, l: i.l, k: "Opinion", d: `${i.d}T18:14:59Z`, day: i.d, hm: "", ht: plainText(i.t), outlet: names[i.s] || outlets[i.s], oped: true }));
+        for (const i of data.items) if (pieces.length && /\/(?:opinions?|columns?|op-?eds?|blogs?)\//i.test(i.u)) i.k = "Opinion";
+        data.items = data.items.concat(pieces).sort((x, y) => (x.day < y.day ? 1 : x.day > y.day ? -1 : x.d < y.d ? 1 : x.d > y.d ? -1 : 0));
+        data.opinion = pieces.length;
+        return data;
+      }).catch(() => data);
     }).catch((e) => { newsPromise = null; throw e; });
   }
   return newsPromise;
@@ -3503,7 +3516,7 @@ function renderNews(params) {
   const state = { q: params.get("q") || "", l: params.get("l") || "", s: params.get("s") || "", k: params.get("k") || "", p: params.get("p") || "", shown: 150 };
   const body = el("div", {}, el("div", { class: "card" }, el("div", { class: "empty", text: "Loading the headlines…" })));
   put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Economic news" }),
-    el("p", { text: "Headlines on Nepal's economy from the country's news outlets, newest first. Each headline opens the story at its publisher; only the headline, the outlet and the time are shown here." }))), body);
+    el("p", { text: "Headlines and op-eds on Nepal's economy from the country's news outlets, newest first. Each title opens the piece at its publisher; only the title, the outlet and the time are shown here." }))), body);
   loadNews().then((data) => {
     if (token !== store.token) return;
     const all = data.items, results = el("div", {}), filters = el("div", { class: "pub-filters" });
@@ -3523,14 +3536,14 @@ function renderNews(params) {
         select("Language of the outlet", "l", [["", `English and Nepali (${fmt(all.length, 0)})`], ["en", `English (${fmt(all.filter((i) => i.l === "en").length, 0)})`], ["ne", `Nepali (${fmt(all.filter((i) => i.l === "ne").length, 0)})`]]),
         select("Outlet", "s", [["", "All outlets"], ...data.sources.filter((x) => outlets.has(x.key)).map((x) => [x.key, `${x.name} (${outlets.get(x.key)})`])]),
         select("Subject", "k", [["", "All subjects"], ...[...subjects].sort((a, b) => b[1] - a[1]).map(([v, n]) => [v, `${v} (${n})`])]),
-        select("Period", "p", [["", `Last ${data.days} days`], ["1", "Today"], ["2", "Today and yesterday"], ["7", "Last 7 days"]]),
+        select("Period", "p", [["", state.k === "Opinion" ? `Last ${OPINION_DAYS} days` : `Last ${data.days} days`], ["1", "Today"], ["2", "Today and yesterday"], ["7", "Last 7 days"]]),
         el("button", { class: "btn", type: "button", text: "Clear", onclick: () => { Object.assign(state, { q: "", l: "", s: "", k: "", p: "", shown: 150 }); search.value = ""; drawFilters(); draw(); } }));
     }
     function draw() {
       if (token !== store.token) return;
       const q = new URLSearchParams(Object.entries({ q: state.q.trim(), l: state.l, s: state.s, k: state.k, p: state.p }).filter(([, v]) => v));
       history.replaceState(null, "", `#/news${q.toString() ? "?" + q : ""}`);
-      const words = plainText(state.q).split(/\s+/).filter(Boolean), from = state.p ? since(+state.p) : "";
+      const words = plainText(state.q).split(/\s+/).filter(Boolean), from = state.p ? since(+state.p) : state.k === "Opinion" ? "" : since(data.days);      // older opinion pieces show when Opinion is chosen
       const hits = all.filter((i) => (!state.l || i.l === state.l) && (!state.s || i.s === state.s) && (!state.k || i.k === state.k) && (!from || i.day >= from) && words.every((w) => i.ht.includes(w)));
       const days = [];
       for (const i of hits.slice(0, state.shown)) { if (!days.length || days[days.length - 1].day !== i.day) days.push({ day: i.day, items: [] }); days[days.length - 1].items.push(i); }
@@ -3538,7 +3551,7 @@ function renderNews(params) {
         hits.length ? days.map((g) => el("section", { class: "card flush news-day" }, el("div", { class: "card-head" }, el("h3", { text: dayHeading(g.day) }), el("div", { class: "sub", text: `${hits.filter((i) => i.day === g.day).length} headlines` })),
           el("ul", { class: "news-list" }, g.items.map((i) => el("li", {}, el("time", { datetime: i.d, text: i.hm }),
             el("div", {}, el("a", { href: safeLink(i.u), target: "_blank", rel: "noopener noreferrer", lang: i.l === "ne" ? "ne" : null, text: i.t }),
-              el("small", {}, el("b", { text: i.outlet }), ` · ${i.k}`)))))))
+              el("small", {}, el("b", { text: i.outlet }), ` · ${i.oped ? "Op-ed" : i.k}`)))))))
           : el("div", { class: "card" }, el("div", { class: "empty", text: "No headline matches. Try another word, a longer period, or all outlets." })),
         hits.length > state.shown ? el("p", { style: "margin-top:12px" }, el("button", { class: "btn", type: "button", text: `Show ${Math.min(150, hits.length - state.shown)} more`, onclick: () => { state.shown += 150; draw(); } })) : null,
         el("p", { class: "note" }, `Refreshed ${nepalStamp(data.generated_utc)}; times are Nepal time, and for outlets whose feed gives no time, the time the headline was first seen. Read from the feeds of: `,
@@ -3558,20 +3571,23 @@ const RESEARCH_URL = "../data/research/";
 const RESEARCH_BRIEF = {
   articles: "Peer-reviewed studies on Nepal's economy, with journal ratings",
   thinktanks: "Research institutes and the papers they publish",
-  commentary: "Blog posts and op-eds on the economy, each linked to its source",
-  microdata: "Survey and census files: who holds them, how to ask, what they cost" };
+  commentary: "Posts from economists' blogs, each linked to its source",
+  microdata: "Every survey and census on Nepal in the catalogues, and how to get the data" };
 let researchPromise = null;
 function loadResearch() {
   if (!researchPromise) {
     const get = (name, optional) => fetchJSON(`${RESEARCH_URL}${name}.json?d=${hourStamp()}`, { cache: "no-cache" }).catch((e) => { if (optional) return { sources: {} }; throw e; });
-    researchPromise = Promise.all([get("thinktanks"), get("commentary", true), get("microdata"), get("latest", true)]).then(([tanks, written, micro, latest]) => {
+    researchPromise = Promise.all([get("thinktanks"), get("commentary", true), get("microdata"), get("latest", true), get("microdata_catalog", true)]).then(([tanks, written, micro, latest, listed]) => {
       const feeds = latest.sources || {};
       for (const t of tanks.items) { t.latest = (feeds["tt:" + t.key] || {}).items || []; t.ht = plainText(`${t.short} ${t.name} ${t.kind} ${t.focus}`); }
       const sources = Array.isArray(written.sources) ? written.sources : [], named = Object.fromEntries(sources.map((x) => [x.key, x]));
-      const pieces = (written.items || []).filter((i) => named[i.s]);
+      const pieces = (written.items || []).filter((i) => named[i.s] && named[i.s].kind === "blog");      // op-eds are shown on the News page
       for (const i of pieces) { i.src = named[i.s]; i.ht = plainText(`${i.t} ${i.src.name}`); }
       for (const m of micro.items) m.ht = plainText(`${m.title} ${m.producer} ${m.topic} ${m.years} ${m.access} ${m.note || ""}`);
-      store.research = { tanks, commentary: { items: pieces, sources }, micro };
+      const catalogs = Array.isArray(listed.catalogs) ? listed.catalogs : [], held = Object.fromEntries(catalogs.map((c) => [c.key, c]));
+      const studies = (listed.items || []).filter((m) => held[m.c]);
+      for (const m of studies) { m.years = m.y0 ? (m.y1 ? `${m.y0}–${m.y1}` : String(m.y0)) : ""; m.ht = plainText(`${m.t} ${m.p || ""} ${held[m.c].short} ${m.years} ${m.id || ""}`); }
+      store.research = { tanks, commentary: { items: pieces, sources: sources.filter((x) => x.kind === "blog") }, micro, catalog: { items: studies, catalogs, held, built: listed.built_utc || "" } };
       fillResearchCounts();
       return store.research;
     }).catch((e) => { researchPromise = null; throw e; });
@@ -3584,8 +3600,8 @@ function researchCount(key) {
   if (key === "articles") return store.articles && store.articles.total ? `${fmt(store.articles.total, 0)} articles` : "";
   if (!r) return "";
   if (key === "thinktanks") return `${r.tanks.items.length} institutes`;
-  if (key === "commentary") return r.commentary.items.length ? `${fmt(r.commentary.items.length, 0)} titles` : "";
-  if (key === "microdata") return `${r.micro.items.length} datasets`;
+  if (key === "commentary") return r.commentary.items.length ? `${fmt(r.commentary.items.length, 0)} posts` : "";
+  if (key === "microdata") return `${fmt(r.catalog.items.length || r.micro.items.length, 0)} datasets`;
   return "";
 }
 function fillResearchCounts() { for (const node of document.querySelectorAll("[data-count]")) node.textContent = researchCount(node.dataset.count); }
@@ -3644,74 +3660,102 @@ function renderThinkTanks(params) {
   });
 }
 
-const PIECE_KINDS = [["", "Blog posts and op-eds"], ["blog", "Blog posts"], ["oped", "Op-eds"]];
 function renderCommentary(params) {
-  researchPage("Commentary", "Blog posts and op-eds on Nepal's economy, newest first. Each title opens the piece at its source; only the title, the source and the date are shown here.", (r, body) => {
+  researchPage("Blogs", "Posts from blogs on Nepal's economy, newest first. Each title opens the post on its blog; only the title, the blog's address and the date are shown here.", (r, body) => {
     const all = r.commentary.items, sources = r.commentary.sources, results = el("div", {});
-    if (!all.length) { put(body, el("div", { class: "card" }, el("div", { class: "empty", text: "No titles have been collected yet. The blogs and opinion pages are read twice a day; look again later." }))); return; }
-    const state = { q: params.get("q") || "", k: params.get("k") || "", s: params.get("s") || "", l: params.get("l") || "" }, filters = el("div", { class: "pub-filters" });
+    if (!all.length) { put(body, el("div", { class: "card" }, el("div", { class: "empty", text: "No posts have been collected yet. The blogs are read twice a day; look again later." }))); return; }
+    const state = { q: params.get("q") || "", s: params.get("s") || "", l: params.get("l") || "" }, filters = el("div", { class: "pub-filters" });
     let shown = 100;
-    const find = el("div", { class: "field rs-find" }, el("label", { text: "Find a title" }), researchSearch(state, "inflation, budget, remittance, बैंक…", "Find a title", () => { shown = 100; draw(); }));
     const count = (test) => all.filter(test).length;
-    function drawFilters() {
-      const inKind = sources.filter((x) => !state.k || x.kind === state.k);
-      if (state.s && !inKind.some((x) => x.key === state.s)) state.s = "";
-      const change = () => { shown = 100; drawFilters(); draw(); };
-      put(filters, find,
-        researchSelect(state, "k", "Kind", PIECE_KINDS.map(([v, t]) => [v, `${t} (${fmt(count((i) => !v || i.src.kind === v), 0)})`]), change),
-        researchSelect(state, "s", "Source", [["", "All sources"], ...inKind.map((x) => [x.key, `${x.name} (${count((i) => i.s === x.key)})`])], change),
-        researchSelect(state, "l", "Language of the title", [["", "English and Nepali"], ["en", `English (${fmt(count((i) => i.l === "en"), 0)})`], ["ne", `Nepali (${fmt(count((i) => i.l === "ne"), 0)})`]], change));
-    }
+    const change = () => { shown = 100; draw(); };
     function draw() {
       keepInAddress("commentary", state);
       const words = wordsOf(state.q);
-      const hits = all.filter((i) => (!state.k || i.src.kind === state.k) && (!state.s || i.s === state.s) && (!state.l || i.l === state.l) && words.every((w) => i.ht.includes(w)));
+      const hits = all.filter((i) => (!state.s || i.s === state.s) && (!state.l || i.l === state.l) && words.every((w) => i.ht.includes(w)));
       const from = new Set(hits.map((i) => i.s)).size;
       put(results,
-        el("p", { class: "daily-line" }, el("b", { text: fmt(hits.length, 0) }), ` title${hits.length === 1 ? "" : "s"}`, state.q.trim() ? ` for “${state.q.trim()}”` : "", hits.length ? `, from ${from} source${from === 1 ? "" : "s"}` : ""),
+        el("p", { class: "daily-line" }, el("b", { text: fmt(hits.length, 0) }), ` post${hits.length === 1 ? "" : "s"}`, state.q.trim() ? ` for “${state.q.trim()}”` : "", hits.length ? `, from ${from} blog${from === 1 ? "" : "s"}` : ""),
         hits.length ? el("section", { class: "card flush" }, el("ul", { class: "cm-list" }, hits.slice(0, shown).map((i) => el("li", {},
           el("time", { datetime: i.d, text: shortDay(i.d) }),
-          el("div", {}, outLink(i.u, i.t), freshDay(i.d) ? [" ", newBadge()] : null,
-            el("small", {}, i.src.kind === "blog" ? "Blog post" : "Op-ed", " · ", outLink(i.src.url, i.src.name)))))),
+          el("div", {}, outLink(i.u, i.t), freshDay(i.d) ? [" ", newBadge()] : null, el("small", {}, outLink(i.src.url, i.src.name)))))),
           hits.length > shown ? el("div", { class: "cm-more" }, el("button", { class: "btn", type: "button", text: `Show ${Math.min(100, hits.length - shown)} more`, onclick: () => { shown += 100; draw(); } })) : null)
-          : el("div", { class: "card" }, el("div", { class: "empty", text: "No title matches. Try fewer or different words, or another source." })));
+          : el("div", { class: "card" }, el("div", { class: "empty", text: "No post matches. Try fewer or different words, or another blog." })));
     }
-    const blogs = sources.filter((x) => x.kind === "blog").length, outlets = sources.length - blogs;
+    put(filters, el("div", { class: "field rs-find" }, el("label", { text: "Find a post" }), researchSearch(state, "inflation, monetary policy, VAR, remittance…", "Find a post", change)),
+      researchSelect(state, "s", "Blog", [["", `All blogs (${fmt(all.length, 0)})`], ...sources.map((x) => [x.key, `${x.name} (${count((i) => i.s === x.key)})`])], change),
+      researchSelect(state, "l", "Language of the title", [["", "English and Nepali"], ["en", `English (${fmt(count((i) => i.l === "en"), 0)})`], ["ne", `Nepali (${fmt(count((i) => i.l === "ne"), 0)})`]], change));
     put(body, filters, results,
-      el("p", { class: "note" }, `Titles come from ${blogs} blog${blogs === 1 ? "" : "s"} and the opinion pages of ${outlets} news outlet${outlets === 1 ? "" : "s"}, read twice a day; op-eds stay for a year and blog posts for three. A piece from a news outlet is listed when the outlet files it as opinion, a column or a blog and its title is about the economy. Only the title, its link and its date are kept: no text and no author names. A listing is not an endorsement.`));
-    drawFilters();
+      el("p", { class: "note" }, `Read from ${sources.length} blog${sources.length === 1 ? "" : "s"}, twice a day; a post stays three years. Only the title, its link and its date are kept: no text and no author names. Op-eds from the news outlets are on the `,
+        el("a", { href: "#/news?k=Opinion", text: "News page" }), ". A listing is not an endorsement."));
     draw();
   });
 }
 
+/* How the catalogues class access to a study's data, in plain words, and what to do for each. */
+const MICRO_ACCESS = {
+  open: ["Open", "Download the files from the catalogue entry."],
+  direct: ["Direct download", "Download the files from the catalogue entry; no application is needed."],
+  public: ["Public use", "Sign in to the catalogue with a free account, say what the data is for and accept the terms; the files can then be downloaded."],
+  licensed: ["On application", "Apply from the catalogue entry with a short description of the research. The holder reviews the request and, if it agrees, releases the files under a licence."],
+  enclave: ["On site only", "The data is used on the holder's premises or secure system. Apply to the holder from the catalogue entry."],
+  remote: ["With another holder", "The entry points to the agency that holds the files. Follow its link and that agency's terms."],
+  none: ["Documentation only", "The catalogue publishes the documentation; the data files are not offered there. Ask the producer whether they can be requested."],
+  "": ["See the entry", "The catalogue entry says how the data can be had."] };
 function renderMicrodata(params) {
-  researchPage("Microdata", "Survey and census data on Nepal's households, people and firms: who holds each dataset, how to ask for it and what it costs.", (r, body) => {
-    const state = { q: params.get("q") || "", p: params.get("p") || "", a: params.get("a") || "" }, all = r.micro.items, results = el("div", {});
-    const nso = all.find((m) => m.rules) || {};
-    const uniq = (key) => [...new Set(all.map((m) => m[key]))];
+  researchPage("Microdata", "Every survey and census on Nepal listed in the catalogues that hold microdata: who produced it, where it is held, how to ask for it and what it costs.", (r, body) => {
+    const nso = r.micro.items.find((m) => m.rules) || {}, cat = r.catalog, results = el("div", {});
+    const guide = nso.how ? el("details", { class: "card rs-how", open: cat.items.length ? null : "" }, el("summary", {}, el("h2", { text: "Asking the National Statistics Office for microdata" })),
+      el("ol", {}, nso.how.map((x) => el("li", { text: x }))),
+      el("p", {}, el("b", { text: "Price: " }), r.micro.nso_price || nso.price), el("p", { text: r.micro.conditions }),
+      el("p", { class: "rs-links" }, outLink(nso.rules, "NSO's rules for microdata"), outLink("https://microdata.nsonepal.gov.np/index.php/catalog", "NSO Microdata Catalog"))) : null;
+    if (!cat.items.length) {                 // the catalogues have not been read yet: the short list kept by hand
+      const rows = r.micro.items;
+      put(body, guide, el("div", { class: "card flush md-list" }, rows.map((m) => el("article", { class: "md-row" },
+        el("div", { class: "md-what" }, el("h3", {}, m.title, el("small", { text: ` ${m.years}` })), el("p", { class: "rs-kind", text: `${m.producer} · ${m.topic}` }), m.note ? el("p", { class: "rs-focus", text: m.note }) : null),
+        el("div", { class: "md-access" }, el("span", { class: "pill", text: m.access }), el("p", {}, el("b", { text: "Price: " }), m.price)),
+        el("div", { class: "md-how" }, el("details", {}, el("summary", { text: "How to get it" }), el("ol", {}, m.how.map((x) => el("li", { text: x })))), el("p", { class: "rs-links" }, outLink(m.url, "Open the entry")))))),
+        el("p", { class: "note", text: `${r.micro.note} Checked on ${fullDay(r.micro.checked)}.` }));
+      return;
+    }
+    const all = cat.items, state = { q: params.get("q") || "", c: params.get("c") || "", a: params.get("a") || "", y: params.get("y") || "", o: params.get("o") || "" }, filters = el("div", { class: "pub-filters" });
+    let shown = 60;
+    const inCat = (m, key) => m.c === key || (m.also || []).some((x) => x.c === key);
+    const accessOf = (m) => (m.c === "nso" ? (m.a === "none" ? "none" : "nso") : m.a || "");
+    const accessName = (code) => (code === "nso" ? "On request, for a fee" : MICRO_ACCESS[code][0]);
+    const decades = [...new Set(all.map((m) => m.y0 && Math.floor(m.y0 / 10) * 10).filter(Boolean))].sort((x, y) => y - x);
+    const change = () => { shown = 60; draw(); };
+    function row(m) {
+      const code = accessOf(m), holder = cat.held[m.c];
+      return el("article", { class: "md-row" },
+        el("div", { class: "md-what" }, el("h3", {}, outLink(m.u, m.t), m.years && !m.t.includes(String(m.y0)) ? el("small", { text: ` ${m.years}` }) : null),
+          el("p", { class: "rs-kind", text: m.p || "Producer not stated in the entry" })),
+        el("div", { class: "md-access" }, el("span", { class: "pill", text: accessName(code) }),
+          el("p", {}, el("b", { text: "Price: " }), code === "nso" ? "set by NSO for each dataset and user category; amounts are not published online." : code === "remote" ? "set by the agency that holds the files." : code === "none" ? "not applicable." : "no charge is stated in the catalogue.")),
+        el("div", { class: "md-how" }, el("details", {}, el("summary", { text: "How to get it" }),
+          code === "nso" ? el("ol", {}, nso.how.map((x) => el("li", { text: x }))) : el("p", { text: MICRO_ACCESS[code][1] })),
+          el("p", { class: "rs-links" }, outLink(m.u, holder.short), (m.also || []).filter((x) => cat.held[x.c]).map((x) => outLink(x.u, cat.held[x.c].short)))));
+    }
     function draw() {
       keepInAddress("microdata", state);
       const words = wordsOf(state.q);
-      const hits = all.filter((m) => (!state.p || m.producer === state.p) && (!state.a || m.access === state.a) && words.every((w) => m.ht.includes(w)));
+      const hits = all.filter((m) => (!state.c || inCat(m, state.c)) && (!state.a || accessOf(m) === state.a) && (!state.y || (m.y0 && Math.floor(m.y0 / 10) * 10 === +state.y)) && words.every((w) => m.ht.includes(w)));
+      if (state.o === "az") hits.sort((x, y) => x.t.localeCompare(y.t));
       put(results,
-        el("p", { class: "daily-line" }, el("b", { text: String(hits.length) }), ` dataset${hits.length === 1 ? "" : "s"}`, state.q.trim() ? ` for “${state.q.trim()}”` : ""),
-        hits.length ? el("div", { class: "card flush md-list" }, hits.map((m) => el("article", { class: "md-row" },
-          el("div", { class: "md-what" }, el("h3", {}, m.title, el("small", { text: ` ${m.years}` })), el("p", { class: "rs-kind", text: `${m.producer} · ${m.topic}` }), m.note ? el("p", { class: "rs-focus", text: m.note }) : null),
-          el("div", { class: "md-access" }, el("span", { class: "pill", text: m.access }), el("p", {}, el("b", { text: "Price: " }), m.price)),
-          el("div", { class: "md-how" }, el("details", {}, el("summary", { text: "How to get it" }), el("ol", {}, m.how.map((s) => el("li", { text: s })))),
-            el("p", { class: "rs-links" }, outLink(m.url, "Open the entry"), m.rules ? outLink(m.rules, "Access rules") : null)))))
-          : el("div", { class: "card" }, el("div", { class: "empty", text: "No dataset matches. Try a survey name or a subject, such as labour or agriculture." })));
+        el("p", { class: "daily-line" }, el("b", { text: fmt(hits.length, 0) }), ` dataset${hits.length === 1 ? "" : "s"}`, state.q.trim() ? ` for “${state.q.trim()}”` : "", hits.length < all.length ? ` of ${fmt(all.length, 0)}` : ""),
+        hits.length ? el("div", { class: "card flush md-list" }, hits.slice(0, shown).map(row),
+          hits.length > shown ? el("div", { class: "cm-more" }, el("button", { class: "btn", type: "button", text: `Show ${Math.min(60, hits.length - shown)} more`, onclick: () => { shown += 60; draw(); } }),
+            " ", el("button", { class: "btn quiet", type: "button", text: `Show all ${fmt(hits.length, 0)}`, onclick: () => { shown = hits.length; draw(); } })) : null)
+          : el("div", { class: "card" }, el("div", { class: "empty", text: "No dataset matches. Try a survey name, a producer or a year." })));
     }
-    put(body,
-      nso.how ? el("section", { class: "card rs-how" }, el("h2", { text: "Asking the National Statistics Office for microdata" }),
-        el("ol", {}, nso.how.map((s) => el("li", { text: s }))),
-        el("p", {}, el("b", { text: "Price: " }), r.micro.nso_price || nso.price), el("p", { text: r.micro.conditions }),
-        el("p", { class: "rs-links" }, outLink(nso.rules, "NSO's rules for microdata"), outLink("https://microdata.nsonepal.gov.np/index.php/catalog", "NSO Microdata Catalog"))) : null,
-      el("div", { class: "pub-filters" }, el("div", { class: "field rs-find" }, el("label", { text: "Find a dataset" }), researchSearch(state, "living standards, labour force, census, health…", "Find a dataset", draw)),
-        researchSelect(state, "p", "Held by", [["", "All holders"], ...uniq("producer").map((v) => [v, v])], draw),
-        researchSelect(state, "a", "Access", [["", "Any access"], ...uniq("access").map((v) => [v, v])], draw)),
-      results,
-      el("p", { class: "note" }, `${r.micro.note} Checked on ${fullDay(r.micro.checked)}. Rules and prices change: confirm with the holder before you plan around them.`));
+    const codes = [...new Set(all.map(accessOf))].sort((x, y) => all.filter((m) => accessOf(m) === y).length - all.filter((m) => accessOf(m) === x).length);
+    put(filters, el("div", { class: "field rs-find" }, el("label", { text: "Find a dataset" }), researchSearch(state, "living standards, labour force, census, enterprise, health…", "Find a dataset", change)),
+      researchSelect(state, "c", "Catalogue", [["", `All catalogues (${fmt(all.length, 0)})`], ...cat.catalogs.map((c) => [c.key, `${c.short} (${fmt(c.count, 0)})`])], change),
+      researchSelect(state, "a", "Access", [["", "Any access"], ...codes.map((c) => [c, `${accessName(c)} (${all.filter((m) => accessOf(m) === c).length})`])], change),
+      researchSelect(state, "y", "Years", [["", "All years"], ...decades.map((d) => [String(d), `${d}s`])], change),
+      researchSelect(state, "o", "Order", [["", "Newest first"], ["az", "A to Z"]], change));
+    put(body, guide, filters, results,
+      el("p", { class: "note" }, `The list is read twice a day from the catalogues of `, cat.catalogs.flatMap((c, n) => [n ? ", " : "", outLink(c.url, c.name)]),
+        `${cat.built ? `; last changed ${nepalStamp(cat.built)}` : ""}. A study listed by several catalogues appears once, with a link to each. Access and price are as each catalogue states them; rules change, so confirm with the holder before you plan around them.`));
     draw();
   });
 }
@@ -3723,7 +3767,7 @@ const SECTOR_BRIEF = { real: "GDP, growth and the structure of the economy", pri
  * keyboard; one open menu closes the other.
  */
 const openMenus = new Set();
-function navMenu(bar, { id, label, items, current, brief, count, head, note, badge }) {
+function navMenu(bar, { id, label, items, current, brief, count, head, note }) {
   const here = items.find((x) => x.key === current), wide = !!head;
   const menu = el("div", { class: "submenu" + (wide ? " wide" : ""), id, hidden: "" },
     head ? el("p", { class: "submenu-head", text: head }) : null,
@@ -3731,7 +3775,7 @@ function navMenu(bar, { id, label, items, current, brief, count, head, note, bad
       el("b", {}, el("span", { text: x.label }), count ? el("i", { "data-count": x.key, text: count(x.key) }) : null), el("span", { text: brief[x.key] || "" }))),
     note ? el("p", { class: "submenu-note", text: note }) : null);
   const button = el("button", { type: "button", class: "tab-more" + (here ? " current" : ""), "aria-expanded": "false", "aria-controls": id, "aria-haspopup": "true" },
-    here ? `${label}: ${here.label}` : label, badge || null, el("span", { class: "caret", "aria-hidden": "true" }));
+    label, here ? el("span", { class: "sr-only", text: `: ${here.label}` }) : null, el("span", { class: "caret", "aria-hidden": "true" }));
   let closing = null, openedAt = 0;
   const place = () => { const r = button.getBoundingClientRect(), host = bar.getBoundingClientRect(), width = Math.min(wide ? 580 : 292, host.width - 16);
     menu.style.left = `${Math.max(8, Math.min(r.left - host.left, host.width - width - 8))}px`; };
@@ -3758,15 +3802,12 @@ function renderNav(current) {
   const sectors = SECTIONS.filter((x) => x.category), research = SECTIONS.filter((x) => x.group === "research"), top = SECTIONS.filter((x) => !x.category && (!x.group || x === research[0]));
   for (const old of bar.querySelectorAll(".submenu")) old.remove();
   openMenus.clear();
-  const fresh = newArticleCount();
   const researchMenu = navMenu(bar, { id: "researchMenu", label: "Research", items: research, current, brief: RESEARCH_BRIEF, count: researchCount,
-    head: "Research on Nepal's economy: the studies, the institutes, the commentary and the data behind them.",
-    note: "Lists are in alphabetical order. A listing is not a ranking or an endorsement.",
-    badge: fresh ? el("span", { class: "count blink", title: `${fresh} new journal article${fresh === 1 ? "" : "s"} in the last ${daysText(newDaysArticles())}`, text: String(fresh) }) : null });
+    head: "Research on Nepal's economy: the studies, the institutes, the blogs and the data behind them.",
+    note: "A listing is not a ranking or an endorsement." });
   const sectorMenu = navMenu(bar, { id: "sectorMenu", label: "Sectors", items: sectors, current, brief: SECTOR_BRIEF });
   put(nav, ...top.map((x) => x.group ? researchMenu.button : el("a", { href: `#/${x.key}`, "aria-current": x.key === current ? "page" : null }, x.label,
-      x.key === "releases" && newReleases().length ? el("span", { class: "count", text: String(newReleases().length) }) : null,
-      x.key === "publications" && newPubs().length ? el("span", { class: "count blink", title: `${newPubs().length} new in the last ${daysText(newDays())}`, text: String(newPubs().length) }) : null)),
+      x.key === "releases" && newReleases().length ? el("span", { class: "count", text: String(newReleases().length) }) : null)),
     el("span", { class: "sep", "aria-hidden": "true" }), sectorMenu.button);
   bar.append(researchMenu.menu, sectorMenu.menu);
   // On a narrow screen the bar scrolls sideways: the tab of the page that is open is brought into view.
