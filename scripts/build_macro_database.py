@@ -380,7 +380,109 @@ def read_annual_national_accounts():
                            f"Annual growth at constant 2010/11 prices. Source worksheet: {sheet}, Table 1.",
                            category="Real sector", group="Annual GDP growth by activity", nature="rate",
                            order=(100 + n if not code else n))
+        read_expenditure_accounts(rows, path.name, sheet)
     wb.close()
+
+
+# Tables 6 to 8 of the 2010/11-base worksheet, in the order the rows are published. Several rows share a name
+# ("Goods", "Services", "Private", "GDP"), so each is identified by its place in the table, not by its name alone.
+EXPENDITURE_ROWS = [
+    ("grossdomesticproductgdp", "gdp", "GDP at purchasers' prices"),
+    ("finalconsumptionexpenditure", "final_consumption", "Final consumption expenditure"),
+    ("governmentconsumption", "government_consumption", "Government consumption"),
+    ("collectiveconsumption", "government_collective_consumption", "Government consumption: collective"),
+    ("individualconsumption", "government_individual_consumption", "Government consumption: individual"),
+    ("privateconsumption", "private_consumption", "Private consumption"),
+    ("food", "private_consumption_food", "Private consumption: food"),
+    ("nonfood", "private_consumption_non_food", "Private consumption: non-food"),
+    ("services", "private_consumption_services", "Private consumption: services"),
+    ("nonprofitinstitutionsservinghouseholds", "npish_consumption", "Consumption of non-profit institutions serving households"),
+    ("actualfinalconsumptionexpenditureofhousehold", "household_actual_consumption", "Actual final consumption of households"),
+    ("grosscapitalformation", "gross_capital_formation", "Gross capital formation"),
+    ("grossfixedcapitalformationgfcf", "gross_fixed_capital_formation", "Gross fixed capital formation"),
+    ("generalgovernment", "gfcf_general_government", "Gross fixed capital formation: general government"),
+    ("stateownedenterprises", "gfcf_state_owned_enterprises", "Gross fixed capital formation: state-owned enterprises"),
+    ("private", "gfcf_private", "Gross fixed capital formation: private"),
+    ("changeinstock", "change_in_stocks", "Change in stocks"),
+    ("netexportsofgoodsandservices", "net_exports", "Net exports of goods and services"),
+    ("imports", "imports", "Imports of goods and services"),
+    ("goods", "imports_goods", "Imports of goods"),
+    ("services", "imports_services", "Imports of services"),
+    ("exports", "exports", "Exports of goods and services"),
+    ("goods", "exports_goods", "Exports of goods"),
+    ("services", "exports_services", "Exports of services"),
+    ("gdp", "gdp_sum_of_components", "GDP, sum of expenditure components"),
+    ("statisticaldiscrepancies", "statistical_discrepancy", "Statistical discrepancy"),
+    ("statisticaldiscrepanciesas", "statistical_discrepancy_share_of_gdp", "Statistical discrepancy, share of GDP"),
+]
+INCOME_ROWS = [
+    ("grossdomesticproductgdp", None, ""),
+    ("compensationofemployees", "compensation_of_employees", "Compensation of employees"),
+    ("taxeslesssubsidiesonproductionandimports", "taxes_less_subsidies_on_production_and_imports", "Taxes less subsidies on production and imports"),
+    ("othertaxeslesssubsidiesonproduction", "other_taxes_less_subsidies_on_production", "Other taxes less subsidies on production"),
+    ("taxeslesssubsidiesonproducts", "taxes_less_subsidies_on_products", "Taxes less subsidies on products"),
+    ("operatingsurplusmixedincomegross", "operating_surplus_and_mixed_income", "Operating surplus and mixed income, gross"),
+    ("primaryincomereceivable", "primary_income_receivable", "Primary income receivable from abroad"),
+    ("primaryincomepayable", "primary_income_payable", "Primary income payable abroad"),
+    ("grossnationalincomegni", "gross_national_income", "Gross national income"),
+    ("currenttransfersreceivable", "current_transfers_receivable", "Current transfers receivable from abroad"),
+    ("currenttransferspayable", "current_transfers_payable", "Current transfers payable abroad"),
+    ("grossnationaldisposableincomegndi", "gross_national_disposable_income", "Gross national disposable income"),
+    ("finalconsumptionexpenditure", None, ""),
+    ("grossdomesticsaving", "gross_domestic_saving", "Gross domestic saving"),
+    ("grossnationalsaving", "gross_national_saving", "Gross national saving"),
+    ("grosscapitalformation", None, ""),
+    ("lendingborrowingresourcegap", "net_lending_or_borrowing", "Net lending (+) or borrowing (-), resource gap"),
+]
+
+
+def read_expenditure_accounts(rows, source, sheet):
+    """GDP by expenditure at current and constant prices, and national income and saving, from NSO's annual accounts."""
+    squash = lambda v: re.sub(r"[^a-z]", "", clean(v).lower())
+    tables = [
+        (6, r"expenditure", EXPENDITURE_ROWS, "annual_gdp_expenditure_current__", "GDP by expenditure, current prices",
+         "at current prices"),
+        (7, r"expenditure", EXPENDITURE_ROWS, "annual_gdp_expenditure_constant__", "GDP by expenditure, constant prices",
+         "at constant 2010/11 prices"),
+        (8, r"disposable income|saving", INCOME_ROWS, "annual_national_income__", "National income and saving", "at current prices"),
+    ]
+    for number_, wanted, spec, prefix, group, basis in tables:
+        start = next((i for i, r in enumerate(rows) if re.match(rf"\s*Table\s*{number_}\s*:", clean(cell(r, 2))) and re.search(wanted, clean(cell(r, 2)), re.I)), None)
+        if start is None:
+            warnings.append(f"{source}: Table {number_} ({group}) not found in worksheet {sheet}.")
+            continue
+        header = next((i for i in range(start + 1, min(start + 8, len(rows))) if sum(1 for v in rows[i] if is_ad_fiscal_year(v)) >= 5), None)
+        if header is None:
+            warnings.append(f"{source}: fiscal-year header not found for Table {number_} in worksheet {sheet}.")
+            continue
+        years = {c: fy_label(fy_start(v)) for c, v in enumerate(rows[header], start=1) if c >= 3 and is_ad_fiscal_year(v)}
+        at, made, missed = 0, 0, []
+        for r in rows[header + 1:header + 60]:
+            name = squash(cell(r, 2))
+            if not name:
+                continue
+            if name.startswith("rrevised") or re.match(r"\s*Table\s*\d+", clean(cell(r, 2))):
+                break
+            # The next expected row, or one a little further on if a row has been dropped from the table.
+            hit = next((j for j in range(at, min(at + 4, len(spec))) if name == spec[j][0] or (spec[j][0].endswith("as") and name.startswith(spec[j][0]))), None)
+            if hit is None:
+                missed.append(clean(cell(r, 2)))
+                continue
+            at = hit + 1
+            key, label = spec[hit][1], spec[hit][2]
+            if not key:
+                continue                                     # a line already carried by another table
+            share = key.endswith("share_of_gdp")
+            obs = [{"date": annual_date(fy), "period": fy, "fiscal_year": fy, "value": number(cell(r, c))} for c, fy in years.items()]
+            if add_series(prefix + key, label + ", " + basis, "Percent" if share else "NPR million", "Annual", obs, source,
+                          f"National Statistics Office annual national accounts, {basis}, as republished by NRB. Source worksheet: {sheet}, Table {number_}."
+                          + (" GDP equals the sum of expenditure components plus the statistical discrepancy." if number_ in (6, 7) else ""),
+                          category="Real sector", group=group, nature="rate" if share else "flow"):
+                made += 1
+        if missed:
+            warnings.append(f"{source}: Table {number_} has rows that were not recognised and were left out ({', '.join(missed[:4])}).")
+        if made < len([x for x in spec if x[1]]) - 2:
+            warnings.append(f"{source}: Table {number_} gave {made} of {len([x for x in spec if x[1]])} expected series; its layout may have changed.")
 
 
 # --------------------------------------------------------------------------- prices

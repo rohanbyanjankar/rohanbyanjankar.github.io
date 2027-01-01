@@ -49,6 +49,25 @@ def main():
     db = json.loads(DATA.read_text(encoding="utf-8"))
     series = db["series"]
 
+    # 0. GDP by expenditure: the components must add up as the national accounts say they do.
+    for prefix, basis in (("annual_gdp_expenditure_current__", "current prices"), ("annual_gdp_expenditure_constant__", "constant prices")):
+        need = ["gdp", "final_consumption", "gross_capital_formation", "net_exports", "exports", "imports", "gdp_sum_of_components", "statistical_discrepancy"]
+        if any(prefix + k not in series for k in need):
+            notes.append(f"GDP by expenditure, {basis}: not in this build (the national accounts table was not read)")
+            continue
+        part = {k: by_date(series[prefix + k]) for k in need}
+        worst = 0.0
+        for d, gdp in part["gdp"].items():
+            if any(d not in part[k] for k in need) or not gdp:
+                continue
+            total = part["final_consumption"][d] + part["gross_capital_formation"][d] + part["net_exports"][d]
+            worst = max(worst, abs(total - part["gdp_sum_of_components"][d]) / abs(gdp), abs(part["gdp_sum_of_components"][d] + part["statistical_discrepancy"][d] - gdp) / abs(gdp),
+                        abs(part["exports"][d] - part["imports"][d] - part["net_exports"][d]) / abs(gdp))
+        if worst > 0.001:
+            errors.append(f"GDP by expenditure, {basis}: consumption, capital formation and net exports do not add up to GDP (largest gap {worst:.2%} of GDP)")
+        else:
+            notes.append(f"GDP by expenditure, {basis}: {len(part['gdp'])} years, components add up to GDP")
+
     # 1. Structure: ids, dates, values, ordering.
     for sid, item in series.items():
         if not re.fullmatch(r"[A-Za-z0-9_]+", sid):
