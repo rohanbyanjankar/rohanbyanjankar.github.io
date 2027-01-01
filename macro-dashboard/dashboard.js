@@ -3678,7 +3678,7 @@ function renderCommentary(params) {
     }
     const blogs = sources.filter((x) => x.kind === "blog").length, outlets = sources.length - blogs;
     put(body, filters, results,
-      el("p", { class: "note" }, `Titles come from ${blogs} blog${blogs === 1 ? "" : "s"} and the opinion pages of ${outlets} news outlet${outlets === 1 ? "" : "s"}, read twice a day and kept for a year. A piece from a news outlet is listed when the outlet files it as opinion, a column or a blog and its title is about the economy. Only the title, its link and its date are kept: no text and no author names. A listing is not an endorsement.`));
+      el("p", { class: "note" }, `Titles come from ${blogs} blog${blogs === 1 ? "" : "s"} and the opinion pages of ${outlets} news outlet${outlets === 1 ? "" : "s"}, read twice a day; op-eds stay for a year and blog posts for three. A piece from a news outlet is listed when the outlet files it as opinion, a column or a blog and its title is about the economy. Only the title, its link and its date are kept: no text and no author names. A listing is not an endorsement.`));
     drawFilters();
     draw();
   });
