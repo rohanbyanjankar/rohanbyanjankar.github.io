@@ -3717,7 +3717,7 @@ function renderMicrodata(params) {
         el("p", { class: "note", text: `${r.micro.note} Checked on ${fullDay(r.micro.checked)}.` }));
       return;
     }
-    const all = cat.items, state = { q: params.get("q") || "", c: params.get("c") || "", a: params.get("a") || "", y: params.get("y") || "", o: params.get("o") || "" }, filters = el("div", { class: "pub-filters" });
+    const all = cat.items, state = { q: params.get("q") || "", c: params.get("c") || "", a: params.get("a") || "", g: params.get("g") || "", y: params.get("y") || "", o: params.get("o") || "" }, filters = el("div", { class: "pub-filters" });
     let shown = 60;
     const inCat = (m, key) => m.c === key || (m.also || []).some((x) => x.c === key);
     const accessOf = (m) => (m.c === "nso" ? (m.a === "none" ? "none" : "nso") : m.a || "");
@@ -3728,7 +3728,7 @@ function renderMicrodata(params) {
       const code = accessOf(m), holder = cat.held[m.c];
       return el("article", { class: "md-row" },
         el("div", { class: "md-what" }, el("h3", {}, outLink(m.u, m.t), m.years && !m.t.includes(String(m.y0)) ? el("small", { text: ` ${m.years}` }) : null),
-          el("p", { class: "rs-kind", text: m.p || "Producer not stated in the entry" })),
+          el("p", { class: "rs-kind", text: `${m.p || "Producer not stated in the entry"}${m.g ? " · covers several countries, Nepal among them" : ""}` })),
         el("div", { class: "md-access" }, el("span", { class: "pill", text: accessName(code) }),
           el("p", {}, el("b", { text: "Price: " }), code === "nso" ? "set by NSO for each dataset and user category; amounts are not published online." : code === "remote" ? "set by the agency that holds the files." : code === "none" ? "not applicable." : "no charge is stated in the catalogue.")),
         el("div", { class: "md-how" }, el("details", {}, el("summary", { text: "How to get it" }),
@@ -3738,7 +3738,7 @@ function renderMicrodata(params) {
     function draw() {
       keepInAddress("microdata", state);
       const words = wordsOf(state.q);
-      const hits = all.filter((m) => (!state.c || inCat(m, state.c)) && (!state.a || accessOf(m) === state.a) && (!state.y || (m.y0 && Math.floor(m.y0 / 10) * 10 === +state.y)) && words.every((w) => m.ht.includes(w)));
+      const hits = all.filter((m) => (!state.c || inCat(m, state.c)) && (!state.a || accessOf(m) === state.a) && (!state.g || (state.g === "np") === !m.g) && (!state.y || (m.y0 && Math.floor(m.y0 / 10) * 10 === +state.y)) && words.every((w) => m.ht.includes(w)));
       if (state.o === "az") hits.sort((x, y) => x.t.localeCompare(y.t));
       put(results,
         el("p", { class: "daily-line" }, el("b", { text: fmt(hits.length, 0) }), ` dataset${hits.length === 1 ? "" : "s"}`, state.q.trim() ? ` for “${state.q.trim()}”` : "", hits.length < all.length ? ` of ${fmt(all.length, 0)}` : ""),
@@ -3751,6 +3751,7 @@ function renderMicrodata(params) {
     put(filters, el("div", { class: "field rs-find" }, el("label", { text: "Find a dataset" }), researchSearch(state, "living standards, labour force, census, enterprise, health…", "Find a dataset", change)),
       researchSelect(state, "c", "Catalogue", [["", `All catalogues (${fmt(all.length, 0)})`], ...cat.catalogs.map((c) => [c.key, `${c.short} (${fmt(c.count, 0)})`])], change),
       researchSelect(state, "a", "Access", [["", "Any access"], ...codes.map((c) => [c, `${accessName(c)} (${all.filter((m) => accessOf(m) === c).length})`])], change),
+      researchSelect(state, "g", "Coverage", [["", "Nepal and multi-country"], ["np", `Nepal only (${all.filter((m) => !m.g).length})`], ["multi", `Multi-country (${all.filter((m) => m.g).length})`]], change),
       researchSelect(state, "y", "Years", [["", "All years"], ...decades.map((d) => [String(d), `${d}s`])], change),
       researchSelect(state, "o", "Order", [["", "Newest first"], ["az", "A to Z"]], change));
     put(body, guide, filters, results,

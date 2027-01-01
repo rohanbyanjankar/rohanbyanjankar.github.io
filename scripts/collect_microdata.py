@@ -94,10 +94,11 @@ def read_catalog(web: Web, cat: dict) -> tuple[list[dict] | None, str]:
             if not batch or (found is not None and len(rows) >= int(found)) or (found is None and len(batch) < PAGE):
                 break
             page += 1
-        kept = [r for r in rows if cat.get("all") or about_nepal(r)]
-        other = sorted({clean(r.get("nation"))[:40] for r in rows if not (cat.get("all") or about_nepal(r))})
-        if other:
-            print(f"    {cat['short']}: left out as not on Nepal, by country: {other[:8]}")
+        # A catalogue asked for one country answers with that country's studies, those of many countries included
+        # (their list of countries is cut short, so Nepal's name may not show). Only an answer too large to be a
+        # country's own is sifted by name.
+        sifted = not cat.get("all") and not (ask.get("country") and found is not None and int(found) <= 1500)
+        kept = [r for r in rows if not sifted or about_nepal(r)]
         if kept:
             notes.append(f"{urlencode(ask) or 'all'}: {len(rows)} read, {len(kept)} on Nepal")
             return [study(cat, r) for r in kept], "; ".join(notes)
@@ -123,6 +124,8 @@ def study(cat: dict, row: dict) -> dict:
         item["p"] = producer
     if access:
         item["a"] = access
+    if not cat.get("all") and clean(row.get("nation")).lower() != "nepal":
+        item["g"] = 1                                               # a study of several countries, Nepal among them
     return item
 
 
@@ -195,7 +198,7 @@ def main() -> int:
     catalogs = [{"key": c["key"], "name": c["name"], "short": c["short"], "url": c["base"] + "/catalog",
                  "count": sum(1 for i in items if i["c"] == c["key"] or any(a["c"] == c["key"] for a in i.get("also", [])))} for c in CATALOGS]
     catalogs = [c for c in catalogs if c["count"]]
-    payload = {"note": "Microdata on Nepal as the catalogues describe it: t title, y0 and y1 years, p producer, a how the data can be had (open, direct, public, licensed, enclave, remote, none), c the catalogue whose entry u opens, id its reference there, also other catalogues that list the study.",
+    payload = {"note": "Microdata on Nepal as the catalogues describe it: t title, y0 and y1 years, p producer, a how the data can be had (open, direct, public, licensed, enclave, remote, none), g 1 for a study of several countries, c the catalogue whose entry u opens, id its reference there, also other catalogues that list the study.",
                "catalogs": catalogs, "items": items, "state": state}
     same = json.dumps({k: payload[k] for k in ("catalogs", "items")}, ensure_ascii=False, sort_keys=True) == json.dumps({k: old.get(k) for k in ("catalogs", "items")}, ensure_ascii=False, sort_keys=True)
     if same and OUT.exists():
