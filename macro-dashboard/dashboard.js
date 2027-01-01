@@ -1662,7 +1662,7 @@ function renderOverview() {
     title("The economy by sector", "Six sectors, each with its charts and the full list of its indicators."), sectorCards(list),
     title("Charts to start with"), grid,
     title("Key indicators", "Latest reading, change on a year earlier and recent path. Select an indicator to chart it."), board,
-    title("What the database holds", "How many indicators are live, at what frequency, and where they come from."), facts, el("div", { class: "split" }, coverage, sources));
+    title("What the database holds", "How many indicators are live, at what frequency, and where they come from."), facts, el("div", { class: "split" }, coverage, sources), colophon());
   for (const spec of picks) {
     const parts = chartCard(spec);
     parts.body.append(el("div", { class: "empty", text: "Loading…" }));
@@ -3511,6 +3511,38 @@ const SOURCE_LINKS = [["Nepal Rastra Bank", "https://www.nrb.org.np/"], ["Minist
   ["National Statistics Office", "https://nsonepal.gov.np/"], ["Kalimati market board", "https://kalimatimarket.gov.np/"], ["World Bank", "https://www.worldbank.org/en/country/nepal"],
   ["International Monetary Fund", "https://www.imf.org/en/Countries/NPL"], ["Asian Development Bank", "https://www.adb.org/where-we-work/nepal"], ["ABDC Journal Quality List", "https://abdc.edu.au/abdc-journal-quality-list/"]];
 
+/* The people behind the site, in the order they are credited. Names an administrator adds on the Administrator page
+   (contributors who agreed to be shown) follow these. */
+const CONTRIBUTORS = ["Rohan Byanjankar", "Pujan Adhikari", "Niraj Bhusal"];
+const SITE_URL = "https://rohanbyanjankar.github.io/macro-dashboard/";
+const FIRST_YEAR = 2027;                                         // the year the Observatory was released
+const creditNames = () => [...CONTRIBUTORS, ...((store.public && store.public.contributors) || []).map((n) => String(n).trim())
+  .filter((n) => n && !CONTRIBUTORS.some((c) => c.toLowerCase() === n.toLowerCase())).slice(0, 40)];
+const nameList = (names) => (names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`);
+/** "Rohan Byanjankar" as a reference list writes it: "Byanjankar, R." */
+const citedName = (name) => { const parts = name.trim().split(/\s+/), last = parts.pop(); return `${last}, ${parts.map((x) => x[0].toUpperCase() + ".").join(" ")}`; };
+function citation() {
+  const who = CONTRIBUTORS.map(citedName), now = nepalNow();
+  const authors = who.length < 3 ? who.join(", & ") : `${who.slice(0, -1).join(", ")}, & ${who[who.length - 1]}`;
+  return { authors: `${authors} (${FIRST_YEAR}). `, title: "Nepal Economic Observatory", rest: `. Retrieved ${LONG_MONTHS[now.getUTCMonth()]} ${now.getUTCDate()}, ${now.getUTCFullYear()}, from ${SITE_URL}` };
+}
+/** The suggested reference with a button that copies it. */
+function citeBlock() {
+  const c = citation(), copy = el("button", { class: "btn", type: "button", text: "Copy citation" });
+  copy.onclick = () => {
+    const done = (text) => { copy.textContent = text; setTimeout(() => { copy.textContent = "Copy citation"; }, 2000); };
+    if (!navigator.clipboard) { done("Select the text to copy it"); return; }
+    navigator.clipboard.writeText(c.authors + c.title + c.rest).then(() => done("Citation copied"), () => done("Select the text to copy it"));
+  };
+  return [el("p", { class: "cite-text" }, c.authors, el("i", { text: c.title }), c.rest), copy];
+}
+/** The end of the home page: who the Observatory is by, and how to cite it. */
+function colophon() {
+  return el("section", { class: "colophon", "aria-label": "Contributors and citation" },
+    el("div", { class: "colophon-who" }, el("h2", { text: "Contributors" }), el("ul", {}, creditNames().map((n) => el("li", { text: n })))),
+    el("div", { class: "colophon-cite" }, el("h2", { text: "Cite the Observatory" }), ...citeBlock()));
+}
+
 /** The footer of every page: where to go, where the material comes from, how the figures are prepared, when they were refreshed. */
 function renderFoot() {
   const m = store.meta.methodology || {};
@@ -3526,26 +3558,29 @@ function renderFoot() {
   const live = isLive();
   const data = nepalStamp(live ? store.live.generated || store.meta.generated_utc : store.meta.generated_utc);
   const docs = store.recent && store.recent.generated_utc ? nepalStamp(store.recent.generated_utc) : "";
-  const names = (store.public && store.public.contributors) || [];
+  const names = creditNames();
+  const cite = el("details", { class: "foot-notes foot-cite", id: "footCite" }, el("summary", { text: "How to cite this site" }), ...citeBlock());
   const mark = $(".brand-mark").cloneNode(true);
   put($("#foot"),
     el("div", { class: "wrap foot-top" },
       el("div", { class: "foot-brand" }, el("a", { class: "foot-name", href: "#/overview" }, mark, el("span", { text: "Nepal Economic Observatory" })),
         el("p", { text: "Official figures, publications and research on Nepal's economy, gathered from their publishers and checked every day." }),
-        el("p", { class: "foot-caution", text: "Figures are reproduced for analysis. They are not official statistics of this site; for official use, go to the source." })),
+        el("p", { class: "foot-caution", text: "Figures are reproduced for analysis. They are not official statistics of this site; for official use, go to the source." }),
+        el("div", { class: "foot-people" }, el("h2", { text: "Contributors" }), el("ul", {}, names.map((n) => el("li", { text: n }))))),
       column("Explore", SECTIONS.filter((x) => !x.category).map((x) => [x.label, `#/${x.key}`])),
       column("Sectors", SECTIONS.filter((x) => x.category).map((x) => [x.label, `#/${x.key}`])),
       column("Sources", SOURCE_LINKS.map(([text, href]) => [text, href, true])),
       el("nav", { class: "foot-col", "aria-label": "This site" }, el("h2", { text: "This site" }), el("ul", {},
         el("li", {}, el("button", { type: "button", text: "How the figures are prepared", onclick: () => { notes.open = true; notes.scrollIntoView({ block: "start", behavior: "smooth" }); } })),
+        el("li", {}, el("button", { type: "button", text: "How to cite this site", onclick: () => { cite.open = true; cite.scrollIntoView({ block: "start", behavior: "smooth" }); } })),
         el("li", {}, el("a", { href: "#/releases", text: "What was released lately" })),
         el("li", {}, el("a", { href: "#/admin", text: store.session ? "Administrator" : "Administrator sign in" })),
         el("li", {}, el("button", { type: "button", text: "Back to the top", onclick: () => window.scrollTo({ top: 0, behavior: "smooth" }) }))))),
-    el("div", { class: "wrap" }, notes),
+    el("div", { class: "wrap" }, notes, cite),
     el("div", { class: "foot-base" }, el("div", { class: "wrap foot-base-in" },
       el("p", {}, data ? `Indicators refreshed ${data}.` : "", docs ? ` Publications refreshed ${docs}.` : ""),
       el("p", {}, `Nepal Economic Observatory, ${new Date().getFullYear()}. Data and documents remain the work of their publishers.`,
-        names.length ? ` Contributors: ${names.slice(0, 40).join(", ")}.` : ""))));
+        el("span", { class: "print-only", text: ` Contributors: ${nameList(names)}.` })))));
 }
 
 /** What every visitor may read from the database: the site notice and the names contributors agreed to show. */
