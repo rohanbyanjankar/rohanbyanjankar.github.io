@@ -1,5 +1,5 @@
 {
- "note": "Where the Commentary page reads titles from: personal blogs (named by their address) and the opinion pages of news outlets. opinion_feeds are tried first and hold opinion pieces only; in general_feeds a piece counts when its address or its category marks it as opinion, a column or a blog. An opinion feed whose entries carry no such mark is read as a general feed unless its address is listed under \"trusted\" by hand. Only titles about the economy are kept. Kept by hand.",
+ "note": "Where the Commentary page reads titles from: personal blogs (named by their address) and the opinion pages of news outlets. opinion_feeds are tried first and hold opinion pieces only; in general_feeds a piece counts when its address or its category marks it as opinion, a column or a blog. An opinion feed whose entries carry no such mark is read as a general feed unless its address is listed under \"trusted\" by hand. Only titles about the economy are kept. Kept by hand. skip_labels on a blog leaves out posts that carry one of those labels.",
  "blogs": [
   {
    "key": "blog:sapkotac.blogspot.com",
@@ -11,9 +11,12 @@
   {
    "key": "blog:rohanbyanjankar.com.np",
    "name": "rohanbyanjankar.com.np",
-   "home": "https://rohanbyanjankar.com.np/",
+   "home": "https://www.rohanbyanjankar.com.np/",
    "lang": "en",
-   "kind": "blog"
+   "kind": "blog",
+   "skip_labels": [
+    "Software"
+   ]
   },
   {
    "key": "blog:siddhabhatta.com.np",
@@ -25,7 +28,7 @@
   {
    "key": "blog:bbregmi.com",
    "name": "bbregmi.com",
-   "home": "https://bbregmi.com/",
+   "home": "https://www.bbregmi.com/",
    "lang": "en",
    "kind": "blog"
   },

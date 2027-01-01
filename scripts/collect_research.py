@@ -93,7 +93,9 @@ def read(web: Web, source: dict, remembered: dict) -> dict:
     guesses = GUESSES[::-1] if "blogspot." in source["home"] else GUESSES   # Blogger keeps its feed at feeds/posts/default
     candidates += [urljoin(source["home"], g) for g in guesses]
     if source.get("feed_first"):                                    # a blog: its feed is asked for before anything else
-        candidates = candidates[:3]
+        blogger, plain = urljoin(source["home"], "feeds/posts/default?alt=rss"), urljoin(source["home"], "feed/")
+        first = [blogger, plain] if "blogspot." in source["home"] else [plain, blogger]      # Blogger also serves blogs on their own domain
+        candidates = ([state["feed"]] if state.get("feed") else []) + first + [urljoin(source["home"], "rss.xml")]
     seen = set()
     for url in candidates:
         if url in seen or not same_site(url, homes):
@@ -118,6 +120,8 @@ def read(web: Web, source: dict, remembered: dict) -> dict:
         link, title = e["link"], e["title"][:240]
         if not link.startswith(("https://", "http://")) or not same_site(link, homes) or len(title) < 6 or LEFT_OUT.search(title):
             continue
+        if source.get("skip") and any(c.lower() in source["skip"] for c in e["categories"]):      # labels of posts that are not about the economy
+            continue
         item = {"t": title, "u": link}
         if e["when"]:
             item["d"] = e["when"].strftime("%Y-%m-%d")
@@ -135,7 +139,8 @@ def commentary_sources() -> list[dict]:
 
 
 def read_blog(web: Web, source: dict, remembered: dict) -> tuple[list[dict], dict]:
-    state = read(web, {"key": source["key"], "name": source["name"], "home": source["home"], "also": [], "feed_first": True, "keep": 40},
+    state = read(web, {"key": source["key"], "name": source["name"], "home": source["home"], "also": [], "feed_first": True, "keep": 40,
+                       "skip": [c.lower() for c in source.get("skip_labels", [])]},
                  {k: remembered.get(k) for k in ("feed", "last_ok") if remembered.get(k)})
     items = state.pop("items", []) if state.get("status") == "ok" else []
     state.pop("page_title", None)
