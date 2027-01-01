@@ -56,6 +56,9 @@ body { font-variant-numeric: tabular-nums; color: var(--ink); }
 .has-brief .cutoff-display { display: none; }
 .has-brief .page-head h1 { margin-bottom: 0; }
 .brief-table .brief-total th, .brief-table .brief-total td { font-weight: 700; background: #f4f2ec; }
+.brief-table .brief-group th, .brief-table .brief-group td { font-weight: 700; }
+.brief-table .brief-child th { padding-left: 38px; }
+.exec-structure-table tr.exec-grand td:first-child { padding-left: 46px; color: var(--muted); }
 .brief-table td.gain, .brief-table td.loss { font-weight: 600; }
 .brief-ach { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .brief-ach b { width: 44px; font-weight: 600; }
