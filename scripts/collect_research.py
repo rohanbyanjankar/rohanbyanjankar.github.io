@@ -37,7 +37,7 @@ from collect_news import Web, announced_feeds, is_economic, parse_feed, written_
 ROOT = Path("data/research")
 OUT = ROOT / "latest.json"
 COMMENTARY = ROOT / "commentary.json"
-KEPT_DAYS, KEPT_MOST = 365, 2000   # how long a commentary title stays, and how many at most
+KEPT_DAYS, KEPT_MOST = 365, 2000   # how long an opinion title stays (a blog post: three years), and how many at most
 KEEP = 12                       # titles kept for each site
 # Not publications: vacancies and calls, and the gambling spam that turns up in the feed of a site that was broken into.
 LEFT_OUT = re.compile(r"call for (?:applications?|proposals?|papers?|expression)|vacanc|job opening|we are hiring|\bintern(?:ship)?s?\b|fellowship program|\btender\b|"
@@ -123,7 +123,7 @@ def read(web: Web, source: dict, remembered: dict) -> dict:
             item["d"] = e["when"].strftime("%Y-%m-%d")
         items.append(item)
     items.sort(key=lambda x: x.get("d", ""), reverse=True)
-    state.update({"feed": used, "status": "ok", "last_ok": now, "items": items[:KEEP]})
+    state.update({"feed": used, "status": "ok", "last_ok": now, "items": items[:source.get("keep", KEEP)]})
     state.pop("note", None)
     print(f"  {source['name']}: {len(items)} titles in {used}; home page says: {state.get('page_title', '')!r}")
     return state
@@ -135,7 +135,7 @@ def commentary_sources() -> list[dict]:
 
 
 def read_blog(web: Web, source: dict, remembered: dict) -> tuple[list[dict], dict]:
-    state = read(web, {"key": source["key"], "name": source["name"], "home": source["home"], "also": [], "feed_first": True},
+    state = read(web, {"key": source["key"], "name": source["name"], "home": source["home"], "also": [], "feed_first": True, "keep": 40},
                  {k: remembered.get(k) for k in ("feed", "last_ok") if remembered.get(k)})
     items = state.pop("items", []) if state.get("status") == "ok" else []
     state.pop("page_title", None)
@@ -155,8 +155,11 @@ def read_outlet(web: Web, source: dict, remembered: dict) -> tuple[list[dict], d
         tried.append(f"{url} -> {note if body is None else ('feed, ' + str(len(parsed)) + ' entries' if parsed is not None else 'not a feed')}")
         if parsed:
             marked = sum(1 for e in parsed if OPINION_PATH.search(urlparse(e["link"]).path) or OPINION_CATEGORY.search(" | ".join(e["categories"])))
-            if sort == "opinion" and marked * 2 < len(parsed):      # an address that answers with the outlet's general feed is read as one
+            if sort == "opinion" and marked * 2 < len(parsed) and url not in source.get("trusted", []):
+                # Nothing in the feed says that it is the opinion section: it is read as a general feed, and a few of its
+                # titles go to the log so that a person can decide whether to list the address under "trusted".
                 sort = "general"
+                print(f"    unmarked: {url} | " + " || ".join(f"{e['title'][:60]} [{urlparse(e['link']).path[:40]}] {e['categories'][:3]}" for e in parsed[:4]))
             kept = []
             for e in parsed:
                 link, title = e["link"], e["title"][:240]
@@ -167,13 +170,16 @@ def read_outlet(web: Web, source: dict, remembered: dict) -> tuple[list[dict], d
                     continue
                 if sort == "general" and not (OPINION_PATH.search(path) or OPINION_CATEGORY.search(cats)):
                     continue
-                if not (source.get("all_economy") or is_economic(e)):
+                if not is_economic(e):
                     continue
                 item = {"t": title, "u": link}
                 if e["when"]:
                     item["d"] = e["when"].strftime("%Y-%m-%d")
                 kept.append(item)
-            tried[-1] += f", {len(kept)} kept"
+            tried[-1] += f", {marked} marked as opinion, {len(kept)} kept"
+            if sort == "general" and not marked:
+                seen = sorted({c for e in parsed for c in e["categories"]})[:12]
+                print(f"    no mark in {url}: categories {seen}; first paths {[urlparse(e['link']).path[:30] for e in parsed[:3]]}")
             if sort == "opinion" or kept or not found:
                 found.append((url, sort, kept, len(parsed)))
             if sort == "opinion" or url == state.get("feed"):        # an opinion feed that answers, or the feed used last time, is the one to use
@@ -201,6 +207,8 @@ def collect_commentary(web: Web) -> None:
             pass
     today = datetime.now(timezone.utc) + timedelta(hours=5, minutes=45)     # the day in Nepal
     stamp, cut = today.strftime("%Y-%m-%d"), (today - timedelta(days=KEPT_DAYS)).strftime("%Y-%m-%d")
+    blog_cut = (today - timedelta(days=3 * 365)).strftime("%Y-%m-%d")      # a blog is written less often: its posts stay three years
+    blogs = {s["key"] for s in commentary_sources() if s["kind"] == "blog"}
     known = {i["u"]: i for i in old["items"]}
     state, listed = {}, commentary_sources()
     for source in listed:
@@ -219,7 +227,7 @@ def collect_commentary(web: Web) -> None:
                 day = stamp
             known[link] = {"t": i["t"], "u": link, "d": day, "s": source["key"], "l": written_in(i["t"])}
     keys = {s["key"] for s in listed}
-    items = sorted((i for i in known.values() if i["d"] >= cut and i["s"] in keys), key=lambda i: (i["d"], i["u"]), reverse=True)[:KEPT_MOST]
+    items = sorted((i for i in known.values() if i["d"] >= (blog_cut if i["s"] in blogs else cut) and i["s"] in keys), key=lambda i: (i["d"], i["u"]), reverse=True)[:KEPT_MOST]
     have = {i["s"] for i in items}
     shown = [{"key": s["key"], "name": s["name"], "url": s["home"], "kind": s["kind"], "lang": s["lang"]} for s in listed if s["key"] in have]
     payload = {"note": "Blog posts and opinion pieces on Nepal's economy: t title, u link to the source, d day published (or first seen), s source, l language of the title. No text and no author names are kept.",

@@ -1,5 +1,5 @@
 {
- "note": "Where the Commentary page reads titles from: personal blogs (named by their address) and the opinion pages of news outlets. opinion_feeds are tried first and hold opinion pieces only; in general_feeds a piece counts when its address or its category marks it as opinion, a column or a blog. all_economy marks outlets that cover the economy only. Kept by hand.",
+ "note": "Where the Commentary page reads titles from: personal blogs (named by their address) and the opinion pages of news outlets. opinion_feeds are tried first and hold opinion pieces only; in general_feeds a piece counts when its address or its category marks it as opinion, a column or a blog. An opinion feed whose entries carry no such mark is read as a general feed unless its address is listed under \"trusted\" by hand. Only titles about the economy are kept. Kept by hand.",
  "blogs": [
   {
    "key": "blog:sapkotac.blogspot.com",
@@ -164,8 +164,7 @@
    "opinion_feeds": [],
    "general_feeds": [
     "https://www.newbusinessage.com/rss"
-   ],
-   "all_economy": true
+   ]
   },
   {
    "key": "khabarhub_en",
@@ -228,8 +227,7 @@
    ],
    "general_feeds": [
     "https://clickmandu.com/feed"
-   ],
-   "all_economy": true
+   ]
   },
   {
    "key": "arthasarokar",
@@ -243,8 +241,7 @@
    ],
    "general_feeds": [
     "https://www.arthasarokar.com/feed"
-   ],
-   "all_economy": true
+   ]
   },
   {
    "key": "arthadabali",
@@ -258,8 +255,7 @@
    ],
    "general_feeds": [
     "https://www.arthadabali.com/feed"
-   ],
-   "all_economy": true
+   ]
   },
   {
    "key": "abhiyan",
@@ -270,8 +266,7 @@
    "opinion_feeds": [],
    "general_feeds": [
     "https://www.abhiyandaily.com/rss"
-   ],
-   "all_economy": true
+   ]
   },
   {
    "key": "karobar",
@@ -282,8 +277,7 @@
    "opinion_feeds": [],
    "general_feeds": [
     "https://www.karobardaily.com/rss"
-   ],
-   "all_economy": true
+   ]
   },
   {
    "key": "bizmandu",
@@ -294,8 +288,7 @@
    "opinion_feeds": [],
    "general_feeds": [
     "https://www.bizmandu.com/rss"
-   ],
-   "all_economy": true
+   ]
   },
   {
    "key": "corporatenepal",
@@ -306,8 +299,7 @@
    "opinion_feeds": [],
    "general_feeds": [
     "https://www.corporatenepal.com/rss"
-   ],
-   "all_economy": true
+   ]
   }
  ]
 }
