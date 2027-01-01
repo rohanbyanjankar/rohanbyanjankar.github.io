@@ -993,6 +993,13 @@ const CHARTS = {
   real: [
     { type: "column", title: "Real GDP growth by fiscal year", id: "annual_real_gdp_growth_at_basic_prices", freq: "Annual", sub: "Percent, at basic prices" },
     { type: "column", title: "Real GDP growth by quarter", id: "gdp_growth_yoy__aggregate", freq: "Quarterly", last: 28, sub: "Percent change from the same quarter a year earlier" },
+    { type: "stack", title: "GDP by expenditure", mode: "gdp", freq: "Annual", sub: "Percent of GDP, at current prices",
+      ids: ["annual_gdp_expenditure_current__final_consumption", "annual_gdp_expenditure_current__gross_capital_formation", "annual_gdp_expenditure_current__net_exports", "annual_gdp_expenditure_current__statistical_discrepancy"],
+      names: ["Final consumption", "Gross capital formation", "Net exports", "Statistical discrepancy"], colors: [PALETTE[0], PALETTE[1], PALETTE[2], CONTEXT[0]],
+      note: "The four parts add up to 100. Net exports are below zero because Nepal imports more than it exports." },
+    { type: "line", title: "Growth of spending by component", mode: "yoy", freq: "Annual", sub: "Percent change from a year earlier, at constant 2010/11 prices",
+      ids: ["annual_gdp_expenditure_constant__private_consumption", "annual_gdp_expenditure_constant__gross_fixed_capital_formation", "annual_gdp_expenditure_constant__exports", "annual_gdp_expenditure_constant__imports"],
+      names: ["Private consumption", "Gross fixed capital formation", "Exports", "Imports"] },
     { type: "line", title: "Growth of agriculture, industry and services", ids: ["annual_agriculture_real_gdp_growth", "annual_industry_real_gdp_growth", "annual_services_real_gdp_growth"],
       names: ["Agriculture", "Industry", "Services"], freq: "Annual" },
     { type: "hbar", title: "Growth by economic activity", match: /^annual_gdp_growth_activity__[a-r]_/, strip: /^Real GDP growth, annual: /, sub: "Percent, real" },
@@ -1185,6 +1192,19 @@ async function fillChart(spec, section, parts, token) {
         isStale(spec.freq, last) ? `Latest: ${last.label}` : null);
       lineChart(node, { series: sets, div: sc.div, zero: spec.zero, label: spec.title, suffix: unit === "Percent" || unit === "pct" ? "%" : unit === "pp" ? " pp" : "",
         tipValue: MONEY_UNITS.includes(unit) ? (v) => fmtValue(v, unit) : null, tipDigits: 2 });
+    } else if (spec.type === "stack") {
+      // Parts of a whole by period, as stacked columns; parts below zero stack downwards.
+      let sets = (await Promise.all(spec.ids.map((id) => prepared(id, spec.freq, spec.mode || "level")))).map((x, i) => x && { ...x, name: spec.names[i], color: (spec.colors || PALETTE)[i] }).filter(Boolean);
+      sets = withinRange(sets, years).filter((x) => x.points.length);
+      if (!sets.length) throw new Error("empty");
+      const unit = sets[0].unit, maxAbs = Math.max(...sets.flatMap((x) => x.points.map((p) => Math.abs(p.value))));
+      const sc = UNIT_TEXT[unit] ? { div: 1, label: UNIT_TEXT[unit] } : scaleOf(unit, maxAbs);
+      if (!spec.sub) sub.textContent = sc.label + (spec.freq === "Annual" ? ", by fiscal year" : "");
+      const node = el("div", {}), last = sets[0].points[sets[0].points.length - 1];
+      finish(node, legend(sets, true), dataTable(sets, sc.div, UNIT_TEXT[unit] ? 1 : digitsFor(maxAbs / sc.div)), spec.ids, spec.freq, spec.mode,
+        isStale(spec.freq, last) ? `Latest: ${last.label}` : null);
+      barChart(node, { series: sets, div: sc.div, stacked: true, label: spec.title, suffix: suffixOf(unit), tipDigits: 1,
+        tipValue: MONEY_UNITS.includes(unit) ? (v) => fmtValue(v, unit) : null });
     } else if (spec.type === "column") {
       const data = await prepared(spec.id, spec.freq, spec.mode || "level");
       if (!data) throw new Error("empty");
