@@ -440,9 +440,9 @@
       try { const rows = parseStatus($("briefMatchText").value); out.innerHTML = matchStatus(now, $("briefMatchText").value);
         const inYear = rows.filter((r) => calendarRows.some((c) => c.fiscal_year === now.fy && c.gregorian_date === r.ad));
         if (inYear.length && note) { const failed = await saveStatus(inYear); note.hidden = false; note.className = "brief-method" + (failed ? " warn" : "");
-          note.textContent = failed ? `The match is shown here, but it could not be saved for other users: ${failed}` : `Saved. Other users now see the day-by-day table for ${inYear.length === 1 ? "this day" : "these " + inYear.length + " days"}, and nothing else from this box.`; }
+          note.textContent = failed ? `The match is shown here, but it could not be saved for other users: ${failed}` : `Saved. Other users now see the comparison of total, tax and non-tax revenue up to the last matched day, and nothing else from this box.`; }
       } catch (e) { out.innerHTML = `<p class="brief-wait">The match could not be completed: ${safe(e && e.message ? e.message : e)}.</p>`; } });
-    // What has been matched before: the full analysis for an administrator, the day-by-day table alone for everyone else.
+    // What has been matched before: the comparison and the day-by-day table for an administrator, the comparison alone for everyone else.
     savedStatus(w.fy).then((rows) => { if (!rows.length || window.__brief !== w) return; const recent = rows.slice(-31);
       try { if (isAdmin()) { const out = $("briefMatchOut"); if (out && !out.innerHTML) out.innerHTML = matchRows(w, recent, false); }
         else { const box = $("briefMatched"); if (box) { box.innerHTML = matchRows(w, recent, true); box.hidden = false; } } } catch (e) { /* the brief stands without it */ } });
@@ -510,12 +510,13 @@
       return `<tr${flag ? ' class="brief-flag"' : ""}><th scope="row">${safe(nepaliDay(w.fy, w.monthStarts, r.k) || r.bs)}<small> ${safe(r.ad)}</small></th><td>${S.count[r.k]}</td><td>${cell(r.tax.today)}</td><td>${cell(S.tax[r.k])}</td>${diff(S.tax[r.k] - r.tax.today)}<td>${cell(r.non.today)}</td><td>${cell(S.non[r.k])}</td>${diff(S.non[r.k] - r.non.today)}<td>${cell(r.tax.upto + r.non.upto)}</td><td>${cell(cum(S.tax, r.k) + cum(S.non, r.k))}</td>${diff(cum(S.tax, r.k) + cum(S.non, r.k) - r.tax.upto - r.non.upto)}</tr>`; }).join("");
 
     const dayTable = `<div class="brief-table brief-wide"><table><caption>Day by day, Rs billion</caption><thead><tr><th scope="col">Date</th><th scope="col">Heads with records</th><th scope="col">Tax: office</th><th scope="col">Tax: here</th><th scope="col">Difference</th><th scope="col">Non-tax: office</th><th scope="col">Non-tax: here</th><th scope="col">Difference</th><th scope="col">Cumulative: office</th><th scope="col">Cumulative: here</th><th scope="col">Difference</th></tr></thead><tbody>${body}</tbody></table></div>`;
-    if (tableOnly) return dayTable;
     // Total, tax and non-tax to the last matched day: the office's figure, the dashboard's, and the difference.
     const line = (name, office, mine, total) => { const gap = mine - office, share = office ? (gap / office) * 100 : 0, within = Math.abs(share) < 0.5;
       return `<tr${total ? ' class="brief-total"' : ""}><th scope="row">${name}</th><td>${cell(office)}</td><td>${cell(mine)}</td><td class="${Math.abs(gap) < 5e6 ? "" : gap > 0 ? "gain" : "loss"}">${signed(gap / 1e9, 2)}</td><td>${signed(share, 2)}%</td><td class="${total ? (within ? "gain" : "loss") : ""}">${total ? (within ? "Within 0.5%" : "Outside 0.5%") : ""}</td></tr>`; };
     const taxHere = cum(S.tax, end.k), nonHere = cum(S.non, end.k);
-    return `<div class="brief-table brief-compare"><table><caption>To ${safe(nepaliDay(w.fy, w.monthStarts, end.k))}, Rs billion</caption><thead><tr><th scope="col"></th><th scope="col">Office</th><th scope="col">Dashboard</th><th scope="col">Difference</th><th scope="col">Difference, %</th><th scope="col"></th></tr></thead><tbody>${line("Total revenue", end.tax.upto + end.non.upto, taxHere + nonHere, true)}${line("Tax revenue", end.tax.upto, taxHere)}${line("Non-tax revenue", end.non.upto, nonHere)}</tbody></table></div>
+    const compare = `<div class="brief-table brief-compare"><table><caption>To ${safe(nepaliDay(w.fy, w.monthStarts, end.k))}, Rs billion</caption><thead><tr><th scope="col"></th><th scope="col">Office</th><th scope="col">Dashboard</th><th scope="col">Difference</th><th scope="col">Difference, %</th><th scope="col"></th></tr></thead><tbody>${line("Total revenue", end.tax.upto + end.non.upto, taxHere + nonHere, true)}${line("Tax revenue", end.tax.upto, taxHere)}${line("Non-tax revenue", end.non.upto, nonHere)}</tbody></table></div>`;
+    // Other users see the comparison alone; an administrator also gets the day-by-day table.
+    return tableOnly ? compare : `${compare}
       ${dayTable}`;
   }
 
