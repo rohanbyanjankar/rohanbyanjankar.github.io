@@ -662,7 +662,7 @@ function lineChart(host, cfg) {
     const floor = Y(clamp(0, scale.lo, scale.hi));
     series.forEach((x) => {
       const steps = x.points.slice(1).map((p, i) => p.k - x.points[i].k).sort((a, b) => a - b);
-      const gap = x.solid ? Infinity : (steps[Math.floor(steps.length / 2)] || 1) * 1.6;   // solid: join the points across gaps
+      const gap = x.solid ? Infinity : x.gap ?? (steps[Math.floor(steps.length / 2)] || 1) * 1.6;   // solid: join the points across gaps; gap: the longest gap, in the units of k, that is joined
       let d = "", segStart = null, area = "";
       x.points.forEach((p, i) => {
         const brk = i === 0 || p.k - x.points[i - 1].k > gap;
@@ -2862,6 +2862,112 @@ function dailyForex(host, data) {
   draw(); drawChart();
 }
 
+// NRB's daily series of the financial sector: workbooks that NRB adds to from time to time (scripts/build_nrb_daily.py).
+const NRB_DAILY_URL = "../data/nrb/daily/";
+const nrbDaily = (name) => fetchJSON(`${NRB_DAILY_URL}${name}.json?d=${hourStamp()}`, {}, 60000);
+const yearsBack = (iso, n) => `${+iso.slice(0, 4) - n}${iso.slice(4)}`;
+const onOrBefore = (pairs, iso) => { let hit = null; for (const p of pairs) { if (p[0] <= iso) hit = p; else break; } return hit; };
+const runsTo = (to) => `NRB's file runs to ${fullDay(to)}; NRB adds to it from time to time, not every day.`;
+const moveCell = (v, digits = 1) => (v === null || v === undefined ? el("td", { class: "num" }) : el("td", { class: "num move " + (v > 0 ? "up" : v < 0 ? "down" : "flat"), text: v === 0 ? "no change" : `${delta(v, digits)}%` }));
+function periodSeg(state, redraw) {
+  const seg = el("div", { class: "seg", role: "group", "aria-label": "Period" }, [[1, "1 year"], [5, "5 years"], [0, "All"]].map(([n, label]) => el("button", { type: "button", "aria-pressed": String(n === state.years), text: label,
+    onclick: (e) => { state.years = n; seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); redraw(); } })));
+  return seg;
+}
+
+function dailyLiquidity(host, data) {
+  const S = data.series, end = data.to, state = { years: 1 }, liq = el("div", {}), rate = el("div", {});
+  const from = () => (state.years ? yearsBack(end, state.years) : "");
+  const cut = (key) => (S[key]?.points || []).filter((p) => p[0] >= from()).map(([d, v]) => dayPoint(d, v));
+  const lines = [["interbank_overall", "Overall", PALETTE[0], false], ["interbank_primary", "Primary", PALETTE[1], true], ["interbank_secondary", "Secondary", PALETTE[2], true]].filter((l) => S[l[0]]?.points.length);
+  const draw = () => {
+    const lp = cut("liquidity");
+    put(liq); put(rate);
+    lineChart(liq, { label: "Banks' balance at NRB above the required reserve", div: 1000, height: 260, tipValue: (v) => `Rs ${fmt(v / 1000, 1)} billion`, xTicks: monthTicks(lp),
+      series: [{ name: "Balance above the required reserve", color: PALETTE[0], solid: true, points: lp }] });
+    lineChart(rate, { label: "Interbank rate", div: 1, zero: true, height: 260, suffix: "%", tipDigits: 2, noArea: true,
+      series: [...lines].reverse().map(([key, name, color, thin]) => ({ name, color, thin, gap: 14, points: cut(key) })) });   // the overall rate is drawn last, on top; a fortnight without lending breaks the line
+  };
+  const rows = [];
+  const lq = S.liquidity?.points || [];
+  if (lq.length) {
+    const a = lq[lq.length - 1], y = onOrBefore(lq, yearsBack(a[0], 1));
+    rows.push(["Banks' balance at NRB above the required reserve", `Rs ${fmt(a[1] / 1000, 1)} billion`, a[0], y ? `Rs ${fmt(y[1] / 1000, 1)} billion` : ""]);
+  }
+  for (const [key, name] of lines) {
+    const pts = S[key].points, a = pts[pts.length - 1], y = onOrBefore(pts, yearsBack(a[0], 1));
+    rows.push([`Interbank rate: ${name.toLowerCase()}`, `${fmt(a[1], 2)}%`, a[0], y ? `${fmt(y[1], 2)}%` : ""]);
+  }
+  const lent = (S.interbank_amount?.points || []).filter((p) => p[1] > 0).pop();
+  if (lent) {
+    rows.push(["Interbank lending, latest day with lending", `Rs ${fmt(lent[1] / 1000, 1)} billion`, lent[0], ""]);
+    const who = (key) => (S[key]?.points || []).find((p) => p[0] === lent[0]);
+    const b = who("interbank_borrowers"), l = who("interbank_lenders");
+    if (b && l) rows.push(["Institutions that borrowed and that lent on that day", `${b[1]} and ${l[1]}`, lent[0], ""]);
+  }
+  put(host, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Bank liquidity and the interbank rate" }), el("div", { class: "sub", text: runsTo(end) })),
+      el("div", { class: "card-actions" }, periodSeg(state, draw), el("a", { class: "btn", href: data.source, target: "_blank", rel: "noopener", text: "Source" }))),
+    el("div", { class: "daily-body daily-split even" },
+      el("div", {}, el("h4", { text: "Banks' balance at NRB above the required reserve, Rs billion" }), liq),
+      el("div", {}, el("h4", { text: "Interbank rate, percent a year" }), legend(lines.map(([, name, color]) => ({ name, color }))), rate)),
+    el("div", { class: "table-wrap daily-tight" }, el("table", { class: "flat" }, el("thead", {}, el("tr", {}, el("th", { text: "Figure" }), el("th", { class: "num", text: "Latest" }), el("th", { text: "Date" }), el("th", { class: "num", text: "A year earlier" }))),
+      el("tbody", {}, rows.map(([name, value, day, then]) => el("tr", {}, el("td", { text: name }), el("td", { class: "num strong", text: value }), el("td", { text: fullDay(day) }), el("td", { class: "num", text: then })))))),
+    el("p", { class: "note", style: "padding:0 16px 12px", text: "The balance is what banks and financial institutions hold at NRB beyond the cash reserve they must keep; it goes below zero when they hold less than that. The jumps to about Rs 800 billion in late September and late October 2025 are in NRB's file as shown; they fall on the Dashain and Tihar holidays. Primary, secondary and overall are NRB's own headings for the interbank rate; the overall rate starts in July 2020, and a day without interbank lending has no rate. For the interbank rate after this file ends, see “Short-term interest rates” above." }));
+  draw();
+}
+
+function dailyNepse(host, data) {
+  const S = data.series, end = data.to, state = { years: 1, pick: "nepse", measure: "index" }, chart = el("div", {}), title = el("h4", {}), tbody = el("tbody", {}), sectors = {};
+  const tail = (key) => { const pts = S[key]?.points || []; return pts[pts.length - 1]; };
+  const moved = (key, days) => {
+    const pts = S[key]?.points || [], a = pts[pts.length - 1];
+    if (!a) return null;
+    const b = days ? onOrBefore(pts, new Date((dayNo(a[0]) - days) * 864e5).toISOString().slice(0, 10)) : pts[pts.length - 2];
+    return b && b[1] ? Math.round(10000 * (a[1] / b[1] - 1)) / 100 : null;
+  };
+  const nameOf = (key) => (key === "nepse" ? "NEPSE index" : data.latest.find((r) => r.key === key)?.name || key);
+  const history = () => {
+    if (state.pick === "nepse") return Promise.resolve(S[state.measure === "index" ? "nepse" : "market_cap"]?.points || []);
+    sectors[state.pick] = sectors[state.pick] || nrbDaily(`sectors/${state.pick}`).catch((e) => { delete sectors[state.pick]; throw e; });
+    return sectors[state.pick].then((d) => d[state.measure] || []);
+  };
+  const drawChart = () => {
+    const pick = state.pick, measure = state.measure, years = state.years, cap = measure === "market_cap";
+    title.textContent = pick === "nepse" ? (cap ? "Market capitalisation of all listed companies, Rs billion" : "NEPSE index") : `${nameOf(pick)}: ${cap ? "market capitalisation, Rs billion" : "sector index"}`;
+    history().then((pairs) => {
+      if (pick !== state.pick || measure !== state.measure || years !== state.years) return;
+      const from = years ? yearsBack(end, years) : "", pts = pairs.filter((p) => p[0] >= from).map(([d, v]) => dayPoint(d, v));
+      put(chart);
+      if (!pts.length) { put(chart, el("div", { class: "empty", text: cap ? `NRB's file has no market capitalisation for ${nameOf(pick).toLowerCase()}.` : "No figures for this period." })); return; }
+      lineChart(chart, { label: title.textContent, div: cap ? 1000 : 1, height: 300, xTicks: monthTicks(pts), tipValue: cap ? (v) => `Rs ${fmt(v / 1000, 1)} billion` : (v) => fmt(v, 2),
+        series: [{ name: cap ? "Market capitalisation" : "Index", color: PALETTE[0], solid: true, points: pts }] });
+    }).catch(() => put(chart, el("div", { class: "empty", text: "This sector's history could not be loaded." })));
+  };
+  const total = tail("market_cap");
+  const drawRows = () => {
+    const nep = tail("nepse");
+    const rows = [{ key: "nepse", name: "All sectors (NEPSE index)", index: nep?.[1], day: moved("nepse", 0), year: moved("nepse", 365), cap: total?.[1], share: total ? 100 : null }, ...data.latest];
+    put(tbody, rows.map((r) => el("tr", { class: r.key === state.pick ? "picked" : null },
+      el("td", {}, el("button", { type: "button", class: "linkish", text: r.name, "aria-pressed": String(r.key === state.pick), onclick: () => { state.pick = r.key; drawChart(); drawRows(); } })),
+      el("td", { class: "num strong", text: r.index === null || r.index === undefined ? "" : fmt(r.index, 2) }), moveCell(r.day, 2), moveCell(r.year, 1),
+      el("td", { class: "num", text: r.cap === null || r.cap === undefined ? "" : fmt(r.cap / 1000, 1) }), el("td", { class: "num", text: r.share === null || r.share === undefined ? "" : `${fmt(r.share, 1)}%` }))));
+  };
+  const change = (v, digits, text) => (v === null ? null : el("small", { class: tone(v) }, v === 0 ? `no change ${text}` : `${delta(v, digits)}% ${text}`));
+  const fig = (label, key, digits, value) => { const a = tail(key); return a ? el("div", {}, el("span", { text: label }), el("b", { text: value ? value(a[1]) : fmt(a[1], digits) }), change(moved(key, 0), 2, "on the day"), change(moved(key, 365), 1, "in a year")) : null; };
+  const measureSeg = el("div", { class: "seg", role: "group", "aria-label": "Measure" }, [["index", "Index"], ["market_cap", "Market capitalisation"]].map(([key, label]) => el("button", { type: "button", "aria-pressed": String(key === state.measure), text: label,
+    onclick: (e) => { state.measure = key; measureSeg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); drawChart(); } })));
+  const odd = (data.left_out || []).filter((x) => /far from/.test(x)).length;
+  put(host, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: `NEPSE index and market capitalisation on ${fullDay(end)}` }), el("div", { class: "sub", text: runsTo(end) })),
+      el("div", { class: "card-actions" }, el("a", { class: "btn", href: data.source, target: "_blank", rel: "noopener", text: "Source" }))),
+    el("div", { class: "daily-figs" }, fig("NEPSE index", "nepse", 2), fig("Market capitalisation", "market_cap", 1, (v) => `Rs ${fmt(v / 1000, 1)} billion`), fig("Sensitive index", "sensitive", 2), fig("Sensitive float index", "sensitive_float", 2)),
+    el("div", { class: "daily-body daily-split even" },
+      el("div", {}, el("div", { class: "daily-controls" }, measureSeg, periodSeg(state, drawChart)), title, chart),
+      el("div", { class: "table-wrap daily-tight" }, el("table", { class: "flat" }, el("thead", {}, el("tr", {}, el("th", { text: "Sector" }), el("th", { class: "num", text: "Index" }), el("th", { class: "num", text: "On the day" }),
+        el("th", { class: "num", text: "In a year" }), el("th", { class: "num" }, "Market cap", el("small", { text: "Rs billion" })), el("th", { class: "num" }, "Share", el("small", { text: "of market cap" })))), tbody))),
+    el("p", { class: "note", style: "padding:0 16px 12px", text: `Choose a sector to chart it. The change on the day is from the trading day before. NEPSE has regrouped sectors over the years (hydropower, microfinance, non-life insurance and investment were each split off from another group), so a sector's long history has breaks at those dates.${odd ? ` ${odd} figures in NRB's file that were far out of line with the days either side of them are left out.` : ""} Market capitalisation by sector starts on 18 September 2003.` }));
+  drawRows(); drawChart();
+}
+
 function dailyFcgo(sum) {
   const src = sum.sources?.fcgo, f = sum.fcgo || {};
   const head = el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Government receipts and payments (FCGO)" }),
@@ -2882,15 +2988,21 @@ function dailyFcgo(sum) {
 function renderDaily() {
   const token = store.token, page = $("#page"), sum = store.daily;
   const head = el("div", { class: "head" }, el("div", {}, el("h1", { text: "Daily data" }),
-    el("p", { text: "Figures that change every day: wholesale vegetable and fruit prices and arrivals at Kalimati market, NRB's daily banking figures, interest rates and exchange rates, and FCGO's receipts and payments. Collected twice a day, at about 5 am and 1 pm Nepal time." })));
+    el("p", { text: "Figures that change every day: wholesale vegetable and fruit prices and arrivals at Kalimati market, NRB's daily banking figures, interest rates and exchange rates, and FCGO's receipts and payments. Collected twice a day, at about 5 am and 1 pm Nepal time. NRB's daily series of bank liquidity, the interbank market and the NEPSE index are shown as far as NRB's own files run." })));
   if (!sum) { put(page, head, el("div", { class: "card" }, el("div", { class: "empty", text: "The daily figures have not been collected yet. They appear after the first run of the daily workflow." }))); return; }
   const status = el("div", { class: "daily-status" }, Object.values(sum.sources || {}).map((s) => el("div", { class: "src " + (s.ok ? "ok" : "bad") }, el("i", {}), el("b", { text: s.name }),
     el("span", { text: s.ok ? `read ${dayText(s.checked)}${s.latest ? `, data to ${fullDay(s.latest)}` : ""}` : `not reached on ${dayText(s.checked)}${s.last_success ? `; last read ${dayText(s.last_success)}` : ""}` }))));
   const slot = (text) => el("section", { class: "card flush" }, el("div", { class: "empty", text }));
   const prices = slot("Loading market prices…"), arrivals = slot("Loading arrivals…"), banks = el("div", { class: "daily-stack" }, slot("Loading interest rates…")), forex = slot("Loading exchange rates…");
+  const liquidity = slot("Loading liquidity and the interbank rate…"), nepse = slot("Loading the NEPSE index…");
   put(page, head, status, el("h2", { class: "section-title", text: "Kalimati fruit and vegetable market" }), prices, arrivals,
     el("h2", { class: "section-title", text: "Banks, interest rates and the exchange rate" }), banks, forex,
+    el("h2", { class: "section-title", text: "Money market and stock market: NRB's daily series" }), liquidity, nepse,
     el("h2", { class: "section-title", text: "Government treasury" }), dailyFcgo(sum));
+  const fillNrb = (host, name, draw, label) => nrbDaily(name).then((data) => { if (token === store.token) draw(host, data); })
+    .catch(() => { if (token === store.token) put(host, el("div", { class: "empty", text: `${label} could not be loaded.` })); });
+  fillNrb(liquidity, "nrb_liquidity", dailyLiquidity, "Liquidity and the interbank rate");
+  fillNrb(nepse, "nrb_nepse", dailyNepse, "The NEPSE index");
   const fill = (host, name, draw, label) => dailyFile(name).then((data) => { if (token === store.token) draw(host, data); })
     .catch(() => { if (token === store.token) put(host, el("div", { class: "empty", text: `${label} could not be loaded.` })); });
   fill(prices, "kalimati_prices", dailyPrices, "Market prices");

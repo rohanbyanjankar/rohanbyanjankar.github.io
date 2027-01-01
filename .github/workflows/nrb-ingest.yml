@@ -8,6 +8,7 @@ on:
     paths:
       - 'scripts/build_macro_database.py'
       - 'scripts/download_nrb_workbooks.py'
+      - 'scripts/build_nrb_daily.py'
       - 'scripts/check_macro_database.py'
       - 'scripts/collect_monthly_statistics.py'
       - 'scripts/monthly_statistics.py'
@@ -47,6 +48,11 @@ jobs:
       - name: Download and extract NRB workbooks
         # Finds the current workbook addresses on NRB's database pages; keeps the earlier copy if a download fails.
         run: python scripts/download_nrb_workbooks.py
+
+      - name: Build NRB's daily series (liquidity, interbank rate, NEPSE index)
+        # Reads two of the workbooks downloaded above; an unreadable workbook leaves the earlier files in place.
+        continue-on-error: true
+        run: python scripts/build_nrb_daily.py
 
       - name: Collect NRB monthly banking and financial statistics
         # One PDF a month; the text of its opening pages is kept so that each month is downloaded once.
