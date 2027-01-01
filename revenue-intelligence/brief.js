@@ -460,47 +460,20 @@
     if (!days.length) return `<p class="brief-wait">The pasted dates (${safe(rows[0].ad)} to ${safe(rows[rows.length - 1].ad)}) are not in fiscal year ${safe(w.fy)}. Choose their fiscal year at the top of the page and match again.</p>`;
     const first = days[0], end = days[days.length - 1];
     const here = (k) => S.tax[k] + S.non[k], there = (r) => r.tax.today + r.non.today;
-    const before = cum(S.tax, first.k - 1) + cum(S.non, first.k - 1) - (first.tax.before + first.non.before);      // the gap already there
-    const inTax = days.reduce((a, r) => a + S.tax[r.k] - r.tax.today, 0), inNon = days.reduce((a, r) => a + S.non[r.k] - r.non.today, 0);
-    const endGap = cum(S.tax, end.k) + cum(S.non, end.k) - (end.tax.upto + end.non.upto), endPct = (endGap / (end.tax.upto + end.non.upto)) * 100;
-    const abs = (f) => days.reduce((a, r) => a + Math.abs(f(r)), 0), s0 = abs((r) => here(r.k) - there(r));
-    const sLate = abs((r) => here(r.k + 1) - there(r)), sEarly = abs((r) => (r.k > 1 ? here(r.k - 1) : 0) - there(r));
     const typical = (() => { const c = []; for (let k = Math.max(1, first.k - 60); k < first.k; k++) if (S.count[k] > 0) c.push(S.count[k]); c.sort((a, b) => a - b); return c.length ? c[Math.floor(c.length / 2)] : 0; })();
-
-    // Which single head, counted or left out, moves with the day-by-day difference?
-    const trace = (kind) => { const gap = (r) => S[kind][r.k] - r[kind].today, base = abs(gap); const found = [];
-      for (const code of Object.keys(per)) { const isNon = code.startsWith("14") || code.startsWith("15") || code.startsWith("13") || /^3336/.test(code); if ((kind === "non") !== isNon && !(kind === "tax" && !isNon)) continue;
-        const inRule = !leftOut(code, w.fy), sign = inRule ? -1 : 1, total = days.reduce((a, r) => a + per[code][r.k], 0); if (Math.abs(total) < 1e6) continue;
-        const left = abs((r) => gap(r) + sign * per[code][r.k]); if (left < base * 0.8) found.push({ code, inRule, total, left, base }); }
-      return found.sort((a, b) => a.left - b.left).slice(0, 3); };
-    const sum = (codes) => days.reduce((a, r) => a + codes.reduce((x, c) => x + (per[c] ? per[c][r.k] : 0), 0), 0);
-    const group = (test) => days.reduce((a, r) => { let v = 0; for (const c of Object.keys(per)) if (test(c)) v += per[c][r.k]; return a + v; }, 0);
-    const pollution = sum(["14521"]), licence = sum(["14256"]), province = sum(["14253"]), received = group((c) => leftOut(c) === "received through sharing"), pools = group((c) => /^333[13]/.test(c));
 
     const cell = (v, d = 2) => (v / 1e9).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
     const diff = (v) => `<td class="${Math.abs(v) < 5e6 ? "" : v > 0 ? "gain" : "loss"}">${signed(v / 1e9, 2)}</td>`;
     const body = days.map((r) => { const flag = S.count[r.k] === 0 || (typical && S.count[r.k] < typical * 0.5 && there(r) > 5e8);
       return `<tr${flag ? ' class="brief-flag"' : ""}><th scope="row">${safe(nepaliDay(w.fy, w.monthStarts, r.k) || r.bs)}<small> ${safe(r.ad)}</small></th><td>${S.count[r.k]}</td><td>${cell(r.tax.today)}</td><td>${cell(S.tax[r.k])}</td>${diff(S.tax[r.k] - r.tax.today)}<td>${cell(r.non.today)}</td><td>${cell(S.non[r.k])}</td>${diff(S.non[r.k] - r.non.today)}<td>${cell(r.tax.upto + r.non.upto)}</td><td>${cell(cum(S.tax, r.k) + cum(S.non, r.k))}</td>${diff(cum(S.tax, r.k) + cum(S.non, r.k) - r.tax.upto - r.non.upto)}</tr>`; }).join("");
 
-    const notes = [];
-    const share = (v) => `${Math.abs((v / (end.tax.upto + end.non.upto)) * 100).toFixed(2)}%`;
-    notes.push(`<b>Before ${safe(nepaliDay(w.fy, w.monthStarts, first.k))}:</b> the dashboard was already Rs ${cell(Math.abs(before))} billion ${before >= 0 ? "above" : "below"} the office's cumulative figure (${share(before)} of revenue). This part comes from earlier records, not from the pasted days.`);
-    notes.push(`<b>In the ${days.length} pasted days:</b> tax revenue is Rs ${cell(Math.abs(inTax))} billion ${inTax >= 0 ? "higher" : "lower"} here, and non-tax revenue Rs ${cell(Math.abs(inNon))} billion ${inNon >= 0 ? "higher" : "lower"}.`);
-    const empty = days.filter((r) => S.count[r.k] === 0 && there(r) > 1e7), thin = days.filter((r) => S.count[r.k] > 0 && typical && S.count[r.k] < typical * 0.5 && there(r) > 5e8);
-    if (empty.length) notes.push(`<b>No records here</b> for ${empty.map((r) => safe(nepaliDay(w.fy, w.monthStarts, r.k, false))).join(", ")}, where the office shows Rs ${cell(empty.reduce((a, r) => a + there(r), 0))} billion. These dates have not been imported.`);
-    if (thin.length) notes.push(`<b>Few records</b> on ${thin.map((r) => safe(nepaliDay(w.fy, w.monthStarts, r.k, false))).join(", ")} (a usual day has about ${typical} heads): the import for these dates looks incomplete.`);
-    if (Math.min(sLate, sEarly) < s0 * 0.5 && s0 > 1e9) notes.push(`<b>The dates look shifted by one day.</b> The records here are dated one day ${sLate < sEarly ? "later" : "earlier"} than the office's: moved by a day, the day-by-day difference falls from Rs ${cell(s0)} billion to Rs ${cell(Math.min(sLate, sEarly))} billion. Check the date column of the import.`);
-    if (pools === 0 && received > 0) notes.push(`<b>No shared-pool VAT or excise records in these days</b>, but Rs ${cell(received)} billion "received through sharing". The import used a different set of codes, so VAT and excise are missing from the total.`);
-    for (const kind of ["tax", "non"]) for (const f of trace(kind)) notes.push(`<b>Head ${safe(f.code)}</b> ${safe(headName[f.code] || "")} (Rs ${cell(f.total)} billion in these days, ${f.inRule ? "counted here" : "not counted here"}) moves with the ${kind === "tax" ? "tax" : "non-tax"} difference: ${f.inRule ? "leaving it out" : "counting it"} would cut the day-by-day difference from Rs ${cell(f.base)} billion to Rs ${cell(f.left)} billion.`);
-    const does = (c) => (leftOut(c) ? "left out" : "counted");
-    notes.push(`<b>Heads the office treats differently from their code:</b> the pollution control fee (14521), ${does("14521")} by the rules, was Rs ${cell(pollution, 3)} billion in these days; the driving licence and vehicle registration fee (14256), ${does("14256")}, was Rs ${cell(licence, 3)} billion; the business registration fee (14253), ${does("14253")}, was Rs ${cell(province, 3)} billion. The office's 2083/84 figures fit best with the first two left out.`);
-    if (end.grants || end.other) { const g = cum((per["__g"] = (() => { const z = zero(); for (const c of Object.keys(per)) if (/^13[12]/.test(c)) for (let k = 1; k <= last; k++) z[k] += per[c][k]; return z; })()), end.k), o = cum((() => { const z = zero(); for (const c of Object.keys(per)) if (/^15/.test(c)) for (let k = 1; k <= last; k++) z[k] += per[c][k]; return z; })(), end.k); delete per["__g"];
-      notes.push(`<b>For reference, not part of revenue:</b> foreign grants (codes 131 and 132) Rs ${cell(g)} billion here against Rs ${cell(end.grants ? end.grants.upto : 0)} billion; other receipts (codes 15) Rs ${cell(o)} billion against Rs ${cell(end.other ? end.other.upto : 0)} billion.`); }
-    const ok = Math.abs(endPct) < 0.5;
     const dayTable = `<div class="brief-table brief-wide"><table><caption>Day by day, Rs billion</caption><thead><tr><th scope="col">Date</th><th scope="col">Heads with records</th><th scope="col">Tax: office</th><th scope="col">Tax: here</th><th scope="col">Difference</th><th scope="col">Non-tax: office</th><th scope="col">Non-tax: here</th><th scope="col">Difference</th><th scope="col">Cumulative: office</th><th scope="col">Cumulative: here</th><th scope="col">Difference</th></tr></thead><tbody>${body}</tbody></table></div>`;
     if (tableOnly) return dayTable;
-    return `<p class="brief-verdict ${ok ? "gain" : "loss"}"><b>To ${safe(nepaliDay(w.fy, w.monthStarts, end.k))}: the office shows Rs ${cell(end.tax.upto + end.non.upto)} billion, the dashboard Rs ${cell(cum(S.tax, end.k) + cum(S.non, end.k))} billion: ${signed(endPct, 2)}% (${signed(endGap / 1e9, 2)} billion). ${ok ? "Within 0.5%." : "Outside 0.5%."}</b></p>
-      <ul class="brief-causes">${notes.map((n) => `<li>${n}</li>`).join("")}</ul>
+    // Total, tax and non-tax to the last matched day: the office's figure, the dashboard's, and the difference.
+    const line = (name, office, mine, total) => { const gap = mine - office, share = office ? (gap / office) * 100 : 0, within = Math.abs(share) < 0.5;
+      return `<tr${total ? ' class="brief-total"' : ""}><th scope="row">${name}</th><td>${cell(office)}</td><td>${cell(mine)}</td><td class="${Math.abs(gap) < 5e6 ? "" : gap > 0 ? "gain" : "loss"}">${signed(gap / 1e9, 2)}</td><td>${signed(share, 2)}%</td><td class="${total ? (within ? "gain" : "loss") : ""}">${total ? (within ? "Within 0.5%" : "Outside 0.5%") : ""}</td></tr>`; };
+    const taxHere = cum(S.tax, end.k), nonHere = cum(S.non, end.k);
+    return `<div class="brief-table brief-compare"><table><caption>To ${safe(nepaliDay(w.fy, w.monthStarts, end.k))}, Rs billion</caption><thead><tr><th scope="col"></th><th scope="col">Office</th><th scope="col">Dashboard</th><th scope="col">Difference</th><th scope="col">Difference, %</th><th scope="col"></th></tr></thead><tbody>${line("Total revenue", end.tax.upto + end.non.upto, taxHere + nonHere, true)}${line("Tax revenue", end.tax.upto, taxHere)}${line("Non-tax revenue", end.non.upto, nonHere)}</tbody></table></div>
       ${dayTable}`;
   }
 

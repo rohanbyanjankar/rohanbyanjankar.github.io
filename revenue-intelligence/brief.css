@@ -71,6 +71,7 @@ body { font-variant-numeric: tabular-nums; color: var(--ink); }
 .brief-check-head { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .brief-check-head b { display: block; font-size: 16px; } .brief-check-head span { display: block; max-width: 80ch; font-size: 13px; color: var(--muted); }
 .brief-check .brief-wait { margin-top: 12px; }
+.brief-compare { margin-top: 14px; max-width: 820px; } .brief-compare + .brief-table { margin-top: 14px; }
 .brief-matched { margin-top: 14px; } .brief-matched[hidden] { display: none; } .brief-matched .brief-table { max-height: 520px; overflow: auto; }
 .brief-check-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: 14px; border: 1px solid var(--line); border-radius: 4px; }
 .brief-check-sum div { padding: 12px 14px; border-left: 1px solid var(--line); } .brief-check-sum div:first-child { border-left: 0; }
