@@ -70,6 +70,13 @@ government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2024-25,1
 government_budgetary_operation,Government-budgetary-operation.xlsx,GBO 2025-26,20,59,13,59,data/nrb/extracted/government_budgetary_operation__20__GBO_2025-26.csv
 balance_of_payments_bpm6,Balance-of-Payments-BPM6.xlsx,BOP BPM6,1,118,146,118,data/nrb/extracted/balance_of_payments_bpm6__01__BOP_BPM6.csv
 balance_of_payments_bpm5,Balance-of-Payments-BPM5.xlsx,BOP BPM5,1,71,293,70,data/nrb/extracted/balance_of_payments_bpm5__01__BOP_BPM5.csv
+daily_liquidity_interbank,Liquidity-and-interbank-rate-DDD.xlsx,Liquidity Series ,1,3564,7,3563,data/nrb/extracted/daily_liquidity_interbank__01__Liquidity_Series.csv
+daily_liquidity_interbank,Liquidity-and-interbank-rate-DDD.xlsx,Daily_Interbank Details,2,1758,9,1758,data/nrb/extracted/daily_liquidity_interbank__02__Daily_Interbank_Details.csv
+daily_nepse,NEPSE-index-and-market-capitalization-DDD.xlsx,NEPSE Index,1,5314,18,5314,data/nrb/extracted/daily_nepse__01__NEPSE_Index.csv
+daily_nepse,NEPSE-index-and-market-capitalization-DDD.xlsx,Index 1,2,1817,23,1817,data/nrb/extracted/daily_nepse__02__Index_1.csv
+daily_nepse,NEPSE-index-and-market-capitalization-DDD.xlsx,Market cap,3,4198,14,4176,data/nrb/extracted/daily_nepse__03__Market_cap.csv
+daily_nepse,NEPSE-index-and-market-capitalization-DDD.xlsx,Sheet1,4,0,0,0,data/nrb/extracted/daily_nepse__04__Sheet1.csv
+daily_nepse,NEPSE-index-and-market-capitalization-DDD.xlsx,Market capitalization,5,5332,14,5332,data/nrb/extracted/daily_nepse__05__Market_capitalization.csv
 quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Cover,1,41,1,3,data/nrb/extracted/quarterly_economic_bulletin__01__Cover.csv
 quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Address,2,59,3,10,data/nrb/extracted/quarterly_economic_bulletin__02__Address.csv
 quarterly_economic_bulletin,Quarterly-Economic-Bulletin.xlsx,Contents,3,167,3,152,data/nrb/extracted/quarterly_economic_bulletin__03__Contents.csv

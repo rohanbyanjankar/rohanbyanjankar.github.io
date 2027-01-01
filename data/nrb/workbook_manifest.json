@@ -7,7 +7,7 @@
     "filename": "Kartik_2083_Publish.xlsx",
     "bytes": 897478,
     "sha256": "ae64a8d3939cc438516f75ac1ed53b0780969bb61882d99dac3e707335841f5f",
-    "downloaded_utc": "2027-01-01T07:57:41.771222+00:00",
+    "downloaded_utc": "2027-01-01T12:29:39.700091+00:00",
     "status": "downloaded"
   },
   {
@@ -18,7 +18,7 @@
     "filename": "National-Accounts.xlsx",
     "bytes": 526944,
     "sha256": "f1c119808024a45a144dd18d4d37e135c19b5a4bc31ab57cd18808f0de053a8f",
-    "downloaded_utc": "2027-01-01T07:57:43.785179+00:00",
+    "downloaded_utc": "2027-01-01T12:29:41.798125+00:00",
     "status": "downloaded"
   },
   {
@@ -29,7 +29,7 @@
     "filename": "Consumer-Price-Index-1.xlsx",
     "bytes": 74927,
     "sha256": "aac69201eab6a2f0d6988bfef2153a0f851c85713fb9b8b45e4ccd1a83252e05",
-    "downloaded_utc": "2027-01-01T07:57:44.563338+00:00",
+    "downloaded_utc": "2027-01-01T12:29:42.577471+00:00",
     "status": "downloaded"
   },
   {
@@ -40,7 +40,7 @@
     "filename": "Price-Monthly-1.xlsx",
     "bytes": 313841,
     "sha256": "23b47878c4bbf8e9eeb4b13404ac753ccd8df2d20de490466f51f6f05b0bfd6f",
-    "downloaded_utc": "2027-01-01T07:57:45.423483+00:00",
+    "downloaded_utc": "2027-01-01T12:29:43.546280+00:00",
     "status": "downloaded"
   },
   {
@@ -51,7 +51,7 @@
     "filename": "Quarterly-GDP-2081-82Q2.xlsx",
     "bytes": 76201,
     "sha256": "a80cb4ea9d18b4a022e927f738e32b0e83f5c232dc44312f0222d32aa29f6d96",
-    "downloaded_utc": "2027-01-01T07:57:46.464573+00:00",
+    "downloaded_utc": "2027-01-01T12:29:44.754136+00:00",
     "status": "downloaded"
   },
   {
@@ -62,7 +62,7 @@
     "filename": "Monetary-survey-DDD.xlsx",
     "bytes": 1620285,
     "sha256": "07c56cd15019b995f3bb40becceb7f7f695e2df617586c0d6ed359d7f6c3c106",
-    "downloaded_utc": "2027-01-01T07:57:49.228135+00:00",
+    "downloaded_utc": "2027-01-01T12:29:47.353742+00:00",
     "status": "downloaded"
   },
   {
@@ -73,7 +73,7 @@
     "filename": "Government-budgetary-operation.xlsx",
     "bytes": 172426,
     "sha256": "f693ad6e8f64a68b60145f5de3474de8db1c9018fe59ae69b90ef16ffe0da8af",
-    "downloaded_utc": "2027-01-01T07:57:50.610863+00:00",
+    "downloaded_utc": "2027-01-01T12:29:49.483151+00:00",
     "status": "downloaded"
   },
   {
@@ -84,7 +84,7 @@
     "filename": "Balance-of-Payments-BPM6.xlsx",
     "bytes": 159897,
     "sha256": "08fad584a74d2b4c4bcb5c0176e2dc80be8662fed1cb4d28999408d183039bde",
-    "downloaded_utc": "2027-01-01T07:57:50.985789+00:00",
+    "downloaded_utc": "2027-01-01T12:29:49.847489+00:00",
     "status": "downloaded"
   },
   {
@@ -95,7 +95,29 @@
     "filename": "Balance-of-Payments-BPM5.xlsx",
     "bytes": 192943,
     "sha256": "087f94c4906364ddd425618a81c12c0b14bcc83411f24619d7191d5d7b4c9b7d",
-    "downloaded_utc": "2027-01-01T07:57:51.324887+00:00",
+    "downloaded_utc": "2027-01-01T12:29:50.392012+00:00",
+    "status": "downloaded"
+  },
+  {
+    "dataset": "daily_liquidity_interbank",
+    "source_url": "https://www.nrb.org.np/contents/uploads/2026/09/Liquidity-and-interbank-rate-DDD.xlsx",
+    "served_from": "https://www.nrb.org.np/contents/uploads/2026/09/Liquidity-and-interbank-rate-DDD.xlsx",
+    "found": "listed on NRB page",
+    "filename": "Liquidity-and-interbank-rate-DDD.xlsx",
+    "bytes": 1647206,
+    "sha256": "29e4401dc6f8cf5d635f3637b578bcd16b9da5333c0e013289e3499fe803e4e0",
+    "downloaded_utc": "2027-01-01T12:29:52.376831+00:00",
+    "status": "downloaded"
+  },
+  {
+    "dataset": "daily_nepse",
+    "source_url": "https://www.nrb.org.np/contents/uploads/2026/09/NEPSE-index-and-market-capitalization-DDD.xlsx",
+    "served_from": "https://www.nrb.org.np/contents/uploads/2026/09/NEPSE-index-and-market-capitalization-DDD.xlsx",
+    "found": "listed on NRB page",
+    "filename": "NEPSE-index-and-market-capitalization-DDD.xlsx",
+    "bytes": 2181739,
+    "sha256": "f24e5b345eb032780b6031e377376ca236bba32523e8372c688869145e6988c5",
+    "downloaded_utc": "2027-01-01T12:29:56.503290+00:00",
     "status": "downloaded"
   },
   {
@@ -106,7 +128,7 @@
     "filename": "Quarterly-Economic-Bulletin.xlsx",
     "bytes": 8688599,
     "sha256": "e306bf52acdb5364ac85a47284448bdd3dfa602555434f84525471b1beb3b36e",
-    "downloaded_utc": "2027-01-01T07:57:56.949792+00:00",
+    "downloaded_utc": "2027-01-01T12:30:06.233243+00:00",
     "status": "downloaded"
   },
   {
@@ -117,7 +139,7 @@
     "filename": "Current-Macroeconomic-Situation-Tables.xlsx",
     "bytes": 2816523,
     "sha256": "86ac87e8051b19b5bdc74308f6ee0532989f07b4d83f03c5e7d379038f76ec47",
-    "downloaded_utc": "2027-01-01T07:58:14.404621+00:00",
+    "downloaded_utc": "2027-01-01T12:30:28.079236+00:00",
     "status": "downloaded"
   },
   {
@@ -128,7 +150,7 @@
     "filename": "Economic-Activities-Study-Tables.xlsx",
     "bytes": 523115,
     "sha256": "eb8af1662bfd1be23dfd7f6ad288b7a0ba27406065da8614b9c1710bc20802d5",
-    "downloaded_utc": "2027-01-01T07:58:20.643987+00:00",
+    "downloaded_utc": "2027-01-01T12:30:35.777463+00:00",
     "status": "downloaded"
   },
   {
@@ -139,7 +161,7 @@
     "filename": "Quarterly-GDP-NSO.xlsx",
     "bytes": 241884,
     "sha256": "584fb0dae38b1d5c39793d67f916090c107d6385dbc587293e307d201a379273",
-    "downloaded_utc": "2027-01-01T07:58:24.757033+00:00",
+    "downloaded_utc": "2027-01-01T12:30:42.588837+00:00",
     "status": "downloaded"
   }
 ]

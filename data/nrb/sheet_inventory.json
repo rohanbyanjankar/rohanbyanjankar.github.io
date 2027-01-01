@@ -13029,6 +13029,1243 @@
     ]
   },
   {
+    "dataset": "daily_liquidity_interbank",
+    "source_file": "Liquidity-and-interbank-rate-DDD.xlsx",
+    "sheet": "Liquidity Series ",
+    "sheet_index": 1,
+    "max_row": 3564,
+    "max_column": 7,
+    "nonempty_rows": 3563,
+    "extracted_csv": "data/nrb/extracted/daily_liquidity_interbank__01__Liquidity_Series.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "Liquidity Series"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "Date (Nepali)",
+          "Date (English)",
+          "Balance at NRB minus CRR",
+          "Primary Rate",
+          "Secondary Rate",
+          "Overall \nRate"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "2073.04.26",
+          "2016-08-10T00:00:00",
+          36101.29097227141,
+          0.4164,
+          2.8457
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          "2073.04.27",
+          "2016-08-11T00:00:00",
+          31244.397186391434,
+          0.5545,
+          2.5789
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "2073.04.29",
+          "2016-08-13T00:00:00",
+          29476.080941606924,
+          0.6139,
+          1.75
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "2073.04.30",
+          "2016-08-14T00:00:00",
+          21602.674977316958,
+          0,
+          0
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "2073.04.31",
+          "2016-08-15T00:00:00",
+          24527.835281256936,
+          0.8398,
+          3.4595
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "2073.04.32",
+          "2016-08-16T00:00:00",
+          26284.739400756953,
+          1.7223,
+          2.4625
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "2073.05.04",
+          "2016-08-20T00:00:00",
+          33130.18694581975,
+          2.2982,
+          3.1228
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "2073.05.05",
+          "2016-08-21T00:00:00",
+          27370.44802705974,
+          2.7542,
+          3.4041
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "2073.05.06",
+          "2016-08-22T00:00:00",
+          24983.699781769756,
+          3.2289,
+          3.1333
+        ]
+      },
+      {
+        "excel_row": 13,
+        "values": [
+          "2073.05.07",
+          "2016-08-23T00:00:00",
+          23749.321846309744,
+          3.0837,
+          3.297
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "daily_liquidity_interbank",
+    "source_file": "Liquidity-and-interbank-rate-DDD.xlsx",
+    "sheet": "Daily_Interbank Details",
+    "sheet_index": 2,
+    "max_row": 1758,
+    "max_column": 9,
+    "nonempty_rows": 1758,
+    "extracted_csv": "data/nrb/extracted/daily_liquidity_interbank__02__Daily_Interbank_Details.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          null,
+          "Interbank Transaction Details (In Millions)"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          null,
+          null,
+          "Transaction Currency:LCY"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          null,
+          "S.N",
+          "Reporting Date",
+          null,
+          "Number of Borrower",
+          "Number of Lender",
+          "Amount",
+          "Rate"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          null,
+          null,
+          "B.S",
+          "A.D"
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          null,
+          1,
+          "2078-07-01T00:00:00",
+          "2021-10-18T00:00:00",
+          16,
+          13,
+          10225,
+          5.0009
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          null,
+          2,
+          "2078-07-02T00:00:00",
+          "2021-10-19T00:00:00",
+          12,
+          10,
+          10950,
+          4.9535
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          null,
+          3,
+          "2078-07-03T00:00:00",
+          "2021-10-20T00:00:00",
+          14,
+          16,
+          13700,
+          4.9237
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          null,
+          4,
+          "2078-07-04T00:00:00",
+          "2021-10-21T00:00:00",
+          13,
+          14,
+          18150,
+          4.956
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          null,
+          5,
+          "2078-07-05T00:00:00",
+          "2021-10-22T00:00:00",
+          12,
+          10,
+          9150,
+          4.9567
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          null,
+          6,
+          "2078-07-06T00:00:00",
+          "2021-10-23T00:00:00",
+          "-",
+          "-",
+          "-",
+          "-"
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          null,
+          7,
+          "2078-07-07T00:00:00",
+          "2021-10-24T00:00:00",
+          14,
+          8,
+          12222,
+          4.9596
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          null,
+          8,
+          "2078-07-08T00:00:00",
+          "2021-10-25T00:00:00",
+          13,
+          12,
+          8201,
+          4.957
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "daily_nepse",
+    "source_file": "NEPSE-index-and-market-capitalization-DDD.xlsx",
+    "sheet": "NEPSE Index",
+    "sheet_index": 1,
+    "max_row": 5314,
+    "max_column": 18,
+    "nonempty_rows": 5314,
+    "extracted_csv": "data/nrb/extracted/daily_nepse__01__NEPSE_Index.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "NEPSE Index by Sector"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "Date/Month",
+          "Commercial\n Bank",
+          "Development\n Bank",
+          "Finance",
+          "Microfinance",
+          "Hotel",
+          "Hydropower",
+          "   Manufacturing\n & Processing",
+          "Trading",
+          "Insurance/\nLife insurance",
+          "Non-Life\n insurance",
+          "Investment ",
+          "Mutual\n fund",
+          "Other",
+          "Sensitive\n Float"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "2003-07-17T00:00:00",
+          199.33,
+          247.49,
+          207.93,
+          null,
+          196.68,
+          null,
+          250.13,
+          94.56,
+          240.64,
+          null,
+          null,
+          null,
+          48.56,
+          null
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "2003-07-18T00:00:00",
+          199.19,
+          243.22,
+          207.56,
+          null,
+          196.68,
+          null,
+          250.13,
+          94.56,
+          240.94,
+          null,
+          null,
+          null,
+          48.56,
+          null
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          "2003-07-21T00:00:00",
+          198.38,
+          243.22,
+          206.12,
+          null,
+          196.68,
+          null,
+          250.13,
+          94.29,
+          241.25,
+          null,
+          null,
+          null,
+          48.56,
+          null
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "2003-07-22T00:00:00",
+          198.31,
+          242.57,
+          205.19,
+          null,
+          196.68,
+          null,
+          250.13,
+          94.29,
+          241,
+          null,
+          null,
+          null,
+          48.56,
+          null
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "2003-07-23T00:00:00",
+          198.24,
+          242.17,
+          205.21,
+          null,
+          196.68,
+          null,
+          250.13,
+          94.29,
+          241.25,
+          null,
+          null,
+          null,
+          49.2,
+          null
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "2003-07-24T00:00:00",
+          198.03,
+          242.17,
+          204.8,
+          null,
+          195.91,
+          null,
+          250.13,
+          94.29,
+          241.47,
+          null,
+          null,
+          null,
+          49.2,
+          null
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "2003-07-25T00:00:00",
+          197.76,
+          240.23,
+          204.67,
+          null,
+          195.91,
+          null,
+          250.13,
+          95.61,
+          241.25,
+          null,
+          null,
+          null,
+          49.2,
+          null
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "2003-07-28T00:00:00",
+          198.1,
+          242.17,
+          204.32,
+          null,
+          195.91,
+          null,
+          249.71,
+          99.37,
+          239.17,
+          null,
+          null,
+          null,
+          49.2,
+          null
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "2003-07-29T00:00:00",
+          197.39,
+          244.12,
+          205.69,
+          null,
+          195.91,
+          null,
+          249.71,
+          99.37,
+          239.11,
+          null,
+          null,
+          null,
+          49.2,
+          null
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "2003-07-30T00:00:00",
+          197.2,
+          242.64,
+          205.69,
+          null,
+          195.91,
+          null,
+          249.71,
+          99.37,
+          237.44,
+          null,
+          null,
+          null,
+          49.2,
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "daily_nepse",
+    "source_file": "NEPSE-index-and-market-capitalization-DDD.xlsx",
+    "sheet": "Index 1",
+    "sheet_index": 2,
+    "max_row": 1817,
+    "max_column": 23,
+    "nonempty_rows": 1817,
+    "extracted_csv": "data/nrb/extracted/daily_nepse__02__Index_1.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "Date",
+          "Banking /Commercial bank",
+          "Development Bank",
+          "Finance",
+          "Micro-\nfinance",
+          "Hotels",
+          "Hydro\nPower",
+          "Life Insurance/Insurance",
+          "Non-life Insurance",
+          "Manufacturing and Processing",
+          "Trading",
+          "investment",
+          "mutual fund",
+          "Others",
+          "Float"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "2013-07-16T00:00:00",
+          505.01,
+          257.71,
+          252.45,
+          null,
+          659.3,
+          1061.89,
+          941.17,
+          null,
+          868.72,
+          169.36,
+          null,
+          null,
+          636.79,
+          0
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "2013-07-17T00:00:00",
+          508.03,
+          258.6,
+          252.37,
+          null,
+          659.3,
+          1083.2,
+          951.22,
+          null,
+          868.72,
+          169.36,
+          null,
+          null,
+          633.27,
+          0
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "2013-07-18T00:00:00",
+          518.94,
+          260.24,
+          253.22,
+          null,
+          663.8,
+          1113.12,
+          956.58,
+          null,
+          870.49,
+          169.36,
+          null,
+          null,
+          646.19,
+          0
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          "2013-07-21T00:00:00",
+          537.49,
+          262.94,
+          255.65,
+          null,
+          672.31,
+          1148.54,
+          992.96,
+          null,
+          875.94,
+          169.36,
+          null,
+          null,
+          650.89,
+          0
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "2013-07-22T00:00:00",
+          533.66,
+          262.88,
+          254.91,
+          null,
+          671.93,
+          1130.72,
+          1007.29,
+          null,
+          875.94,
+          169.36,
+          null,
+          null,
+          647.36,
+          0
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "2013-07-23T00:00:00",
+          533.93,
+          261.52,
+          259.13,
+          null,
+          667.81,
+          1136.09,
+          1023.22,
+          null,
+          875.94,
+          172.23,
+          null,
+          null,
+          640.32,
+          0
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "2013-07-24T00:00:00",
+          529.25,
+          261.15,
+          260.97,
+          null,
+          656.43,
+          1144.77,
+          1031.65,
+          null,
+          875.94,
+          172.23,
+          null,
+          null,
+          632.09,
+          0
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "2013-07-25T00:00:00",
+          527.54,
+          260.99,
+          258.53,
+          null,
+          658.06,
+          1150.91,
+          1040.88,
+          null,
+          875.68,
+          172.23,
+          null,
+          null,
+          633.27,
+          0
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "2013-07-28T00:00:00",
+          530.36,
+          262.47,
+          262.16,
+          null,
+          658.06,
+          1181.27,
+          1101.57,
+          null,
+          875.68,
+          172.23,
+          null,
+          null,
+          635.62,
+          0
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "2013-07-29T00:00:00",
+          533.03,
+          263.46,
+          263.45,
+          null,
+          653.18,
+          1207.26,
+          1115.05,
+          null,
+          875.68,
+          172.23,
+          null,
+          null,
+          650.89,
+          0
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "2013-07-30T00:00:00",
+          539.56,
+          263.21,
+          264.56,
+          null,
+          652.8,
+          1243.32,
+          1131.47,
+          null,
+          875.68,
+          172.23,
+          null,
+          null,
+          662.63,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "daily_nepse",
+    "source_file": "NEPSE-index-and-market-capitalization-DDD.xlsx",
+    "sheet": "Market cap",
+    "sheet_index": 3,
+    "max_row": 4198,
+    "max_column": 14,
+    "nonempty_rows": 4176,
+    "extracted_csv": "data/nrb/extracted/daily_nepse__03__Market_cap.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "Date/Month",
+          "Commercial bank",
+          "Development bank",
+          "  Manufacturing & Processing",
+          "           Hotel",
+          null,
+          "   Trading",
+          " Insurance",
+          "Finance",
+          null,
+          "Others",
+          null,
+          null,
+          "     Total"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "2003-07-17T00:00:00",
+          21376.03,
+          1002.37,
+          4731.3,
+          2550.61,
+          null,
+          488.02,
+          2388.54,
+          2558.56,
+          null,
+          67.26,
+          null,
+          null,
+          35162.7
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "2003-07-18T00:00:00",
+          21360.54,
+          1002.37,
+          4731.3,
+          2550.61,
+          null,
+          488.02,
+          2391.54,
+          2554.01,
+          null,
+          67.26,
+          null,
+          null,
+          35145.65
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "2003-07-21T00:00:00",
+          21274.3,
+          998.05,
+          4731.3,
+          2550.61,
+          null,
+          486.66,
+          2394.64,
+          2536.29,
+          null,
+          67.26,
+          null,
+          null,
+          35309.11
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          "2003-07-22T00:00:00",
+          21266.15,
+          998.05,
+          4731.3,
+          2550.61,
+          null,
+          486.66,
+          2392.14,
+          2524.84,
+          null,
+          67.26,
+          null,
+          null,
+          35017.01
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "2003-07-23T00:00:00",
+          21258.6,
+          998.05,
+          4731.3,
+          2550.61,
+          null,
+          486.66,
+          2394.64,
+          2525.04,
+          null,
+          68.15,
+          null,
+          null,
+          35013.05
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "2003-07-24T00:00:00",
+          21236.15,
+          990.05,
+          4731.3,
+          2540.61,
+          null,
+          486.66,
+          2396.82,
+          2520.04,
+          null,
+          68.15,
+          null,
+          null,
+          34969.77
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "2003-07-25T00:00:00",
+          21207.84,
+          998.05,
+          4731.3,
+          2540.61,
+          null,
+          493.48,
+          2394.62,
+          2518.39,
+          null,
+          68.15,
+          null,
+          null,
+          34952.44
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "2003-07-28T00:00:00",
+          21244.02,
+          1006.05,
+          4723.5,
+          2540.61,
+          null,
+          512.87,
+          2373.95,
+          2514.19,
+          null,
+          68.15,
+          null,
+          null,
+          34983.33
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "2003-07-29T00:00:00",
+          21167.59,
+          999.97,
+          4723.5,
+          2540.61,
+          null,
+          512.87,
+          2373.33,
+          2530.99,
+          null,
+          68.15,
+          null,
+          null,
+          34917
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "2003-07-30T00:00:00",
+          21147.86,
+          999.97,
+          4723.5,
+          2540.61,
+          null,
+          512.87,
+          2356.83,
+          2530.99,
+          null,
+          68.15,
+          null,
+          null,
+          34880.78
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "2003-07-31T00:00:00",
+          21183.01,
+          999.65,
+          4723.5,
+          2540.61,
+          null,
+          503.04,
+          2365.53,
+          2528.7,
+          null,
+          68.15,
+          null,
+          null,
+          34912.19
+        ]
+      }
+    ]
+  },
+  {
+    "dataset": "daily_nepse",
+    "source_file": "NEPSE-index-and-market-capitalization-DDD.xlsx",
+    "sheet": "Sheet1",
+    "sheet_index": 4,
+    "max_row": 0,
+    "max_column": 0,
+    "nonempty_rows": 0,
+    "extracted_csv": "data/nrb/extracted/daily_nepse__04__Sheet1.csv",
+    "preview": []
+  },
+  {
+    "dataset": "daily_nepse",
+    "source_file": "NEPSE-index-and-market-capitalization-DDD.xlsx",
+    "sheet": "Market capitalization",
+    "sheet_index": 5,
+    "max_row": 5332,
+    "max_column": 14,
+    "nonempty_rows": 5332,
+    "extracted_csv": "data/nrb/extracted/daily_nepse__05__Market_capitalization.csv",
+    "preview": [
+      {
+        "excel_row": 1,
+        "values": [
+          "Market Capitalization by Sector"
+        ]
+      },
+      {
+        "excel_row": 2,
+        "values": [
+          "In million rupees"
+        ]
+      },
+      {
+        "excel_row": 3,
+        "values": [
+          "Date/Month",
+          "Commercial",
+          "  Manufacturing \n& Processing",
+          "           Hotel",
+          "Others",
+          "Hydro",
+          "   Trading",
+          " Life Insurance",
+          "Nonlife Insurance",
+          "Finance",
+          "Microfinance",
+          "Development",
+          "Investment",
+          "     Total"
+        ]
+      },
+      {
+        "excel_row": 4,
+        "values": [
+          "2003-07-17T00:00:00",
+          21376.03,
+          1002.37,
+          4731.3,
+          2550.61,
+          null,
+          488.02,
+          2388.54,
+          null,
+          2558.56,
+          null,
+          67.26,
+          null,
+          35162.7
+        ]
+      },
+      {
+        "excel_row": 5,
+        "values": [
+          "2003-07-18T00:00:00",
+          21360.54,
+          1002.37,
+          4731.3,
+          2550.61,
+          null,
+          488.02,
+          2391.54,
+          null,
+          2554.01,
+          null,
+          67.26,
+          null,
+          35145.65
+        ]
+      },
+      {
+        "excel_row": 6,
+        "values": [
+          "2003-07-21T00:00:00",
+          21274.3,
+          998.05,
+          4731.3,
+          2550.61,
+          null,
+          486.66,
+          2394.64,
+          null,
+          2536.29,
+          null,
+          67.26,
+          null,
+          35309.11
+        ]
+      },
+      {
+        "excel_row": 7,
+        "values": [
+          "2003-07-22T00:00:00",
+          21266.15,
+          998.05,
+          4731.3,
+          2550.61,
+          null,
+          486.66,
+          2392.14,
+          null,
+          2524.84,
+          null,
+          67.26,
+          null,
+          35017.01
+        ]
+      },
+      {
+        "excel_row": 8,
+        "values": [
+          "2003-07-23T00:00:00",
+          21258.6,
+          998.05,
+          4731.3,
+          2550.61,
+          null,
+          486.66,
+          2394.64,
+          null,
+          2525.04,
+          null,
+          68.15,
+          null,
+          35013.05
+        ]
+      },
+      {
+        "excel_row": 9,
+        "values": [
+          "2003-07-24T00:00:00",
+          21236.15,
+          990.05,
+          4731.3,
+          2540.61,
+          null,
+          486.66,
+          2396.82,
+          null,
+          2520.04,
+          null,
+          68.15,
+          null,
+          34969.77
+        ]
+      },
+      {
+        "excel_row": 10,
+        "values": [
+          "2003-07-25T00:00:00",
+          21207.84,
+          998.05,
+          4731.3,
+          2540.61,
+          null,
+          493.48,
+          2394.62,
+          null,
+          2518.39,
+          null,
+          68.15,
+          null,
+          34952.44
+        ]
+      },
+      {
+        "excel_row": 11,
+        "values": [
+          "2003-07-28T00:00:00",
+          21244.02,
+          1006.05,
+          4723.5,
+          2540.61,
+          null,
+          512.87,
+          2373.95,
+          null,
+          2514.19,
+          null,
+          68.15,
+          null,
+          34983.33
+        ]
+      },
+      {
+        "excel_row": 12,
+        "values": [
+          "2003-07-29T00:00:00",
+          21167.59,
+          999.97,
+          4723.5,
+          2540.61,
+          null,
+          512.87,
+          2373.33,
+          null,
+          2530.99,
+          null,
+          68.15,
+          null,
+          34917
+        ]
+      }
+    ]
+  },
+  {
     "dataset": "quarterly_economic_bulletin",
     "source_file": "Quarterly-Economic-Bulletin.xlsx",
     "sheet": "Cover",
