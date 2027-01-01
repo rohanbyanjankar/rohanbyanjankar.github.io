@@ -56,9 +56,14 @@ DATASETS = {
     # The same accounts in the earlier presentation, monthly from 2000/01: the history behind the BPM6 series.
     "balance_of_payments_bpm5": ("external", r"^Balance-of-Payments-BPM5.*\.xlsx$",
                                  BASE + "/contents/uploads/2026/09/Balance-of-Payments-BPM5.xlsx"),
+    # Daily series of the financial sector: banking-system liquidity with the interbank rate, and the stock market.
+    "daily_liquidity_interbank": ("financial", r"^Liquidity-and-interbank-rate.*\.xlsx$",
+                                  BASE + "/contents/uploads/2026/09/Liquidity-and-interbank-rate-DDD.xlsx"),
+    "daily_nepse": ("financial", r"^NEPSE-index-and-market-capitalization.*\.xlsx$",
+                    BASE + "/contents/uploads/2026/09/NEPSE-index-and-market-capitalization-DDD.xlsx"),
 }
 OPTIONAL = {"monthly_statistics", "quarterly_economic_bulletin", "current_macroeconomic_situation", "economic_activities_tables",
-            "balance_of_payments_bpm5", "quarterly_gdp_nso"}
+            "balance_of_payments_bpm5", "quarterly_gdp_nso", "daily_liquidity_interbank", "daily_nepse"}
 # Datasets whose archive links to a post that serves the workbook, rather than to the file itself.
 # They are saved under a fixed name so that each new issue replaces the previous one in the repository.
 POSTS = {"quarterly_economic_bulletin": (r"/red/economic-bulletin[^\"'/]*/?$", "Quarterly-Economic-Bulletin")}
