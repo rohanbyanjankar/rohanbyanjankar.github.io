@@ -19,8 +19,8 @@ const PAGE_FILES = new Set(["overview", "real", "prices", "monetary", "financial
 const SNAPSHOT_URL = "../data/nrb/macro_database.json";
 const CURRENT_MARKERS = ["monthly_cpi__overall_inflation", "gbo__revenue", "dcs__broad_money_m2", "qeb_fx__usd_period_end"];
 // Chart series in fixed order, six at most: Observatory Blue, Terracotta, Teal, Plum, Sky, Umber. Red is never a series: it means negative.
-const PALETTE = ["#0f3b7a", "#b66a42", "#0a8f84", "#8a4f8f", "#3e86d6", "#6b4a2f"];
-const CONTEXT = ["#9aa1a7", "#c9c5ba"];
+const PALETTE = ["#1450b8", "#c8102e", "#0a8f84", "#a67c00", "#8a4f8f", "#4f93dd"];   // Nepal blue a step lighter, crimson, teal, gold, purple, sky: checked for colour-blind readers on white
+const CONTEXT = ["#959bac", "#b3bdd0"];
 const MAX_SELECTED = 6;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const FISCAL_MONTHS = ["Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"];
@@ -818,7 +818,7 @@ function sparkline(points, color = PALETTE[0]) {
   if (points.length < 2) return svg;
   const vs = points.map((p) => p.value), lo = Math.min(...vs), hi = Math.max(...vs), t0 = points[0].t, t1 = points[points.length - 1].t;
   const X = (t) => pad + (t - t0) * (W - 2 * pad) / (t1 - t0 || 1), Y = (v) => pad + (hi - v) * (H - 2 * pad) / (hi - lo || 1);
-  if (lo < 0 && hi > 0) svg.append(svgEl("line", { x1: pad, x2: W - pad, y1: Y(0), y2: Y(0), stroke: "#dcd9d0", "stroke-width": 1 }));
+  if (lo < 0 && hi > 0) svg.append(svgEl("line", { x1: pad, x2: W - pad, y1: Y(0), y2: Y(0), stroke: "#dce1ea", "stroke-width": 1 }));
   svg.append(svgEl("path", { d: points.map((p, i) => `${i ? "L" : "M"}${X(p.t).toFixed(1)},${Y(p.value).toFixed(1)}`).join(""), fill: "none", stroke: CONTEXT[0], "stroke-width": 1.6, "stroke-linejoin": "round" }));
   const last = points[points.length - 1];
   svg.append(svgEl("circle", { cx: X(last.t), cy: Y(last.value), r: 3.2, fill: color, stroke: "#fff", "stroke-width": 1.5 }));
@@ -929,19 +929,19 @@ function exportImage(title, blocks, file) {
   const root = svgEl("svg", { xmlns: "http://www.w3.org/2000/svg", width: W });
   const text = (s, x, y, size, weight, fill) => root.append(svgEl("text", { x, y, "font-size": size, "font-weight": weight, fill, "font-family": FONT }, s));
   let y = pad;
-  text(title, pad, y + 14, 20, 700, "#19232d");
+  text(title, pad, y + 14, 20, 700, "#14213d");
   y += 34;
   for (const b of blocks) {
     const src = b.node.querySelector("svg");
     if (!src) continue;
-    text(b.caption, pad, y + 10, 13, 700, "#55606b");
+    text(b.caption, pad, y + 10, 13, 700, "#5b6478");
     y += 24;
     let lx = pad;
     for (const s of b.series) {
       const w = 22 + s.name.length * 6.9;
       if (lx + w > W - pad && lx > pad) { lx = pad; y += 19; }
       root.append(svgEl("rect", { x: lx, y: y + 2, width: 14, height: 4, fill: s.color }));
-      text(s.name, lx + 20, y + 9, 12.5, 400, "#19232d");
+      text(s.name, lx + 20, y + 9, 12.5, 400, "#14213d");
       lx += w + 16;
     }
     y += 22;
@@ -957,7 +957,7 @@ function exportImage(title, blocks, file) {
     root.append(g);
     y += vb.height * k + 18;
   }
-  text(`Source: Nepal Rastra Bank. Nepal Economic Observatory, ${location.host}${location.pathname}`, pad, y + 8, 12, 400, "#55606b");
+  text(`Source: Nepal Rastra Bank. Nepal Economic Observatory, ${location.host}${location.pathname}`, pad, y + 8, 12, 400, "#5b6478");
   y += 8 + pad;
   root.setAttribute("height", y);
   root.setAttribute("viewBox", `0 0 ${W} ${y}`);
@@ -1410,7 +1410,7 @@ const SOURCE_NAMES = [[/Current-Macroeconomic/i, "Current Macroeconomic and Fina
 const sourceName = (file) => (SOURCE_NAMES.find(([re]) => re.test(file || "")) || [null, (file || "Other").replace(/\.xlsx?$/i, "").replace(/[-_]+/g, " ")])[1];
 
 // ------------------------------------------------------------------ home page
-const SECTOR_COLOR = { real: "#6b4a2f", prices: "#b66a42", monetary: "#0f3b7a", financial: "#8a4f8f", fiscal: "#3e86d6", external: "#0a8f84" };
+const SECTOR_COLOR = { real: "#a67c00", prices: "#c8102e", monetary: "#003893", financial: "#8a4f8f", fiscal: "#3a62b8", external: "#0a8f84" };
 const NEPALI_MONTHS = ["Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra", "Baishakh", "Jestha", "Asar"];
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const LONG_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

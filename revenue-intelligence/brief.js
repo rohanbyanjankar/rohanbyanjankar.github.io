@@ -11,7 +11,7 @@
   "use strict";
   const FM = ["Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra", "Baishakh", "Jestha", "Asar"];
   const BS = ["Baishakh", "Jestha", "Asar", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra"];
-  const BLUE = "#0f3b7a", GREY = "#8f979d", TERRA = "#b66a42", INK = "#19232d", MUTED = "#55606b", RULE = "#dcd9d0";
+  const BLUE = "#003893", GREY = "#8990a3", TERRA = "#c8102e", INK = "#14213d", MUTED = "#5b6478", RULE = "#dce1ea";
   const $ = (id) => document.getElementById(id);
   const safe = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
@@ -379,7 +379,7 @@
     }
     if (small) ends.forEach((e) => { e.legend = true; });
     const here = ends.find((e) => e.now);
-    if (here) g += `<circle cx="${here.x.toFixed(1)}" cy="${here.y.toFixed(1)}" r="5" fill="${BLUE}" stroke="#fcfbf8" stroke-width="2"/>`;
+    if (here) g += `<circle cx="${here.x.toFixed(1)}" cy="${here.y.toFixed(1)}" r="5" fill="${BLUE}" stroke="#ffffff" stroke-width="2"/>`;
     ends.sort((a, b) => a.y - b.y); let floor = -99;                 // keep the end labels from sitting on each other
     for (const e of ends) { if (e.legend) continue; const ly = Math.max(e.y, floor + 30); floor = ly; const lx = e.now && e.x < W - R - 150 ? e.x - 6 : W - R + 8, anchor = e.now && e.x < W - R - 150 ? "end" : "start"; if (anchor === "end") { g += `<text x="${lx.toFixed(1)}" y="${(e.y - 26).toFixed(1)}" text-anchor="end" fill="${INK}" font-size="12" font-weight="600"><tspan fill="${e.color}">■ </tspan>${safe(e.name)}</text><text x="${lx.toFixed(1)}" y="${(e.y - 11).toFixed(1)}" text-anchor="end" fill="${MUTED}" font-size="12">Rs ${bn(e.value)} bn</text>`; floor -= 30; continue; }
       g += `<text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" fill="${INK}" font-size="12" font-weight="600"><tspan fill="${e.color}">■ </tspan>${safe(e.name)}</text><text x="${lx.toFixed(1)}" y="${(ly + 13).toFixed(1)}" fill="${MUTED}" font-size="12">Rs ${bn(e.value)} bn</text>`; }
