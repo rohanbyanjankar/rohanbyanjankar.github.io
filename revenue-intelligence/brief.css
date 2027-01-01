@@ -75,6 +75,11 @@ body { font-variant-numeric: tabular-nums; color: var(--ink); }
 .brief-check .brief-table { max-height: 460px; overflow: auto; } .brief-check td.brief-name { text-align: left; white-space: normal; }
 @media (max-width: 1100px) { .brief-check-cols { grid-template-columns: 1fr; } .brief-check-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .brief-wide { margin-top: 14px; max-height: none !important; } .brief-wide thead th { white-space: normal; max-width: 150px; } tr.brief-flag th, tr.brief-flag td { background: #f6ebd9; }
+.brief-match { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.brief-match label b { display: block; font-size: 16px; } .brief-match label span { display: block; margin: 2px 0 8px; font-size: 13px; color: var(--muted); }
+.brief-match textarea { display: block; width: 100%; margin-bottom: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; background: #fff; font: 13px/1.4 Roboto, monospace; color: var(--ink); resize: vertical; }
+.brief-verdict { margin: 14px 0 6px; font-size: 17px; } .brief-causes { margin: 0 0 4px; padding-left: 18px; font-size: 14px; line-height: 1.5; } .brief-causes li { margin: 5px 0; }
+.brief-wide th small { color: var(--muted); font-weight: 400; }
 .brief-method { margin: 10px 2px 0; max-width: 110ch; font-size: 13px; line-height: 1.5; color: var(--muted); }
 @media (max-width: 1100px) { .brief-grid { grid-template-columns: 1fr; } .brief-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .brief-kpi:nth-child(3) { border-left: 0; } .brief-kpi:nth-child(n+3) { border-top: 1px solid var(--line); } }
 @media (max-width: 620px) { .brief-line { font-size: 21px; } .brief-kpis { grid-template-columns: 1fr; } .brief-kpi { border-left: 0; border-top: 1px solid var(--line); } .brief-kpi:first-child { border-top: 0; } .brief-kpi strong { font-size: 27px; } .brief-bar { width: 80px; } .brief-table th, .brief-table td { padding: 8px 10px; } }

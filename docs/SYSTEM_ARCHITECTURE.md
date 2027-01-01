@@ -150,3 +150,7 @@ The five-year comparison and the day window now take their figures from `window.
 - `brief.js` keeps each fiscal year's records and re-reads only what is new: a kept year is reused when the number of records in the database still matches it, and when later dates were added only those are read.
 - Measured on a local test copy with a quarter-second delay added to every request: reload to the brief 0.8 s before, 0.14 s after; a tab already opened needs no request. The first opening in a browser is not faster: it reads five years of records (about 170 requests) and each tab's first opening waits for its database functions.
 - Kept data stays in the browser until Sign out or Refresh, so on a shared computer always sign out.
+
+### Matching with the FCGO daily status (1 January 2027)
+
+"How the total is made up" on the Executive overview has a box for the text copied from the Financial Comptroller General Office's Daily Receipts & Payments Status page (one day or many). `matchStatus` in `brief.js` sets each pasted day against the records and reports the deviation to the last pasted date, whether it is within 0.5%, and where it comes from: the gap already there before the first pasted day, the gap arising in the pasted days (tax and non-tax), dates with no or few records, a one-day date shift, days with "received through sharing" records but no shared-pool records, and any single revenue head whose daily amounts move with the difference. It reads nothing from the office's site; the text is pasted by the user and stays in the browser.
