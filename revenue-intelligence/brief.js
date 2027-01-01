@@ -36,6 +36,10 @@
      Not counted: codes that record money received through sharing (they repeat the pools), grants (13), other
      receipts (15), financing (32) and the vehicle-tax and royalty pools. The pollution control fee (14521) is also
      left out: with it the total sits about Rs 3 billion above the published figure in both 2081/82 and 2082/83.
+     The driving licence and vehicle registration book fee (14256) is left out from 2083/84 on: the classification
+     manual marks it as province revenue, and with it non-tax revenue sat Rs 3.6 billion above the office's figure
+     at 16 Poush 2083 (without it, total revenue is within 0.1% and tax revenue matches to the lakh). It stays
+     counted in earlier years, where the published totals match with it in.
      Checked against the published totals for those two years (within 0.04%). Change the lists here if the
      definition changes; "How the total is made up" on the page lists every head on each side.
 
@@ -43,16 +47,19 @@
      definition, so they agree with each other: the headings come from the classification rules, and whatever the
      rules do not place under a heading is shown as "Other tax revenue" or "Other revenue". */
   const TOTAL = { include: ["11", "14", "3331", "3333"], exclude: ["11411", "11421", "11456", "11315", "14153", "14154", "14155", "14156", "14157", "14158", "14521"],
+    since: { "14256": "2083/84" },                                   // left out from this fiscal year on: province revenue
     shared: (name) => /^बाँडफा/.test(name) && /प्राप्त/.test(name) && !/बाहेक|नहुने/.test(name) };   // "received through sharing", not "other than shared"
-  const stamp = "t4";                                                // change when TOTAL changes, so kept copies are not reused
+  const stamp = "t5";                                                // change when TOTAL changes, so kept copies are not reused
   const MAJOR = { "vat": "VAT", "value added tax": "VAT", "income tax": "Income Tax", "income-tax": "Income Tax", "excise": "Excise", "excise duty": "Excise", "customs duty": "Customs duty", "customs": "Customs duty", "custom duty": "Customs duty" };
   const OTHER_TAX = "Other tax revenue", OTHER = "Other revenue", TAX = "Tax revenue";
   let headName = {}, ruleList = [], calendarRows = [], calendarFor = "";
+  let activeFy = "";                                                 // the fiscal year on screen, for heads whose treatment depends on the year
   const years = new Map();                                           // fiscal year -> its records, added up
-  function leftOut(code) {                                           // why a head is not in total revenue, or "" when it is counted
+  function leftOut(code, fy) {                                           // why a head is not in total revenue, or "" when it is counted
     const c = String(code || "");
     if (!TOTAL.include.some((p) => c.startsWith(p))) return "not a tax or non-tax code";
     if (TOTAL.exclude.includes(c)) return c === "14521" ? "pollution control fee" : "received through sharing";
+    if (TOTAL.since[c] && String(fy || activeFy) >= TOTAL.since[c]) return "province revenue";
     if (/^1[14]/.test(c) && TOTAL.shared(String(headName[c] || "").trim())) return "received through sharing";
     return "";
   }
@@ -77,7 +84,8 @@
   }
 
   /** One fiscal year's records by head and fiscal day: { heads: { code: { day: amount } }, lastDay }. */
-  async function yearOf(fy, calendar, upto, note) {
+  async function yearOf(fy, calendar, upto, note) { const y = await yearRead(fy, calendar, upto, note); if (y && y.fy !== fy) y.fy = fy; return y; }
+  async function yearRead(fy, calendar, upto, note) {
     const days = {}; let first = null, lastDate = null;
     for (const r of calendar) if (r.fiscal_year === fy) { days[r.gregorian_date] = r.fiscal_day; if (!first || r.gregorian_date < first) first = r.gregorian_date; if (!lastDate || r.gregorian_date > lastDate) lastDate = r.gregorian_date; }
     if (!first) return { heads: {}, rows: 0, lastDay: 0 };
@@ -133,12 +141,12 @@
   /** Sum of a year's heads through a fiscal day, grouped by a function of the code (null leaves the head out). */
   function sumBy(year, day, groupOf) {
     const out = {};
-    for (const code of Object.keys(year.heads)) { const g = groupOf(code); if (g === null) continue; const h = year.heads[code]; let v = 0; for (const k of Object.keys(h)) if (Number(k) <= day) v += h[k]; if (v) out[g] = (out[g] || 0) + v; }
+    for (const code of Object.keys(year.heads)) { const g = groupOf(code, year.fy); if (g === null) continue; const h = year.heads[code]; let v = 0; for (const k of Object.keys(h)) if (Number(k) <= day) v += h[k]; if (v) out[g] = (out[g] || 0) + v; }
     return out;
   }
-  const counted = (code) => (leftOut(code) ? null : "total");
-  const placed = (code) => (leftOut(code) ? null : place(code).join("\u0001"));
-  function dailyTotals(year) { const d = {}; for (const code of Object.keys(year.heads)) { if (leftOut(code)) continue; const h = year.heads[code]; for (const k of Object.keys(h)) d[k] = (d[k] || 0) + h[k]; } return d; }
+  const counted = (code, fy) => (leftOut(code, fy) ? null : "total");
+  const placed = (code, fy) => (leftOut(code, fy) ? null : place(code).join("\u0001"));
+  function dailyTotals(year) { const d = {}; for (const code of Object.keys(year.heads)) { if (leftOut(code, year.fy)) continue; const h = year.heads[code]; for (const k of Object.keys(h)) d[k] = (d[k] || 0) + h[k]; } return d; }
 
   async function basics() {                                          // rules and head names, read once per refresh
     const [rules, heads] = await Promise.all([
@@ -186,7 +194,7 @@
   }
 
   function work(d, g) {
-    const fy = d.fiscal_year, prev = d.previous_fiscal_year, day = num(d.fiscal_day), month = num(d.fiscal_month);
+    const fy = d.fiscal_year, prev = d.previous_fiscal_year, day = num(d.fiscal_day), month = num(d.fiscal_month); activeFy = fy;
     const cal = monthsOf(g.calendar.filter((r) => r.fiscal_year === fy)), calPrev = monthsOf(g.calendar.filter((r) => r.fiscal_year === prev));
     const loadedDays = Math.max(0, ...Object.values(cal).map((m) => m.last));
     const yearDays = Math.max(day, loadedDays >= 354 ? loadedDays : 365);      // a calendar that stops early must not shorten the year
@@ -206,7 +214,7 @@
     const byLabel = {}, totalByMonth = {}; let anyTarget = false;
     for (const t of g.targets) {
       const code = t.revenue_head_id == null ? null : String(t.revenue_head_id), amount = num(t.target_amount), m = num(t.fiscal_month);
-      if (code && leftOut(code)) continue;
+      if (code && leftOut(code, fy)) continue;
       totalByMonth[m] = (totalByMonth[m] || 0) + amount; anyTarget = anyTarget || amount > 0;
       if (!code) continue;
       const where = place(code), name = where[0] === TAX ? where[1] : where[0];
@@ -228,7 +236,7 @@
     let ytd = 0, priorYtd = 0; for (let k = 1; k <= day; k++) ytd += nowDaily[k] || 0; for (let k = 1; k <= priorDays; k++) priorYtd += priorDaily[k] || 0;
 
     // Headings: the four main taxes, other tax revenue, each non-tax heading and other revenue. They add up to total revenue.
-    const headingOf = (code) => { if (leftOut(code)) return null; const w = place(code); return w[0] === TAX ? w[1] : w[0]; };
+    const headingOf = (code, y) => { if (leftOut(code, y)) return null; const w = place(code); return w[0] === TAX ? w[1] : w[0]; };
     const now = sumBy(g.now, day, headingOf), before = sumBy(g.before, priorDays, headingOf);
     const order = ["VAT", "Income Tax", "Excise", "Customs duty", OTHER_TAX];
     const headings = Object.keys(now).map((name) => {
@@ -263,7 +271,7 @@
     day(fy, day) {
       const now = years.get(fy), w = window.__brief; if (!now || !w || w.fy !== fy) return null;
       const before = years.get(w.prev) || { heads: {} };
-      const group = (code) => { if (leftOut(code)) return null; const p = place(code); return p[0] === TAX ? p[1] : "Non-tax revenue"; };
+      const group = (code, y) => { if (leftOut(code, y)) return null; const p = place(code); return p[0] === TAX ? p[1] : "Non-tax revenue"; };
       const a = sumBy(now, day, group), b = sumBy(before, day, group), total = Object.values(a).reduce((x, y) => x + y, 0), was = Object.values(b).reduce((x, y) => x + y, 0);
       const growth = (x, y) => (y > 0 ? (x / y - 1) * 100 : null);
       return { total, growth: growth(total, was), rows: ["VAT", "Income Tax", "Customs duty", "Excise", OTHER_TAX, "Non-tax revenue"].map((name) => ({ name, amount: a[name] || 0, growth: growth(a[name] || 0, b[name] || 0) })) };
@@ -402,7 +410,7 @@
     const dayOf = {}; for (const r of calendarRows) if (r.fiscal_year === w.fy) dayOf[r.gregorian_date] = r.fiscal_day;
     const heads = (w.year && w.year.heads) || {}, last = Math.max(0, ...Object.values(dayOf));
     const zero = () => new Float64Array(last + 3), S = { tax: zero(), non: zero(), count: zero() }, per = {};
-    for (const code of Object.keys(heads)) { const h = heads[code], why = leftOut(code), line = (per[code] = zero());
+    for (const code of Object.keys(heads)) { const h = heads[code], why = leftOut(code, w.fy), line = (per[code] = zero());
       for (const k of Object.keys(h)) { const d = Number(k); if (d > last) continue; line[d] = h[k]; S.count[d]++; if (!why) S[code.startsWith("14") ? "non" : "tax"][d] += h[k]; } }
     const cum = (series, d) => { let v = 0; for (let k = 1; k <= d; k++) v += series[k]; return v; };
     const days = rows.map((r) => Object.assign({ k: dayOf[r.ad] || 0 }, r)).filter((r) => r.k);
@@ -419,12 +427,12 @@
     // Which single head, counted or left out, moves with the day-by-day difference?
     const trace = (kind) => { const gap = (r) => S[kind][r.k] - r[kind].today, base = abs(gap); const found = [];
       for (const code of Object.keys(per)) { const isNon = code.startsWith("14") || code.startsWith("15") || code.startsWith("13") || /^3336/.test(code); if ((kind === "non") !== isNon && !(kind === "tax" && !isNon)) continue;
-        const inRule = !leftOut(code), sign = inRule ? -1 : 1, total = days.reduce((a, r) => a + per[code][r.k], 0); if (Math.abs(total) < 1e6) continue;
+        const inRule = !leftOut(code, w.fy), sign = inRule ? -1 : 1, total = days.reduce((a, r) => a + per[code][r.k], 0); if (Math.abs(total) < 1e6) continue;
         const left = abs((r) => gap(r) + sign * per[code][r.k]); if (left < base * 0.8) found.push({ code, inRule, total, left, base }); }
       return found.sort((a, b) => a.left - b.left).slice(0, 3); };
     const sum = (codes) => days.reduce((a, r) => a + codes.reduce((x, c) => x + (per[c] ? per[c][r.k] : 0), 0), 0);
     const group = (test) => days.reduce((a, r) => { let v = 0; for (const c of Object.keys(per)) if (test(c)) v += per[c][r.k]; return a + v; }, 0);
-    const pollution = sum(["14521"]), province = sum(["14253", "14256"]), received = group((c) => leftOut(c) === "received through sharing"), pools = group((c) => /^333[13]/.test(c));
+    const pollution = sum(["14521"]), licence = sum(["14256"]), province = sum(["14253"]), received = group((c) => leftOut(c) === "received through sharing"), pools = group((c) => /^333[13]/.test(c));
 
     const cell = (v, d = 2) => (v / 1e9).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
     const diff = (v) => `<td class="${Math.abs(v) < 5e6 ? "" : v > 0 ? "gain" : "loss"}">${signed(v / 1e9, 2)}</td>`;
@@ -441,7 +449,7 @@
     if (Math.min(sLate, sEarly) < s0 * 0.5 && s0 > 1e9) notes.push(`<b>The dates look shifted by one day.</b> The records here are dated one day ${sLate < sEarly ? "later" : "earlier"} than the office's: moved by a day, the day-by-day difference falls from Rs ${cell(s0)} billion to Rs ${cell(Math.min(sLate, sEarly))} billion. Check the date column of the import.`);
     if (pools === 0 && received > 0) notes.push(`<b>No shared-pool VAT or excise records in these days</b>, but Rs ${cell(received)} billion "received through sharing". The import used a different set of codes, so VAT and excise are missing from the total.`);
     for (const kind of ["tax", "non"]) for (const f of trace(kind)) notes.push(`<b>Head ${safe(f.code)}</b> ${safe(headName[f.code] || "")} (Rs ${cell(f.total)} billion in these days, ${f.inRule ? "counted here" : "not counted here"}) moves with the ${kind === "tax" ? "tax" : "non-tax"} difference: ${f.inRule ? "leaving it out" : "counting it"} would cut the day-by-day difference from Rs ${cell(f.base)} billion to Rs ${cell(f.left)} billion.`);
-    notes.push(`<b>Known differences in the rule:</b> the pollution control fee (14521), left out here, was Rs ${cell(pollution, 3)} billion in these days; the province-level heads 14253 and 14256, counted here, were Rs ${cell(province, 3)} billion.`);
+    notes.push(`<b>Known differences in the rule:</b> the pollution control fee (14521), left out here, was Rs ${cell(pollution, 3)} billion in these days; the driving licence and vehicle registration fee (14256), a province head ${leftOut("14256", w.fy) ? "left out" : "counted"} here, was Rs ${cell(licence, 3)} billion; the business registration fee (14253), also marked province-level but counted here, was Rs ${cell(province, 3)} billion.`);
     if (end.grants || end.other) { const g = cum((per["__g"] = (() => { const z = zero(); for (const c of Object.keys(per)) if (/^13[12]/.test(c)) for (let k = 1; k <= last; k++) z[k] += per[c][k]; return z; })()), end.k), o = cum((() => { const z = zero(); for (const c of Object.keys(per)) if (/^15/.test(c)) for (let k = 1; k <= last; k++) z[k] += per[c][k]; return z; })(), end.k); delete per["__g"];
       notes.push(`<b>For reference, not part of revenue:</b> foreign grants (codes 131 and 132) Rs ${cell(g)} billion here against Rs ${cell(end.grants ? end.grants.upto : 0)} billion; other receipts (codes 15) Rs ${cell(o)} billion against Rs ${cell(end.other ? end.other.upto : 0)} billion.`); }
     const ok = Math.abs(endPct) < 0.5;
@@ -455,7 +463,7 @@
     const out = $("briefCheckOut"), run = $("briefCheckRun"); if (!out || !run) return;
     let total = 0, counted = 0, left = 0; const omitted = [], groups = {};
     for (const [code, amount] of Object.entries(w.byHead)) {
-      total += amount; const why = leftOut(code);
+      total += amount; const why = leftOut(code, w.fy);
       if (why) { left += amount; omitted.push([code, amount, why]); continue; }
       counted += amount; const where = place(code), g = where[0] === TAX ? where[1] : where[0];
       groups[g] = (groups[g] || 0) + amount;
@@ -464,7 +472,7 @@
     const heads = (w.year && w.year.heads) || {};
     const slice = (from, to) => { const o = { n: 0, tax: 0, pool: 0, non: 0, recd: 0 };
       for (const code of Object.keys(heads)) { let v = 0, any = false; const h = heads[code]; for (let k = from; k <= to; k++) if (h[k]) { v += h[k]; any = true; } if (!any) continue; o.n++;
-        const why = leftOut(code); if (why === "received through sharing") o.recd += v; if (why) continue; if (/^333[13]/.test(code)) o.pool += v; if (code.startsWith("14")) o.non += v; else o.tax += v; }
+        const why = leftOut(code, w.fy); if (why === "received through sharing") o.recd += v; if (why) continue; if (/^333[13]/.test(code)) o.pool += v; if (code.startsWith("14")) o.non += v; else o.tax += v; }
       return o; };
     const line = (name, o, flag) => `<tr${flag ? ' class="brief-flag"' : ""}><th scope="row">${safe(name)}</th><td>${o.n}</td><td>${bn(o.tax + o.non, 2)}</td><td>${bn(o.tax, 2)}</td><td>${bn(o.pool, 2)}</td><td>${bn(o.non, 2)}</td><td>${bn(o.recd, 2)}</td></tr>`;
     const head7 = `<thead><tr><th scope="col">Period</th><th scope="col">Heads with records</th><th scope="col">Total revenue</th><th scope="col">Tax revenue</th><th scope="col">of which shared VAT and excise pools</th><th scope="col">Non-tax revenue</th><th scope="col">Received through sharing (not counted)</th></tr></thead>`;
