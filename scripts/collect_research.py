@@ -146,6 +146,8 @@ def read_outlet(web: Web, source: dict, remembered: dict) -> tuple[list[dict], d
     """Opinion pieces on the economy from one news outlet: its opinion feed if it has one, else its general feed."""
     state = {k: remembered.get(k) for k in ("feed", "feed_is", "last_ok") if remembered.get(k)}
     plan = [(u, "opinion") for u in source.get("opinion_feeds", [])] + [(u, "general") for u in source.get("general_feeds", [])]
+    if state.get("feed") and not any(u == state["feed"] for u, _ in plan):      # an address taken off the list by hand is forgotten
+        state.pop("feed"); state.pop("feed_is", None)
     if state.get("feed"):
         plan = [(state["feed"], state.get("feed_is", "general"))] + [p for p in plan if p[0] != state["feed"]]
     tried, found = [], []
