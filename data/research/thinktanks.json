@@ -1,0 +1,128 @@
+{
+ "checked": "2027-01-01",
+ "note": "Listed in alphabetical order. A listing is not a ranking or an endorsement.",
+ "items": [
+  {
+   "key": "icimod",
+   "name": "International Centre for Integrated Mountain Development",
+   "short": "ICIMOD",
+   "kind": "Regional intergovernmental centre",
+   "focus": "Mountain economies, climate, water and livelihoods across the Hindu Kush Himalaya; based in Kathmandu.",
+   "url": "https://www.icimod.org/",
+   "publications": "https://lib.icimod.org/",
+   "publications_label": "HimalDoc, its open library"
+  },
+  {
+   "key": "iids",
+   "name": "Institute for Integrated Development Studies",
+   "short": "IIDS",
+   "kind": "Independent think tank",
+   "since": 1979,
+   "focus": "Macroeconomics, public finance, trade, energy and development policy.",
+   "url": "https://iids.org.np/",
+   "publications": "https://iids.org.np/publications/"
+  },
+  {
+   "key": "ifa",
+   "name": "Institute of Foreign Affairs",
+   "short": "IFA",
+   "kind": "Government institute, under the Ministry of Foreign Affairs",
+   "since": 1993,
+   "focus": "Foreign policy research and training, including economic diplomacy; publishes the Journal of Foreign Affairs.",
+   "url": "https://ifa.himalaya.cloud/"
+  },
+  {
+   "key": "iset",
+   "name": "Institute for Social and Environmental Transition-Nepal",
+   "short": "ISET-Nepal",
+   "kind": "Independent research institute",
+   "since": 2001,
+   "focus": "Social and environmental change: water, climate adaptation, energy and natural resources.",
+   "url": "https://isetnepal.org.np/",
+   "publications": "https://isetnepal.org.np/category/publications/policy-brief"
+  },
+  {
+   "key": "nccr",
+   "name": "Nepal Centre for Contemporary Research",
+   "short": "NCCR",
+   "kind": "Independent research centre",
+   "since": 2012,
+   "focus": "Migration and mobility, state-building and governance, human security and resource conflicts.",
+   "url": "http://www.nccr.org.np/"
+  },
+  {
+   "key": "ndri",
+   "name": "Nepal Development Research Institute",
+   "short": "NDRI",
+   "kind": "Independent think tank",
+   "since": 2004,
+   "focus": "Policy research and nationwide survey-based studies on development.",
+   "url": "https://ndri.org.np/",
+   "unconfirmed": true
+  },
+  {
+   "key": "nef",
+   "name": "Nepal Economic Forum",
+   "short": "NEF",
+   "kind": "Private-sector-led policy institute",
+   "since": 2009,
+   "focus": "Economic policy and the business environment; publishes the quarterly NEFport.",
+   "url": "https://nepaleconomicforum.org/",
+   "publications": "https://nepaleconomicforum.org/nefports/",
+   "publications_label": "NEFport"
+  },
+  {
+   "key": "niice",
+   "name": "Nepal Institute for International Cooperation and Engagement",
+   "short": "NIICE",
+   "kind": "Independent think tank",
+   "focus": "International affairs: neighbourhood and regional studies, connectivity and geo-economics.",
+   "url": "https://niice.org.np/",
+   "publications": "https://niice.org.np/publications/commentries"
+  },
+  {
+   "key": "nipore",
+   "name": "Nepal Institute for Policy Research",
+   "short": "NIPoRe",
+   "kind": "Independent think tank",
+   "focus": "Evidence-based policy research on Nepal and Asia; produces the Nepal Competitiveness Index.",
+   "url": "https://nipore.org/"
+  },
+  {
+   "key": "npi",
+   "name": "Nepal Policy Institute",
+   "short": "NPI",
+   "kind": "Independent think tank supported by the Nepali diaspora",
+   "focus": "People-centred and sustainable development, migration and diaspora policy.",
+   "url": "https://nepalpolicyinstitute.org/"
+  },
+  {
+   "key": "pri",
+   "name": "Policy Research Institute",
+   "short": "PRI",
+   "kind": "Think tank of the Government of Nepal",
+   "since": 2018,
+   "focus": "Reviews of public policy and recommendations to the government; publishes the Nepal Public Policy Review.",
+   "url": "https://pri.gov.np/"
+  },
+  {
+   "key": "samriddhi",
+   "name": "Samriddhi Foundation",
+   "short": "Samriddhi",
+   "kind": "Independent policy institute",
+   "since": 2006,
+   "focus": "Economic policy reform, entrepreneurship and the business environment.",
+   "url": "https://samriddhi.org/",
+   "publications": "https://samriddhi.org/publications/"
+  },
+  {
+   "key": "sawtee",
+   "name": "South Asia Watch on Trade, Economics and Environment",
+   "short": "SAWTEE",
+   "kind": "Regional network with its secretariat in Kathmandu",
+   "since": 1994,
+   "focus": "Trade policy, regional integration, LDC graduation and the environment.",
+   "url": "https://sawtee.org/"
+  }
+ ]
+}

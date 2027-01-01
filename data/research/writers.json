@@ -1,0 +1,141 @@
+{
+ "checked": "2027-01-01",
+ "note": "Names are in alphabetical order within each group. A listing is not a ranking or an endorsement, and nobody listed is connected with this site unless it says so. Offices are shown only where they were checked against a public source on the date given.",
+ "groups": [
+  {
+   "key": "blogs",
+   "title": "Blogs",
+   "lead": "Personal sites where economists and analysts write about Nepal's economy.",
+   "people": [
+    {
+     "name": "Bigyan Babu Regmi",
+     "focus": "Public finance, budgets and sovereign debt",
+     "url": "https://bbregmi.com/",
+     "site": "bbregmi.com",
+     "feed": true
+    },
+    {
+     "name": "Chandan Sapkota",
+     "focus": "Macroeconomy, IMF reviews, public debt and demographics",
+     "url": "https://sapkotac.blogspot.com/",
+     "site": "sapkotac.blogspot.com",
+     "feed": true
+    },
+    {
+     "name": "Pramesh Koirala",
+     "focus": "Plain-language explainers on the economy, trade and banking",
+     "url": "https://prameshkoirala.com.np/",
+     "site": "prameshkoirala.com.np",
+     "feed": true
+    },
+    {
+     "name": "Rohan Byanjankar",
+     "focus": "Applied macroeconomics, econometrics and policy uncertainty",
+     "url": "https://rohanbyanjankar.com.np/",
+     "site": "rohanbyanjankar.com.np",
+     "feed": true,
+     "role": "Contributor to this site"
+    },
+    {
+     "name": "Siddha Bhatta",
+     "focus": "Monetary policy, banking, non-performing loans and central banking",
+     "url": "https://siddhabhatta.com.np/",
+     "site": "siddhabhatta.com.np",
+     "feed": true
+    },
+    {
+     "name": "Sudikshya Poudel",
+     "focus": "Case studies of current economic events in Nepal",
+     "site": "The ECON Talks"
+    },
+    {
+     "name": "Surath Giri",
+     "focus": "Markets, start-up policy and economics written in Nepali",
+     "url": "https://surathgiri.com/",
+     "site": "surathgiri.com",
+     "feed": true
+    }
+   ]
+  },
+  {
+   "key": "columnists",
+   "title": "Economists and columnists",
+   "lead": "People who write regularly on economic policy in the press and in policy papers.",
+   "people": [
+    {
+     "name": "Achyut Wagle",
+     "focus": "Political economy, fiscal federalism and economic reform"
+    },
+    {
+     "name": "Bijayraj Khanal",
+     "focus": "Capital markets, banking regulation and investment"
+    },
+    {
+     "name": "Biswash Gauchan",
+     "role": "Institute for Integrated Development Studies (IIDS)",
+     "checked": true,
+     "focus": "Structural reform, macroeconomic policy and South Asian geo-economics"
+    },
+    {
+     "name": "Paras Kharel",
+     "role": "South Asia Watch on Trade, Economics and Environment (SAWTEE)",
+     "checked": true,
+     "focus": "International trade, export competitiveness and LDC graduation"
+    },
+    {
+     "name": "Posh Raj Pandey",
+     "focus": "Trade policy, regional integration and the external sector"
+    },
+    {
+     "name": "Prakash Kumar Shrestha",
+     "role": "Former Vice-Chairman, National Planning Commission",
+     "checked": true,
+     "focus": "Monetary policy, trade and macro-financial development"
+    },
+    {
+     "name": "Ramesh Paudel",
+     "focus": "Economic policy, trade and sustainable growth"
+    },
+    {
+     "name": "Rameshore Khanal",
+     "role": "Former Finance Secretary",
+     "checked": true,
+     "focus": "Public finance, fiscal discipline, capital markets and structural reform"
+    },
+    {
+     "name": "Sujeev Shakya",
+     "role": "Chair, Nepal Economic Forum",
+     "checked": true,
+     "focus": "Private-sector growth, the business environment and economic transformation"
+    }
+   ]
+  },
+  {
+   "key": "office",
+   "title": "In public office",
+   "lead": "Economists now holding public office, listed for their published writing on Nepal's economy. Their office is given as a matter of record.",
+   "people": [
+    {
+     "name": "Biswo Nath Poudel",
+     "role": "Governor, Nepal Rastra Bank, since May 2025",
+     "checked": true,
+     "focus": "Economic history, monetary policy and the financial sector"
+    },
+    {
+     "name": "Gunakar Bhatta",
+     "role": "Vice-Chairperson, National Planning Commission, since April 2026",
+     "checked": true,
+     "focus": "Macroeconomic stability, banking and investment"
+    },
+    {
+     "name": "Swarnim Wagle",
+     "role": "Minister of Finance, since March 2026",
+     "checked": true,
+     "focus": "Development economics, the investment climate and long-term growth",
+     "url": "https://swarnimwagle.com.np/",
+     "site": "swarnimwagle.com.np"
+    }
+   ]
+  }
+ ]
+}

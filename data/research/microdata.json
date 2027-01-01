@@ -1,0 +1,240 @@
+{
+ "checked": "2027-01-01",
+ "note": "Each entry says who holds the data, how to ask for it and what it costs, as stated on the holder's own pages on the date checked. Where a price is not published, the entry says so.",
+ "conditions": "NSO gives microdata for research and statistical purposes only. Files may not be passed on or sold, respondents may not be identified, the source must be cited as each dataset asks, and a copy of what you publish goes to NSO.",
+ "items": [
+  {
+   "title": "Nepal Living Standards Survey IV",
+   "years": "2022/23",
+   "producer": "National Statistics Office",
+   "topic": "Household welfare and poverty",
+   "access": "On request, for a fee",
+   "how": [
+    "Find the study in NSO's Microdata Catalog and read its documentation.",
+    "Fill in the Microdata request form, online or at NSO's office, and sign the Microdata Access Agreement.",
+    "Pay the fee NSO sets for that dataset and your user category.",
+    "NSO sends the files by email or post, or hands them over at its office. They cannot be downloaded from the catalogue."
+   ],
+   "price": "A fee is charged by size of dataset and user category. NSO's rules page names price lists but shows no amounts; ask NSO for the current list.",
+   "url": "https://microdata.nsonepal.gov.np/index.php/catalog/149",
+   "rules": "https://microdata.nsonepal.gov.np/index.php/policies-and-procedures",
+   "note": "Consumption, income, housing, education, health, loans, remittances and poverty status; 9,600 households in the poverty file. NSO's rules page names a separate request form and price list for this survey."
+  },
+  {
+   "title": "Nepal Labour Force Survey",
+   "years": "Rounds to 2017/18",
+   "producer": "National Statistics Office",
+   "topic": "Labour and employment",
+   "access": "On request, for a fee",
+   "how": [
+    "Find the study in NSO's Microdata Catalog and read its documentation.",
+    "Fill in the Microdata request form, online or at NSO's office, and sign the Microdata Access Agreement.",
+    "Pay the fee NSO sets for that dataset and your user category.",
+    "NSO sends the files by email or post, or hands them over at its office. They cannot be downloaded from the catalogue."
+   ],
+   "price": "A fee is charged by size of dataset and user category. NSO's rules page names price lists but shows no amounts; ask NSO for the current list.",
+   "url": "https://microdata.nsonepal.gov.np/index.php/catalog",
+   "rules": "https://microdata.nsonepal.gov.np/index.php/policies-and-procedures",
+   "note": "NSO's rules page names a separate request form and price list for this survey."
+  },
+  {
+   "title": "National Population and Housing Census",
+   "years": "2021",
+   "producer": "National Statistics Office",
+   "topic": "Population",
+   "access": "Not offered yet",
+   "how": [
+    "Read the documentation in the catalogue.",
+    "Ask NSO whether a sample of the census microdata can be requested."
+   ],
+   "price": "Not stated.",
+   "url": "https://microdata.nsonepal.gov.np/index.php/catalog/124",
+   "rules": "https://microdata.nsonepal.gov.np/index.php/policies-and-procedures",
+   "note": "The catalogue entry is marked “Data access not available”: the documentation is open, the microdata is not offered there yet."
+  },
+  {
+   "title": "National Sample Census of Agriculture",
+   "years": "2021/22",
+   "producer": "National Statistics Office",
+   "topic": "Agriculture",
+   "access": "On request, for a fee",
+   "how": [
+    "Find the study in NSO's Microdata Catalog and read its documentation.",
+    "Fill in the Microdata request form, online or at NSO's office, and sign the Microdata Access Agreement.",
+    "Pay the fee NSO sets for that dataset and your user category.",
+    "NSO sends the files by email or post, or hands them over at its office. They cannot be downloaded from the catalogue."
+   ],
+   "price": "A fee is charged by size of dataset and user category. NSO's rules page names price lists but shows no amounts; ask NSO for the current list.",
+   "url": "https://microdata.nsonepal.gov.np/index.php/catalog",
+   "rules": "https://microdata.nsonepal.gov.np/index.php/policies-and-procedures"
+  },
+  {
+   "title": "National Industrial Survey",
+   "years": "2019/20",
+   "producer": "National Statistics Office",
+   "topic": "Industry and firms",
+   "access": "On request, for a fee",
+   "how": [
+    "Find the study in NSO's Microdata Catalog and read its documentation.",
+    "Fill in the Microdata request form, online or at NSO's office, and sign the Microdata Access Agreement.",
+    "Pay the fee NSO sets for that dataset and your user category.",
+    "NSO sends the files by email or post, or hands them over at its office. They cannot be downloaded from the catalogue."
+   ],
+   "price": "A fee is charged by size of dataset and user category. NSO's rules page names price lists but shows no amounts; ask NSO for the current list.",
+   "url": "https://microdata.nsonepal.gov.np/index.php/catalog",
+   "rules": "https://microdata.nsonepal.gov.np/index.php/policies-and-procedures"
+  },
+  {
+   "title": "Nepal Distributive Trade Survey",
+   "years": "2022",
+   "producer": "National Statistics Office",
+   "topic": "Trade and services",
+   "access": "On request, for a fee",
+   "how": [
+    "Find the study in NSO's Microdata Catalog and read its documentation.",
+    "Fill in the Microdata request form, online or at NSO's office, and sign the Microdata Access Agreement.",
+    "Pay the fee NSO sets for that dataset and your user category.",
+    "NSO sends the files by email or post, or hands them over at its office. They cannot be downloaded from the catalogue."
+   ],
+   "price": "A fee is charged by size of dataset and user category. NSO's rules page names price lists but shows no amounts; ask NSO for the current list.",
+   "url": "https://microdata.nsonepal.gov.np/index.php/catalog",
+   "rules": "https://microdata.nsonepal.gov.np/index.php/policies-and-procedures"
+  },
+  {
+   "title": "National Hotel and Restaurant Survey",
+   "years": "2023/24",
+   "producer": "National Statistics Office",
+   "topic": "Tourism and services",
+   "access": "On request, for a fee",
+   "how": [
+    "Find the study in NSO's Microdata Catalog and read its documentation.",
+    "Fill in the Microdata request form, online or at NSO's office, and sign the Microdata Access Agreement.",
+    "Pay the fee NSO sets for that dataset and your user category.",
+    "NSO sends the files by email or post, or hands them over at its office. They cannot be downloaded from the catalogue."
+   ],
+   "price": "A fee is charged by size of dataset and user category. NSO's rules page names price lists but shows no amounts; ask NSO for the current list.",
+   "url": "https://microdata.nsonepal.gov.np/index.php/catalog",
+   "rules": "https://microdata.nsonepal.gov.np/index.php/policies-and-procedures"
+  },
+  {
+   "title": "Census of Real Estate Business",
+   "years": "2019",
+   "producer": "National Statistics Office",
+   "topic": "Real estate",
+   "access": "On request, for a fee",
+   "how": [
+    "Find the study in NSO's Microdata Catalog and read its documentation.",
+    "Fill in the Microdata request form, online or at NSO's office, and sign the Microdata Access Agreement.",
+    "Pay the fee NSO sets for that dataset and your user category.",
+    "NSO sends the files by email or post, or hands them over at its office. They cannot be downloaded from the catalogue."
+   ],
+   "price": "A fee is charged by size of dataset and user category. NSO's rules page names price lists but shows no amounts; ask NSO for the current list.",
+   "url": "https://microdata.nsonepal.gov.np/index.php/catalog",
+   "rules": "https://microdata.nsonepal.gov.np/index.php/policies-and-procedures"
+  },
+  {
+   "title": "Nepal Education Institution Survey",
+   "years": "2023/24",
+   "producer": "National Statistics Office",
+   "topic": "Education",
+   "access": "On request, for a fee",
+   "how": [
+    "Find the study in NSO's Microdata Catalog and read its documentation.",
+    "Fill in the Microdata request form, online or at NSO's office, and sign the Microdata Access Agreement.",
+    "Pay the fee NSO sets for that dataset and your user category.",
+    "NSO sends the files by email or post, or hands them over at its office. They cannot be downloaded from the catalogue."
+   ],
+   "price": "A fee is charged by size of dataset and user category. NSO's rules page names price lists but shows no amounts; ask NSO for the current list.",
+   "url": "https://microdata.nsonepal.gov.np/index.php/catalog/158",
+   "rules": "https://microdata.nsonepal.gov.np/index.php/policies-and-procedures"
+  },
+  {
+   "title": "National Climate Change Survey",
+   "years": "2022",
+   "producer": "National Statistics Office",
+   "topic": "Climate and households",
+   "access": "On request, for a fee",
+   "how": [
+    "Find the study in NSO's Microdata Catalog and read its documentation.",
+    "Fill in the Microdata request form, online or at NSO's office, and sign the Microdata Access Agreement.",
+    "Pay the fee NSO sets for that dataset and your user category.",
+    "NSO sends the files by email or post, or hands them over at its office. They cannot be downloaded from the catalogue."
+   ],
+   "price": "A fee is charged by size of dataset and user category. NSO's rules page names price lists but shows no amounts; ask NSO for the current list.",
+   "url": "https://microdata.nsonepal.gov.np/index.php/catalog/157",
+   "rules": "https://microdata.nsonepal.gov.np/index.php/policies-and-procedures"
+  },
+  {
+   "title": "Nepal Multiple Indicator Cluster Survey",
+   "years": "2024/25 and 2019",
+   "producer": "National Statistics Office",
+   "topic": "Women, children, health",
+   "access": "On request, for a fee",
+   "how": [
+    "Find the study in NSO's Microdata Catalog and read its documentation.",
+    "Fill in the Microdata request form, online or at NSO's office, and sign the Microdata Access Agreement.",
+    "Pay the fee NSO sets for that dataset and your user category.",
+    "NSO sends the files by email or post, or hands them over at its office. They cannot be downloaded from the catalogue."
+   ],
+   "price": "A fee is charged by size of dataset and user category. NSO's rules page names price lists but shows no amounts; ask NSO for the current list.",
+   "url": "https://microdata.nsonepal.gov.np/index.php/catalog/151",
+   "rules": "https://microdata.nsonepal.gov.np/index.php/policies-and-procedures"
+  },
+  {
+   "title": "Commercial livestock and poultry surveys",
+   "years": "2021 and 2024/25",
+   "producer": "National Statistics Office",
+   "topic": "Agriculture",
+   "access": "On request, for a fee",
+   "how": [
+    "Find the study in NSO's Microdata Catalog and read its documentation.",
+    "Fill in the Microdata request form, online or at NSO's office, and sign the Microdata Access Agreement.",
+    "Pay the fee NSO sets for that dataset and your user category.",
+    "NSO sends the files by email or post, or hands them over at its office. They cannot be downloaded from the catalogue."
+   ],
+   "price": "A fee is charged by size of dataset and user category. NSO's rules page names price lists but shows no amounts; ask NSO for the current list.",
+   "url": "https://microdata.nsonepal.gov.np/index.php/catalog",
+   "rules": "https://microdata.nsonepal.gov.np/index.php/policies-and-procedures"
+  },
+  {
+   "title": "Nepal Demographic and Health Survey",
+   "years": "1996, 2001, 2006, 2011, 2016, 2022",
+   "producer": "Ministry of Health and Population, with The DHS Program",
+   "topic": "Population and health",
+   "access": "Free after registration",
+   "how": [
+    "Register as a user with The DHS Program and describe your study.",
+    "Request the Nepal datasets; once approved, download them in Stata, SPSS, SAS or text format."
+   ],
+   "price": "No charge is stated on the dataset page.",
+   "url": "https://dhsprogram.com/data/dataset/Nepal_Standard-DHS_2022.cfm",
+   "note": "The World Bank's Microdata Library also documents the 2022 survey and points to the same files."
+  },
+  {
+   "title": "World Bank Microdata Library: studies on Nepal",
+   "years": "Various",
+   "producer": "World Bank and partner agencies",
+   "topic": "Households, firms, finance and more",
+   "access": "Varies by study",
+   "how": [
+    "Search the library for Nepal.",
+    "Each study's “Get Microdata” tab says whether the files are open, need a free account and a stated purpose, or sit with another holder."
+   ],
+   "price": "No charge is stated; some studies point to the agency that holds the data.",
+   "url": "https://microdata.worldbank.org/"
+  },
+  {
+   "title": "IHSN Survey Catalog: studies on Nepal",
+   "years": "Various",
+   "producer": "International Household Survey Network",
+   "topic": "Survey documentation",
+   "access": "Documentation open; data with each holder",
+   "how": [
+    "Search the catalogue for Nepal to see questionnaires, reports and variable lists.",
+    "Follow each study's link to the agency that holds the microdata."
+   ],
+   "price": "Not applicable: the catalogue documents surveys and points to their holders.",
+   "url": "https://catalog.ihsn.org/"
+  }
+ ]
+}
