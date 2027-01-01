@@ -714,3 +714,7 @@ h1, h2, h3, .brand-title { letter-spacing: -.3px; }
 .chg.loss .arrow.down { border-top-color: var(--neg); }
 .brand-title { font-weight: 700; letter-spacing: -.3px; }
 .head h1 { font-weight: 700; letter-spacing: -.3px; }
+
+/* Marks a tool that is still being improved */
+.pill.beta { vertical-align: middle; margin-left: 6px; font-size: 12px; letter-spacing: 0; position: relative; top: -2px; }
+.head p.beta-note { margin-top: 6px; font-size: 13px; color: #254f78; }

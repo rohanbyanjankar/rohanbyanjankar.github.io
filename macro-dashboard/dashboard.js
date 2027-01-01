@@ -2000,8 +2000,9 @@ function renderExplorer(params) {
   search.addEventListener("input", () => { x.q = search.value; drawList(); });
   catSel.addEventListener("change", () => { x.cat = catSel.value; drawList(); });
   freqSel.addEventListener("change", () => { x.f = freqSel.value; drawList(); });
-  put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Data explorer" }),
-    el("p", { text: "Build your own comparison: choose indicators, set the frequency and period, pick how each type of data is shown, then save the chart or the numbers." }))),
+  put(page, el("div", { class: "head" }, el("div", {}, el("h1", {}, "Data explorer ", el("span", { class: "pill run beta", text: "Beta", title: "Still being improved" })),
+    el("p", { text: "Build your own comparison: choose indicators, set the frequency and period, pick how each type of data is shown, then save the chart or the numbers." }),
+    el("p", { class: "beta-note", text: "The data explorer is still being improved, so some options and indicator names may change. If a figure looks wrong, check it against the source named under \u201cAbout the indicators\u201d." }))),
     el("div", { class: "explorer" }, el("aside", { class: "card picker", "aria-label": "Indicators" }, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Indicators" }), found)),
       el("div", { class: "picker-tools" }, search, el("div", { class: "filters" }, catSel, freqSel)), list), out));
   drawList();
