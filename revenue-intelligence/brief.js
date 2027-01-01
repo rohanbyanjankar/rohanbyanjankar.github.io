@@ -388,13 +388,22 @@
         <div class="brief-attn"><h3>Needs attention</h3>${notes.length ? `<ul>${notes.map(([c, t]) => `<li class="${c}">${safe(t)}</li>`).join("")}</ul>` : `<p>Nothing needs attention: collection is on or ahead of target and above last year under every heading.</p>`}</div>
       </div>
       <div class="brief-table">${table(w)}</div>
-      <div class="brief-check" id="briefCheck"><div class="brief-check-head"><div><b>How the total is made up</b><span>Total revenue counts every head the classification rules do not omit. Use this to reconcile it with a published figure.</span></div><button type="button" class="btn secondary" id="briefCheckRun">Show what is counted and what is left out</button></div>
-        <div class="brief-match"><label for="briefMatchText"><b>Match with the FCGO daily status</b><span>On the Daily Receipts &amp; Payments Status page, select the table for one or more days (with the line that begins "As of"), copy it and paste it here.</span></label><textarea id="briefMatchText" rows="4" spellcheck="false" placeholder="As of 2083-09-16 (2026-12-31) …"></textarea><button type="button" class="btn secondary" id="briefMatchRun">Match the records</button><div id="briefMatchOut"></div></div>
-        <div id="briefCheckOut"></div></div>
+      ${isAdmin() ? `<div class="brief-check" id="briefCheck"><div class="brief-check-head"><div><b>How the total is made up</b><span>Total revenue counts every head the classification rules do not omit. Use this to reconcile it with a published figure. Only administrators see these tools; other users see the day-by-day table of the days you have matched.</span></div><button type="button" class="btn secondary" id="briefCheckRun">Show what is counted and what is left out</button></div>
+        <div class="brief-match"><label for="briefMatchText"><b>Match with the FCGO daily status</b><span>On the Daily Receipts &amp; Payments Status page, select the table for one or more days (with the line that begins "As of"), copy it and paste it here.</span></label><textarea id="briefMatchText" rows="4" spellcheck="false" placeholder="As of 2083-09-16 (2026-12-31) …"></textarea><button type="button" class="btn secondary" id="briefMatchRun">Match the records</button><p class="brief-method" id="briefMatchSaved" hidden></p><div id="briefMatchOut"></div></div>
+        <div id="briefCheckOut"></div></div>` : `<div class="brief-matched" id="briefMatched" hidden></div>`}
       <p class="brief-method">Target to date counts completed months in full and the month in progress by the share of that month's collection that had arrived by the same point last year. Total revenue is every head the classification rules count, so a rule changed on the Classification rules page changes this brief and every other page together; the headings follow the classification rules. Source: daily collection records in the Revenue Intelligence database.</p>`;
     plot(w);
     const run = $("briefCheckRun"); if (run) run.addEventListener("click", () => reconcile(w));
-    const match = $("briefMatchRun"); if (match) match.addEventListener("click", () => { const out = $("briefMatchOut"); try { out.innerHTML = matchStatus(window.__brief || w, $("briefMatchText").value); } catch (e) { out.innerHTML = `<p class="brief-wait">The match could not be completed: ${safe(e && e.message ? e.message : e)}.</p>`; } });
+    const match = $("briefMatchRun"); if (match) match.addEventListener("click", async () => { const out = $("briefMatchOut"), note = $("briefMatchSaved"), now = window.__brief || w;
+      try { const rows = parseStatus($("briefMatchText").value); out.innerHTML = matchStatus(now, $("briefMatchText").value);
+        const inYear = rows.filter((r) => calendarRows.some((c) => c.fiscal_year === now.fy && c.gregorian_date === r.ad));
+        if (inYear.length && note) { const failed = await saveStatus(inYear); note.hidden = false; note.className = "brief-method" + (failed ? " warn" : "");
+          note.textContent = failed ? `The match is shown here, but it could not be saved for other users: ${failed}` : `Saved. Other users now see the day-by-day table for ${inYear.length === 1 ? "this day" : "these " + inYear.length + " days"}, and nothing else from this box.`; }
+      } catch (e) { out.innerHTML = `<p class="brief-wait">The match could not be completed: ${safe(e && e.message ? e.message : e)}.</p>`; } });
+    // What has been matched before: the full analysis for an administrator, the day-by-day table alone for everyone else.
+    savedStatus(w.fy).then((rows) => { if (!rows.length || window.__brief !== w) return; const recent = rows.slice(-31);
+      try { if (isAdmin()) { const out = $("briefMatchOut"); if (out && !out.innerHTML) out.innerHTML = matchRows(w, recent, false); }
+        else { const box = $("briefMatched"); if (box) { box.innerHTML = matchRows(w, recent, true); box.hidden = false; } } } catch (e) { /* the brief stands without it */ } });
   }
 
   /* ---- Match with the Financial Comptroller General Office's "Daily Receipts & Payments Status".
@@ -417,6 +426,30 @@
 
   function matchStatus(w, text) {
     const rows = parseStatus(text); if (!rows.length) return `<p class="brief-wait">No daily status could be read from the pasted text. Copy the table from the page, including the line that begins "As of".</p>`;
+    return matchRows(w, rows, false);
+  }
+
+  /* The office's figures an administrator has matched are kept in the database (fcgo_daily_status), so that other
+     users see the day-by-day table without the tools around it. Only administrators can write there. */
+  const isAdmin = () => { try { return typeof role !== "undefined" && role === "admin"; } catch (e) { return false; } };
+  async function savedStatus(fy) {
+    const dates = calendarRows.filter((r) => r.fiscal_year === fy).map((r) => r.gregorian_date).sort(); if (!dates.length) return [];
+    try {
+      const { data, error } = await db.from("fcgo_daily_status").select("status_date,bs_date,tax_before,tax_today,tax_upto,non_before,non_today,non_upto,grants_upto,other_upto").gte("status_date", dates[0]).lte("status_date", dates[dates.length - 1]).order("status_date", { ascending: true });
+      if (error) return [];
+      return (data || []).map((r) => ({ bs: r.bs_date || "", ad: r.status_date, tax: { before: num(r.tax_before), today: num(r.tax_today), upto: num(r.tax_upto) }, non: { before: num(r.non_before), today: num(r.non_today), upto: num(r.non_upto) },
+        grants: r.grants_upto == null ? null : { upto: num(r.grants_upto) }, other: r.other_upto == null ? null : { upto: num(r.other_upto) } }));
+    } catch (e) { return []; }
+  }
+  async function saveStatus(rows) {
+    try {
+      const { error } = await db.from("fcgo_daily_status").upsert(rows.map((r) => ({ status_date: r.ad, bs_date: r.bs, tax_before: r.tax.before, tax_today: r.tax.today, tax_upto: r.tax.upto, non_before: r.non.before, non_today: r.non.today, non_upto: r.non.upto,
+        grants_upto: r.grants ? r.grants.upto : null, other_upto: r.other ? r.other.upto : null, saved_at: new Date().toISOString() })), { onConflict: "status_date" });
+      return error ? error.message : "";
+    } catch (e) { return e && e.message ? e.message : String(e); }
+  }
+
+  function matchRows(w, rows, tableOnly) {
     const dayOf = {}; for (const r of calendarRows) if (r.fiscal_year === w.fy) dayOf[r.gregorian_date] = r.fiscal_day;
     const heads = (w.year && w.year.heads) || {}, last = Math.max(0, ...Object.values(dayOf));
     const zero = () => new Float64Array(last + 3), S = { tax: zero(), non: zero(), count: zero() }, per = {};
@@ -464,9 +497,11 @@
     if (end.grants || end.other) { const g = cum((per["__g"] = (() => { const z = zero(); for (const c of Object.keys(per)) if (/^13[12]/.test(c)) for (let k = 1; k <= last; k++) z[k] += per[c][k]; return z; })()), end.k), o = cum((() => { const z = zero(); for (const c of Object.keys(per)) if (/^15/.test(c)) for (let k = 1; k <= last; k++) z[k] += per[c][k]; return z; })(), end.k); delete per["__g"];
       notes.push(`<b>For reference, not part of revenue:</b> foreign grants (codes 131 and 132) Rs ${cell(g)} billion here against Rs ${cell(end.grants ? end.grants.upto : 0)} billion; other receipts (codes 15) Rs ${cell(o)} billion against Rs ${cell(end.other ? end.other.upto : 0)} billion.`); }
     const ok = Math.abs(endPct) < 0.5;
+    const dayTable = `<div class="brief-table brief-wide"><table><caption>Day by day, Rs billion</caption><thead><tr><th scope="col">Date</th><th scope="col">Heads with records</th><th scope="col">Tax: office</th><th scope="col">Tax: here</th><th scope="col">Difference</th><th scope="col">Non-tax: office</th><th scope="col">Non-tax: here</th><th scope="col">Difference</th><th scope="col">Cumulative: office</th><th scope="col">Cumulative: here</th><th scope="col">Difference</th></tr></thead><tbody>${body}</tbody></table></div>`;
+    if (tableOnly) return dayTable;
     return `<p class="brief-verdict ${ok ? "gain" : "loss"}"><b>To ${safe(nepaliDay(w.fy, w.monthStarts, end.k))}: the office shows Rs ${cell(end.tax.upto + end.non.upto)} billion, the dashboard Rs ${cell(cum(S.tax, end.k) + cum(S.non, end.k))} billion: ${signed(endPct, 2)}% (${signed(endGap / 1e9, 2)} billion). ${ok ? "Within 0.5%." : "Outside 0.5%."}</b></p>
       <ul class="brief-causes">${notes.map((n) => `<li>${n}</li>`).join("")}</ul>
-      <div class="brief-table brief-wide"><table><caption>Day by day, Rs billion</caption><thead><tr><th scope="col">Date</th><th scope="col">Heads with records</th><th scope="col">Tax: office</th><th scope="col">Tax: here</th><th scope="col">Difference</th><th scope="col">Non-tax: office</th><th scope="col">Non-tax: here</th><th scope="col">Difference</th><th scope="col">Cumulative: office</th><th scope="col">Cumulative: here</th><th scope="col">Difference</th></tr></thead><tbody>${body}</tbody></table></div>`;
+      ${dayTable}`;
   }
 
   /** Every record of the fiscal year, added up by revenue head and set against the rules: what the total counts and what it leaves out. */
@@ -510,7 +545,7 @@
     const box = $("ministerBrief"); if (!box || typeof dash === "undefined" || !dash || !dash.ready) return;
     const mine = ++token, d = dash;
     if (last !== d.fiscal_year + "|" + d.as_of) {
-      let was = ""; try { was = localStorage.getItem("ri-brief|" + d.fiscal_year + "|" + d.as_of) || ""; } catch (e) { /* nothing kept */ }
+      let was = ""; try { was = localStorage.getItem("ri-brief|" + (isAdmin() ? "a|" : "u|") + d.fiscal_year + "|" + d.as_of) || ""; } catch (e) { /* nothing kept */ }
       box.innerHTML = was || `<p class="brief-wait">Working out the brief for ${safe(d.fiscal_year)}…</p>`;
     }
     try {
@@ -518,7 +553,7 @@
       const w = work(d, g);
       const cal = monthsOf(g.calendar.filter((r) => r.fiscal_year === d.fiscal_year)); w.monthStarts = Object.keys(cal).map((m) => [Number(m), cal[m].first]).sort((a, b) => a[1] - b[1]);
       window.__brief = w; draw(w); last = d.fiscal_year + "|" + d.as_of;
-      try { const copy = box.cloneNode(true), out = copy.querySelector("#briefCheckOut"), mo = copy.querySelector("#briefMatchOut"); if (out) out.innerHTML = ""; if (mo) mo.innerHTML = ""; localStorage.setItem("ri-brief|" + last, copy.innerHTML); } catch (e) { /* not kept */ }
+      try { const copy = box.cloneNode(true), out = copy.querySelector("#briefCheckOut"), mo = copy.querySelector("#briefMatchOut"), ms = copy.querySelector("#briefMatchSaved"); if (out) out.innerHTML = ""; if (mo) mo.innerHTML = ""; if (ms) ms.hidden = true; localStorage.setItem("ri-brief|" + (isAdmin() ? "a|" : "u|") + last, copy.innerHTML); } catch (e) { /* not kept */ }
       if (!tabled && typeof refreshExecutiveComparison === "function") { tabled = true; refreshExecutiveComparison(); }   // the page may have drawn its table before this file loaded
     } catch (e) {
       if (mine !== token) return;
