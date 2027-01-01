@@ -3629,7 +3629,7 @@ function renderThinkTanks(params) {
           el("p", { class: "rs-kind", text: `${t.kind}${t.since ? `, since ${t.since}` : ""}` }),
           el("p", { class: "rs-focus", text: t.focus }),
           t.latest.length ? [el("h3", { text: "Latest titles" }), latestList(t.latest, 3)] : null,
-          el("p", { class: "rs-links" }, outLink(t.url, "Website"), t.publications ? outLink(t.publications, t.publications_label || "Publications") : null))))
+          el("p", { class: "rs-links" }, outLink(t.url, t.url_label || "Website"), t.publications ? outLink(t.publications, t.publications_label || "Publications") : null))))
           : el("div", { class: "card" }, el("div", { class: "empty", text: "No institute matches. Try fewer or different words." })));
     }
     put(body,

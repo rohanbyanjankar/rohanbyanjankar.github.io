@@ -31,10 +31,12 @@
    "kind": "Government institute, under the Ministry of Foreign Affairs",
    "since": 1993,
    "focus": "Foreign policy research and training, including economic diplomacy; publishes the Journal of Foreign Affairs.",
-   "url": "https://ifa.org.np/",
+   "url": "https://mofa.gov.np/?p=451",
    "type": "government",
    "publications": "https://www.nepjol.info/index.php/jofa",
-   "publications_label": "Journal of Foreign Affairs"
+   "publications_label": "Journal of Foreign Affairs",
+   "url_label": "Its page at the Ministry of Foreign Affairs",
+   "titles": false
   },
   {
    "key": "iset",
