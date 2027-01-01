@@ -28,8 +28,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 from collect_news import Web  # noqa: E402
 
 OUT = Path("data/research/microdata_catalog.json")
-PAGE = 200                      # studies asked for at a time
-MOST = 3000                     # studies read from one catalogue at most
+PAGE = 100                      # studies asked for at a time (the catalogues give no more than this)
+MOST = 6000                     # studies read from one catalogue at most
+SEED = Path("data/research/microdata.json")      # the short list kept by hand: NSO's entries stand in until its catalogue answers
 
 # In the order of preference when several list the same study: the holder in Nepal first.
 CATALOGS = [
@@ -39,8 +40,6 @@ CATALOGS = [
      "base": "https://microdata.worldbank.org/index.php", "ask": [{"country": "NPL"}, {"country": "Nepal"}]},
     {"key": "fao", "name": "FAO Food and Agriculture Microdata Catalogue", "short": "FAO",
      "base": "https://microdata.fao.org/index.php", "ask": [{"country": "NPL"}, {"country": "Nepal"}]},
-    {"key": "ilo", "name": "ILO Microdata Repository", "short": "ILO",
-     "base": "https://www.ilo.org/surveyLib/index.php", "ask": [{"country": "NPL"}, {"country": "Nepal"}]},
     {"key": "unhcr", "name": "UNHCR Microdata Library", "short": "UNHCR",
      "base": "https://microdata.unhcr.org/index.php", "ask": [{"country": "NPL"}, {"country": "Nepal"}]},
     {"key": "ihsn", "name": "IHSN Survey Catalog", "short": "IHSN",
@@ -90,13 +89,15 @@ def read_catalog(web: Web, cat: dict) -> tuple[list[dict] | None, str]:
                 break
             if page == 1:
                 found = (result or {}).get("found")
-                if batch:
-                    print(f"    {cat['short']}: first row has {sorted(batch[0])}")
+                print(f"    {cat['short']}: {found} found for {urlencode(ask) or 'all'}")
             rows += [r for r in batch if isinstance(r, dict)]
-            if len(batch) < PAGE or (found is not None and len(rows) >= int(found)):
+            if not batch or (found is not None and len(rows) >= int(found)) or (found is None and len(batch) < PAGE):
                 break
             page += 1
         kept = [r for r in rows if cat.get("all") or about_nepal(r)]
+        other = sorted({clean(r.get("nation"))[:40] for r in rows if not (cat.get("all") or about_nepal(r))})
+        if other:
+            print(f"    {cat['short']}: left out as not on Nepal, by country: {other[:8]}")
         if kept:
             notes.append(f"{urlencode(ask) or 'all'}: {len(rows)} read, {len(kept)} on Nepal")
             return [study(cat, r) for r in kept], "; ".join(notes)
@@ -125,6 +126,24 @@ def study(cat: dict, row: dict) -> dict:
     return item
 
 
+def seed_nso() -> list[dict]:
+    """NSO's studies from the list kept by hand, used while NSO's own catalogue has never been read."""
+    try:
+        listed = json.loads(SEED.read_text(encoding="utf-8"))["items"]
+    except (OSError, ValueError, KeyError):
+        return []
+    found = []
+    for m in listed:
+        if m.get("producer") != "National Statistics Office" or "/catalog" not in m.get("url", ""):
+            continue
+        years = re.findall(r"(?:19|20)\d\d", m.get("years", ""))
+        item = {"t": m["title"], "c": "nso", "u": m["url"], "id": "", "p": "National Statistics Office", "a": "none" if m.get("access", "").startswith("Not offered") else "licensed"}
+        if years:
+            item["y0"] = int(min(years))
+        found.append(item)
+    return found
+
+
 def same_key(item: dict) -> str:
     """Two catalogue entries are the same study when the title and the first year agree (the reference numbers differ between catalogues)."""
     title = re.sub(r"[^a-z0-9]+", " ", item["t"].lower())
@@ -151,7 +170,7 @@ def main() -> int:
         except Exception as exc:                                   # one catalogue never stops the rest
             studies, note = None, f"{type(exc).__name__}: {exc}"
         if studies is None:
-            read[cat["key"]] = before.get(cat["key"], [])
+            read[cat["key"]] = before.get(cat["key"], []) or (seed_nso() if cat["key"] == "nso" else [])
             state[cat["key"]] = {**old["state"].get(cat["key"], {}), "status": "not read", "note": note}
             print(f"  {cat['short']}: not read; {len(read[cat['key']])} kept from before. {note}")
         else:
