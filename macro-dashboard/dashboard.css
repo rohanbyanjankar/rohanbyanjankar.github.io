@@ -756,3 +756,8 @@ h1, h2, h3, .brand-title { letter-spacing: -.3px; }
 .colophon-cite .btn { margin-top: 10px; }
 @media (max-width: 860px) { .colophon { grid-template-columns: minmax(0, 1fr); } .colophon-who li { font-size: 17px; } }
 @media print { .colophon-cite .btn { display: none; } }
+
+/* Administrator: visitors */
+.visit-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.split.even { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 14px; }
+@media (max-width: 900px) { .split.even { grid-template-columns: minmax(0, 1fr); } }

@@ -166,3 +166,10 @@ The five-year comparison and the day window now take their figures from `window.
 ### Matching with the FCGO daily status (1 January 2027)
 
 "How the total is made up" on the Executive overview has a box for the text copied from the Financial Comptroller General Office's Daily Receipts & Payments Status page (one day or many). `matchStatus` in `brief.js` sets each pasted day against the records and reports the deviation to the last pasted date, whether it is within 0.5%, and where it comes from: the gap already there before the first pasted day, the gap arising in the pasted days (tax and non-tax), dates with no or few records, a one-day date shift, days with "received through sharing" records but no shared-pool records, and any single revenue head whose daily amounts move with the difference. It reads nothing from the office's site; the text is pasted by the user and stays in the browser.
+
+**Counting visitors (Observatory).** Each page opened on the Observatory sends one record to the database function
+`site_view` (`supabase/migrations/20270101190000_site_views.sql`): the page, a random number kept in the visitor's
+browser, a second number that changes after 30 minutes without a page (a visit), the referring site, the kind of
+device and the country. No network address is stored. Only an administrator can read the counts, on the Visitors tab
+of the Administrator page (`observatory_visit_stats`). Pages opened while signed in there, by crawlers or automated
+browsers, or on a copy of the site under another address are not counted.

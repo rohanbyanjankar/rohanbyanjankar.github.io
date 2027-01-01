@@ -1487,7 +1487,8 @@ function todayBox() {
       ind.values.cd_ratio ? `Credit to deposit ratio ${fmt(ind.values.cd_ratio, 2)}%` : ""));
   }
   const f = d.fcgo || {};
-  if (f.date && f.receipts?.tax_revenue) rows.push(row("Government receipts (FCGO)", shortDay(f.date), el("b", { text: "received" }), "See the daily page for the figures"));
+  if (!SHOW_FCGO) { /* FCGO's daily figures are not shown for now */ }
+  else if (f.date && f.receipts?.tax_revenue) rows.push(row("Government receipts (FCGO)", shortDay(f.date), el("b", { text: "received" }), "See the daily page for the figures"));
   else rows.push(row("Government receipts and payments", "FCGO", el("span", { class: "muted", text: "not available" }), src.fcgo?.ok === false ? "FCGO's site has not answered from outside Nepal" : ""));
   box.append(head, ...rows, el("a", { class: "today-more", href: "#/daily", text: "All daily data" }));
   return box;
@@ -2577,12 +2578,81 @@ function renderAdmin() {
         : el("div", { class: "empty", text: "Nothing has been recorded yet." })));
   };
 
+  // ---------------------------------------------------------------- visitors
+  const VISIT_SOURCES = [[/^direct$/, "Direct, or not known"], [/(^|\.)mail\.|gmail|outlook|com\.google\.android\.gm/, "Email"], [/facebook|^fb\.|fb\.me|messenger/, "Facebook"], [/instagram/, "Instagram"],
+    [/linkedin|lnkd\.in/, "LinkedIn"], [/^t\.co$|twitter|^x\.com$|^x$/, "X (Twitter)"], [/whatsapp|^wa\.me$/, "WhatsApp"], [/viber/, "Viber"], [/telegram|^t\.me$/, "Telegram"],
+    [/youtube|youtu\.be/, "YouTube"], [/reddit/, "Reddit"], [/tiktok/, "TikTok"], [/google/, "Google"], [/bing\./, "Bing"], [/duckduckgo/, "DuckDuckGo"], [/yahoo/, "Yahoo"],
+    [/^rohanbyanjankar\.github\.io$/, "Other pages of rohanbyanjankar.github.io"], [/github/, "GitHub"]];
+  const panelVisitors = (host) => {
+    const state = { days: store.visitDays || 30 }, body = el("div", {});
+    const share = (n, of) => (of ? `${fmt(100 * n / of, 1)}%` : "");
+    const table = (title, sub, heads, rows) => el("section", { class: "card flush" }, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: title }), el("div", { class: "sub", text: sub }))),
+      rows.length ? el("div", { class: "table-wrap" }, el("table", { class: "flat" }, el("thead", {}, el("tr", {}, heads.map((h, i) => el("th", { class: i ? "num" : null, text: h })))),
+        el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c, i) => el("td", { class: i ? "num" : null, text: c })))))))
+        : el("div", { class: "empty", text: "Nothing in this period." }));
+    const draw = (d) => {
+      if (!d.first_day) {
+        put(body, el("div", { class: "card" }, el("div", { class: "empty", text: "No visits have been counted yet. Counting starts with the first visitor after the counter was installed; pages you open while signed in here are not counted." })));
+        return;
+      }
+      const T = d.totals, n = (x) => fmt(x || 0, 0);
+      const fact = (t, label, lead) => el("div", { class: "fact" + (lead ? " lead" : "") }, el("b", { text: n(t.visitors) }), el("span", { text: label }), el("small", { text: `${n(t.visits)} visits, ${n(t.views)} page views` }));
+      const busiest = [...(d.hours || [])].sort((a, b) => b[1] - a[1])[0], P = T.period, pad = (h) => String(h).padStart(2, "0");
+      const small = (value, label, sub) => el("div", { class: "fact" }, el("b", { text: value }), el("span", { text: label }), sub ? el("small", { text: sub }) : null);
+      const days = d.by_day.map(([day, visitors, visits, views]) => ({ day, visitors, visits, views }));
+      const chart = el("div", {}), lines = [["visitors", "Visitors", PALETTE[0]], ["visits", "Visits", PALETTE[2]], ["views", "Page views", PALETTE[1]]];
+      const names = new Map();
+      for (const [host_, visits] of d.sources) { const hit = VISIT_SOURCES.find(([re]) => re.test(host_)); const name = hit ? hit[1] : host_; names.set(name, (names.get(name) || 0) + visits); }
+      const sources = [...names.entries()].sort((a, b) => b[1] - a[1]), sourceTotal = sources.reduce((t, r) => t + r[1], 0);
+      let region = null;
+      try { region = new Intl.DisplayNames(["en"], { type: "region" }); } catch (e) { /* codes are shown instead */ }
+      const country = (c) => { if (c === "??") return "Not known"; try { return (region && region.of(c)) || c; } catch (e) { return c; } };
+      const deviceNames = { phone: "Phone", tablet: "Tablet", computer: "Computer", unknown: "Not known" };
+      const deviceTotal = d.devices.reduce((t, r) => t + r[1], 0), countryTotal = d.countries.reduce((t, r) => t + r[1], 0);
+      put(body,
+        el("div", { class: "facts" }, fact(T.today, "Visitors today", true), fact(T.yesterday, "Visitors yesterday"), fact(T.week, "Visitors, last 7 days"),
+          fact(P, `Visitors, last ${d.days} days`), fact(T.all, `Visitors since ${fullDay(d.first_day)}`)),
+        el("div", { class: "facts" }, small(n(P.new_visitors), "New visitors", `first visit in the last ${d.days} days`), small(n(Math.max(0, P.visitors - P.new_visitors)), "Returning visitors", "had visited before"),
+          small(P.visits ? fmt(P.views / P.visits, 1) : "0", "Pages per visit", `last ${d.days} days`),
+          small(busiest ? `${pad(busiest[0])}:00 to ${pad((busiest[0] + 1) % 24)}:00` : "n/a", "Busiest hour", "Nepal time, by page views"),
+          small(d.last_view ? nepalStamp(d.last_view).replace(" Nepal time", "") : "n/a", "Latest page view", "Nepal time")),
+        el("section", { class: "card flush" }, el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Visitors, visits and page views by day" }),
+          el("div", { class: "sub", text: `${fullDay(days[0].day)} to ${fullDay(days[days.length - 1].day)}; days are counted in Nepal time` }))),
+          el("div", { class: "daily-body" }, legend(lines.map(([, name, color]) => ({ name, color }))), chart)),
+        el("div", { class: "split even" },
+          table("Pages", "Which pages were opened", ["Page", "Page views", "Share", "Visitors"], d.pages.map(([key, views, visitors]) => [SECTIONS.find((x) => x.key === key)?.label || "Other", n(views), share(views, P.views), n(visitors)])),
+          table("Where visits came from", "The site a visit arrived from. Apps often do not say, so shared links show up as “Direct, or not known”.", ["Source", "Visits", "Share"], sources.map(([name, visits]) => [name, n(visits), share(visits, sourceTotal)]))),
+        el("div", { class: "split even" },
+          table("Devices", "By the width of the screen", ["Device", "Visitors", "Share"], d.devices.map(([key, v]) => [deviceNames[key] || key, n(v), share(v, deviceTotal)])),
+          table("Countries", "Where visitors were", ["Country", "Visitors", "Share"], d.countries.map(([c, v]) => [country(c), n(v), share(v, countryTotal)]))),
+        el("p", { class: "note" }, "A visitor is a browser: one person on a phone and on a computer counts twice, and someone who clears their browser's data counts again. A visit ends after 30 minutes without a page being opened. ",
+          "Pages opened while signed in here, and pages opened by crawlers and automated browsers, are not counted. To see which link brought people, add a tag to the link you share, for example ",
+          el("code", { text: "…/macro-dashboard/?from=facebook" }), "."));
+      lineChart(chart, { label: "Visitors, visits and page views by day", div: 1, zero: true, height: 280, tipDigits: 0, xTicks: monthTicks(days.map((x) => dayPoint(x.day, 0))),
+        series: lines.map(([key, name, color]) => ({ name, color, solid: true, points: days.map((x) => dayPoint(x.day, x[key])) })) });
+    };
+    const load = async () => {
+      put(body, el("div", { class: "empty", text: "Reading the visitor counts…" }));
+      let d;
+      try { d = await rpc("observatory_visit_stats", { p_days: state.days }); }
+      catch (err) {
+        if (alive() && body.isConnected) put(body, notInstalled(err) ? el("div", { class: "msg warn", text: "The visitor counter has not been installed in the database yet." }) : el("div", { class: "msg error", text: `The counts could not be read. ${reason(err)}` }));
+        return;
+      }
+      if (alive() && body.isConnected) draw(d);
+    };
+    const seg = el("div", { class: "seg", role: "group", "aria-label": "Period" }, [[7, "7 days"], [30, "30 days"], [90, "90 days"], [365, "1 year"]].map(([days, label]) => el("button", { type: "button", "aria-pressed": String(days === state.days), text: label,
+      onclick: (e) => { state.days = store.visitDays = days; seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); load(); } })));
+    put(host, el("div", { class: "visit-bar" }, seg, el("button", { class: "btn", type: "button", text: "Refresh", onclick: load })), body);
+    load();
+  };
+
   // ---------------------------------------------------------------- the signed-in workspace
   const workspace = () => {
     const admin = isAdmin();
-    lead.textContent = admin ? "Run and schedule the data updates, add contributors, approve documents, set a notice for visitors and edit how indicators are described."
+    lead.textContent = admin ? "Run and schedule the data updates, add contributors, approve documents, set a notice for visitors, edit how indicators are described and see how many people visit."
       : "Improve how indicators are named and described, and propose documents the Publications page is missing.";
-    const tabs = admin ? [["updates", "Updates", panelUpdates], ["indicators", "Indicators", panelIndicators], ["documents", "Documents", panelDocuments], ["people", "Contributors", panelPeople], ["notice", "Site notice", panelNotice], ["display", "Display", panelDisplay], ["activity", "Activity", panelActivity]]
+    const tabs = admin ? [["updates", "Updates", panelUpdates], ["indicators", "Indicators", panelIndicators], ["documents", "Documents", panelDocuments], ["people", "Contributors", panelPeople], ["notice", "Site notice", panelNotice], ["display", "Display", panelDisplay], ["visitors", "Visitors", panelVisitors], ["activity", "Activity", panelActivity]]
       : [["indicators", "Indicators", panelIndicators], ["documents", "Documents", panelDocuments], ["updates", "Updates", panelUpdates]];
     const host = el("div", { class: "admin-panel", role: "tabpanel" });
     const bar = el("div", { class: "admin-tabs", role: "tablist", "aria-label": "Administrator sections" });
@@ -2693,6 +2763,9 @@ function renderReleases() {
 
 // ------------------------------------------------------------------ daily data
 const DAILY_URL = "../data/daily/";
+/* FCGO's daily receipts and payments: off for now. Its server does not answer from outside Nepal, so there is nothing to show yet.
+   The collector and the code below stay; set this to true to bring the box, the status mark and the home page line back. */
+const SHOW_FCGO = false;
 const hourStamp = () => new Date().toISOString().slice(0, 13);
 async function loadDaily() {
   try {
@@ -2988,9 +3061,9 @@ function dailyFcgo(sum) {
 function renderDaily() {
   const token = store.token, page = $("#page"), sum = store.daily;
   const head = el("div", { class: "head" }, el("div", {}, el("h1", { text: "Daily data" }),
-    el("p", { text: "Figures that change every day: wholesale vegetable and fruit prices and arrivals at Kalimati market, NRB's daily banking figures, interest rates and exchange rates, and FCGO's receipts and payments. Collected twice a day, at about 5 am and 1 pm Nepal time. NRB's daily series of bank liquidity, the interbank market and the NEPSE index are shown as far as NRB's own files run." })));
+    el("p", { text: "Figures that change every day: wholesale vegetable and fruit prices and arrivals at Kalimati market, NRB's daily banking figures, interest rates and exchange rates. Collected twice a day, at about 5 am and 1 pm Nepal time. NRB's daily series of bank liquidity, the interbank market and the NEPSE index are shown as far as NRB's own files run." })));
   if (!sum) { put(page, head, el("div", { class: "card" }, el("div", { class: "empty", text: "The daily figures have not been collected yet. They appear after the first run of the daily workflow." }))); return; }
-  const status = el("div", { class: "daily-status" }, Object.values(sum.sources || {}).map((s) => el("div", { class: "src " + (s.ok ? "ok" : "bad") }, el("i", {}), el("b", { text: s.name }),
+  const status = el("div", { class: "daily-status" }, Object.entries(sum.sources || {}).filter(([key]) => SHOW_FCGO || key !== "fcgo").map(([, s]) => el("div", { class: "src " + (s.ok ? "ok" : "bad") }, el("i", {}), el("b", { text: s.name }),
     el("span", { text: s.ok ? `read ${dayText(s.checked)}${s.latest ? `, data to ${fullDay(s.latest)}` : ""}` : `not reached on ${dayText(s.checked)}${s.last_success ? `; last read ${dayText(s.last_success)}` : ""}` }))));
   const slot = (text) => el("section", { class: "card flush" }, el("div", { class: "empty", text }));
   const prices = slot("Loading market prices…"), arrivals = slot("Loading arrivals…"), banks = el("div", { class: "daily-stack" }, slot("Loading interest rates…")), forex = slot("Loading exchange rates…");
@@ -2998,7 +3071,7 @@ function renderDaily() {
   put(page, head, status, el("h2", { class: "section-title", text: "Kalimati fruit and vegetable market" }), prices, arrivals,
     el("h2", { class: "section-title", text: "Banks, interest rates and the exchange rate" }), banks, forex,
     el("h2", { class: "section-title", text: "Money market and stock market: NRB's daily series" }), liquidity, nepse,
-    el("h2", { class: "section-title", text: "Government treasury" }), dailyFcgo(sum));
+    ...(SHOW_FCGO ? [el("h2", { class: "section-title", text: "Government treasury" }), dailyFcgo(sum)] : []));
   const fillNrb = (host, name, draw, label) => nrbDaily(name).then((data) => { if (token === store.token) draw(host, data); })
     .catch(() => { if (token === store.token) put(host, el("div", { class: "empty", text: `${label} could not be loaded.` })); });
   fillNrb(liquidity, "nrb_liquidity", dailyLiquidity, "Liquidity and the interbank rate");
@@ -3553,13 +3626,15 @@ function renderFoot() {
       ", Banking and Financial Statistics, the Quarterly Economic Bulletin and the monthly Current Macroeconomic and Financial Situation tables. The newest months of many series come from the monthly tables and are provisional until NRB extends its database files. The fiscal year runs from mid-July to mid-July; monthly observations are dated at the middle of the Gregorian month in which the Nepali month ends."),
     el("p", { text: [m.fiscal_and_bop, m.prices].filter(Boolean).join(" ") }),
     el("p", {}, "Daily figures come from the ", el("a", { href: "https://kalimatimarket.gov.np/", target: "_blank", rel: "noopener", text: "Kalimati Fruits and Vegetable Market Development Board" }),
-      " (wholesale prices and arrivals), Nepal Rastra Bank (deposits and lending, interest rates, exchange rates) and the Financial Comptroller General Office (receipts and payments). They are kept in files beside the database and are not part of the data explorer."),
+      " (wholesale prices and arrivals) and Nepal Rastra Bank (deposits and lending, interest rates, exchange rates, and its daily files of bank liquidity and the NEPSE index). They are kept in files beside the database and are not part of the data explorer."),
     el("p", { text: "When data are converted to a lower frequency, flows are summed, stocks take the end-of-period value, and rates and indices are averaged; only complete periods are shown. Publications and journal articles are listed with links to their publishers; nothing is copied from them." }));
   const live = isLive();
   const data = nepalStamp(live ? store.live.generated || store.meta.generated_utc : store.meta.generated_utc);
   const docs = store.recent && store.recent.generated_utc ? nepalStamp(store.recent.generated_utc) : "";
   const names = creditNames();
   const cite = el("details", { class: "foot-notes foot-cite", id: "footCite" }, el("summary", { text: "How to cite this site" }), ...citeBlock());
+  const counting = el("details", { class: "foot-notes", id: "footCounting" }, el("summary", { text: "How visits are counted" }),
+    el("p", { text: "To know how many people use the site, it counts the pages that are opened. Your browser keeps a random number so that your pages count as one visitor. With each page the site records which page it was, the website you came from, whether you are on a phone or a computer, and your country. It keeps no name, no network (IP) address and nothing you search for, uses no advertising or outside tracking service, and only the site's administrator sees the counts. If your browser sends a “Do Not Track” or Global Privacy Control signal, no number is kept in it." }));
   const mark = $(".brand-mark").cloneNode(true);
   put($("#foot"),
     el("div", { class: "wrap foot-top" },
@@ -3573,10 +3648,11 @@ function renderFoot() {
       el("nav", { class: "foot-col", "aria-label": "This site" }, el("h2", { text: "This site" }), el("ul", {},
         el("li", {}, el("button", { type: "button", text: "How the figures are prepared", onclick: () => { notes.open = true; notes.scrollIntoView({ block: "start", behavior: "smooth" }); } })),
         el("li", {}, el("button", { type: "button", text: "How to cite this site", onclick: () => { cite.open = true; cite.scrollIntoView({ block: "start", behavior: "smooth" }); } })),
+        el("li", {}, el("button", { type: "button", text: "How visits are counted", onclick: () => { counting.open = true; counting.scrollIntoView({ block: "start", behavior: "smooth" }); } })),
         el("li", {}, el("a", { href: "#/releases", text: "What was released lately" })),
         el("li", {}, el("a", { href: "#/admin", text: store.session ? "Administrator" : "Administrator sign in" })),
         el("li", {}, el("button", { type: "button", text: "Back to the top", onclick: () => window.scrollTo({ top: 0, behavior: "smooth" }) }))))),
-    el("div", { class: "wrap" }, notes, cite),
+    el("div", { class: "wrap" }, notes, cite, counting),
     el("div", { class: "foot-base" }, el("div", { class: "wrap foot-base-in" },
       el("p", {}, data ? `Indicators refreshed ${data}.` : "", docs ? ` Publications refreshed ${docs}.` : ""),
       el("p", {}, `Nepal Economic Observatory, ${new Date().getFullYear()}. Data and documents remain the work of their publishers.`,
@@ -3597,6 +3673,55 @@ async function loadPublic() {
   return changed;
 }
 
+// ------------------------------------------------------------------ visitor counts
+/* One record for each page opened goes to the database (supabase/migrations/20270101190000_site_views.sql), which
+   only administrators can read (Administrator page, Visitors). The browser keeps a random number so that one
+   person's pages count as one visitor, and a second one that changes after 30 minutes without a page, which makes
+   a visit. No name, address or search words are sent. A browser that asks not to be tracked keeps no number. Pages
+   opened while signed in on the Administrator page, by automated browsers, or on a copy of the site elsewhere are not counted. */
+const COUNTED_HOST = "rohanbyanjankar.github.io";
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (+c / 4)))).toString(16)));
+let countedPage = null;
+/** Where the visit came from: a tag in the address (?utm_source= or ?from=), else the referring site, else "direct". */
+function cameFrom() {
+  const q = new URLSearchParams(location.search), tag = q.get("utm_source") || q.get("from");
+  if (tag && /^[a-z0-9][a-z0-9._-]{0,39}$/i.test(tag)) return tag.toLowerCase();
+  try {
+    const r = new URL(document.referrer), host = r.hostname.toLowerCase().replace(/^www\./, "");
+    if (host && !(host === location.hostname && r.pathname.startsWith("/macro-dashboard"))) return host.slice(0, 80);
+  } catch (e) { /* no referring page */ }
+  return "direct";
+}
+function countView(page) {
+  const firstOfLoad = countedPage === null;
+  if (page === countedPage) return;                    // the same page with other options chosen is not another view
+  countedPage = page;
+  if (page === "admin" || store.session || navigator.webdriver || location.hostname !== COUNTED_HOST) return;
+  const send = () => {
+    try {
+      if (store.session) return;
+      const now = Date.now(), body = { p_page: page, p_device: innerWidth < 640 ? "phone" : innerWidth < 1024 ? "tablet" : "computer" };
+      let first = firstOfLoad;
+      if (!(navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true)) {
+        try {
+          let who = null, visit = null;
+          try { who = JSON.parse(localStorage.getItem("neoVisitor")); visit = JSON.parse(localStorage.getItem("neoVisit")); } catch (e) { /* start again */ }
+          if (!who || !UUID_RE.test(who.id)) { who = { id: newId(), since: now }; localStorage.setItem("neoVisitor", JSON.stringify(who)); body.p_new = true; }
+          first = !visit || !UUID_RE.test(visit.id) || now - visit.t > 30 * 60000;
+          if (first) visit = { id: newId() };
+          visit.t = now;
+          localStorage.setItem("neoVisit", JSON.stringify(visit));
+          body.p_visitor = who.id; body.p_visit = visit.id;
+        } catch (e) { first = firstOfLoad; delete body.p_new; }       // storage is closed: the view is counted without a number
+      }
+      if (first) body.p_ref = cameFrom();
+      fetch(`${API}/rest/v1/rpc/site_view`, { method: "POST", keepalive: true, headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => {});
+    } catch (e) { /* counting never gets in the reader's way */ }
+  };
+  window.requestIdleCallback ? requestIdleCallback(send, { timeout: 1500 }) : setTimeout(send, 800);
+}
+
 function showNotice() {
   const host = $("#notice"), n = store.public && store.public.notice;
   host.hidden = !(n && n.text);
@@ -3612,6 +3737,7 @@ function route() {
   const params = new URLSearchParams(query || "");
   const section = SECTIONS.find((s) => s.key === path);
   renderNav(section ? section.key : path === "admin" ? "admin" : "overview");
+  countView(section ? section.key : path === "admin" ? "admin" : "overview");
   document.title = section && section.key !== "overview" ? `${section.label} | Nepal Economic Observatory` : "Nepal Economic Observatory: data, documents and research on Nepal's economy";
   const draw = () => {
     if (path === "admin") renderAdmin();
