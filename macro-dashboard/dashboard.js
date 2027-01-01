@@ -997,7 +997,7 @@ const CHARTS = {
       ids: ["annual_gdp_expenditure_current__final_consumption", "annual_gdp_expenditure_current__gross_capital_formation", "annual_gdp_expenditure_current__net_exports", "annual_gdp_expenditure_current__statistical_discrepancy"],
       names: ["Final consumption", "Gross capital formation", "Net exports", "Statistical discrepancy"], colors: [PALETTE[0], PALETTE[1], PALETTE[2], CONTEXT[0]],
       note: "The four parts add up to 100. Net exports are below zero because Nepal imports more than it exports." },
-    { type: "line", title: "Growth of spending by component", mode: "yoy", freq: "Annual", sub: "Percent change from a year earlier, at constant 2010/11 prices",
+    { type: "line", title: "Growth of spending by component", mode: "yoy", freq: "Annual", sub: "Percent change from a year earlier, in real terms",
       ids: ["annual_gdp_expenditure_constant__private_consumption", "annual_gdp_expenditure_constant__gross_fixed_capital_formation", "annual_gdp_expenditure_constant__exports", "annual_gdp_expenditure_constant__imports"],
       names: ["Private consumption", "Gross fixed capital formation", "Exports", "Imports"] },
     { type: "line", title: "Growth of agriculture, industry and services", ids: ["annual_agriculture_real_gdp_growth", "annual_industry_real_gdp_growth", "annual_services_real_gdp_growth"],
