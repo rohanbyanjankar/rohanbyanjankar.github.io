@@ -1,5 +1,5 @@
 {
- "note": "Where the Commentary page reads titles from: personal blogs (named by their address) and the opinion pages of news outlets. opinion_feeds are tried first and hold opinion pieces only; in general_feeds a piece counts when its address or its category marks it as opinion, a column or a blog. An opinion feed whose entries carry no such mark is read as a general feed unless its address is listed under \"trusted\" by hand. Only titles about the economy are kept. Kept by hand. skip_labels on a blog leaves out posts that carry one of those labels.",
+ "note": "Where the Commentary page reads titles from: personal blogs (named by their address) and the opinion pages of news outlets. opinion_feeds are tried first and hold opinion pieces only; in general_feeds a piece counts when its address or its category marks it as opinion, a column or a blog. An opinion feed whose entries carry no such mark is read as a general feed unless its address is listed under \"trusted\" by hand. Only titles about the economy are kept. Kept by hand. only_labels on a blog keeps just the posts whose labels contain one of those words; feed gives the feed's address where it has to be exact.",
  "blogs": [
   {
    "key": "blog:sapkotac.blogspot.com",
@@ -14,9 +14,13 @@
    "home": "https://www.rohanbyanjankar.com.np/",
    "lang": "en",
    "kind": "blog",
-   "skip_labels": [
-    "Software"
-   ]
+   "only_labels": [
+    "econometric",
+    "macroeconom",
+    "monetary"
+   ],
+   "keep": 150,
+   "feed": "https://www.rohanbyanjankar.com.np/feeds/posts/default?alt=rss&max-results=150"
   },
   {
    "key": "blog:siddhabhatta.com.np",

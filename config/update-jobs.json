@@ -19,6 +19,9 @@
       "frequency": "twice_daily", "at": "05:00", "at2": "13:00" },
     { "key": "news", "workflow": "news.yml", "label": "Economic news",
       "what": "Headlines, links and times from the feeds of Nepal's news outlets.",
+      "frequency": "twice_daily", "at": "05:00", "at2": "13:00" },
+    { "key": "research", "workflow": "research.yml", "label": "Research lists",
+      "what": "Think-tank titles, blog posts, op-eds for the News page and the microdata catalogues.",
       "frequency": "twice_daily", "at": "05:00", "at2": "13:00" }
   ]
 }

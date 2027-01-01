@@ -96,6 +96,8 @@ def read(web: Web, source: dict, remembered: dict) -> dict:
         blogger, plain = urljoin(source["home"], "feeds/posts/default?alt=rss"), urljoin(source["home"], "feed/")
         first = [blogger, plain] if "blogspot." in source["home"] else [plain, blogger]      # Blogger also serves blogs on their own domain
         candidates = ([state["feed"]] if state.get("feed") else []) + first + [urljoin(source["home"], "rss.xml")]
+        if source.get("feed"):                                      # the feed address is given in the list: nothing else is asked for
+            candidates = [source["feed"]]
     seen = set()
     for url in candidates:
         if url in seen or not same_site(url, homes):
@@ -122,11 +124,15 @@ def read(web: Web, source: dict, remembered: dict) -> dict:
             continue
         if source.get("skip") and any(c.lower() in source["skip"] for c in e["categories"]):      # labels of posts that are not about the economy
             continue
+        if source.get("only") and not any(word in c.lower() for c in e["categories"] for word in source["only"]):   # only posts under these labels
+            continue
         item = {"t": title, "u": link}
         if e["when"]:
             item["d"] = e["when"].strftime("%Y-%m-%d")
         items.append(item)
     items.sort(key=lambda x: x.get("d", ""), reverse=True)
+    if source.get("only"):
+        print(f"    labels in {source['name']}'s feed: {sorted({c for e in entries for c in e['categories']})[:40]}")
     state.update({"feed": used, "status": "ok", "last_ok": now, "items": items[:source.get("keep", KEEP)]})
     state.pop("note", None)
     print(f"  {source['name']}: {len(items)} titles in {used}; home page says: {state.get('page_title', '')!r}")
@@ -139,8 +145,8 @@ def commentary_sources() -> list[dict]:
 
 
 def read_blog(web: Web, source: dict, remembered: dict) -> tuple[list[dict], dict]:
-    state = read(web, {"key": source["key"], "name": source["name"], "home": source["home"], "also": [], "feed_first": True, "keep": 40,
-                       "skip": [c.lower() for c in source.get("skip_labels", [])]},
+    state = read(web, {"key": source["key"], "name": source["name"], "home": source["home"], "also": [], "feed_first": True, "keep": source.get("keep", 40),
+                       "feed": source.get("feed"), "skip": [c.lower() for c in source.get("skip_labels", [])], "only": [c.lower() for c in source.get("only_labels", [])]},
                  {k: remembered.get(k) for k in ("feed", "last_ok") if remembered.get(k)})
     items = state.pop("items", []) if state.get("status") == "ok" else []
     state.pop("page_title", None)
@@ -218,7 +224,8 @@ def collect_commentary(web: Web) -> None:
     stamp, cut = today.strftime("%Y-%m-%d"), (today - timedelta(days=KEPT_DAYS)).strftime("%Y-%m-%d")
     blog_cut = (today - timedelta(days=3 * 365)).strftime("%Y-%m-%d")      # a blog is written less often: its posts stay three years
     blogs = {s["key"] for s in commentary_sources() if s["kind"] == "blog"}
-    known = {i["u"]: i for i in old["items"]}
+    fresh_only = {s["key"] for s in commentary_sources() if s.get("only_labels")}      # kept from the feed as it is now, by the labels
+    known = {i["u"]: i for i in old["items"] if i["s"] not in fresh_only}
     state, listed = {}, commentary_sources()
     for source in listed:
         try:
