@@ -33,8 +33,11 @@ const SECTIONS = [
   { key: "overview", label: "Nepal today" },
   { key: "explorer", label: "Data explorer" },
   { key: "daily", label: "Daily data" },
-  { key: "publications", label: "Publications & notices" },
-  { key: "articles", label: "Journal articles" },
+  { key: "publications", label: "Publications" },
+  { key: "articles", label: "Journal articles", group: "research" },
+  { key: "thinktanks", label: "Think tanks", group: "research", find: "think tank research institute policy institute IIDS SAWTEE NEF Samriddhi NIPoRe NDRI PRI ICIMOD" },
+  { key: "commentary", label: "Commentary", group: "research", find: "commentary blogs bloggers economists columnists op-ed opinion writers" },
+  { key: "microdata", label: "Microdata", group: "research", find: "microdata survey data census NLSS living standards labour force DHS household data price how to get" },
   { key: "releases", label: "Data releases" },
   { key: "news", label: "News" },
   { key: "real", label: "Real sector", sep: true, category: "Real sector", range: 20,
@@ -3172,7 +3175,7 @@ function pubSearchForm(value, onInput) {
   return form;
 }
 /** Pages of the site that the home search can lead to. */
-const sitePages = () => SECTIONS.map((x) => ({ label: x.label, text: `${x.label} ${x.lead || ""}`, href: `#/${x.key}` })).concat(
+const sitePages = () => SECTIONS.map((x) => ({ label: x.label, text: `${x.label} ${x.lead || ""} ${x.find || ""}`, href: `#/${x.key}` })).concat(
   [{ label: "Kalimati vegetable and fruit prices", text: "kalimati vegetable fruit prices arrivals market daily", href: "#/daily" },
    { label: "Exchange rates, daily", text: "exchange rate dollar forex currency daily", href: "#/daily" },
    { label: "Interest rates, daily", text: "interbank rate treasury bill deposit lending daily", href: "#/daily" }]);
@@ -3193,6 +3196,7 @@ function siteSearchForm() {
     asked = true;
     loadLibrary().then((lib) => { docs = lib; show(); }).catch(() => { docs = { items: [] }; show(); });
     loadArticles().then((data) => { papers = data; show(); }).catch(() => { papers = { items: [] }; show(); });
+    loadResearch().then(show).catch(() => {});
   };
   const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); active = -1; };
   function show() {
@@ -3203,6 +3207,11 @@ function siteSearchForm() {
     const found = [], counts = { pubs: 0, arts: 0, data: 0 };
     for (const x of indicators) { const p = points(plainText(x.label)); if (p) { counts.data++; found.push({ p: p + 0.5, d: "9999", kind: "Indicator", label: x.label, sub: `${x.frequency}, ${x.category}`, href: `#/explorer?s=${encodeURIComponent(x.id)}` }); } }
     for (const x of sitePages()) { const p = points(plainText(x.text)); if (p) found.push({ p: p + 0.25, d: "9998", kind: "Page", label: x.label, sub: "on this site", href: x.href }); }
+    if (store.research) {
+      for (const t of store.research.tanks.items) { const p = points(t.ht); if (p) found.push({ p: p + 0.2, d: "9997", kind: "Think tank", label: `${t.short}: ${t.name}`, sub: t.kind, href: `#/thinktanks?q=${encodeURIComponent(t.short)}` }); }
+      for (const g of store.research.writers.groups) for (const w of g.people) { const p = points(w.ht); if (p) found.push({ p: p + 0.2, d: "9997", kind: "Writer", label: w.name, sub: w.focus, href: `#/commentary?q=${encodeURIComponent(w.name)}` }); }
+      for (const m of store.research.micro.items) { const p = points(m.ht); if (p) found.push({ p: p + 0.2, d: "9997", kind: "Dataset", label: `${m.title}, ${m.years}`, sub: `${m.producer} · ${m.access}`, href: `#/microdata?q=${encodeURIComponent(m.title)}` }); }
+    }
     if (docs) for (const x of docs.items) { const p = points(x.ht); if (p) { counts.pubs++; found.push({ p, d: x.d || "", kind: "Publication", label: x.t, sub: `${AGENCY_NAMES[x.a] || x.a}${x.e ? ` · ${x.e}` : ""} · ${pubDate(x)}`, href: x.f || x.u, out: true }); } }
     if (papers) for (const x of papers.items) { const p = points(x.ht); if (p) { counts.arts++; found.push({ p, d: x.d || String(x.y), kind: "Journal article", label: x.t, sub: `${x.j}, ${x.y} · ABDC ${x.r}${x.q ? ` · SJR ${x.q}` : ""}`, href: `https://doi.org/${x.doi}`, out: true }); } }
     found.sort((x, y) => y.p - x.p || (x.d < y.d ? 1 : x.d > y.d ? -1 : 0));        // the best match first; among equals, the newest
@@ -3251,7 +3260,7 @@ function renderPublications(params) {
   const body = el("div", {}, el("div", { class: "card" }, el("div", { class: "empty", text: "Loading the publications index…" })));
   let timer = null, draw = () => {};
   const form = pubSearchForm(state.q, (v, now) => { state.q = v; state.shown = 100; clearTimeout(timer); timer = setTimeout(draw, now ? 0 : 180); });
-  put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Publications & notices" }),
+  put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Publications" }),
     el("p", { text: "Budget speeches, economic surveys, periodic plans, monetary policy, macroeconomic reports, study reports, key financial indicators of banks, provincial economic activity studies, directives and statistics, indexed every day from Nepal Rastra Bank, the Ministry of Finance, the National Planning Commission and the National Statistics Office, with what the World Bank, the IMF and the Asian Development Bank publish on Nepal, and the budget documents, plans, reports and notices of the provinces' economic ministries and planning commissions. A title in Nepali is followed by its English name. Each entry opens the original page or file." }))),
     form, body);
   loadLibrary().then((lib) => {
@@ -3542,22 +3551,179 @@ function renderNews(params) {
   }).catch(() => { if (token === store.token) put(body, el("div", { class: "card" }, el("div", { class: "empty", text: "The headlines could not be loaded. They are collected several times a day; please try again later." }))); });
 }
 
+/* --------------------------------------------------------------------------- research: think tanks, commentary, microdata */
+/* Three lists kept by hand in data/research/ (who is listed, what they work on, where the data sits), and the latest
+   titles that scripts/collect_research.py reads from the feeds of the institutes and blogs. Nothing but titles is copied. */
+const RESEARCH_URL = "../data/research/";
+const RESEARCH_BRIEF = {
+  articles: "Peer-reviewed studies on Nepal's economy, with journal ratings",
+  thinktanks: "Research institutes and the papers they publish",
+  commentary: "Economists and writers on the economy, and where to read them",
+  microdata: "Survey and census files: who holds them, how to ask, what they cost" };
+const personKey = (name) => "blog:" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+let researchPromise = null;
+function loadResearch() {
+  if (!researchPromise) {
+    const get = (name, optional) => fetchJSON(`${RESEARCH_URL}${name}.json?d=${hourStamp()}`, { cache: "no-cache" }).catch((e) => { if (optional) return { sources: {} }; throw e; });
+    researchPromise = Promise.all([get("thinktanks"), get("writers"), get("microdata"), get("latest", true)]).then(([tanks, writers, micro, latest]) => {
+      const feeds = latest.sources || {};
+      for (const t of tanks.items) { t.latest = (feeds["tt:" + t.key] || {}).items || []; t.ht = plainText(`${t.short} ${t.name} ${t.kind} ${t.focus}`); }
+      for (const g of writers.groups) for (const p of g.people) { p.latest = (feeds[personKey(p.name)] || {}).items || []; p.ht = plainText(`${p.name} ${p.role || ""} ${p.focus} ${p.site || ""}`); }
+      for (const m of micro.items) m.ht = plainText(`${m.title} ${m.producer} ${m.topic} ${m.years} ${m.access} ${m.note || ""}`);
+      store.research = { tanks, writers, micro };
+      fillResearchCounts();
+      return store.research;
+    }).catch((e) => { researchPromise = null; throw e; });
+  }
+  return researchPromise;
+}
+/** What the Research menu says beside each of its pages. */
+function researchCount(key) {
+  const r = store.research;
+  if (key === "articles") return store.articles && store.articles.total ? `${fmt(store.articles.total, 0)} articles` : "";
+  if (!r) return "";
+  if (key === "thinktanks") return `${r.tanks.items.length} institutes`;
+  if (key === "commentary") return `${r.writers.groups.reduce((n, g) => n + g.people.length, 0)} writers`;
+  if (key === "microdata") return `${r.micro.items.length} datasets`;
+  return "";
+}
+function fillResearchCounts() { for (const node of document.querySelectorAll("[data-count]")) node.textContent = researchCount(node.dataset.count); }
+
+const outLink = (href, text) => el("a", { href, target: "_blank", rel: "noopener", text });
+const latestList = (items, most) => el("ul", { class: "rs-latest" }, items.slice(0, most).map((i) => el("li", {}, outLink(i.u, i.t),
+  i.d ? el("small", { text: ` ${shortDay(i.d)}` }) : null, freshDay(i.d) ? [" ", newBadge()] : null)));
+const wordsOf = (q) => plainText(q).split(/\s+/).filter(Boolean);
+/** The frame the three pages share: a heading, a sentence, and a body drawn when the lists have arrived. */
+function researchPage(title, lead, draw) {
+  const token = store.token, body = el("div", {}, el("div", { class: "card" }, el("div", { class: "empty", text: "Loading the list…" })));
+  put($("#page"), el("div", { class: "head" }, el("div", {}, el("h1", { text: title }), el("p", { text: lead }))), body);
+  loadResearch().then((r) => { if (token === store.token) draw(r, body); })
+    .catch(() => { if (token === store.token) put(body, el("div", { class: "card" }, el("div", { class: "empty", text: "The list did not load. Check the connection and open the page again." }))); });
+}
+const researchSearch = (state, placeholder, label, draw) => {
+  let timer = null;
+  return el("input", { type: "search", value: state.q, placeholder, "aria-label": label, autocomplete: "off",
+    oninput: (e) => { state.q = e.target.value; clearTimeout(timer); timer = setTimeout(draw, 160); } });
+};
+const researchSelect = (state, key, label, options, draw) => el("div", { class: "field" }, el("label", { text: label }),
+  el("select", { "aria-label": label, onchange: (e) => { state[key] = e.target.value; draw(); } }, options.map(([v, t]) => el("option", { value: v, selected: v === state[key] ? "" : null, text: t }))));
+const keepInAddress = (page, state) => {
+  const q = new URLSearchParams(Object.entries(state).map(([k, v]) => [k, String(v).trim()]).filter(([, v]) => v));
+  history.replaceState(null, "", `#/${page}${q.toString() ? "?" + q : ""}`);
+};
+
+const TANK_TYPES = [["", "All kinds"], ["independent", "Independent"], ["government", "Government"], ["regional", "Regional and intergovernmental"]];
+function renderThinkTanks(params) {
+  researchPage("Think tanks", "Institutes that study Nepal's economy and public policy, with the titles they published most recently. They are in alphabetical order; a listing is not a ranking or an endorsement.", (r, body) => {
+    const state = { q: params.get("q") || "", k: params.get("k") || "" }, all = r.tanks.items, results = el("div", {});
+    const newest = all.flatMap((t) => t.latest.filter((i) => i.d).map((i) => ({ ...i, by: t.short }))).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0))
+      .filter((i, n, list) => list.slice(0, n).filter((x) => x.by === i.by).length < 2).slice(0, 8);      // no more than two from one institute
+    function draw() {
+      keepInAddress("thinktanks", state);
+      const words = wordsOf(state.q);
+      const hits = all.filter((t) => (!state.k || t.type === state.k) && words.every((w) => t.ht.includes(w) || t.latest.some((i) => plainText(i.t).includes(w))));
+      put(results,
+        el("p", { class: "daily-line" }, el("b", { text: String(hits.length) }), ` institute${hits.length === 1 ? "" : "s"}`, state.q.trim() ? ` for “${state.q.trim()}”` : ""),
+        hits.length ? el("div", { class: "rs-grid" }, hits.map((t) => el("article", { class: "card rs-card" },
+          el("h2", { text: t.short }), el("p", { class: "rs-name", text: t.name }),
+          el("p", { class: "rs-kind", text: `${t.kind}${t.since ? `, since ${t.since}` : ""}` }),
+          el("p", { class: "rs-focus", text: t.focus }),
+          t.latest.length ? [el("h3", { text: "Latest titles" }), latestList(t.latest, 3)] : null,
+          el("p", { class: "rs-links" }, outLink(t.url, "Website"), t.publications ? outLink(t.publications, t.publications_label || "Publications") : null))))
+          : el("div", { class: "card" }, el("div", { class: "empty", text: "No institute matches. Try fewer or different words." })));
+    }
+    put(body,
+      newest.length ? el("section", { class: "card rs-newest" }, el("div", { class: "newpubs-head" }, el("h2", { text: "Just published" }), el("span", { text: "the newest titles across the institutes" })),
+        el("ul", { class: "rs-latest wide" }, newest.map((i) => el("li", {}, el("time", { datetime: i.d, text: shortDay(i.d) }), outLink(i.u, i.t), el("small", {}, i.by, freshDay(i.d) ? [" ", newBadge()] : null))))) : null,
+      el("div", { class: "pub-filters" }, el("div", { class: "field rs-find" }, el("label", { text: "Find an institute or a subject" }), researchSearch(state, "trade, energy, migration, IIDS…", "Find an institute or a subject", draw)),
+        researchSelect(state, "k", "Kind of institute", TANK_TYPES.map(([v, t]) => [v, v ? `${t} (${all.filter((x) => x.type === v).length})` : `${t} (${all.length})`]), draw)),
+      results,
+      el("p", { class: "note" }, `Names, kinds and addresses were checked on ${fullDay(r.tanks.checked)}. Titles come from the feed each institute publishes and open on its own site; an institute whose feed the site cannot read shows none. Only titles, links and dates are kept here.`));
+    draw();
+  });
+}
+
+function renderCommentary(params) {
+  researchPage("Commentary", "Economists and writers on Nepal's economy: what each writes about and where to read them. Names are in alphabetical order within each group. A listing is not a ranking or an endorsement, and the views are each writer's own.", (r, body) => {
+    const state = { q: params.get("q") || "" }, groups = r.writers.groups, results = el("div", {});
+    const card = (p) => el("article", { class: "card rs-card person" },
+      el("h3", { text: `${p.title ? p.title + " " : ""}${p.name}` }),
+      p.role ? el("p", { class: "rs-kind", text: p.role }) : null,
+      el("p", { class: "rs-focus", text: p.focus }),
+      p.latest.length ? latestList(p.latest, 2) : null,
+      p.url ? el("p", { class: "rs-links" }, outLink(p.url, p.site || "Website")) : p.site ? el("p", { class: "rs-links", text: p.site }) : null);
+    function draw() {
+      keepInAddress("commentary", state);
+      const words = wordsOf(state.q), shown = groups.map((g) => ({ g, people: g.people.filter((p) => words.every((w) => p.ht.includes(w) || p.latest.some((i) => plainText(i.t).includes(w)))) })).filter((x) => x.people.length);
+      const total = shown.reduce((n, x) => n + x.people.length, 0);
+      put(results,
+        el("p", { class: "daily-line" }, el("b", { text: String(total) }), ` writer${total === 1 ? "" : "s"}`, state.q.trim() ? ` for “${state.q.trim()}”` : ""),
+        shown.length ? shown.map(({ g, people }) => el("section", { class: "rs-group" }, el("h2", {}, g.title, el("small", { text: ` ${people.length}` })), el("p", { class: "rs-lead", text: g.lead }),
+          el("div", { class: "rs-grid" }, people.map(card))))
+          : el("div", { class: "card" }, el("div", { class: "empty", text: "No writer matches. Try a name or a subject, such as trade or banking." })));
+    }
+    put(body,
+      el("div", { class: "pub-filters" }, el("div", { class: "field rs-find" }, el("label", { text: "Find a writer or a subject" }), researchSearch(state, "monetary policy, trade, public finance…", "Find a writer or a subject", draw))),
+      results,
+      el("p", { class: "note" }, `Offices and affiliations were checked against public sources on ${fullDay(r.writers.checked)}; where none is shown, the writer is listed by subject alone. An office is given as a matter of record and implies no connection with this site. Post titles come from each blog's own feed and open on the blog.`));
+    draw();
+  });
+}
+
+function renderMicrodata(params) {
+  researchPage("Microdata", "Survey and census data on Nepal's households, people and firms: who holds each dataset, how to ask for it and what it costs.", (r, body) => {
+    const state = { q: params.get("q") || "", p: params.get("p") || "", a: params.get("a") || "" }, all = r.micro.items, results = el("div", {});
+    const nso = all.find((m) => m.rules) || {};
+    const uniq = (key) => [...new Set(all.map((m) => m[key]))];
+    function draw() {
+      keepInAddress("microdata", state);
+      const words = wordsOf(state.q);
+      const hits = all.filter((m) => (!state.p || m.producer === state.p) && (!state.a || m.access === state.a) && words.every((w) => m.ht.includes(w)));
+      put(results,
+        el("p", { class: "daily-line" }, el("b", { text: String(hits.length) }), ` dataset${hits.length === 1 ? "" : "s"}`, state.q.trim() ? ` for “${state.q.trim()}”` : ""),
+        hits.length ? el("div", { class: "card flush md-list" }, hits.map((m) => el("article", { class: "md-row" },
+          el("div", { class: "md-what" }, el("h3", {}, m.title, el("small", { text: ` ${m.years}` })), el("p", { class: "rs-kind", text: `${m.producer} · ${m.topic}` }), m.note ? el("p", { class: "rs-focus", text: m.note }) : null),
+          el("div", { class: "md-access" }, el("span", { class: "pill", text: m.access }), el("p", {}, el("b", { text: "Price: " }), m.price)),
+          el("div", { class: "md-how" }, el("details", {}, el("summary", { text: "How to get it" }), el("ol", {}, m.how.map((s) => el("li", { text: s })))),
+            el("p", { class: "rs-links" }, outLink(m.url, "Open the entry"), m.rules ? outLink(m.rules, "Access rules") : null)))))
+          : el("div", { class: "card" }, el("div", { class: "empty", text: "No dataset matches. Try a survey name or a subject, such as labour or agriculture." })));
+    }
+    put(body,
+      nso.how ? el("section", { class: "card rs-how" }, el("h2", { text: "Asking the National Statistics Office for microdata" }),
+        el("ol", {}, nso.how.map((s) => el("li", { text: s }))),
+        el("p", {}, el("b", { text: "Price: " }), r.micro.nso_price || nso.price), el("p", { text: r.micro.conditions }),
+        el("p", { class: "rs-links" }, outLink(nso.rules, "NSO's rules for microdata"), outLink("https://microdata.nsonepal.gov.np/index.php/catalog", "NSO Microdata Catalog"))) : null,
+      el("div", { class: "pub-filters" }, el("div", { class: "field rs-find" }, el("label", { text: "Find a dataset" }), researchSearch(state, "living standards, labour force, census, health…", "Find a dataset", draw)),
+        researchSelect(state, "p", "Held by", [["", "All holders"], ...uniq("producer").map((v) => [v, v])], draw),
+        researchSelect(state, "a", "Access", [["", "Any access"], ...uniq("access").map((v) => [v, v])], draw)),
+      results,
+      el("p", { class: "note" }, `${r.micro.note} Checked on ${fullDay(r.micro.checked)}. Rules and prices change: confirm with the holder before you plan around them.`));
+    draw();
+  });
+}
+
 const SECTOR_BRIEF = { real: "GDP, growth and the structure of the economy", prices: "Inflation, price indices and wages", monetary: "Money supply, credit and deposits",
   financial: "Interest rates, banks and access to banking", fiscal: "Revenue, expenditure and public debt", external: "Trade, remittances, reserves and the balance of payments" };
-function renderNav(current) {
-  const nav = $("#nav"), bar = nav.parentElement;
-  const top = SECTIONS.filter((x) => !x.category), sectors = SECTIONS.filter((x) => x.category), here = sectors.find((x) => x.key === current);
-  const old = bar.querySelector(".submenu");
-  if (old) old.remove();
-  // The sector pages sit in a submenu that opens when the pointer rests on "Sectors", on a click or tap, and from the keyboard.
-  const menu = el("div", { class: "submenu", id: "sectorMenu", hidden: "" }, sectors.map((x) => el("a", { href: `#/${x.key}`, "aria-current": x.key === current ? "page" : null },
-    el("b", { text: x.label }), el("span", { text: SECTOR_BRIEF[x.key] || "" }))));
-  const button = el("button", { type: "button", class: "tab-more" + (here ? " current" : ""), "aria-expanded": "false", "aria-controls": "sectorMenu", "aria-haspopup": "true" },
-    here ? `Sectors: ${here.label}` : "Sectors", el("span", { class: "caret", "aria-hidden": "true" }));
+/**
+ * A menu under the navigation bar. It opens when the pointer rests on its button, on a click or tap, and from the
+ * keyboard; one open menu closes the other.
+ */
+const openMenus = new Set();
+function navMenu(bar, { id, label, items, current, brief, count, head, note, badge }) {
+  const here = items.find((x) => x.key === current), wide = !!head;
+  const menu = el("div", { class: "submenu" + (wide ? " wide" : ""), id, hidden: "" },
+    head ? el("p", { class: "submenu-head", text: head }) : null,
+    items.map((x) => el("a", { href: `#/${x.key}`, "aria-current": x.key === current ? "page" : null },
+      el("b", {}, el("span", { text: x.label }), count ? el("i", { "data-count": x.key, text: count(x.key) }) : null), el("span", { text: brief[x.key] || "" }))),
+    note ? el("p", { class: "submenu-note", text: note }) : null);
+  const button = el("button", { type: "button", class: "tab-more" + (here ? " current" : ""), "aria-expanded": "false", "aria-controls": id, "aria-haspopup": "true" },
+    here ? `${label}: ${here.label}` : label, badge || null, el("span", { class: "caret", "aria-hidden": "true" }));
   let closing = null, openedAt = 0;
-  const place = () => { const r = button.getBoundingClientRect(), host = bar.getBoundingClientRect(); menu.style.left = `${Math.max(8, Math.min(r.left - host.left, host.width - 300))}px`; };
-  const open = () => { clearTimeout(closing); place(); if (menu.hidden) openedAt = Date.now(); menu.hidden = false; button.setAttribute("aria-expanded", "true"); };
-  const close = () => { menu.hidden = true; button.setAttribute("aria-expanded", "false"); };
+  const place = () => { const r = button.getBoundingClientRect(), host = bar.getBoundingClientRect(), width = Math.min(wide ? 580 : 292, host.width - 16);
+    menu.style.left = `${Math.max(8, Math.min(r.left - host.left, host.width - width - 8))}px`; };
+  const close = () => { clearTimeout(closing); menu.hidden = true; button.setAttribute("aria-expanded", "false"); openMenus.delete(close); };
+  const open = () => { clearTimeout(closing); for (const other of [...openMenus]) if (other !== close) other(); place(); if (menu.hidden) openedAt = Date.now(); menu.hidden = false; button.setAttribute("aria-expanded", "true"); openMenus.add(close);
+    if (count) loadResearch().catch(() => {}); };
   const closeSoon = () => { clearTimeout(closing); closing = setTimeout(close, 220); };
   for (const part of [button, menu]) { part.addEventListener("mouseenter", open); part.addEventListener("mouseleave", closeSoon); }
   // A tap first "hovers" and then clicks: a click right after the menu opened leaves it open.
@@ -3566,17 +3732,32 @@ function renderNav(current) {
   menu.addEventListener("keydown", (e) => {
     const links = [...menu.querySelectorAll("a")], at = links.indexOf(document.activeElement);
     if (e.key === "Escape") { close(); button.focus(); }
-    else if (e.key === "ArrowDown") { e.preventDefault(); links[(at + 1) % links.length].focus(); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); links[(at - 1 + links.length) % links.length].focus(); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); links[(at + 1) % links.length].focus(); }
+    else if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); links[(at - 1 + links.length) % links.length].focus(); }
   });
   menu.addEventListener("click", close);
-  bar.addEventListener("focusout", () => setTimeout(() => { if (!bar.contains(document.activeElement)) close(); }, 0));
-  put(nav, ...top.map((x) => el("a", { href: `#/${x.key}`, "aria-current": x.key === current ? "page" : null }, x.label,
+  for (const part of [button, menu]) part.addEventListener("focusout", () => setTimeout(() => { if (!menu.contains(document.activeElement) && document.activeElement !== button) close(); }, 0));
+  return { button, menu };
+}
+function renderNav(current) {
+  const nav = $("#nav"), bar = nav.parentElement;
+  const sectors = SECTIONS.filter((x) => x.category), research = SECTIONS.filter((x) => x.group === "research"), top = SECTIONS.filter((x) => !x.category && (!x.group || x === research[0]));
+  for (const old of bar.querySelectorAll(".submenu")) old.remove();
+  openMenus.clear();
+  const fresh = newArticleCount();
+  const researchMenu = navMenu(bar, { id: "researchMenu", label: "Research", items: research, current, brief: RESEARCH_BRIEF, count: researchCount,
+    head: "Research on Nepal's economy: the studies, the institutes, the writers and the data behind them.",
+    note: "Lists are in alphabetical order. A listing is not a ranking or an endorsement.",
+    badge: fresh ? el("span", { class: "count blink", title: `${fresh} new journal article${fresh === 1 ? "" : "s"} in the last ${daysText(newDaysArticles())}`, text: String(fresh) }) : null });
+  const sectorMenu = navMenu(bar, { id: "sectorMenu", label: "Sectors", items: sectors, current, brief: SECTOR_BRIEF });
+  put(nav, ...top.map((x) => x.group ? researchMenu.button : el("a", { href: `#/${x.key}`, "aria-current": x.key === current ? "page" : null }, x.label,
       x.key === "releases" && newReleases().length ? el("span", { class: "count", text: String(newReleases().length) }) : null,
-      x.key === "publications" && newPubs().length ? el("span", { class: "count blink", title: `${newPubs().length} new in the last ${daysText(newDays())}`, text: String(newPubs().length) }) : null,
-      x.key === "articles" && newArticleCount() ? el("span", { class: "count blink", title: `${newArticleCount()} new in the last ${daysText(newDaysArticles())}`, text: String(newArticleCount()) }) : null)),
-    el("span", { class: "sep", "aria-hidden": "true" }), button);
-  bar.append(menu);
+      x.key === "publications" && newPubs().length ? el("span", { class: "count blink", title: `${newPubs().length} new in the last ${daysText(newDays())}`, text: String(newPubs().length) }) : null)),
+    el("span", { class: "sep", "aria-hidden": "true" }), sectorMenu.button);
+  bar.append(researchMenu.menu, sectorMenu.menu);
+  // On a narrow screen the bar scrolls sideways: the tab of the page that is open is brought into view.
+  const here = nav.querySelector('a[aria-current="page"], .tab-more.current');
+  if (here) { const r = here.getBoundingClientRect(), box = nav.getBoundingClientRect(); if (r.right > box.right || r.left < box.left) nav.scrollLeft += r.left - box.left - 24; }
   for (const a of document.querySelectorAll('#adminLink, #foot a[href="#/admin"]')) a.textContent = store.session ? "Administrator" : "Administrator sign in";
 }
 
@@ -3642,7 +3823,8 @@ function renderFoot() {
         el("p", { text: "Official figures, publications and research on Nepal's economy, gathered from their publishers and checked every day." }),
         el("p", { class: "foot-caution", text: "Figures are reproduced for analysis. They are not official statistics of this site; for official use, go to the source." }),
         el("div", { class: "foot-people" }, el("h2", { text: "Contributors" }), el("ul", {}, names.map((n) => el("li", { text: n }))))),
-      column("Explore", SECTIONS.filter((x) => !x.category).map((x) => [x.label, `#/${x.key}`])),
+      column("Explore", SECTIONS.filter((x) => !x.category && !x.group).map((x) => [x.label, `#/${x.key}`])),
+      column("Research", SECTIONS.filter((x) => x.group === "research").map((x) => [x.label, `#/${x.key}`])),
       column("Sectors", SECTIONS.filter((x) => x.category).map((x) => [x.label, `#/${x.key}`])),
       column("Sources", SOURCE_LINKS.map(([text, href]) => [text, href, true])),
       el("nav", { class: "foot-col", "aria-label": "This site" }, el("h2", { text: "This site" }), el("ul", {},
@@ -3746,6 +3928,9 @@ function route() {
     else if (path === "publications") renderPublications(params);
     else if (path === "articles") renderArticles(params);
     else if (path === "news") renderNews(params);
+    else if (path === "thinktanks") renderThinkTanks(params);
+    else if (path === "commentary") renderCommentary(params);
+    else if (path === "microdata") renderMicrodata(params);
     else if (path === "explorer") renderExplorer(params);
     else if (section && CHARTS[section.key]) renderSection(section);
     else renderOverview();
@@ -3815,6 +4000,7 @@ async function start() {
   // The periods for the New mark come from the database; the page does not wait for them, and is drawn again only if they differ from the ones remembered.
   loadPublic().then((changed) => { if (changed && begun) { if (currentPath() === "overview") redraw(); else renderNav(currentPath()); } });
   const extras = Promise.all([loadReleases(), loadDaily(), loadRecent(), loadArticleSummary(), loadNewsLatest(), loadForecasts()]).then(() => { settled = true; });
+  extras.then(() => { const later = () => loadResearch().catch(() => {}); fillResearchCounts(); window.requestIdleCallback ? requestIdleCallback(later, { timeout: 4000 }) : setTimeout(later, 1500); });
   const first = pageOf(currentPath());
   if (first) loadPack(first);
   try {

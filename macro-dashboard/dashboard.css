@@ -782,3 +782,65 @@ h1, h2, h3, .brand-title { letter-spacing: -.3px; }
 .hero-ridge .line { stroke: var(--gold-light); opacity: .7; }
 .site-foot { background: var(--ink); border-top-color: var(--crimson); }
 .site-foot :focus-visible { outline-color: #fff; }
+/* ------------------------------------------------------------------ the Research menu and its pages: think tanks, commentary, microdata */
+.tab-more .count { display: inline-block; min-width: 18px; padding: 0 0 0 1px; font-size: 12px; font-weight: 750; line-height: 17px; color: var(--gold-light); animation: blink-new 1.1s steps(1, end) infinite; }
+.tab-more.current .count { color: #fff; }
+.submenu.wide { width: 580px; padding: 12px 12px 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; }
+.submenu.wide[hidden] { display: none; }
+.submenu-head { grid-column: 1 / -1; margin: 0 0 6px; padding: 0 11px 9px; border-bottom: 1px solid var(--line-2); font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.submenu-note { grid-column: 1 / -1; margin: 6px 0 0; padding: 8px 11px 0; border-top: 1px solid var(--line-2); font-size: 11.5px; color: var(--muted); }
+.submenu.wide a { padding: 9px 11px 10px; border-left: 3px solid var(--navy-4, #e7edfb); border-radius: 0 3px 3px 0; }
+.submenu.wide a:hover, .submenu.wide a:focus-visible, .submenu.wide a[aria-current="page"] { border-left-color: var(--crimson); }
+.submenu a b { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.submenu a b span { display: inline; margin: 0; font-size: inherit; color: inherit; }
+.submenu a b i { font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--gold-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.submenu.wide a > span { line-height: 1.4; margin-top: 2px; }
+@media (max-width: 640px) { .submenu.wide { grid-template-columns: minmax(0, 1fr); width: calc(100vw - 16px); } .submenu-head { display: none; } }
+
+.rs-find { flex: 1 1 320px; max-width: 520px; }
+.rs-find input { width: 100%; padding: 8px 12px; font-size: 14px; border: 1px solid #b8c1d3; border-radius: var(--radius); background: #fff; color: var(--ink); }
+.rs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.rs-card { display: flex; flex-direction: column; padding: 15px 17px 13px; border-top: 3px solid var(--navy); }
+.rs-card h2 { font-size: 19px; font-weight: 720; letter-spacing: -.2px; color: var(--navy); line-height: 1.2; }
+.rs-card.person { border-top-color: var(--line); }
+.rs-card.person h3 { font-size: 15.5px; font-weight: 700; color: var(--navy); line-height: 1.3; }
+.rs-card h3 { font-size: 12.5px; font-weight: 650; color: var(--muted); margin-top: 11px; }
+.rs-name { font-size: 13px; font-weight: 600; color: var(--ink); margin-top: 2px; }
+.rs-kind { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.rs-focus { font-size: 13.5px; line-height: 1.5; margin-top: 8px; color: var(--ink); }
+.rs-latest { list-style: none; margin: 4px 0 0; padding: 0; }
+.rs-latest li { padding: 5px 0; border-top: 1px solid var(--line-2); font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.rs-latest li a { text-decoration: none; }
+.rs-latest li a:hover { text-decoration: underline; }
+.rs-latest small, .rs-latest time { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rs-card.person .rs-latest { margin-top: 9px; }
+.rs-latest.wide li { display: grid; grid-template-columns: 86px minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; font-size: 13px; padding: 6px 0; }
+.rs-latest.wide li:first-child { border-top: 0; }
+.rs-newest { margin-bottom: 16px; }
+.rs-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: auto; padding-top: 11px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.rs-links a { text-decoration: none; }
+.rs-links a:hover { text-decoration: underline; }
+.rs-group { margin-top: 20px; }
+.rs-group > h2 { font-size: 16.5px; font-weight: 700; color: var(--navy); }
+.rs-group > h2 small { font-size: 13px; font-weight: 500; color: var(--muted); }
+.rs-lead { color: var(--muted); font-size: 13px; max-width: 80ch; margin: 2px 0 10px; }
+.rs-how { margin-bottom: 16px; border-left: 3px solid var(--navy); }
+.rs-how h2 { font-size: 15.5px; font-weight: 700; color: var(--navy); }
+.rs-how ol, .md-how ol { margin: 8px 0 8px 20px; padding: 0; font-size: 13.5px; line-height: 1.55; max-width: 84ch; }
+.rs-how p { font-size: 13px; line-height: 1.55; max-width: 92ch; margin-top: 5px; }
+.rs-how .rs-links { padding-top: 8px; }
+.md-row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 6px 26px; padding: 14px 17px; border-top: 1px solid var(--line-2); align-items: start; }
+.md-row:first-child { border-top: 0; }
+.md-row h3 { font-size: 14.5px; font-weight: 680; color: var(--navy); line-height: 1.35; }
+.md-row h3 small { font-size: 12.5px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.md-row .rs-focus { font-size: 12.5px; color: #434959; margin-top: 5px; }
+.md-access p { font-size: 12.5px; line-height: 1.5; margin-top: 6px; }
+.md-access .pill { white-space: normal; }
+.md-how summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--link); }
+.md-how ol { font-size: 12.5px; margin-left: 18px; }
+.md-how .rs-links { padding-top: 6px; }
+@media (max-width: 1020px) { .rs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .md-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .md-how { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .rs-grid, .md-row { grid-template-columns: minmax(0, 1fr); } .rs-latest.wide li { grid-template-columns: 82px minmax(0, 1fr); } .rs-latest.wide li small { grid-column: 2; } }
+@media (min-width: 1021px) { .foot-top { grid-template-columns: minmax(220px, 1.4fr) repeat(5, minmax(0, 1fr)); gap: 28px 26px; } }
+@media (max-width: 1020px) and (min-width: 641px) { .foot-top { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .tab-more .count { animation: none; } }

@@ -31,12 +31,17 @@ from collect_news import Web, announced_feeds, parse_feed  # noqa: E402
 ROOT = Path("data/research")
 OUT = ROOT / "latest.json"
 KEEP = 12                       # titles kept for each site
+# Not publications: vacancies and calls, and the gambling spam that turns up in the feed of a site that was broken into.
+LEFT_OUT = re.compile(r"call for (?:applications?|proposals?|papers?|expression)|vacanc|job opening|we are hiring|\bintern(?:ship)?s?\b|fellowship program|\btender\b|"
+                      r"request for proposal|terms of reference|expression of interest|casino|betting|promo[- ]?code|poker|sportsbook|jackpot", re.I)
 GUESSES = ("feed/", "rss.xml", "feed.xml", "atom.xml", "index.xml", "rss/", "feeds/posts/default?alt=rss")
 
 
 def sources() -> list[dict]:
     found = []
     for item in json.loads((ROOT / "thinktanks.json").read_text(encoding="utf-8"))["items"]:
+        if item.get("titles") is False:                           # listed, but its feed is not shown (set by hand in the list)
+            continue
         found.append({"key": "tt:" + item["key"], "name": item.get("short") or item["name"], "home": item["url"],
                       "also": [item["publications"]] if item.get("publications") else []})
     for group in json.loads((ROOT / "writers.json").read_text(encoding="utf-8"))["groups"]:
@@ -100,7 +105,7 @@ def read(web: Web, source: dict, remembered: dict) -> dict:
     items = []
     for e in entries:
         link, title = e["link"], e["title"][:240]
-        if not link.startswith(("https://", "http://")) or not same_site(link, homes) or len(title) < 6:
+        if not link.startswith(("https://", "http://")) or not same_site(link, homes) or len(title) < 6 or LEFT_OUT.search(title):
             continue
         item = {"t": title, "u": link}
         if e["when"]:

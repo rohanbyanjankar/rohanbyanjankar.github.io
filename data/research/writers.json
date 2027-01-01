@@ -64,7 +64,8 @@
    "people": [
     {
      "name": "Achyut Wagle",
-     "focus": "Political economy, fiscal federalism and economic reform"
+     "focus": "Political economy, fiscal federalism and economic reform",
+     "title": "Dr."
     },
     {
      "name": "Bijayraj Khanal",
@@ -74,27 +75,32 @@
      "name": "Biswash Gauchan",
      "role": "Institute for Integrated Development Studies (IIDS)",
      "checked": true,
-     "focus": "Structural reform, macroeconomic policy and South Asian geo-economics"
+     "focus": "Structural reform, macroeconomic policy and South Asian geo-economics",
+     "title": "Dr."
     },
     {
      "name": "Paras Kharel",
      "role": "South Asia Watch on Trade, Economics and Environment (SAWTEE)",
      "checked": true,
-     "focus": "International trade, export competitiveness and LDC graduation"
+     "focus": "International trade, export competitiveness and LDC graduation",
+     "title": "Dr."
     },
     {
      "name": "Posh Raj Pandey",
-     "focus": "Trade policy, regional integration and the external sector"
+     "focus": "Trade policy, regional integration and the external sector",
+     "title": "Dr."
     },
     {
      "name": "Prakash Kumar Shrestha",
      "role": "Former Vice-Chairman, National Planning Commission",
      "checked": true,
-     "focus": "Monetary policy, trade and macro-financial development"
+     "focus": "Monetary policy, trade and macro-financial development",
+     "title": "Dr."
     },
     {
      "name": "Ramesh Paudel",
-     "focus": "Economic policy, trade and sustainable growth"
+     "focus": "Economic policy, trade and sustainable growth",
+     "title": "Dr."
     },
     {
      "name": "Rameshore Khanal",
@@ -119,13 +125,15 @@
      "name": "Biswo Nath Poudel",
      "role": "Governor, Nepal Rastra Bank, since May 2025",
      "checked": true,
-     "focus": "Economic history, monetary policy and the financial sector"
+     "focus": "Economic history, monetary policy and the financial sector",
+     "title": "Dr."
     },
     {
      "name": "Gunakar Bhatta",
      "role": "Vice-Chairperson, National Planning Commission, since April 2026",
      "checked": true,
-     "focus": "Macroeconomic stability, banking and investment"
+     "focus": "Macroeconomic stability, banking and investment",
+     "title": "Dr."
     },
     {
      "name": "Swarnim Wagle",
@@ -133,7 +141,8 @@
      "checked": true,
      "focus": "Development economics, the investment climate and long-term growth",
      "url": "https://swarnimwagle.com.np/",
-     "site": "swarnimwagle.com.np"
+     "site": "swarnimwagle.com.np",
+     "title": "Dr."
     }
    ]
   }

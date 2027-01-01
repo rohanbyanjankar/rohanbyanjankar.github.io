@@ -10,7 +10,8 @@
    "focus": "Mountain economies, climate, water and livelihoods across the Hindu Kush Himalaya; based in Kathmandu.",
    "url": "https://www.icimod.org/",
    "publications": "https://lib.icimod.org/",
-   "publications_label": "HimalDoc, its open library"
+   "publications_label": "HimalDoc, its open library",
+   "type": "regional"
   },
   {
    "key": "iids",
@@ -20,7 +21,8 @@
    "since": 1979,
    "focus": "Macroeconomics, public finance, trade, energy and development policy.",
    "url": "https://iids.org.np/",
-   "publications": "https://iids.org.np/publications/"
+   "publications": "https://iids.org.np/publications/",
+   "type": "independent"
   },
   {
    "key": "ifa",
@@ -29,7 +31,10 @@
    "kind": "Government institute, under the Ministry of Foreign Affairs",
    "since": 1993,
    "focus": "Foreign policy research and training, including economic diplomacy; publishes the Journal of Foreign Affairs.",
-   "url": "https://ifa.himalaya.cloud/"
+   "url": "https://ifa.org.np/",
+   "type": "government",
+   "publications": "https://www.nepjol.info/index.php/jofa",
+   "publications_label": "Journal of Foreign Affairs"
   },
   {
    "key": "iset",
@@ -39,7 +44,9 @@
    "since": 2001,
    "focus": "Social and environmental change: water, climate adaptation, energy and natural resources.",
    "url": "https://isetnepal.org.np/",
-   "publications": "https://isetnepal.org.np/category/publications/policy-brief"
+   "publications": "https://isetnepal.org.np/category/publications/policy-brief",
+   "type": "independent",
+   "titles": false
   },
   {
    "key": "nccr",
@@ -48,7 +55,8 @@
    "kind": "Independent research centre",
    "since": 2012,
    "focus": "Migration and mobility, state-building and governance, human security and resource conflicts.",
-   "url": "http://www.nccr.org.np/"
+   "url": "http://www.nccr.org.np/",
+   "type": "independent"
   },
   {
    "key": "ndri",
@@ -58,18 +66,19 @@
    "since": 2004,
    "focus": "Policy research and nationwide survey-based studies on development.",
    "url": "https://ndri.org.np/",
-   "unconfirmed": true
+   "type": "independent"
   },
   {
    "key": "nef",
    "name": "Nepal Economic Forum",
    "short": "NEF",
-   "kind": "Private-sector-led policy institute",
+   "kind": "Not-for-profit, private-sector-led policy institute",
    "since": 2009,
    "focus": "Economic policy and the business environment; publishes the quarterly NEFport.",
    "url": "https://nepaleconomicforum.org/",
    "publications": "https://nepaleconomicforum.org/nefports/",
-   "publications_label": "NEFport"
+   "publications_label": "NEFport",
+   "type": "independent"
   },
   {
    "key": "niice",
@@ -78,15 +87,17 @@
    "kind": "Independent think tank",
    "focus": "International affairs: neighbourhood and regional studies, connectivity and geo-economics.",
    "url": "https://niice.org.np/",
-   "publications": "https://niice.org.np/publications/commentries"
+   "publications": "https://niice.org.np/publications/commentries",
+   "type": "independent"
   },
   {
    "key": "nipore",
    "name": "Nepal Institute for Policy Research",
    "short": "NIPoRe",
-   "kind": "Independent think tank",
-   "focus": "Evidence-based policy research on Nepal and Asia; produces the Nepal Competitiveness Index.",
-   "url": "https://nipore.org/"
+   "kind": "Independent, non-partisan research institute",
+   "focus": "Research and analysis on high-priority policy questions for Nepal and Asia.",
+   "url": "https://nipore.org/",
+   "type": "independent"
   },
   {
    "key": "npi",
@@ -94,7 +105,8 @@
    "short": "NPI",
    "kind": "Independent think tank supported by the Nepali diaspora",
    "focus": "People-centred and sustainable development, migration and diaspora policy.",
-   "url": "https://nepalpolicyinstitute.org/"
+   "url": "https://nepalpolicyinstitute.org/",
+   "type": "independent"
   },
   {
    "key": "pri",
@@ -103,7 +115,8 @@
    "kind": "Think tank of the Government of Nepal",
    "since": 2018,
    "focus": "Reviews of public policy and recommendations to the government; publishes the Nepal Public Policy Review.",
-   "url": "https://pri.gov.np/"
+   "url": "https://pri.gov.np/",
+   "type": "government"
   },
   {
    "key": "samriddhi",
@@ -113,7 +126,8 @@
    "since": 2006,
    "focus": "Economic policy reform, entrepreneurship and the business environment.",
    "url": "https://samriddhi.org/",
-   "publications": "https://samriddhi.org/publications/"
+   "publications": "https://samriddhi.org/publications/",
+   "type": "independent"
   },
   {
    "key": "sawtee",
@@ -122,7 +136,8 @@
    "kind": "Regional network with its secretariat in Kathmandu",
    "since": 1994,
    "focus": "Trade policy, regional integration, LDC graduation and the environment.",
-   "url": "https://sawtee.org/"
+   "url": "https://sawtee.org/",
+   "type": "regional"
   }
  ]
 }
