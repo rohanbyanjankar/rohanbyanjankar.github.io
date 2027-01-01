@@ -102,3 +102,30 @@ body { font-variant-numeric: tabular-nums; color: var(--ink); }
   body.print-brief .brief-table th, body.print-brief .brief-table td { padding: 5px 10px; font-size: 12px; }
   body.print-brief * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* The daily window */
+.day-modal { width: min(1120px, 96vw) !important; border-radius: 6px !important; }
+.day-rich .day-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 4px; background: var(--paper); }
+.day-rich .day-tiles div { padding: 14px 16px; border-left: 1px solid var(--line); min-width: 0; } .day-rich .day-tiles div:first-child { border-left: 0; }
+.day-rich .day-tiles span { display: block; font-size: 13px; color: var(--muted); line-height: 1.4; } .day-rich .day-tiles strong { display: block; margin: 4px 0 6px; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.day-rich .day-tiles b { font-weight: 700; }
+.day-rich .day-recent { margin-top: 14px; padding: 12px 16px 14px; border: 1px solid var(--line); border-radius: 4px; }
+.day-rich .day-recent-head b { font-size: 15px; } .day-rich .day-recent-head span { display: block; font-size: 13px; color: var(--muted); }
+.day-rich .day-bars { display: flex; align-items: flex-end; gap: 6px; height: 84px; margin-top: 10px; border-bottom: 1px solid var(--line); }
+.day-rich .day-bars i { flex: 1 1 0; min-width: 6px; background: #b9c6da; border-radius: 2px 2px 0 0; } .day-rich .day-bars i.on { background: #0f3b7a; }
+.day-rich .day-table { margin-top: 14px; overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; }
+.day-rich .day-table table { width: 100%; min-width: 860px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.day-rich .day-table caption { padding: 12px 16px; text-align: left; font-size: 15px; font-weight: 700; caption-side: top; }
+.day-rich .day-table th, .day-rich .day-table td { padding: 9px 14px; border-top: 1px solid var(--line); text-align: right; white-space: nowrap; text-transform: none; letter-spacing: 0; }
+.day-rich .day-table thead th { font-size: 13px; font-weight: 600; color: var(--muted); background: #efece4; } .day-rich .day-table th:first-child { text-align: left; }
+.day-rich .day-table tbody th { font-weight: 400; font-size: 14px; color: var(--ink); background: transparent; }
+.day-rich .day-tiles strong small { font-size: 14px; font-weight: 500; color: var(--muted); } .day-rich .day-table tr.total th, .day-rich .day-table tr.total td { font-weight: 700; background: #f4f2ec; }
+.day-rich .day-table tr.group th, .day-rich .day-table tr.group td { font-weight: 700; } .day-rich .day-table tr.child th { padding-left: 34px; }
+.day-rich .day-table td.gain, .day-rich .day-table td.loss { font-weight: 600; }
+.day-rich .day-heads { margin-top: 14px; } .day-rich .day-heads > b { font-size: 15px; }
+.day-rich .day-heads ol { margin: 8px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+.day-rich .day-heads li { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.day-rich .day-heads li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: "Mukta", "Roboto", sans-serif; } .day-rich .day-heads li b { font-family: "Roboto", sans-serif; font-weight: 600; margin-right: 6px; }
+.day-rich .day-heads em { font-style: normal; font-variant-numeric: tabular-nums; white-space: nowrap; } .day-rich .day-heads small { display: inline-block; min-width: 52px; text-align: right; color: var(--muted); font-size: 13px; }
+.day-rich .day-note { margin: 12px 0 0; font-size: 13px; color: var(--muted); max-width: 90ch; }
+@media (max-width: 820px) { .day-rich .day-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .day-rich .day-tiles div:nth-child(3) { border-left: 0; } .day-rich .day-tiles div:nth-child(n+3) { border-top: 1px solid var(--line); } .day-rich .day-heads ol { grid-template-columns: 1fr; } .day-rich .day-tiles strong { font-size: 22px; } }

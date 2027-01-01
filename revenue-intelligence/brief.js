@@ -278,6 +278,48 @@
     /** The Nepali date of a fiscal day in a year whose calendar has been read, without the year: "20 Poush". */
     dayLabel(fy, day) { const cal = monthsOf(calendarRows.filter((r) => r.fiscal_year === fy)); return nepaliDay(fy, Object.keys(cal).map((m) => [Number(m), cal[m].first]), day, false); },
     /** Cumulative figures through a fiscal day, for the day window: total, the four main taxes, other tax revenue and non-tax revenue. */
+    /** The daily window: one day's collection set against the same day last year, the month so far and the fiscal year so far. */
+    dayHtml(fy, date, unit) {
+      const now = years.get(fy), w = window.__brief; if (!now || !w || w.fy !== fy || !ruleList.length) return null;
+      const cal = calendarRows.filter((r) => r.fiscal_year === fy), at = cal.find((r) => r.gregorian_date === date); if (!at) return null;
+      const k = Number(at.fiscal_day), m = Number(at.fiscal_month), first = Math.min(...cal.filter((r) => Number(r.fiscal_month) === m).map((r) => Number(r.fiscal_day)));
+      const before = years.get(w.prev) || { heads: {} };
+      const div = unit === "kharba" ? 1e11 : 1e9, f = (v) => (v / div).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const span = (year, from, to) => { const by = { tax: {}, non: {}, grants: {} }; let total = 0;
+        for (const code of Object.keys(year.heads)) { if (leftOut(code)) continue; const h = year.heads[code]; let v = 0; for (let d = from; d <= to; d++) v += h[d] || 0; if (!v) continue;
+          const p = place(code), g = p[0] === TAX ? "tax" : p[0] === GRANTS ? "grants" : "non", name = headingName(p); by[g][name] = (by[g][name] || 0) + v; total += v; }
+        return { by, total, of: (g) => Object.values(by[g]).reduce((x, y) => x + y, 0) }; };
+      const D = span(now, k, k), Dp = span(before, k, k), M = span(now, first, k), Mp = span(before, first, k), Y = span(now, 1, k), Yp = span(before, 1, k);
+      const grow = (x, y) => (y > 0 ? (x / y - 1) * 100 : null), pctCell = (g) => `<td class="${g === null ? "" : tone(g)}">${g === null ? "–" : signed(g, 1) + "%"}</td>`;
+      const label = nepaliDay(fy, w.monthStarts, k) || at.nepali_date || date, monthName = FM[m - 1] || "Month", dayInMonth = k - first + 1;
+      const when = new Date(date + "T00:00:00Z"), long = Number.isNaN(when.getTime()) ? date : when.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+      const sub = `${long} · fiscal year ${fy}`;
+      if (k > w.day) return { title: label, sub, html: `<p class="day-note">The records stop at ${safe(nepaliDay(fy, w.monthStarts, w.day) || "an earlier day")}, so there is nothing for this day yet. On the same day last year Rs ${f(Dp.total)} ${safe(unit)} was collected.</p>` };
+      const daily = dailyTotals(now), recent = []; for (let d = Math.max(1, k - 13); d <= k; d++) recent.push({ d, v: daily[d] || 0 });
+      const week = recent.slice(-7), avg7 = week.reduce((a, x) => a + x.v, 0) / (week.length || 1), top = Math.max(1, ...recent.map((x) => x.v));
+      const change = (g, text) => (g === null ? `<span>No figure for ${text}</span>` : `<span><b class="${tone(g)}">${g >= 0 ? "▲" : "▼"} ${signed(g, 1)}%</b> on ${text}</span>`);
+      const tile = (name, value, note) => `<div><span>${name}</span><strong>${f(value)} <small>${safe(unit)}</small></strong>${note}</div>`;
+      const tiles = tile(`Collected on ${safe(nepaliDay(fy, w.monthStarts, k, false) || label)}`, D.total, change(grow(D.total, Dp.total), `the same day last year (${f(Dp.total)})`))
+        + tile(`${safe(monthName)} so far${dayInMonth > 1 ? `, days 1 to ${dayInMonth}` : ""}`, M.total, change(grow(M.total, Mp.total), `the same days last year (${f(Mp.total)})`))
+        + tile("Fiscal year so far", Y.total, change(grow(Y.total, Yp.total), `the same day last year (${f(Yp.total)})`))
+        + tile("Daily average, last 7 days", avg7, avg7 > 0 ? `<span>This day is <b class="${tone(D.total - avg7)}">${signed((D.total / avg7 - 1) * 100, 0)}%</b> against it</span>` : "<span></span>");
+      const bars = recent.map((x) => `<i class="${x.d === k ? "on" : ""}" style="height:${Math.max(2, Math.round((x.v / top) * 100))}%" title="${safe(nepaliDay(fy, w.monthStarts, x.d, false))}: ${f(x.v)} ${unit}"></i>`).join("");
+      const order = ["VAT", "Income Tax", "Excise", "Customs duty", OTHER_TAX];
+      const row = (name, kind, pick) => { const d = pick(D), dp = pick(Dp), mo = pick(M), y = pick(Y), yp = pick(Yp); if (kind === "child" && !y && !yp) return "";
+        return `<tr class="${kind}"><th scope="row">${safe(name)}</th><td>${f(d)}</td><td>${D.total > 0 ? ((d / D.total) * 100).toFixed(1) + "%" : "–"}</td><td>${f(dp)}</td>${pctCell(grow(d, dp))}<td>${f(mo)}</td><td>${f(y)}</td>${pctCell(grow(y, yp))}</tr>`; };
+      const children = (g, names) => names.map((n) => row(n, "child", (S) => S.by[g][n] || 0)).join("");
+      const nonNames = [...new Set([Y, Yp].flatMap((S) => Object.keys(S.by.non)))].sort((a, b) => (a === OTHER_NON) - (b === OTHER_NON) || (Y.by.non[b] || 0) - (Y.by.non[a] || 0));
+      const hasGrants = Y.of("grants") || Yp.of("grants");
+      const body = row("Total revenue", "total", (S) => S.total) + row(TAX, "group", (S) => S.of("tax")) + children("tax", order) + row(NON, "group", (S) => S.of("non")) + children("non", nonNames) + (hasGrants ? row(GRANTS, "group", (S) => S.of("grants")) : "");
+      const heads = Object.keys(now.heads).filter((c) => !leftOut(c) && now.heads[c][k]).map((c) => ({ c, v: now.heads[c][k] })).sort((a, b) => b.v - a.v).slice(0, 8);
+      const list = heads.map((x) => `<li><span><b>${safe(x.c)}</b> ${safe(headName[x.c] || "")}</span><em>${f(x.v)}<small>${D.total > 0 ? ((x.v / D.total) * 100).toFixed(1) + "%" : ""}</small></em></li>`).join("");
+      const html = `<div class="day-tiles">${tiles}</div>
+        <div class="day-recent"><div class="day-recent-head"><b>The last ${recent.length} days</b><span>${safe(nepaliDay(fy, w.monthStarts, recent[0].d, false))} to ${safe(nepaliDay(fy, w.monthStarts, k, false))}; the selected day is darker. Highest day ${f(top)} ${safe(unit)}.</span></div><div class="day-bars">${bars}</div></div>
+        <div class="day-table"><table><caption>By revenue heading, Rs ${safe(unit)}</caption><thead><tr><th scope="col">Heading</th><th scope="col">On this day</th><th scope="col">Share of the day</th><th scope="col">Same day last year</th><th scope="col">Change</th><th scope="col">${safe(monthName)} so far</th><th scope="col">Fiscal year so far</th><th scope="col">On last year</th></tr></thead><tbody>${body}</tbody></table></div>
+        ${list ? `<div class="day-heads"><b>Largest revenue heads on this day, Rs ${safe(unit)}</b><ol>${list}</ol></div>` : `<p class="day-note">No collection is recorded for this day.</p>`}
+        <p class="day-note">Total revenue as the classification rules count it. Last year's figures are for the same fiscal day and the same days of ${safe(monthName)}; "On last year" compares the fiscal year so far with the same point last year.</p>`;
+      return { html, title: label, sub };
+    },
     day(fy, day) {
       const now = years.get(fy), w = window.__brief; if (!now || !w || w.fy !== fy || !ruleList.length) return null;
       const before = years.get(w.prev) || { heads: {} };
