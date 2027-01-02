@@ -141,8 +141,8 @@ GOV_SITES = [
         ("perspective-papers", "tt_pri", "Perspective papers"), ("discussion-papers", "tt_pri", "Discussion and working papers"),
         ("policy-recommendation", "tt_pri", "Policy recommendations"), ("research-summary-research-summary-network", "tt_pri", "Research summaries"),
         ("criteria-guidelines", "tt_pri", "Standards and guidelines"), ("annual-reports", "tt_pri", "Annual reports"), ("Bulletin-1", "tt_pri", "PRI bulletin"),
-        ("other-publications", "tt_pri", "Other publications"), ("publication", "tt_pri", "Publications"),
-    ], "drop": r"सरुवा|पदस्थापन|बोलपत्र|tender|\bbids?\b|दरभाउ|पदपूर्ति|करार सेवा|vacancy"},
+        ("other-publications", "tt_pri", "Other publications"),      # the site's general "publication" page also carries news of its workshops: left out
+    ], "again": True, "drop": r"सरुवा|पदस्थापन|बोलपत्र|tender|\bbids?\b|दरभाउ|पदपूर्ति|करार सेवा|vacancy|कार्यशाला|गोष्ठी|workshop"},
     # The National Statistics Office runs the same system; its categories are read from its home page.
     {"agency": "NSO", "base": "https://nsonepal.gov.np", "discover": "nso",
      "skip": r"notice|tender|vacanc|career|press|bid|gallery|video|news|photo|audio|contact|staff|employee|act|rule|law|circular|form|download"},
