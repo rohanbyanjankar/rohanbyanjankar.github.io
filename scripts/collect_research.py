@@ -258,6 +258,19 @@ def collect_commentary(web: Web, given: list[tuple[dict, list[dict]]] = ()) -> N
             blogs.add(held["key"])
             state[held["key"]] = {**old["state"].get(held["key"], {}), "status": "not read in this run"}
     keys = {s["key"] for s in listed}
+    # An institute's diary is not an article (a panel, a workshop held, a notice), and one piece is listed once.
+    handed_links = {i["u"].replace("http://", "https://", 1) for articles in handed.values() for i in articles}
+    once = {}
+    for link, i in sorted(known.items(), key=lambda kv: (kv[0] not in handed_links, kv[0])):
+        if i["s"].startswith("tt:"):
+            if not collect_thinktanks.is_article(i["t"]):
+                continue
+            same = (i["s"], re.sub(r"\W+", "", i["t"].lower()))
+            if same in once:
+                continue
+            once[same] = link
+        once.setdefault(("", link), link)
+    known = {link: known[link] for link in set(once.values())}
     items = sorted((i for i in known.values() if i["d"] >= (blog_cut if i["s"] in blogs else cut) and i["s"] in keys), key=lambda i: (i["d"], i["u"]), reverse=True)[:KEPT_MOST]
     have = {i["s"] for i in items}
     shown = [{"key": s["key"], "name": s["name"], "url": s["home"], "kind": s["kind"], "lang": s["lang"], **({"org": 1} if s.get("org") else {})} for s in listed if s["key"] in have]

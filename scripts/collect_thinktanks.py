@@ -33,6 +33,19 @@ BACK_PAGES = 8                   # pages of a feed read the first time, to bring
 UNREACHABLE = re.compile(r"Timeout|ConnectionError|SSLError")
 LEFT_OUT = re.compile(r"call for (?:applications?|proposals?|papers?|expression)|vacanc|job opening|we are hiring|\bintern(?:ship)?s?\b|fellowship program|\btender\b|"
                       r"request for proposal|terms of reference|expression of interest|casino|betting|promo[- ]?code|poker|sportsbook|jackpot", re.I)
+# What an institute posts about its own diary is not an article: who sat on a panel, a workshop held, a notice, a call for quotations.
+NOT_ARTICLE = re.compile(r"^(?:panel+ists?|participation|participated|participates|speaker|moderator|discussant|resource person|presentation (?:at|on)|book launch|notice|"
+                         r"announcement|invitation|press (?:release|statement|note))\b|call for|\bquotations?\b|\bnotice\b|vacanc|सूचना", re.I)
+EVENT = re.compile(r"\b(?:workshops?|seminars?|webinars?|conferences?|meetings?|consultations?|roundtables?|symposi(?:um|a)|trainings?|orientation|agm|dissemination|"
+                   r"launch(?:ed|es)?|programme held|program held|interaction program(?:me)?)\b", re.I)
+REFLECTIVE = re.compile(r"^(?:reflections?|lessons?|takeaways?|outcomes?|what|why|how|beyond|after|ahead of|towards?|road to|expectations?|implications?|analysis|review|rethinking|"
+                        r"reimagining|making sense)\b|\?\s*$|ministerial conference|\bcop\s?\d+|\bmc\s?\d+\b", re.I)
+
+
+def is_article(title: str) -> bool:
+    return not NOT_ARTICLE.search(title) and not (EVENT.search(title) and not REFLECTIVE.search(title))
+
+
 PUB_PATH = re.compile(r"/(?:publications?|portfolio|reports?|policy-briefs?|working-papers?|study-reports?|policy-compendiums?|nefsearch|nefports?|books?)/", re.I)
 PUB_CATEGORY = re.compile(r"\b(?:reports?|policy briefs?|working papers?|discussion papers?|publications?|policy compendiums?|e-?books?|books?(?! (?:discussions?|reviews?|launch|talks?))|research papers?|occasional papers?|proceedings|nefsearch|nefport)\b", re.I)
 POST_CATEGORY = re.compile(r"published articles?|op-?eds?|opinion|\bblogs?\b|commentar|columns?|neftake|nefview|explainer|book (?:discussions?|reviews?)|events?", re.I)
@@ -163,60 +176,100 @@ def every_record(node):
 
 
 def read_sawtee(web, tank: dict, first: bool, trial: bool) -> tuple[list[dict], list[dict], str]:
-    """SAWTEE's pages are drawn in the browser from data sent with the page; that data lists each publication with its file."""
+    """SAWTEE's pages are drawn in the browser from data sent with the page; that data lists each publication with its file.
+    A page also carries blocks that every page shows (the institute's latest activities, say), so a record is kept only where it
+    belongs: under the category whose number most of that page's own records carry."""
     base, pubs, posts, notes, shown = tank["url"].rstrip("/"), [], [], [], 0
+    found, stopped = [], False                                   # (slug, label, record) for every titled record of every page read
     for slug, label in SAWTEE_KINDS + [(a, None) for a in SAWTEE_ARTICLES]:
-        got = 0
+        seen_here = set()
         for page_no in range(1, (30 if first else 2) + 1):
             body, answer = web.get(f"{base}/category/{'publications/' if label else ''}{slug}{'?page=' + str(page_no) if page_no > 1 else ''}")
             if body is None:
                 notes.append(f"{slug}: {answer}")
-                if UNREACHABLE.search(answer) or answer.startswith(("left alone", "HTTP 403", "HTTP 429")):
-                    return pubs, posts, "; ".join(notes)
+                stopped = bool(UNREACHABLE.search(answer) or answer.startswith(("left alone", "HTTP 403", "HTTP 429")))
                 break
             data = page_data(body)
             if data is None:
                 notes.append(f"{slug}: no data in the page ({body[:80]!r})")
-                return pubs, posts, "; ".join(notes)
+                stopped = True
+                break
             fresh = 0
             for record in every_record(data):
                 title = record.get("title")
                 if not isinstance(title, str) or len(clean(title)) < 6:
                     continue
-                flat = json.dumps(record, ensure_ascii=False)
-                file = re.search(r'"((?:https?:)?[^"]*?\.pdf)"', flat)
-                own = record.get("slug") if isinstance(record.get("slug"), str) else None
-                if label and not file or not label and not (own and any(k in record for k in ("content", "excerpt", "published_at", "created_at"))):
+                mark = record.get("id") or record.get("slug") or title
+                if mark in seen_here:
                     continue
-                if trial and shown < 6:
-                    shown += 1
-                    print(f"    SAWTEE {slug}: keys {sorted(record)[:30]} | title {title[:60]!r} | file {file.group(1)[:80] if file else None} | slug {own}")
-                sub = record.get("subtitle") if isinstance(record.get("subtitle"), str) else ""
-                sub = clean(sub)
-                if not sub or sub.lower() in clean(title).lower():
-                    full = clean(title)
-                elif re.match(r"(?:Trade Insight\s+)?Vol\b|.*\b(?:Series|Policy brief|Working paper|No\.)\s*\d", sub, re.I):      # a volume or a series number
-                    full = f"{clean(title)} ({sub})"
-                else:
-                    full = clean(title) + (f" {sub}" if clean(title).endswith((":", "?", "!")) else f": {sub}")
-                when = next((str(record[k])[:10] for k in ("published_at", "publish_date", "date", "created_at") if re.match(r"\d{4}-\d{2}-\d{2}", str(record.get(k) or ""))), "")
-                item = {"t": full[:260]}
-                if label:
-                    path = file.group(1).replace("\\/", "/")
-                    link = path if path.startswith("http") else base + "/" + path.lstrip("/") if "/" in path else f"{base}/publications/{path}"
-                    item.update({"u": link.replace(" ", "%20"), "f": link.replace(" ", "%20"), "c": label})
-                else:
-                    item["u"] = f"{base}/category/{slug}/{own}"
-                if when:
-                    item["d"] = when
-                target = pubs if label else posts
-                if not LEFT_OUT.search(full) and all(x["u"] != item["u"] for x in target):
-                    target.append(item)
-                    fresh += 1
-            got += fresh
+                seen_here.add(mark)
+                fresh += 1
+                found.append((slug, label, record))
             if not fresh:
                 break
-        notes.append(f"{slug}: {got}")
+        if stopped:
+            break
+    # Which category number is each page's own? The one most of its records carry and that is seldom seen on the other pages.
+    per_slug, everywhere = {}, {}
+    for slug, _, record in found:
+        number = record.get("category_id")
+        if number is not None:
+            per_slug.setdefault(slug, {}).setdefault(number, 0)
+            per_slug[slug][number] += 1
+            everywhere[number] = everywhere.get(number, 0) + 1
+    own_number = {}
+    for slug, numbers in per_slug.items():                       # a block shown on every page gives each page the same count; a page's own number is commoner here than anywhere else
+        lead = {n: c - max((other.get(n, 0) for name, other in per_slug.items() if name != slug), default=0) for n, c in numbers.items()}
+        best = max(lead, key=lambda n: lead[n])
+        own_number[slug] = best if lead[best] > 0 else None
+    shown_on = {}                                                # where no page's own number can be told: a record several pages show is nobody's
+    for slug, _, record in found:
+        shown_on.setdefault(record.get("id") or record.get("slug") or record["title"], set()).add(slug)
+    kept_marks, counts = set(), {}
+    for slug, label, record in found:
+        title = record["title"]
+        flat = json.dumps(record, ensure_ascii=False)
+        file = re.search(r'"((?:https?:)?[^"]*?\.pdf)"', flat)
+        own = record.get("slug") if isinstance(record.get("slug"), str) else None
+        if label and not file or not label and not (own and any(k in record for k in ("content", "excerpt", "published_at", "created_at"))):
+            continue
+        mark = record.get("id") or own or title
+        if own_number.get(slug) is not None:
+            if record.get("category_id") != own_number[slug]:
+                continue                                         # shown on this page, but it belongs elsewhere (or nowhere that is read)
+        elif not label and len(shown_on.get(mark, ())) > 1:
+            continue
+        if (bool(label), mark) in kept_marks:
+            continue
+        kept_marks.add((bool(label), mark))
+        if trial and shown < 6:
+            shown += 1
+            print(f"    SAWTEE {slug}: keys {sorted(record)[:30]} | title {title[:60]!r} | file {file.group(1)[:80] if file else None} | slug {own}")
+        sub = record.get("subtitle") if isinstance(record.get("subtitle"), str) else ""
+        sub = clean(sub)
+        if not sub or sub.lower() in clean(title).lower():
+            full = clean(title)
+        elif re.match(r"(?:Trade Insight\s+)?Vol\b|.*\b(?:Series|Policy brief|Working paper|No\.)\s*\d", sub, re.I):      # a volume or a series number
+            full = f"{clean(title)} ({sub})"
+        else:
+            full = clean(title) + (f" {sub}" if clean(title).endswith((":", "?", "!")) else f": {sub}")
+        when = next((str(record[k])[:10] for k in ("published_at", "publish_date", "date", "created_at") if re.match(r"\d{4}-\d{2}-\d{2}", str(record.get(k) or ""))), "")
+        item = {"t": full[:260]}
+        if label:
+            path = file.group(1).replace("\\/", "/")
+            link = path if path.startswith("http") else base + "/" + path.lstrip("/") if "/" in path else f"{base}/publications/{path}"
+            item.update({"u": link.replace(" ", "%20"), "f": link.replace(" ", "%20"), "c": label})
+        else:
+            item["u"] = f"{base}/category/{slug}/{own}"
+        if when:
+            item["d"] = when
+        target = pubs if label else posts
+        if not LEFT_OUT.search(full) and (label or is_article(full)) and all(x["u"] != item["u"] for x in target):
+            target.append(item)
+            counts[slug] = counts.get(slug, 0) + 1
+    notes += [f"{slug}: {n}" for slug, n in counts.items()]
+    if stopped:
+        return pubs, posts, "; ".join(notes)
     # The day a publication carries is the day it was put on the site. Where many share one day the site was being filled
     # with its older work, and that day says nothing about when each was published: those are left without a date.
     days: dict[str, int] = {}
@@ -335,6 +388,7 @@ def collect(web) -> list[tuple[dict, list[dict]]]:
                 known.pop(url, None)
         posts = [p for n, p in enumerate(posts) if claimed.get(p["u"]) == "post" and all(q["u"] != p["u"] for q in posts[:n])]
         if posts:
+            posts = [p for p in posts if is_article(p["t"])]
             articles.append(({"key": "tt:" + tank["key"], "name": short, "home": tank["url"], "lang": "en", "kind": "blog", "org": True}, posts))
     names = {t["key"]: {"short": t.get("short") or t["name"], "name": t["name"], "url": t["url"]} for t in tanks}
     items = sorted((i for i in known.values() if i.get("a") in names), key=lambda i: (i.get("d", ""), i["t"]), reverse=True)
