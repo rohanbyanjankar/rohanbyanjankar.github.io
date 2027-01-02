@@ -22,6 +22,9 @@
       "frequency": "twice_daily", "at": "05:00", "at2": "13:00" },
     { "key": "research", "workflow": "research.yml", "label": "Research lists",
       "what": "Think-tank titles, blog posts, op-eds for the News page and the microdata catalogues.",
-      "frequency": "twice_daily", "at": "05:00", "at2": "13:00" }
+      "frequency": "twice_daily", "at": "05:00", "at2": "13:00" },
+    { "key": "researchers", "workflow": "researchers.yml", "label": "Researcher measures (pilot)",
+      "what": "Citation measures of economists at institutions in Nepal, and the Google Scholar profiles in the register. Not shown on the site yet.",
+      "frequency": "daily", "at": "05:30" }
   ]
 }

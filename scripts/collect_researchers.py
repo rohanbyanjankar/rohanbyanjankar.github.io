@@ -47,6 +47,7 @@ STARTED = time.time()
 AGAIN_DAYS = 30                      # a researcher's works, and a Scholar profile, are asked about again after this long
 SCHOLAR_PAUSE = 25                   # seconds between two profile pages
 SCHOLAR_MOST = 40                    # profile pages in one run
+VERSION = 2                          # raised when the rules below change, so that everyone is worked out again
 ECON_FIELD = "20"                    # OpenAlex: Economics, Econometrics and Finance
 SKIP_TYPES = {"paratext", "erratum", "retraction", "peer-review", "dataset", "supplementary-materials", "editorial", "letter", "grant", "standard"}
 DEFAULT_RULES = {"min_works": 3, "min_share": 0.4,
@@ -241,18 +242,20 @@ def measure(aid: str, works: list, ratings: dict, rules: dict) -> dict:
                      "y": w.get("publication_year") or 0})
     total, mine = sum(r["c"] for r in rows), sum(r["self"] for r in rows)
     latest = max((r["y"] for r in rows), default=0)
-    places, recent_np = Counter(), False
+    places, countries = Counter(), Counter()                     # where the researcher is now: named most often in the last three years of their works
     for w in works:
         year = w.get("publication_year") or 0
         for a in w.get("authorships") or []:
-            if short((a.get("author") or {}).get("id")) != aid:
+            if short((a.get("author") or {}).get("id")) != aid or year < latest - 2:
                 continue
-            for inst in a.get("institutions") or []:
-                if year >= latest - 2 and inst.get("display_name"):
-                    places[(inst["display_name"], inst.get("country_code") or "")] += 1
-                if year >= latest - 1 and inst.get("country_code") == "NP":
-                    recent_np = True
-    place = places.most_common(1)[0][0] if places else ("", "")
+            here = [(i.get("display_name"), i.get("country_code") or "") for i in a.get("institutions") or [] if i.get("display_name")]
+            for inst in here:
+                places[inst] += 1
+            for country in {c for _, c in here}:
+                countries[country] += 1
+    country = countries.most_common(1)[0][0] if countries else ""
+    place = next((p for p, _ in places.most_common() if p[1] == country), ("", ""))
+    recent_np = country == "NP"
     years = [r["y"] for r in rows if r["y"]]
     flags = []
     if len(rows) >= 250 or (years and max(years) - min(years) > 45):
@@ -382,6 +385,9 @@ def main():
     rules["weights"] = {**DEFAULT_RULES["weights"], **((register.get("rules") or {}).get("weights") or {})}
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     kept = {p["id"]: p for p in old.get("people") or []}
+    if old.get("v") != VERSION:                                  # the rules changed: everyone is worked out again (Scholar figures already read are kept)
+        for p in kept.values():
+            p.pop("asked", None)
     left_out = {short(x) for x in register.get("leave_out") or []}
     today = date.today()
     stale = lambda p, field: not p.get(field) or (today - date.fromisoformat(p[field])).days >= AGAIN_DAYS   # noqa: E731
@@ -405,6 +411,8 @@ def main():
             aid = "R-" + (short(person.get("orcid")) or person.get("scholar") or re.sub(r"\W+", "", person.get("name", "")))
             print(f"Register: {person.get('name')!r} was not found in OpenAlex" + (f" ({oa.stopped})" if oa.stopped else " (give an ORCID or an OpenAlex author id)"), flush=True)
         named[aid] = person
+        for other in [k for k, p in kept.items() if k != aid and k.startswith("R-") and p.get("scholar") and p.get("scholar") == person.get("scholar")]:
+            kept.setdefault(aid, {}).update({k: v for k, v in kept.pop(other).items() if k in ("gs", "gs_raw", "scholar")})   # now found in OpenAlex
     candidates = [aid for aid, p in found.items() if p["works"] >= rules["min_works"] and aid not in left_out]
     order = list(named) + sorted((a for a in candidates if a not in named), key=lambda a: -found[a]["works"])
     if trial:
@@ -431,13 +439,15 @@ def main():
                  "at": person.get("at") or m["at"], "country": m["country"], "np": m["np"], "basis": person.get("basis") or "institution",
                  "works": m["works"], "econ": m["econ"], "first": m["first"], "latest": m["latest"], "self_share": m["self_share"],
                  "oa": m["oa"], "rated": m["rated"], "flags": m["flags"], "asked": today.isoformat(), "confirmed": 1 if aid in named else 0,
-                 "scholar": person.get("scholar") or (have or {}).get("scholar") or "", "gs": (have or {}).get("gs"), "_rows": m["rows"]}
+                 "scholar": person.get("scholar") or (have or {}).get("scholar") or "", "gs": (have or {}).get("gs"), "gs_raw": (have or {}).get("gs_raw"),
+                 "_rows": m["rows"]}
         share = m["econ"] / m["works"] if m["works"] else 0
         entry["listed"] = 1 if aid in named or (m["np"] and share >= rules["min_share"] and m["econ"] >= rules["min_works"] and not m["flags"]) else 0
         people[aid] = entry
     print(f"OpenAlex: works of {asked} researchers read in {oa.calls} questions" + (f"; stopped: {oa.stopped}" if oa.stopped else ""), flush=True)
 
-    # 3. Google Scholar, for those whose profile id is in the register
+    # 3. Google Scholar, for those whose profile id is in the register. What a profile page said is kept (gs_raw), so the
+    #    measures can be worked out again when the weights change without asking Scholar again.
     scholar, done = Scholar(), 0
     for aid, person in named.items():
         if not person.get("scholar"):
@@ -446,25 +456,21 @@ def main():
         if not entry or "oa" not in entry:                       # OpenAlex has not answered for this person: the raw figures only
             entry = people[aid] = {**(entry or {}), "id": aid, "n": person.get("name", ""), "orcid": short(person.get("orcid")), "at": person.get("at", ""),
                                    "basis": person.get("basis") or "institution", "confirmed": 1, "listed": 1, "scholar": person["scholar"]}
-        elif "_rows" not in entry:
-            continue
-        if entry.get("gs") and not stale(entry["gs"], "read") and not trial:
-            continue
-        if done >= SCHOLAR_MOST or out_of_time():
-            break
-        profile, said = scholar.profile(person["scholar"])
-        if not profile:
-            print(f"Google Scholar: {entry['n']}: {said}", flush=True)
-            if scholar.refused:
-                break
-            continue
-        done += 1
-        entry["gs"] = with_scholar({"rows": entry["_rows"], "self_share": entry["self_share"]} if "_rows" in entry else None, profile, rules["weights"])
-        if trial:
-            print(f"Google Scholar: {profile['name']} ({profile['place'][:60]}): citations {profile['c']}, h {profile['h']}, i10 {profile['i10']}; "
-                  f"{len(profile['papers'])} papers on the page, {entry['gs']['matched']} found in OpenAlex", flush=True)
-            for paper in profile["papers"][:3]:
-                print(f"    {paper['c']:4} citations, {paper['n']} authors{' or more' if paper['more'] else ''}, {paper['y']}: {paper['t'][:80]}", flush=True)
+        raw = entry.get("gs_raw")
+        if (not raw or stale(raw, "read") or trial) and not scholar.refused and done < SCHOLAR_MOST and not out_of_time():
+            profile, said = scholar.profile(person["scholar"])
+            if profile:
+                done += 1
+                raw = entry["gs_raw"] = profile
+                if trial:
+                    print(f"Google Scholar: {profile['name']} ({profile['place'][:60]}): citations {profile['c']}, h {profile['h']}, i10 {profile['i10']}; "
+                          f"{len(profile['papers'])} papers on the page", flush=True)
+            else:
+                print(f"Google Scholar: {entry['n']}: {said}", flush=True)
+        if raw:
+            entry["gs"] = with_scholar({"rows": entry["_rows"], "self_share": entry["self_share"]} if "_rows" in entry else None, raw, rules["weights"])
+        elif entry.get("gs") and "_rows" not in entry:
+            pass                                                 # figures read by an earlier version, before the page itself was kept
     print(f"Google Scholar: {done} profile pages read" + (f"; then: {scholar.refused}" if scholar.refused else ""), flush=True)
 
     for entry in people.values():
@@ -473,6 +479,7 @@ def main():
     listed = sorted((p for p in people.values() if p.get("listed")), key=lambda p: -score(p))
     OUT.write_text(json.dumps({
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "v": VERSION,
         "status": "pilot: not checked person by person and not shown on the site",
         "rules": rules,
         "note": "n name, at institution, np the latest work is from an institution in Nepal, basis why the person is counted, works and econ how many works and how many in economics, "
