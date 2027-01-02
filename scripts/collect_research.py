@@ -240,6 +240,8 @@ def collect_commentary(web: Web, given: list[tuple[dict, list[dict]]] = ()) -> N
         except Exception as exc:                                   # one site never stops the rest
             print(f"  {source['name']}: {type(exc).__name__}: {exc}")
             items, state[source["key"]] = [], {**old["state"].get(source["key"], {}), "status": "error"}
+        if not items and source["key"] in fresh_only:              # its feed did not answer: what was held for it stays
+            known.update({i["u"]: i for i in old["items"] if i["s"] == source["key"]})
         for i in items:
             link = i["u"].replace("http://", "https://", 1)
             if link in known:
@@ -248,6 +250,13 @@ def collect_commentary(web: Web, given: list[tuple[dict, list[dict]]] = ()) -> N
             if day > (today + timedelta(days=2)).strftime("%Y-%m-%d"):
                 day = stamp
             known[link] = {"t": i["t"], "u": link, "d": day, "s": source["key"], "l": written_in(i["t"])}
+    # An institute whose site did not answer in this run brings no articles; the titles already held for it stay.
+    configured = {"tt:" + t["key"] for t in json.loads((collect_thinktanks.ROOT / "thinktanks.json").read_text(encoding="utf-8"))["items"]}
+    for held in old.get("sources") or []:
+        if held["key"].startswith("tt:") and held["key"] not in handed and held["key"] in configured:
+            listed.append({"key": held["key"], "name": held["name"], "home": held["url"], "kind": held["kind"], "lang": held.get("lang", ""), **({"org": 1} if held.get("org") else {})})
+            blogs.add(held["key"])
+            state[held["key"]] = {**old["state"].get(held["key"], {}), "status": "not read in this run"}
     keys = {s["key"] for s in listed}
     items = sorted((i for i in known.values() if i["d"] >= (blog_cut if i["s"] in blogs else cut) and i["s"] in keys), key=lambda i: (i["d"], i["u"]), reverse=True)[:KEPT_MOST]
     have = {i["s"] for i in items}
