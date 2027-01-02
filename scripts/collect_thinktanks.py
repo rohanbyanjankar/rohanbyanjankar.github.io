@@ -127,6 +127,93 @@ def read_ndri(web, tank: dict, first: bool) -> tuple[list[dict], str]:
     return pubs, "; ".join(notes)
 
 
+SAWTEE_KINDS = [("trade-insight", "Trade Insight"), ("policy-brief", "Policy brief"), ("working-paper", "Working paper"), ("discussion-paper", "Discussion paper"),
+                ("briefing-paper", "Briefing paper"), ("issue-paper", "Issue paper"), ("research-brief", "Research brief"), ("books", "Book"), ("others", "Other publication"),
+                ("other-nepali-publications", "Publication in Nepali"), ("nepali-briefing-paper", "Briefing paper in Nepali"), ("nepali-policy-brief", "Policy brief in Nepali"),
+                ("byapar-ra-bikash", "Byapar ra Bikash"), ("swachha-pratispardha", "Swachha Pratispardha")]
+SAWTEE_ARTICLES = ["opinion-in-lead", "commentary", "blog"]
+
+
+def page_data(body: bytes):
+    """What a page built in the browser carries for its own drawing: the data in the page's first element (or in its data script)."""
+    text = body.decode("utf-8", "replace")
+    m = re.search(r"""data-page=(["'])(.*?)\1""", text, re.S)
+    if m:
+        try:
+            return json.loads(html.unescape(m.group(2)))
+        except ValueError:
+            return None
+    m = re.search(r"""<script[^>]*id=["']__NEXT_DATA__["'][^>]*>(.*?)</script>""", text, re.S)
+    if m:
+        try:
+            return json.loads(m.group(1))
+        except ValueError:
+            return None
+    return None
+
+
+def every_record(node):
+    if isinstance(node, dict):
+        yield node
+        for v in node.values():
+            yield from every_record(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from every_record(v)
+
+
+def read_sawtee(web, tank: dict, first: bool, trial: bool) -> tuple[list[dict], list[dict], str]:
+    """SAWTEE's pages are drawn in the browser from data sent with the page; that data lists each publication with its file."""
+    base, pubs, posts, notes, shown = tank["url"].rstrip("/"), [], [], [], 0
+    for slug, label in SAWTEE_KINDS + [(a, None) for a in SAWTEE_ARTICLES]:
+        got = 0
+        for page_no in range(1, (30 if first else 2) + 1):
+            body, answer = web.get(f"{base}/category/{'publications/' if label else ''}{slug}{'?page=' + str(page_no) if page_no > 1 else ''}")
+            if body is None:
+                notes.append(f"{slug}: {answer}")
+                if UNREACHABLE.search(answer) or answer.startswith(("left alone", "HTTP 403", "HTTP 429")):
+                    return pubs, posts, "; ".join(notes)
+                break
+            data = page_data(body)
+            if data is None:
+                notes.append(f"{slug}: no data in the page ({body[:80]!r})")
+                return pubs, posts, "; ".join(notes)
+            fresh = 0
+            for record in every_record(data):
+                title = record.get("title")
+                if not isinstance(title, str) or len(clean(title)) < 6:
+                    continue
+                flat = json.dumps(record, ensure_ascii=False)
+                file = re.search(r'"((?:https?:)?[^"]*?\.pdf)"', flat)
+                own = record.get("slug") if isinstance(record.get("slug"), str) else None
+                if label and not file or not label and not (own and any(k in record for k in ("content", "excerpt", "published_at", "created_at"))):
+                    continue
+                if trial and shown < 6:
+                    shown += 1
+                    print(f"    SAWTEE {slug}: keys {sorted(record)[:30]} | title {title[:60]!r} | file {file.group(1)[:80] if file else None} | slug {own}")
+                sub = record.get("subtitle") if isinstance(record.get("subtitle"), str) else ""
+                full = clean(title) + (f": {clean(sub)}" if sub and len(clean(sub)) > 3 and not clean(title).endswith((":", "?")) else f" {clean(sub)}" if sub else "")
+                when = next((str(record[k])[:10] for k in ("published_at", "publish_date", "date", "created_at") if re.match(r"\d{4}-\d{2}-\d{2}", str(record.get(k) or ""))), "")
+                item = {"t": full[:260]}
+                if label:
+                    path = file.group(1).replace("\\/", "/")
+                    link = path if path.startswith("http") else base + "/" + path.lstrip("/") if "/" in path else f"{base}/publications/{path}"
+                    item.update({"u": link.replace(" ", "%20"), "f": link.replace(" ", "%20"), "c": label})
+                else:
+                    item["u"] = f"{base}/category/{slug}/{own}"
+                if when:
+                    item["d"] = when
+                target = pubs if label else posts
+                if not LEFT_OUT.search(full) and all(x["u"] != item["u"] for x in target):
+                    target.append(item)
+                    fresh += 1
+            got += fresh
+            if not fresh:
+                break
+        notes.append(f"{slug}: {got}")
+    return pubs, posts, "; ".join(notes)
+
+
 def read_library(web, tank: dict) -> tuple[list[dict], str]:
     """A library that answers a search with records in JSON (ICIMOD's HimalDoc): its records with Nepal in the title."""
     url = tank["library"].rstrip("/") + "/api/records?" + urlencode({"q": "Nepal", "sort": "newest", "size": 100})
@@ -198,6 +285,19 @@ def collect(web) -> list[tuple[dict, list[dict]]]:
                     state["listing:" + tank["key"]] = {"last_ok": now}
                 pubs += got
                 order += [("pub", p) for p in got]
+            if tank.get("listing") == "sawtee":
+                trial = bool(tank.get("trial"))
+                got, got_posts, note = read_sawtee(web, tank, trial or not state.get("listing:" + tank["key"], {}).get("last_ok"), trial)
+                print(f"  {short}: its pages -> {len(got)} publications, {len(got_posts)} articles ({note}){' [trial: shown, not kept]' if trial else ''}")
+                if trial:
+                    for sample in (got[:12] + got_posts[:6]):
+                        print(f"    SAWTEE sample: {sample}")
+                else:
+                    if got or got_posts:
+                        state["listing:" + tank["key"]] = {"last_ok": now}
+                    pubs += got
+                    posts += got_posts
+                    order += [("pub", p) for p in got] + [("post", p) for p in got_posts]
             if tank.get("library"):
                 got, note = read_library(web, tank)
                 print(f"  {short}: {tank['library']} -> {len(got)} publications ({note})")

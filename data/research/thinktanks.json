@@ -238,7 +238,10 @@
    "since": 1994,
    "focus": "Trade policy, regional integration, LDC graduation and the environment.",
    "url": "https://sawtee.org/",
-   "type": "regional"
+   "type": "regional",
+   "listing": "sawtee",
+   "trial": true,
+   "publications": "https://sawtee.org/category/publications"
   }
  ]
 }
