@@ -2077,23 +2077,54 @@ function renderAdmin() {
   const say = (text, kind = "info") => { msg.className = text ? "msg " + kind : ""; msg.textContent = text || ""; if (text) msg.scrollIntoView({ block: "nearest" }); };
   const lead = el("p", { text: "Sign in to run and schedule the data updates, add contributors, approve documents and edit how indicators are described." });
   const body = el("div", {});
-  put(page, el("div", { class: "head" }, el("div", {}, el("h1", { text: "Administrator" }), lead)), msg, body);
+  const head = el("div", { class: "head" }, el("div", {}, el("h1", { text: "Administrator" }), lead));
+  put(page, head, msg, body);
   const isAdmin = () => store.role === "admin";
   const alive = () => token === store.token;
 
   // ---------------------------------------------------------------- signing in and out
   const signIn = () => {
-    const email = el("input", { class: "input", type: "email", placeholder: "Email", autocomplete: "username", "aria-label": "Email", required: true });
-    const password = el("input", { class: "input", type: "password", placeholder: "Password", autocomplete: "current-password", "aria-label": "Password", required: true });
-    const go = el("button", { class: "btn primary", type: "submit", text: "Sign in" });
-    const form = el("form", { class: "card row-gap" }, email, password, go,
-      el("p", { class: "note", style: "flex-basis:100%;margin:0", text: "For administrators and for contributors an administrator has added. Accounts are created by the administrator, not here." }));
+    head.style.display = "none";                                   // the sign-in page carries its own heading
+    const email = el("input", { class: "input", id: "signin-email", type: "email", name: "email", autocomplete: "username", inputmode: "email", autocapitalize: "none", spellcheck: "false", required: true });
+    const password = el("input", { class: "input", id: "signin-password", type: "password", name: "password", autocomplete: "current-password", required: true });
+    const reveal = el("button", { type: "button", class: "signin-reveal", "aria-pressed": "false", "aria-controls": "signin-password", text: "Show" });
+    reveal.addEventListener("click", () => { const show = password.type === "password"; password.type = show ? "text" : "password"; reveal.textContent = show ? "Hide" : "Show"; reveal.setAttribute("aria-pressed", String(show)); password.focus(); });
+    const caps = el("p", { class: "signin-caps", hidden: "", text: "Caps Lock is on." });
+    const capsCheck = (e) => { if (e.getModifierState) caps.hidden = !e.getModifierState("CapsLock"); };
+    password.addEventListener("keydown", capsCheck); password.addEventListener("keyup", capsCheck); password.addEventListener("blur", () => { caps.hidden = true; });
+    const told = el("div", { class: "signin-told", role: "alert" });
+    const tell = (text, kind = "error") => { told.className = "signin-told" + (text ? " msg " + kind : ""); told.textContent = text || ""; };
+    const go = el("button", { class: "btn primary signin-go", type: "submit", text: "Sign in" });
+    const form = el("form", { class: "signin-form", novalidate: "" },
+      el("h2", { text: "Sign in" }),
+      el("p", { class: "signin-who", text: "For the administrator and the contributors the administrator has added." }),
+      told,
+      el("div", { class: "signin-field" }, el("label", { for: "signin-email", text: "Email" }), email),
+      el("div", { class: "signin-field" }, el("label", { for: "signin-password", text: "Password" }), el("div", { class: "signin-input" }, password, reveal), caps),
+      go,
+      el("ul", { class: "signin-notes" },
+        el("li", { text: "There is no sign-up. Accounts are created by the administrator." }),
+        el("li", { text: "Forgotten your password? Ask the administrator to set a new one." }),
+        el("li", { text: "Sign-in attempts are recorded." })),
+      el("p", { class: "signin-open" }, "Not a contributor? Nothing on the Observatory needs an account. ", el("a", { href: "#/", text: "Go to Nepal today" })));
+    const why = (err) => {                                         // what went wrong, in words a person can act on
+      const text = String(err?.message || err);
+      if (/Invalid login credentials|invalid_grant|invalid_credentials/i.test(text)) return "That email and password do not match an account.";
+      if (/not confirmed/i.test(text)) return "This account's email address has not been confirmed yet. Ask the administrator.";
+      if (/^HTTP 429|rate limit|too many/i.test(text)) return "Too many tries. Wait a minute, then try again.";
+      if (/Failed to fetch|NetworkError|Load failed|timed? ?out/i.test(text)) return "The database could not be reached. Check the connection and try again.";
+      if (/neither an administrator/.test(text)) return text;
+      return `Sign-in failed. ${reason(err)}`;
+    };
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      go.disabled = true;
+      if (!email.value.trim()) { tell("Enter your email address."); email.focus(); return; }
+      if (!email.checkValidity()) { tell("That does not look like an email address."); email.focus(); return; }
+      if (!password.value) { tell("Enter your password."); password.focus(); return; }
+      go.disabled = true; go.textContent = "Signing in…"; tell("");
       try {
         const session = await fetchJSON(`${API}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" },
-          body: JSON.stringify({ email: email.value, password: password.value }) });
+          body: JSON.stringify({ email: email.value.trim(), password: password.value }) });
         store.session = session;
         let role = null, tools = true;
         try { role = await rpc("observatory_role"); }
@@ -2113,12 +2144,45 @@ function renderAdmin() {
         workspace();
       } catch (err) {
         store.session = null; store.role = null;
-        say(`Sign-in failed. ${reason(err)}`, "error");
-        go.disabled = false;
+        tell(why(err));
+        go.disabled = false; go.textContent = "Sign in";
+        password.focus(); password.select();
       }
     });
-    put(body, form);
-    if (!store.live.reachable) say("The database cannot be reached right now, so signing in will not work.", "warn");
+
+    // The other half of the page: what is looked after from this desk, in today's own figures.
+    const ledger = el("dl", { class: "signin-ledger" });
+    const row = (name, figure, when) => el("div", {}, el("dt", { text: name }), el("dd", { class: "figure", text: figure }), el("dd", { class: "when", text: when || "" }));
+    const fill = () => {
+      const stamp = (iso) => { const t = iso && nepalStamp(iso); return t ? `refreshed ${t.replace(" Nepal time", "")}` : ""; };
+      const indicators = [...store.series.values()].filter((x) => x.active).length, recent = store.recent, arts = store.articles, news = store.news;
+      put(ledger,
+        indicators ? row("Indicators", fmt(indicators, 0), stamp(store.live.current ? store.live.generated || store.meta.generated_utc : store.meta.generated_utc)) : null,
+        recent && recent.total ? row("Publications", fmt(recent.total, 0), stamp(recent.generated_utc)) : null,
+        arts && arts.total ? row("Journal articles", fmt(arts.total, 0), stamp(arts.generated_utc)) : null,
+        news && news.total ? row("News headlines", fmt(news.last_24_hours || 0, 0), "in the last 24 hours") : null);
+    };
+    fill();
+    Promise.all([store.recent ? null : loadRecent(), store.articles ? null : loadArticleSummary(), store.news ? null : loadNewsLatest()]).then(() => { if (alive() && ledger.isConnected) fill(); });
+    const ridge = el("div", { class: "hero-ridge", "aria-hidden": "true" });
+    // Two blue blocks, so that on a phone the form can sit between them and be reached without scrolling.
+    const intro = el("div", { class: "signin-desk signin-intro" },
+      el("h1", { text: "The Observatory's desk" }),
+      el("p", { text: "Where the data updates are run and scheduled, documents are approved, indicators are described and NEO Blog is written." }));
+    const desk = el("div", { class: "signin-desk signin-care" }, ridge, el("h2", { text: "In its care today" }), ledger);
+    prepared("monthly_cpi__overall_inflation", "Monthly").then((data) => {     // the same backdrop as the home page: the path of inflation
+      const pts = data.points.slice(-240);
+      if (!alive() || !ridge.isConnected || pts.length < 24) return;
+      const W = 1200, H = 120, vs = pts.map((p) => p.value), lo = Math.min(...vs), hi = Math.max(...vs);
+      const d = pts.map((p, i) => `${i ? "L" : "M"}${(i * W / (pts.length - 1)).toFixed(1)},${(8 + (hi - p.value) * (H - 16) / (hi - lo || 1)).toFixed(1)}`).join("");
+      const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none" });
+      svg.append(svgEl("path", { d: `${d}L${W},${H}L0,${H}Z`, class: "fill" }), svgEl("path", { d, class: "line", "vector-effect": "non-scaling-stroke" }));
+      put(ridge, svg);
+      desk.append(el("span", { class: "hero-credit", text: `Backdrop: consumer price inflation, ${pts[0].label.replace("Mid-", "")} to ${pts[pts.length - 1].label.replace("Mid-", "")}` }));
+    }).catch(() => {});
+    put(body, el("section", { class: "signin" }, intro, form, desk));
+    if (!store.live.reachable) tell("The database cannot be reached right now, so signing in will not work.", "warn");
+    if (window.matchMedia("(min-width: 900px) and (pointer: fine)").matches) email.focus({ preventScroll: true });
   };
   const signOut = () => {
     const access = store.session?.access_token;
@@ -2790,6 +2854,7 @@ function renderAdmin() {
 
   // ---------------------------------------------------------------- the signed-in workspace
   const workspace = () => {
+    head.style.display = "";
     const admin = isAdmin();
     lead.textContent = admin ? "Run and schedule the data updates, add contributors, approve documents, set a notice for visitors, edit how indicators are described and see how many people visit."
       : "Improve how indicators are named and described, and propose documents the Publications page is missing.";
