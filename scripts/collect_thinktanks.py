@@ -28,6 +28,7 @@ from collect_news import parse_feed
 
 ROOT = Path("data/research")
 STORE = ROOT / "thinktank_publications.json"
+SEED = ROOT / "thinktank_seed.json"      # publications added by hand, for a site that does not let the collector in
 BACK_PAGES = 8                   # pages of a feed read the first time, to bring in earlier work
 UNREACHABLE = re.compile(r"Timeout|ConnectionError|SSLError")
 LEFT_OUT = re.compile(r"call for (?:applications?|proposals?|papers?|expression)|vacanc|job opening|we are hiring|\bintern(?:ship)?s?\b|fellowship program|\btender\b|"
@@ -49,7 +50,7 @@ def host(url: str) -> str:
 def read_feed(web, tank: dict, feed: dict, first: bool) -> tuple[list[dict], list[dict], str]:
     """(publications, articles, note) from one feed; several pages the first time."""
     pubs, posts, pages, note = [], [], 0, ""
-    for page in range(1, (BACK_PAGES if first else 1) + 1):
+    for page in range(1, (feed.get("pages", BACK_PAGES) if first else 1) + 1):      # "pages" in the list: how far back the first reading goes
         url = feed["u"] if page == 1 else f"{feed['u']}{'&' if '?' in feed['u'] else '?'}paged={page}"
         body, answer = web.get(url)
         entries = parse_feed(body) if body else None
@@ -64,7 +65,9 @@ def read_feed(web, tank: dict, feed: dict, first: bool) -> tuple[list[dict], lis
                 continue
             path, cats = urlparse(link).path, " | ".join(e["categories"])
             kind = feed["as"]
-            if kind == "post" and (PUB_PATH.search(path) or PUB_CATEGORY.search(cats)) and not POST_CATEGORY.search(cats):
+            if feed.get("fixed"):                                   # the list says what this feed holds, whatever its addresses look like
+                pass
+            elif kind == "post" and (PUB_PATH.search(path) or PUB_CATEGORY.search(cats)) and not POST_CATEGORY.search(cats):
                 kind = "pub"
             elif kind == "pub" and POST_CATEGORY.search(cats) and not PUB_CATEGORY.search(cats):
                 kind = "post"
@@ -162,51 +165,69 @@ def collect(web) -> list[tuple[dict, list[dict]]]:
         except (ValueError, OSError):
             pass
     known = {i["u"]: i for i in old["items"]}
+    if SEED.exists():
+        try:
+            for i in json.loads(SEED.read_text(encoding="utf-8"))["items"]:
+                known.setdefault(i["u"], i)
+        except (ValueError, OSError, KeyError):
+            print("  The list added by hand could not be read.")
     state, articles = dict(old["state"]), []
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     for tank in tanks:
         if tank.get("titles") is False and not tank.get("feeds"):
             continue
-        short, pubs, posts, down = tank.get("short") or tank["name"], [], [], False
+        short, pubs, posts, down, order = tank.get("short") or tank["name"], [], [], False, []
         try:
             for feed in tank.get("feeds", []):
                 if down:
                     break
-                first = not state.get(feed["u"], {}).get("last_ok")
+                depth = feed.get("pages", BACK_PAGES)
+                first = not state.get(feed["u"], {}).get("last_ok") or state[feed["u"]].get("back", 0) < depth      # never read, or not yet as far back as asked
                 got_pubs, got_posts, note = read_feed(web, tank, feed, first)
                 print(f"  {short}: {feed['u']} [{feed['as']}] -> {len(got_pubs)} publications, {len(got_posts)} articles ({note})")
                 if got_pubs or got_posts:
-                    state[feed["u"]] = {"last_ok": now}
+                    state[feed["u"]] = {"last_ok": now, "back": depth if first else state[feed["u"]].get("back", depth)}
                 down = bool(UNREACHABLE.search(note)) or note.startswith("left alone")
                 pubs += got_pubs
                 posts += got_posts
+                order += [("pub", p) for p in got_pubs] + [("post", p) for p in got_posts]
             if tank.get("listing") == "ndri":
                 got, note = read_ndri(web, tank, not state.get("listing:" + tank["key"], {}).get("last_ok"))
                 print(f"  {short}: publication pages -> {len(got)} publications ({note})")
                 if got:
                     state["listing:" + tank["key"]] = {"last_ok": now}
                 pubs += got
+                order += [("pub", p) for p in got]
             if tank.get("library"):
                 got, note = read_library(web, tank)
                 print(f"  {short}: {tank['library']} -> {len(got)} publications ({note})")
                 pubs += got
+                order += [("pub", p) for p in got]
         except Exception as exc:                                   # one institute never stops the rest
             print(f"  {short}: {type(exc).__name__}: {exc}")
+        # The first feed that lists a piece says what it is: the feeds are read in the order of the list.
+        claimed: dict[str, str] = {}
+        for kind, piece in order:
+            claimed.setdefault(piece["u"], kind)
         seen = set()
-        for p in pubs:                                             # the first feed that lists a piece says what it is
-            if p["u"] in seen:
+        for p in pubs:
+            if p["u"] in seen or claimed.get(p["u"]) != "pub":
                 continue
             seen.add(p["u"])
             held = known.get(p["u"], {})
             known[p["u"]] = {**held, **p, "a": tank["key"], **({"d": held["d"]} if held.get("d") and not p.get("d") else {})}
-        posts = [p for n, p in enumerate(posts) if p["u"] not in seen and all(q["u"] != p["u"] for q in posts[:n])]
+        for url, kind in claimed.items():                          # an article once taken for a publication leaves the publications
+            if kind == "post":
+                known.pop(url, None)
+        posts = [p for n, p in enumerate(posts) if claimed.get(p["u"]) == "post" and all(q["u"] != p["u"] for q in posts[:n])]
         if posts:
             articles.append(({"key": "tt:" + tank["key"], "name": short, "home": tank["url"], "lang": "en", "kind": "blog", "org": True}, posts))
     names = {t["key"]: {"short": t.get("short") or t["name"], "name": t["name"], "url": t["url"]} for t in tanks}
     items = sorted((i for i in known.values() if i.get("a") in names), key=lambda i: (i.get("d", ""), i["t"]), reverse=True)
     payload = {"note": "Publications of Nepal's think tanks, read from their own sites: t title, u page, d day published or posted, c kind, f file, a institute (see institutes).",
                "institutes": {k: v for k, v in names.items() if any(i["a"] == k for i in items)}, "items": items, "state": state}
-    if json.dumps(payload["items"], ensure_ascii=False, sort_keys=True) != json.dumps(old["items"], ensure_ascii=False, sort_keys=True) or set(state) != set(old["state"]) or not STORE.exists():
+    if json.dumps(payload["items"], ensure_ascii=False, sort_keys=True) != json.dumps(old["items"], ensure_ascii=False, sort_keys=True) or not STORE.exists() \
+            or {k: v.get("back") for k, v in state.items()} != {k: v.get("back") for k, v in old["state"].items()}:
         payload["built_utc"] = now
         STORE.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(f"OK {STORE}: {len(items)} publications of {len(payload['institutes'])} institutes; {len(items) - len(old['items'])} more than before.")

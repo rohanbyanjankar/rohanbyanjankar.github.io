@@ -3092,7 +3092,12 @@ const LIBRARY_URL = "../data/library/library.json";
 const BS_MONTH_NAMES = ["Baishakh", "Jestha", "Asar", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra"];
 const AGENCY_NAMES = { NRB: "Nepal Rastra Bank", MoF: "Ministry of Finance", NPC: "National Planning Commission", NSO: "National Statistics Office",
   WB: "World Bank", IMF: "International Monetary Fund", ADB: "Asian Development Bank", Koshi: "Koshi Province", Madhesh: "Madhesh Province", Bagmati: "Bagmati Province", Gandaki: "Gandaki Province",
-  Lumbini: "Lumbini Province", Karnali: "Karnali Province", Sudurpashchim: "Sudurpashchim Province", Other: "Other publishers" };
+  Lumbini: "Lumbini Province", Karnali: "Karnali Province", Sudurpashchim: "Sudurpashchim Province",
+  // think tanks: their own publications, read from their sites (scripts/collect_thinktanks.py)
+  IIDS: "Institute for Integrated Development Studies (IIDS)", SAWTEE: "South Asia Watch on Trade, Economics and Environment (SAWTEE)", NEF: "Nepal Economic Forum",
+  Samriddhi: "Samriddhi Foundation", NIPoRe: "Nepal Institute for Policy Research (NIPoRe)", NDRI: "Nepal Development Research Institute (NDRI)",
+  ICIMOD: "ICIMOD", PRI: "Policy Research Institute", NIICE: "NIICE", NCCR: "Nepal Centre for Contemporary Research", NPI: "Nepal Policy Institute", "ISET-Nepal": "ISET-Nepal",
+  Other: "Other publishers" };
 const PUB_SHORTCUTS = [["Budget speeches", "g=budget"], ["Economic survey", "g=survey"], ["Monetary policy", "g=monetary_policy"], ["Macroeconomic situation", "g=macro"],
   ["NRB study reports", "g=study_reports"], ["Key financial indicators of banks", "g=bfi_indicators"], ["Monthly statistics", "g=banking_stats&c=Monthly+Statistics"],
   ["Periodic plans", "g=npc_plans"], ["IMF country reports", "g=imf"], ["World Bank reports", "g=wb_reports"], ["ADB publications", "g=adb"],
@@ -3571,7 +3576,7 @@ const RESEARCH_URL = "../data/research/";
 const RESEARCH_BRIEF = {
   articles: "Peer-reviewed studies on Nepal's economy, with journal ratings",
   thinktanks: "Research institutes and the papers they publish",
-  commentary: "Posts from economists' blogs, each linked to its source",
+  commentary: "Posts from economists' blogs and articles from the think tanks",
   microdata: "Every survey and census on Nepal in the catalogues, and how to get the data" };
 let researchPromise = null;
 function loadResearch() {
@@ -3661,32 +3666,42 @@ function renderThinkTanks(params) {
 }
 
 function renderCommentary(params) {
-  researchPage("Blogs", "Posts from blogs on Nepal's economy, newest first. Each title opens the post on its blog; only the title, the blog's address and the date are shown here.", (r, body) => {
+  researchPage("Blogs", "Posts from economists' blogs and articles from the think tanks' own pages, newest first. Each title opens the piece at its source; only the title, the source and the date are shown here.", (r, body) => {
     const all = r.commentary.items, sources = r.commentary.sources, results = el("div", {});
     if (!all.length) { put(body, el("div", { class: "card" }, el("div", { class: "empty", text: "No posts have been collected yet. The blogs are read twice a day; look again later." }))); return; }
-    const state = { q: params.get("q") || "", s: params.get("s") || "", l: params.get("l") || "" }, filters = el("div", { class: "pub-filters" });
+    const state = { q: params.get("q") || "", f: params.get("f") || "", s: params.get("s") || "", l: params.get("l") || "" }, filters = el("div", { class: "pub-filters" });
     let shown = 100;
     const count = (test) => all.filter(test).length;
-    const change = () => { shown = 100; draw(); };
+    const ofKind = (x) => !state.f || (state.f === "org") === !!x.org;
+    const change = () => { shown = 100; drawFilters(); draw(); };
     function draw() {
       keepInAddress("commentary", state);
       const words = wordsOf(state.q);
-      const hits = all.filter((i) => (!state.s || i.s === state.s) && (!state.l || i.l === state.l) && words.every((w) => i.ht.includes(w)));
+      const hits = all.filter((i) => ofKind(i.src) && (!state.s || i.s === state.s) && (!state.l || i.l === state.l) && words.every((w) => i.ht.includes(w)));
       const from = new Set(hits.map((i) => i.s)).size;
       put(results,
-        el("p", { class: "daily-line" }, el("b", { text: fmt(hits.length, 0) }), ` post${hits.length === 1 ? "" : "s"}`, state.q.trim() ? ` for “${state.q.trim()}”` : "", hits.length ? `, from ${from} blog${from === 1 ? "" : "s"}` : ""),
+        el("p", { class: "daily-line" }, el("b", { text: fmt(hits.length, 0) }), ` post${hits.length === 1 ? "" : "s"}`, state.q.trim() ? ` for “${state.q.trim()}”` : "", hits.length ? `, from ${from} source${from === 1 ? "" : "s"}` : ""),
         hits.length ? el("section", { class: "card flush" }, el("ul", { class: "cm-list" }, hits.slice(0, shown).map((i) => el("li", {},
           el("time", { datetime: i.d, text: shortDay(i.d) }),
           el("div", {}, outLink(i.u, i.t), freshDay(i.d) ? [" ", newBadge()] : null, el("small", {}, outLink(i.src.url, i.src.name)))))),
           hits.length > shown ? el("div", { class: "cm-more" }, el("button", { class: "btn", type: "button", text: `Show ${Math.min(100, hits.length - shown)} more`, onclick: () => { shown += 100; draw(); } })) : null)
           : el("div", { class: "card" }, el("div", { class: "empty", text: "No post matches. Try fewer or different words, or another blog." })));
     }
-    put(filters, el("div", { class: "field rs-find" }, el("label", { text: "Find a post" }), researchSearch(state, "inflation, monetary policy, VAR, remittance…", "Find a post", change)),
-      researchSelect(state, "s", "Blog", [["", `All blogs (${fmt(all.length, 0)})`], ...sources.map((x) => [x.key, `${x.name} (${count((i) => i.s === x.key)})`])], change),
-      researchSelect(state, "l", "Language of the title", [["", "English and Nepali"], ["en", `English (${fmt(count((i) => i.l === "en"), 0)})`], ["ne", `Nepali (${fmt(count((i) => i.l === "ne"), 0)})`]], change));
+    const find = el("div", { class: "field rs-find" }, el("label", { text: "Find a post" }), researchSearch(state, "inflation, monetary policy, VAR, remittance…", "Find a post", () => { shown = 100; draw(); }));
+    const orgs = sources.filter((x) => x.org).length;
+    function drawFilters() {
+      const within = sources.filter(ofKind);
+      if (state.s && !within.some((x) => x.key === state.s)) state.s = "";
+      put(filters, find,
+        orgs ? researchSelect(state, "f", "Written at", [["", `Blogs and think tanks (${fmt(all.length, 0)})`], ["own", `Personal blogs (${fmt(count((i) => !i.src.org), 0)})`], ["org", `Think tanks (${fmt(count((i) => i.src.org), 0)})`]], change) : null,
+        researchSelect(state, "s", "Source", [["", "All sources"], ...within.map((x) => [x.key, `${x.name} (${count((i) => i.s === x.key)})`])], change),
+        researchSelect(state, "l", "Language of the title", [["", "English and Nepali"], ["en", `English (${fmt(count((i) => i.l === "en"), 0)})`], ["ne", `Nepali (${fmt(count((i) => i.l === "ne"), 0)})`]], change));
+    }
     put(body, filters, results,
-      el("p", { class: "note" }, `Read from ${sources.length} blog${sources.length === 1 ? "" : "s"}, twice a day; a post stays three years. Only the title, its link and its date are kept: no text and no author names. Op-eds from the news outlets are on the `,
+      el("p", { class: "note" }, `Read from ${sources.length - orgs} personal blog${sources.length - orgs === 1 ? "" : "s"}${orgs ? ` and the pages of ${orgs} think tank${orgs === 1 ? "" : "s"}` : ""}, twice a day; a post stays three years. Only the title, its link and its date are kept: no text and no author names. The think tanks' reports and papers are in `,
+        el("a", { href: "#/publications", text: "Publications" }), `; op-eds from the news outlets are on the `,
         el("a", { href: "#/news?k=Opinion", text: "News page" }), ". A listing is not an endorsement."));
+    drawFilters();
     draw();
   });
 }

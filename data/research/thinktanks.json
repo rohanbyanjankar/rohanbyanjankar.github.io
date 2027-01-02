@@ -17,8 +17,7 @@
      "u": "https://www.icimod.org/feed/",
      "as": "post"
     }
-   ],
-   "library": "https://lib.icimod.org"
+   ]
   },
   {
    "key": "iids",
@@ -31,6 +30,11 @@
    "publications": "https://iids.org.np/publications/",
    "type": "independent",
    "feeds": [
+    {
+     "u": "https://iids.org.np/portfolio_category/published-articles/feed/",
+     "as": "post",
+     "fixed": true
+    },
     {
      "u": "https://iids.org.np/portfolio_category/reports/feed/",
      "as": "pub",
@@ -45,10 +49,6 @@
      "u": "https://iids.org.np/portfolio_category/apprentices-work/feed/",
      "as": "pub",
      "c": "Apprentices' work"
-    },
-    {
-     "u": "https://iids.org.np/portfolio_category/published-articles/feed/",
-     "as": "post"
     },
     {
      "u": "https://iids.org.np/portfolio/feed/",
@@ -128,16 +128,6 @@
    "type": "independent",
    "feeds": [
     {
-     "u": "https://nepaleconomicforum.org/nefsearch/feed/",
-     "as": "pub",
-     "c": "NEFsearch"
-    },
-    {
-     "u": "https://nepaleconomicforum.org/nefports/feed/",
-     "as": "pub",
-     "c": "NEFport"
-    },
-    {
      "u": "https://nepaleconomicforum.org/category/read/articles/neftake/feed/",
      "as": "post"
     },
@@ -177,33 +167,6 @@
    "type": "independent",
    "feeds": [
     {
-     "u": "https://nipore.org/policy-briefs/feed/",
-     "as": "pub",
-     "c": "Policy brief"
-    },
-    {
-     "u": "https://nipore.org/study-reports/feed/",
-     "as": "pub",
-     "c": "Study report"
-    },
-    {
-     "u": "https://nipore.org/policy-compendiums/feed/",
-     "as": "pub",
-     "c": "Policy compendium"
-    },
-    {
-     "u": "https://nipore.org/research-commentaries/feed/",
-     "as": "post"
-    },
-    {
-     "u": "https://nipore.org/the-explainer/feed/",
-     "as": "post"
-    },
-    {
-     "u": "https://nipore.org/opinion-pieces-columns/feed/",
-     "as": "post"
-    },
-    {
      "u": "https://nipore.org/feed/",
      "as": "post"
     }
@@ -237,7 +200,7 @@
    "since": 2006,
    "focus": "Economic policy reform, entrepreneurship and the business environment.",
    "url": "https://samriddhi.org/",
-   "publications": "https://samriddhi.org/publications/",
+   "publications": "https://samriddhi.org/tag/publication/",
    "type": "independent",
    "feeds": [
     {
@@ -251,12 +214,13 @@
      "c": "Dispatches from the Hall of Ideas"
     },
     {
-     "u": "https://samriddhi.org/publications/feed/",
+     "u": "https://samriddhi.org/tag/publication/feed/",
      "as": "pub",
-     "c": "Publication"
+     "c": "Publication",
+     "pages": 80
     },
     {
-     "u": "https://samriddhi.org/tag/publication/feed/",
+     "u": "https://samriddhi.org/publications/feed/",
      "as": "pub",
      "c": "Publication"
     },
