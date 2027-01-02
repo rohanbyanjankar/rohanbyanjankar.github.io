@@ -1,24 +1,33 @@
-"""Researchers in economics at institutions in Nepal, with three citation measures.  PILOT: not shown on the site.
+"""Economists of Nepal ranked on Google Scholar citations, corrected for self-citation, journal and number of authors.  PILOT.
 
 Who is counted
 - found automatically: an author with at least `min_works` economics works written at an institution in Nepal
-  (OpenAlex), whose latest work is still from an institution in Nepal and for whom economics is a large part of the
-  work (`min_share`);
+  (OpenAlex), whose recent works are mainly from an institution in Nepal and for whom economics is a large part of
+  the work (`min_share`);
 - added by hand in data/research/researchers.json: anyone the administrator confirms, including researchers of
-  Nepali origin working abroad. Origin is never guessed from a name: it is entered by the administrator or by the
-  researcher.
+  Nepali origin working abroad. Origin is never guessed from a name.
 
-The three measures
-1. Raw: citations, h-index and i10-index as Google Scholar shows them on the researcher's own profile page. Read only
-   for researchers whose profile id is in the register, one page each, slowly, and only while Google Scholar's
-   robots.txt allows profile pages. If Scholar refuses once, it is left alone for the rest of the run.
-2. Self-citation corrected: a paper's citations less the share that comes from the researcher's own other papers.
-   Google Scholar does not say who cites a paper, so that share is measured in OpenAlex and applied to Scholar's count.
-3. Prestige and authors: each paper's corrected citations x the journal's weight / the number of authors, added up.
-   The weights are in the register ("weights") and use the ABDC journal list.
+Only Google Scholar's citation counts enter the ranking, so a researcher is ranked once their Scholar profile is known
+and has been read. A profile is known when the administrator enters its id in the register, or when the researcher
+has put the link to it on their own ORCID record. Profiles cannot be looked up by name: Google Scholar's robots.txt
+does not allow its author search to robots. One profile page a researcher is read, slowly, and only while that
+robots.txt allows profile pages; if Scholar refuses once, it is left alone for the rest of the run.
 
-Where there is no Scholar profile id, the same three measures are worked out from OpenAlex's own citation counts and
-marked as such.
+The measures, for each paper on the profile page
+  citations            as Google Scholar counts them
+  self-cited share     citations that come from the researcher's own other papers / all citations of the paper.
+                       Google Scholar does not say who cites a paper, so the share is measured in OpenAlex (the
+                       researcher's own works that list the paper among their references) and applied to Scholar's
+                       count. A paper not found in OpenAlex takes the researcher's overall share.
+  corrected citations  citations x (1 - self-cited share)
+  journal weight       by the ABDC list: A*, A, B, C; NRB Economic Review and the Economic Journal of Nepal count as
+                       the top domestic journals (weight "nepal_top"); every other journal, working paper or book
+                       takes one and the same weight ("other"). The weights are in the register.
+  authors              the number of authors of the paper
+  score                corrected citations x journal weight / authors
+and for the researcher: citations, h-index and i10-index (Scholar's own), citations per paper, corrected citations,
+corrected citations per paper, and the score added up over the papers. Every paper's line is kept in the output,
+so each figure can be checked.
 
 Usage:  python scripts/collect_researchers.py            (OPENALEX_API_KEY in the environment)
         python scripts/collect_researchers.py --trial    (a few people only, and says what each source answered)
@@ -47,11 +56,14 @@ STARTED = time.time()
 AGAIN_DAYS = 30                      # a researcher's works, and a Scholar profile, are asked about again after this long
 SCHOLAR_PAUSE = 25                   # seconds between two profile pages
 SCHOLAR_MOST = 40                    # profile pages in one run
-VERSION = 2                          # raised when the rules below change, so that everyone is worked out again
+VERSION = 3                          # raised when the rules below change, so that everyone is worked out again
 ECON_FIELD = "20"                    # OpenAlex: Economics, Econometrics and Finance
 SKIP_TYPES = {"paratext", "erratum", "retraction", "peer-review", "dataset", "supplementary-materials", "editorial", "letter", "grant", "standard"}
+ORCID = "https://pub.orcid.org/v3.0"
+ORCID_AGAIN_DAYS = 90
 DEFAULT_RULES = {"min_works": 3, "min_share": 0.4,
-                 "weights": {"A*": 2.0, "A": 1.5, "B": 1.25, "C": 1.0, "unranked": 0.75}}
+                 "nepal_top_journals": ["NRB Economic Review", "Economic Journal of Nepal"],
+                 "weights": {"A*": 2.0, "A": 1.5, "B": 1.25, "C": 1.0, "nepal_top": 1.0, "other": 0.75}}
 
 out_of_time = lambda: time.time() - STARTED > BUDGET   # noqa: E731
 short = lambda oid: str(oid or "").rsplit("/", 1)[-1]  # noqa: E731
@@ -202,6 +214,9 @@ def h_index(counts) -> int:
     return sum(1 for rank, c in enumerate(ordered, 1) if c >= rank)
 
 
+journal_key = lambda name: re.sub(r"[^a-z0-9]+", "", str(name or "").lower().replace("&", "and"))   # noqa: E731
+
+
 def journal_of(work):
     source = ((work.get("primary_location") or {}).get("source")) or {}
     codes = [c for c in ([source.get("issn_l")] + list(source.get("issn") or [])) if c]
@@ -216,30 +231,42 @@ def is_economics(work, ratings) -> bool:
     return any(re.match(r"38|3502", str(ratings[c][2])) for c in codes if c in ratings)
 
 
-def weight_of(work, ratings, weights):
-    _, codes = journal_of(work)
-    rating = next((ratings[c][0] for c in codes if c in ratings), "")
-    return weights.get(rating, weights["unranked"]), rating
+class Journals:
+    """The weight of a journal: its ABDC rating, or one of the top domestic journals, or the common weight of every other outlet."""
+
+    def __init__(self, ratings: dict, rules: dict):
+        self.ratings, self.weights = ratings, rules["weights"]
+        self.by_title = {}
+        for rating, title, _field in ratings.values():
+            self.by_title.setdefault(journal_key(title), rating)
+        self.top = [journal_key(n) for n in rules.get("nepal_top_journals") or []]
+
+    def rate(self, name: str, codes=()) -> str:
+        """'A*', 'A', 'B', 'C', 'nepal_top' or 'other'."""
+        key = journal_key(name)
+        rating = next((self.ratings[c][0] for c in codes if c in self.ratings), "") or self.by_title.get(key, "")
+        if any(t and t in key for t in self.top):                # whichever is higher: its ABDC rating or the top domestic weight
+            return rating if rating and self.weights[rating] > self.weights["nepal_top"] else "nepal_top"
+        return rating or "other"
+
+    def weight(self, rating: str) -> float:
+        return self.weights[rating]
 
 
-def measure(aid: str, works: list, ratings: dict, rules: dict) -> dict:
-    """Everything worked out from one researcher's works in OpenAlex."""
-    weights = rules["weights"]
+def measure(aid: str, works: list, journals: Journals, ratings: dict) -> dict:
+    """What OpenAlex knows of one researcher: who they are, and for each work its citations, self-citations, authors and journal."""
     ids = {w["id"] for w in works}
     own = Counter()                                              # how often each of the researcher's works is cited by their other works
     for w in works:
         for ref in set(w.get("referenced_works") or []):
             if ref in ids and ref != w["id"]:
                 own[ref] += 1
-    rows, rated = [], Counter()
+    rows = []
     for w in works:
         cited = int(w.get("cited_by_count") or 0)
-        mine = min(own[w["id"]], cited)
-        authors = max(1, len(w.get("authorships") or []))
-        weight, rating = weight_of(w, ratings, weights)
-        rated[rating or "unranked"] += 1
-        rows.append({"k": title_key(w.get("display_name")), "c": cited, "self": mine, "n": authors, "w": weight, "econ": is_economics(w, ratings),
-                     "y": w.get("publication_year") or 0})
+        name, codes = journal_of(w)
+        rows.append({"k": title_key(w.get("display_name")), "c": cited, "self": min(own[w["id"]], cited), "n": max(1, len(w.get("authorships") or [])),
+                     "j": name, "r": journals.rate(name, codes), "econ": is_economics(w, ratings), "y": w.get("publication_year") or 0})
     total, mine = sum(r["c"] for r in rows), sum(r["self"] for r in rows)
     latest = max((r["y"] for r in rows), default=0)
     places, countries = Counter(), Counter()                     # where the researcher is now: named most often in the last three years of their works
@@ -255,48 +282,40 @@ def measure(aid: str, works: list, ratings: dict, rules: dict) -> dict:
                 countries[country] += 1
     country = countries.most_common(1)[0][0] if countries else ""
     place = next((p for p, _ in places.most_common() if p[1] == country), ("", ""))
-    recent_np = country == "NP"
     years = [r["y"] for r in rows if r["y"]]
     flags = []
     if len(rows) >= 250 or (years and max(years) - min(years) > 45):
         flags.append("may be several people of the same name")
-    return {
-        "rows": rows,
-        "works": len(rows), "econ": sum(1 for r in rows if r["econ"]), "first": min(years, default=0), "latest": latest,
-        "at": place[0], "country": place[1], "np": 1 if recent_np else 0,
-        "self_share": round(mine / total, 4) if total else 0.0,
-        "oa": {"c": total, "h": h_index(r["c"] for r in rows), "i10": sum(1 for r in rows if r["c"] >= 10),
-               "cc": total - mine, "ch": h_index(r["c"] - r["self"] for r in rows),
-               "wc": round(sum((r["c"] - r["self"]) * r["w"] / r["n"] for r in rows), 2),
-               "pp": round(sum(r["w"] / r["n"] for r in rows), 2)},
-        "rated": dict(rated), "flags": flags,
-    }
+    return {"rows": rows, "works": len(rows), "econ": sum(1 for r in rows if r["econ"]), "first": min(years, default=0), "latest": latest,
+            "at": place[0], "country": country, "np": 1 if country == "NP" else 0,
+            "self_share": round(mine / total, 4) if total else 0.0, "oa": {"c": total, "self": mine}, "flags": flags}
 
 
-def with_scholar(m: dict, gs: dict, weights: dict) -> dict:
-    """Measures 2 and 3 on Google Scholar's citation counts: the self-citation share, authors and journal come from OpenAlex where the paper is found there."""
-    if m is None:                                                # the researcher's works have not been read from OpenAlex yet
-        return {"c": gs["c"], "h": gs["h"], "i10": gs["i10"], "c5": gs["c5"], "h5": gs["h5"], "cc": None, "ch": None, "wc": None, "pp": None,
-                "listed": len(gs["papers"]), "matched": 0, "read": gs["read"]}
-    by_title = {r["k"]: r for r in m["rows"] if r["k"]}
-    share, net, weighted, points, matched = m["self_share"], [], 0.0, 0.0, 0
-    for p in gs["papers"]:
+def rank_on_scholar(profile: dict, rows: list | None, share: float | None, journals: Journals) -> dict:
+    """The researcher's figures on Google Scholar's counts, with a line for every paper on the profile page."""
+    by_title = {r["k"]: r for r in rows or [] if r["k"]}
+    lines, matched = [], 0
+    for p in profile["papers"]:
         row = by_title.get(title_key(p["t"]))
         if row:
             matched += 1
-            part = (row["self"] / row["c"]) if row["c"] else share
-            authors, weight = row["n"], row["w"]
+            part = (row["self"] / row["c"]) if row["c"] else (share or 0.0)
+            authors, rating, journal, basis = row["n"], row["r"], row["j"], "paper"
         else:
-            part, authors, weight = share, max(1, p["n"]), weights["unranked"]
-        n = p["c"] * (1 - part)
-        net.append(n)
-        weighted += n * weight / authors
-        points += weight / authors
-    listed = sum(p["c"] for p in gs["papers"])
-    rest = max(0, gs["c"] - listed) * (1 - share)                # citations of papers beyond those the profile page lists
-    return {"c": gs["c"], "h": gs["h"], "i10": gs["i10"], "c5": gs["c5"], "h5": gs["h5"],
-            "cc": round(sum(net) + rest), "ch": h_index(round(x) for x in net), "wc": round(weighted, 2), "pp": round(points, 2),
-            "listed": len(gs["papers"]), "matched": matched, "read": gs["read"]}
+            part, authors, journal = (share or 0.0), max(1, p["n"]), p["v"]
+            rating, basis = journals.rate(p["v"]), ("researcher" if share is not None else "none")
+        weight = journals.weight(rating)
+        net = p["c"] * (1 - part)
+        lines.append({"t": p["t"], "y": p["y"], "j": journal, "c": p["c"], "s": round(part, 4), "sb": basis, "cc": round(net, 2), "n": authors,
+                      "nm": 1 if (not row and p["more"]) else 0, "r": rating, "w": weight, "x": round(net * weight / authors, 3), "oa": 1 if row else 0})
+    papers, listed = len(lines), sum(x["c"] for x in lines)
+    rest = max(0, profile["c"] - listed)                         # citations of papers the page does not list
+    corrected = sum(x["cc"] for x in lines) + rest * (1 - (share or 0.0))
+    return {"c": profile["c"], "h": profile["h"], "i10": profile["i10"], "c5": profile["c5"], "papers": papers, "more": 1 if profile.get("more") else 0,
+            "avg": round(profile["c"] / papers, 2) if papers else 0, "cc": round(corrected, 1), "cavg": round(corrected / papers, 2) if papers else 0,
+            "ch": h_index(round(x["cc"]) for x in lines), "self": round(1 - corrected / profile["c"], 4) if profile["c"] else 0.0,
+            "score": round(sum(x["x"] for x in lines), 2), "matched": matched, "corrected": 1 if share is not None else 0,
+            "name": profile["name"], "place": profile["place"], "read": profile["read"], "lines": lines}
 
 
 # --------------------------------------------------------------------------- Google Scholar profile pages
@@ -315,11 +334,15 @@ def scholar_profile(page: str) -> dict | None:
         if not title:
             continue
         authors = clean(grey[0]) if grey else ""
+        venue = clean(re.sub(r'<span class="gs_oph">.*?</span>', "", grey[1], flags=re.S)) if len(grey) > 1 else ""
         papers.append({"t": clean(title.group(1)), "c": int(cited.group(1) or 0) if cited else 0, "y": int(year.group(1)) if year else 0,
-                       "n": len([a for a in authors.split(",") if a.strip() and a.strip() != "..."]), "more": authors.endswith("...")})
+                       "n": len([a for a in authors.split(",") if a.strip() and a.strip() != "..."]), "more": authors.endswith("..."),
+                       "v": re.sub(r"[\s,(]*\d.*$", "", venue).strip()})          # the journal's name: what stands before the volume and pages
     place = re.search(r'class="gsc_prf_il"[^>]*>(.*?)</div>', page, re.S)
+    more = re.search(r'<button[^>]*id="gsc_bpf_more"[^>]*>', page)
     return {"name": clean(name.group(1)), "place": clean(place.group(1)) if place else "",
-            "c": stats[0], "c5": stats[1], "h": stats[2], "h5": stats[3], "i10": stats[4], "papers": papers, "read": date.today().isoformat()}
+            "c": stats[0], "c5": stats[1], "h": stats[2], "h5": stats[3], "i10": stats[4], "papers": papers,
+            "more": bool(more and "disabled" not in more.group(0)), "read": date.today().isoformat()}
 
 
 class Scholar:
@@ -363,6 +386,22 @@ class Scholar:
         return found, "ok"
 
 
+def scholar_on_orcid(session, orcid: str):
+    """The id of the Google Scholar profile a researcher links from their own ORCID record ('' if none; None if ORCID did not answer)."""
+    try:
+        r = session.get(f"{ORCID}/{orcid}/researcher-urls", headers={"Accept": "application/json", "User-Agent": AGENT}, timeout=(10, 25))
+        time.sleep(0.4)
+        if r.status_code != 200:
+            return None
+        for link in (r.json() or {}).get("researcher-url") or []:
+            m = re.search(r"scholar\.google\.[a-z.]+/citations\?(?:[^\s\"']*&)?user=([\w-]{8,20})", ((link.get("url") or {}).get("value") or ""))
+            if m:
+                return m.group(1)
+        return ""
+    except (requests.RequestException, ValueError):
+        return None
+
+
 # --------------------------------------------------------------------------- the run
 def journal_ratings():
     """{issn: (rating, title, field of research)} from the ABDC list, as the Journal articles page uses it."""
@@ -374,27 +413,31 @@ def journal_ratings():
         book = abdc_workbook(make_session())
         return abdc_ratings(book)[0] if book else {}
     except Exception as exc:                                    # noqa: BLE001
-        print(f"ABDC list: not available ({str(exc)[:140]}); every journal counts as unranked in this run", flush=True)
+        print(f"ABDC list: not available ({str(exc)[:140]}); no journal takes an ABDC weight in this run", flush=True)
         return {}
 
 
 def main():
     trial = "--trial" in sys.argv
     register = json.loads(REGISTER.read_text(encoding="utf-8"))
-    rules = {**DEFAULT_RULES, **(register.get("rules") or {})}
-    rules["weights"] = {**DEFAULT_RULES["weights"], **((register.get("rules") or {}).get("weights") or {})}
+    given = register.get("rules") or {}
+    rules = {**DEFAULT_RULES, **given, "weights": {**DEFAULT_RULES["weights"], **(given.get("weights") or {})}}
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     kept = {p["id"]: p for p in old.get("people") or []}
-    if old.get("v") != VERSION:                                  # the rules changed: everyone is worked out again (Scholar figures already read are kept)
+    redo = old.get("v") != VERSION or old.get("rules") != rules  # the rules or weights changed: everything is worked out again
+    if old.get("v") != VERSION:
         for p in kept.values():
             p.pop("asked", None)
+            if not (p.get("gs_raw") or {}).get("papers"):
+                p.pop("gs", None)                                # figures of an earlier version, without the papers behind them
     left_out = {short(x) for x in register.get("leave_out") or []}
     today = date.today()
-    stale = lambda p, field: not p.get(field) or (today - date.fromisoformat(p[field])).days >= AGAIN_DAYS   # noqa: E731
+    stale = lambda p, field, days=AGAIN_DAYS: not p.get(field) or (today - date.fromisoformat(p[field])).days >= days   # noqa: E731
 
     oa = OpenAlex()
     print("OpenAlex: " + ("asking with the key" if oa.key else "no key is set (OPENALEX_API_KEY): only a few questions can be asked"), flush=True)
     ratings = journal_ratings()
+    journals = Journals(ratings, rules)
 
     # 1. who: economists at institutions in Nepal, and the register
     found, note = economists_in_nepal(oa, trial)
@@ -407,93 +450,123 @@ def main():
             data = oa.get("/authors", {"filter": f"orcid:{short(person['orcid'])}", "select": "id,display_name", "per_page": 5})
             hits = (data or {}).get("results") or []
             aid = short(hits[0]["id"]) if hits else ""
-        if not aid:                                              # still read their Scholar profile: the raw figures need nothing else
+        if not aid:                                              # still read their Scholar profile: the citations need nothing else
             aid = "R-" + (short(person.get("orcid")) or person.get("scholar") or re.sub(r"\W+", "", person.get("name", "")))
             print(f"Register: {person.get('name')!r} was not found in OpenAlex" + (f" ({oa.stopped})" if oa.stopped else " (give an ORCID or an OpenAlex author id)"), flush=True)
         named[aid] = person
         for other in [k for k, p in kept.items() if k != aid and k.startswith("R-") and p.get("scholar") and p.get("scholar") == person.get("scholar")]:
             kept.setdefault(aid, {}).update({k: v for k, v in kept.pop(other).items() if k in ("gs", "gs_raw", "scholar")})   # now found in OpenAlex
     candidates = [aid for aid, p in found.items() if p["works"] >= rules["min_works"] and aid not in left_out]
-    order = list(named) + sorted((a for a in candidates if a not in named), key=lambda a: -found[a]["works"])
-    if trial:
-        order = order[:len(named) + 6]
+    people = {k: v for k, v in kept.items() if k not in left_out}
+    for aid in list(named) + candidates:                         # a line for everyone, before their works are read
+        person = named.get(aid, {})
+        entry = people.setdefault(aid, {"id": aid})
+        entry["n"] = person.get("name") or entry.get("n") or (found.get(aid) or {}).get("n") or ""
+        entry["orcid"] = short(person.get("orcid")) or entry.get("orcid") or (found.get(aid) or {}).get("orcid") or ""
+        entry["confirmed"] = 1 if aid in named else 0
+        entry["basis"] = person.get("basis") or entry.get("basis") or "institution"
+        if person.get("scholar"):
+            entry["scholar"], entry["scholar_from"] = person["scholar"], "register"
+        if aid in named:
+            entry["listed"] = 1
+            entry["at"] = person.get("at") or entry.get("at") or ""
     print(f"Candidates: {len(candidates):,} authors with {rules['min_works']} or more such works; {len(named)} in the register", flush=True)
 
-    # 2. each researcher's works and the measures from them
-    people, asked = dict(kept), 0
+    # 2. the Scholar profile a researcher links from their own ORCID record
+    session, looked, linked = requests.Session(), 0, 0
+    for entry in sorted(people.values(), key=lambda p: -p.get("listed", 0)):
+        if out_of_time() or (trial and looked >= 8):
+            break
+        if entry.get("scholar_from") == "register" or not entry.get("orcid") or not stale(entry, "orcid_asked", ORCID_AGAIN_DAYS) or not (entry.get("listed") or "oa" not in entry):
+            continue
+        sid = scholar_on_orcid(session, entry["orcid"])
+        if sid is None:
+            print("ORCID: did not answer; the rest is asked on a later run", flush=True)
+            break
+        looked += 1
+        entry["orcid_asked"] = today.isoformat()
+        if sid:
+            linked += 1
+            entry["scholar"], entry["scholar_from"] = sid, "orcid"
+    print(f"ORCID: {looked} records looked at, {linked} link a Google Scholar profile; "
+          f"{sum(1 for p in people.values() if p.get('scholar'))} profiles known in all", flush=True)
+
+    # 3. Google Scholar: one profile page for each researcher whose profile is known. What the page said is kept (gs_raw).
+    scholar, done, fresh = Scholar(), 0, set()
+    for entry in sorted((p for p in people.values() if p.get("scholar") and (p.get("listed") or p.get("confirmed"))), key=lambda p: (-p.get("confirmed", 0), (p.get("gs_raw") or {}).get("read", ""))):
+        raw = entry.get("gs_raw")
+        if raw and raw.get("papers") is not None and not stale(raw, "read") and not (trial and entry.get("confirmed")):
+            continue
+        if scholar.refused or done >= (3 if trial else SCHOLAR_MOST) or out_of_time():
+            break
+        profile, said = scholar.profile(entry["scholar"])
+        if not profile:
+            print(f"Google Scholar: {entry['n']}: {said}", flush=True)
+            continue
+        done += 1
+        entry["gs_raw"] = profile
+        fresh.add(entry["id"])
+        if trial:
+            print(f"Google Scholar: {profile['name']} ({profile['place'][:60]}): citations {profile['c']}, h {profile['h']}, i10 {profile['i10']}; "
+                  f"{len(profile['papers'])} papers on the page" + (", and more beyond it" if profile["more"] else ""), flush=True)
+    waiting = sum(1 for p in people.values() if p.get("scholar") and not (p.get("gs_raw") or {}).get("papers") and (p.get("listed") or p.get("confirmed")))
+    print(f"Google Scholar: {done} profile pages read, {waiting} known profiles still to read" + (f"; then: {scholar.refused}" if scholar.refused else ""), flush=True)
+
+    # 4. each researcher's works in OpenAlex: who they are, and what the corrections need
+    order = sorted((a for a in list(named) + candidates if not a.startswith("R-")),
+                   key=lambda a: (0 if a in fresh or (redo and people[a].get("gs_raw")) else 1, -(found.get(a) or {}).get("works", 0)))
+    order = list(dict.fromkeys(order))
+    if trial:
+        order = order[:len(named) + 6]
+    asked = 0
     for aid in order:
         if out_of_time() or oa.stopped:
             break
-        have = people.get(aid)
-        if aid.startswith("R-"):
-            continue
-        if have and not stale(have, "asked") and aid not in named:
+        entry = people[aid]
+        again = aid in fresh or stale(entry, "asked") or (entry.get("gs_raw") and (redo or not entry.get("gs")))
+        if not again:
             continue
         works = works_of(oa, aid)
         if oa.stopped or not works:
             continue
         asked += 1
-        m = measure(aid, works, ratings, rules)
-        person = named.get(aid, {})
-        entry = {"id": aid, "n": person.get("name") or (found.get(aid) or {}).get("n") or "", "orcid": short(person.get("orcid")) or (found.get(aid) or {}).get("orcid") or "",
-                 "at": person.get("at") or m["at"], "country": m["country"], "np": m["np"], "basis": person.get("basis") or "institution",
-                 "works": m["works"], "econ": m["econ"], "first": m["first"], "latest": m["latest"], "self_share": m["self_share"],
-                 "oa": m["oa"], "rated": m["rated"], "flags": m["flags"], "asked": today.isoformat(), "confirmed": 1 if aid in named else 0,
-                 "scholar": person.get("scholar") or (have or {}).get("scholar") or "", "gs": (have or {}).get("gs"), "gs_raw": (have or {}).get("gs_raw"),
-                 "_rows": m["rows"]}
+        m = measure(aid, works, journals, ratings)
+        entry.update({"at": (named.get(aid) or {}).get("at") or m["at"], "country": m["country"], "np": m["np"], "works": m["works"], "econ": m["econ"],
+                      "first": m["first"], "latest": m["latest"], "self_share": m["self_share"], "oa": m["oa"], "flags": m["flags"], "asked": today.isoformat()})
         share = m["econ"] / m["works"] if m["works"] else 0
         entry["listed"] = 1 if aid in named or (m["np"] and share >= rules["min_share"] and m["econ"] >= rules["min_works"] and not m["flags"]) else 0
-        people[aid] = entry
+        if (entry.get("gs_raw") or {}).get("papers") is not None:
+            entry["gs"] = rank_on_scholar(entry["gs_raw"], m["rows"], m["self_share"], journals)
+    for aid, entry in people.items():                            # in the register but not in OpenAlex: Scholar's figures with no correction for self-citation
+        if aid.startswith("R-") and (entry.get("gs_raw") or {}).get("papers") is not None:
+            entry["gs"] = rank_on_scholar(entry["gs_raw"], None, None, journals)
     print(f"OpenAlex: works of {asked} researchers read in {oa.calls} questions" + (f"; stopped: {oa.stopped}" if oa.stopped else ""), flush=True)
 
-    # 3. Google Scholar, for those whose profile id is in the register. What a profile page said is kept (gs_raw), so the
-    #    measures can be worked out again when the weights change without asking Scholar again.
-    scholar, done = Scholar(), 0
-    for aid, person in named.items():
-        if not person.get("scholar"):
-            continue
-        entry = people.get(aid)
-        if not entry or "oa" not in entry:                       # OpenAlex has not answered for this person: the raw figures only
-            entry = people[aid] = {**(entry or {}), "id": aid, "n": person.get("name", ""), "orcid": short(person.get("orcid")), "at": person.get("at", ""),
-                                   "basis": person.get("basis") or "institution", "confirmed": 1, "listed": 1, "scholar": person["scholar"]}
-        raw = entry.get("gs_raw")
-        if (not raw or stale(raw, "read") or trial) and not scholar.refused and done < SCHOLAR_MOST and not out_of_time():
-            profile, said = scholar.profile(person["scholar"])
-            if profile:
-                done += 1
-                raw = entry["gs_raw"] = profile
-                if trial:
-                    print(f"Google Scholar: {profile['name']} ({profile['place'][:60]}): citations {profile['c']}, h {profile['h']}, i10 {profile['i10']}; "
-                          f"{len(profile['papers'])} papers on the page", flush=True)
-            else:
-                print(f"Google Scholar: {entry['n']}: {said}", flush=True)
-        if raw:
-            entry["gs"] = with_scholar({"rows": entry["_rows"], "self_share": entry["self_share"]} if "_rows" in entry else None, raw, rules["weights"])
-        elif entry.get("gs") and "_rows" not in entry:
-            pass                                                 # figures read by an earlier version, before the page itself was kept
-    print(f"Google Scholar: {done} profile pages read" + (f"; then: {scholar.refused}" if scholar.refused else ""), flush=True)
-
-    for entry in people.values():
-        entry.pop("_rows", None)
-    score = lambda p: ((p.get("gs") or {}).get("wc") if (p.get("gs") or {}).get("wc") is not None else (p.get("oa") or {}).get("wc")) or 0   # noqa: E731
-    listed = sorted((p for p in people.values() if p.get("listed")), key=lambda p: -score(p))
+    ranked = sorted((p for p in people.values() if p.get("listed") and p.get("gs")), key=lambda p: -p["gs"]["score"])
+    everyone = sorted(people.values(), key=lambda p: (0 if p.get("listed") and p.get("gs") else 1 if p.get("listed") else 2, -((p.get("gs") or {}).get("score") or 0), p.get("n", "")))
     OUT.write_text(json.dumps({
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "v": VERSION,
-        "status": "pilot: not checked person by person and not shown on the site",
+        "status": "pilot: not checked person by person and not shown to visitors",
         "rules": rules,
-        "note": "n name, at institution, np the latest work is from an institution in Nepal, basis why the person is counted, works and econ how many works and how many in economics, "
-                "self_share the share of citations that come from the researcher's own papers, oa measures on OpenAlex's counts, gs measures on Google Scholar's counts "
-                "(c citations, h, i10, cc citations after self-citations are taken out, ch h-index on those, wc corrected citations x journal weight / authors, pp journal weight / authors), "
-                "listed 1 if the person meets the rules, confirmed 1 if the administrator entered them, flags reasons to check the record by hand.",
-        "counts": {"people": len(people), "listed": len(listed), "with_scholar": sum(1 for p in people.values() if p.get("gs"))},
-        "people": sorted(people.values(), key=lambda p: (-p.get("listed", 0), -score(p))),
+        "abdc": bool(ratings),
+        "note": "n name, at institution, listed 1 if the person meets the rules or was entered by the administrator, scholar the id of their Google Scholar profile and scholar_from where it was found "
+                "(register, or the researcher's own ORCID record). gs: the ranking figures on Google Scholar's counts: c citations, h, i10, papers on the profile page (more 1 if the profile has more "
+                "than the page lists), avg citations per paper, self the share taken out as self-citation, cc corrected citations, cavg corrected citations per paper, ch h-index on corrected citations, "
+                "score the sum over papers of corrected citations x journal weight / authors, lines one line a paper (t title, y year, j journal, c citations, s self-cited share and sb whether it was "
+                "measured on the paper, taken from the researcher's overall share or not available, cc corrected, n authors, nm 1 if Scholar shows only some of the authors, r journal rating, w weight, x the paper's score). "
+                "oa: OpenAlex's own count of citations and self-citations, used only to measure the self-cited share. gs_raw: what the profile page said.",
+        "counts": {"people": len(people), "listed": sum(1 for p in people.values() if p.get("listed")), "ranked": len(ranked),
+                   "profiles_known": sum(1 for p in people.values() if p.get("scholar") and p.get("listed")), "scholar_refused": scholar.refused},
+        "people": everyone,
     }, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(f"OK {OUT}: {len(people)} researchers held, {len(listed)} meet the rules, {sum(1 for p in people.values() if p.get('gs'))} with Google Scholar figures", flush=True)
+    print(f"OK {OUT}: {len(people)} researchers held, {sum(1 for p in people.values() if p.get('listed'))} meet the rules, {len(ranked)} ranked on Google Scholar figures", flush=True)
     if trial:
-        for p in [x for x in listed if "oa" in x][:12]:
-            print(f"  {p['n'][:28]:28} {p['at'][:30]:30} works {p['works']:3} econ {p['econ']:3} | OpenAlex c {p['oa']['c']:5} h {p['oa']['h']:2} | corrected {p['oa']['cc']:5} "
-                  f"(self {p['self_share']:.0%}) | weighted {p['oa']['wc']:8.1f} | {p['rated']}", flush=True)
+        for p in ranked[:12]:
+            g = p["gs"]
+            print(f"  {p['n'][:28]:28} {p.get('at', '')[:26]:26} Scholar c {g['c']:5} papers {g['papers']:3} avg {g['avg']:6.1f} | self {g['self']:.0%} corrected {g['cc']:7.1f} | score {g['score']:7.1f}", flush=True)
+            for x in g["lines"][:3]:
+                print(f"      {x['c']:4} x (1 - {x['s']:.2f}) x {x['w']} / {x['n']} = {x['x']:7.2f}  [{x['r']}] {x['j'][:30]:30} {x['t'][:50]}", flush=True)
 
 
 if __name__ == "__main__":

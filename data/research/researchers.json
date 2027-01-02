@@ -1,12 +1,30 @@
 {
-  "note": "The register behind the researcher measures (pilot, not shown on the site). 'people' are researchers the administrator has confirmed: name, ORCID or OpenAlex author id (one of the two is needed to find their works), the id of their Google Scholar profile (the part after user= in the profile's address), and basis: 'institution' for someone at an institution in Nepal, 'origin' for a researcher of Nepali origin working abroad. Origin is entered only when the researcher or the administrator states it; it is never guessed from a name. 'leave_out' lists OpenAlex author ids that must not be counted (a wrong match, or someone who asked to be left out). 'rules' can be changed here: min_works and min_share decide who is found automatically; weights are the journal weights of the third measure (ABDC rating).",
+  "note": "The register behind the researcher ranking (pilot). 'people' are researchers the administrator has confirmed: name, ORCID or OpenAlex author id (one of the two is needed to measure self-citations), the id of their Google Scholar profile (the part after user= in the profile's address), and basis: 'institution' for someone at an institution in Nepal, 'origin' for a researcher of Nepali origin working abroad. Origin is entered only when the researcher or the administrator states it; it is never guessed from a name. 'leave_out' lists OpenAlex author ids that must not be counted (a wrong match, or someone who asked to be left out). 'rules': min_works and min_share decide who is found automatically; nepal_top_journals are the domestic journals that take the weight 'nepal_top'; weights are the journal weights (ABDC ratings A*, A, B, C; nepal_top; and 'other' for every other journal, working paper or book).",
   "rules": {
     "min_works": 3,
     "min_share": 0.4,
-    "weights": {"A*": 2.0, "A": 1.5, "B": 1.25, "C": 1.0, "unranked": 0.75}
+    "nepal_top_journals": [
+      "NRB Economic Review",
+      "Nepal Rastra Bank Economic Review",
+      "Economic Journal of Nepal"
+    ],
+    "weights": {
+      "A*": 2.0,
+      "A": 1.5,
+      "B": 1.25,
+      "C": 1.0,
+      "nepal_top": 1.0,
+      "other": 0.75
+    }
   },
   "people": [
-    {"name": "Rohan Byanjankar", "orcid": "0000-0002-3619-6207", "scholar": "HLkbYnMAAAAJ", "at": "Nepal Rastra Bank", "basis": "institution"}
+    {
+      "name": "Rohan Byanjankar",
+      "orcid": "0000-0002-3619-6207",
+      "scholar": "HLkbYnMAAAAJ",
+      "at": "Nepal Rastra Bank",
+      "basis": "institution"
+    }
   ],
   "leave_out": []
 }
