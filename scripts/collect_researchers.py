@@ -7,11 +7,14 @@ Who is counted
 - added by hand in data/research/researchers.json: anyone the administrator confirms, including researchers of
   Nepali origin working abroad. Origin is never guessed from a name.
 
-Only Google Scholar's citation counts enter the ranking, so a researcher is ranked once their Scholar profile is known
-and has been read. A profile is known when the administrator enters its id in the register, or when the researcher
-has put the link to it on their own ORCID record. Profiles cannot be looked up by name: Google Scholar's robots.txt
-does not allow its author search to robots. One profile page a researcher is read, slowly, and only while that
-robots.txt allows profile pages; if Scholar refuses once, it is left alone for the rest of the run.
+Only Google Scholar's citation counts enter the ranking, so a researcher is ranked once their Scholar profile page has
+been added. Google Scholar is not read automatically: it refused most of this update's requests, and it gives no bulk
+access. A person opens the profile in their own browser, shows all its papers, saves the page as HTML and uploads the
+file to data/research/scholar_saved/. This script reads the figures from the saved file (nothing is asked of Google
+Scholar), keeps them in data/research/scholar_pages.json and removes the file. The page says whose profile it is: it
+is matched to a researcher by the profile's id if that is known (the register, or the researcher's own ORCID record)
+and otherwise by name. (Setting "scholar_requests": true in the register's rules makes the script ask Google Scholar
+itself for one profile page a researcher, slowly and only where its robots.txt allows; it is off.)
 
 The measures, for each paper on the profile page
   citations            as Google Scholar counts them
@@ -59,9 +62,11 @@ SCHOLAR_MOST = 40                    # profile pages in one run
 VERSION = 3                          # raised when the rules below change, so that everyone is worked out again
 ECON_FIELD = "20"                    # OpenAlex: Economics, Econometrics and Finance
 SKIP_TYPES = {"paratext", "erratum", "retraction", "peer-review", "dataset", "supplementary-materials", "editorial", "letter", "grant", "standard"}
+SAVED = Path("data/research/scholar_saved")
+PAGES = Path("data/research/scholar_pages.json")
 ORCID = "https://pub.orcid.org/v3.0"
 ORCID_AGAIN_DAYS = 90
-DEFAULT_RULES = {"min_works": 3, "min_share": 0.4,
+DEFAULT_RULES = {"min_works": 3, "min_share": 0.4, "scholar_requests": False,
                  "nepal_top_journals": ["NRB Economic Review", "Economic Journal of Nepal"],
                  "weights": {"A*": 2.0, "A": 1.5, "B": 1.25, "C": 1.0, "nepal_top": 1.0, "other": 0.75}}
 
@@ -386,6 +391,42 @@ class Scholar:
         return found, "ok"
 
 
+def name_tokens(name: str) -> set:
+    return {t for t in re.sub(r"[^a-z ]+", " ", html.unescape(str(name or "")).lower().replace(".", " ")).split() if len(t) > 1 and t not in ("dr", "prof", "phd", "mr", "ms", "mrs")}
+
+
+def same_person(a: str, b: str) -> bool:
+    """Two spellings of one name: the same words, or all the words of the shorter within the longer (at least two)."""
+    x, y = name_tokens(a), name_tokens(b)
+    small, large = (x, y) if len(x) <= len(y) else (y, x)
+    return len(small) >= 2 and small <= large
+
+
+def saved_pages(today: str) -> dict:
+    """Profile pages a person saved from their own browser: read, kept as figures in scholar_pages.json, and the files removed."""
+    store = json.loads(PAGES.read_text(encoding="utf-8")) if PAGES.exists() else {}
+    pages, added = dict(store.get("pages") or {}), 0
+    for path in sorted(SAVED.rglob("*")) if SAVED.exists() else []:
+        if not path.is_file() or path.name == "README.md":
+            continue
+        if path.suffix.lower() in (".html", ".htm"):
+            text = path.read_text(encoding="utf-8", errors="replace")
+            profile = scholar_profile(text)
+            sid = re.search(r"citations\?(?:[^\s\"'<>]*?(?:&amp;|&))?user=([\w-]{8,20})", text)
+            if profile and sid:
+                profile.update({"read": today, "by": "a page saved by hand", "file": path.name[:80]})
+                pages[sid.group(1)] = profile
+                added += 1
+                print(f"Saved page: {profile['name']} ({profile['place'][:50]}): citations {profile['c']}, {len(profile['papers'])} papers" + (", and more not shown on the page" if profile["more"] else ""), flush=True)
+            else:
+                print(f"Saved page: {path.name[:60]} is not a Google Scholar profile page, or its figures were not found", flush=True)
+        path.unlink()                                            # only the figures are kept, not the page
+    if added or not PAGES.exists():
+        PAGES.write_text(json.dumps({"note": "Figures read from Google Scholar profile pages that a person saved from their own browser and uploaded to data/research/scholar_saved/. "
+                                             "Key: the profile's id. read: the day the file was added.", "pages": dict(sorted(pages.items()))}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return pages
+
+
 def scholar_on_orcid(session, orcid: str):
     """The id of the Google Scholar profile a researcher links from their own ORCID record ('' if none; None if ORCID did not answer)."""
     try:
@@ -491,26 +532,40 @@ def main():
     print(f"ORCID: {looked} records looked at, {linked} link a Google Scholar profile; "
           f"{sum(1 for p in people.values() if p.get('scholar'))} profiles known in all", flush=True)
 
-    # 3. Google Scholar: one profile page for each researcher whose profile is known. What the page said is kept (gs_raw).
-    scholar, done, fresh = Scholar(), 0, set()
-    for entry in sorted((p for p in people.values() if p.get("scholar") and (p.get("listed") or p.get("confirmed"))), key=lambda p: (-p.get("confirmed", 0), (p.get("gs_raw") or {}).get("read", ""))):
-        raw = entry.get("gs_raw")
-        if raw and raw.get("papers") is not None and not stale(raw, "read") and not (trial and entry.get("confirmed")):
-            continue
-        if scholar.refused or done >= (3 if trial else SCHOLAR_MOST) or out_of_time():
-            break
-        profile, said = scholar.profile(entry["scholar"])
-        if not profile:
-            print(f"Google Scholar: {entry['n']}: {said}", flush=True)
-            continue
-        done += 1
-        entry["gs_raw"] = profile
-        fresh.add(entry["id"])
-        if trial:
-            print(f"Google Scholar: {profile['name']} ({profile['place'][:60]}): citations {profile['c']}, h {profile['h']}, i10 {profile['i10']}; "
-                  f"{len(profile['papers'])} papers on the page" + (", and more beyond it" if profile["more"] else ""), flush=True)
-    waiting = sum(1 for p in people.values() if p.get("scholar") and not (p.get("gs_raw") or {}).get("papers") and (p.get("listed") or p.get("confirmed")))
-    print(f"Google Scholar: {done} profile pages read, {waiting} known profiles still to read" + (f"; then: {scholar.refused}" if scholar.refused else ""), flush=True)
+    # 3. Google Scholar figures: from the profile pages people saved and uploaded. Nothing is asked of Google Scholar unless the register says so.
+    pages, fresh, unmatched = saved_pages(today.isoformat()), set(), []
+    owner = {p["scholar"]: p for p in people.values() if p.get("scholar")}
+    for sid, page in pages.items():
+        entry = owner.get(sid)
+        if not entry:                                            # whose page is it? by name, among the researchers held
+            same = [p for p in people.values() if not p.get("scholar") and same_person(p.get("n", ""), page["name"])]
+            same = [p for p in same if p.get("listed")] or same
+            if len(same) != 1:
+                unmatched.append({"scholar": sid, "name": page["name"], "place": page["place"], "c": page["c"], "why": "no researcher of this name is held" if not same else "more than one researcher has this name"})
+                continue
+            entry = same[0]
+            entry["scholar"], entry["scholar_from"] = sid, "saved page"
+        if (entry.get("gs_raw") or {}).get("read", "") < page["read"] or not (entry.get("gs_raw") or {}).get("papers"):
+            entry["gs_raw"] = page
+            fresh.add(entry["id"])
+        entry["name_differs"] = 0 if same_person(entry.get("n", ""), page["name"]) else 1
+    print(f"Saved pages: {len(pages)} held, {len(fresh)} new or newer, {len(unmatched)} not matched to a researcher", flush=True)
+    scholar, done = Scholar(), 0
+    if rules.get("scholar_requests"):
+        for entry in sorted((p for p in people.values() if p.get("scholar") and (p.get("listed") or p.get("confirmed"))), key=lambda p: (-p.get("confirmed", 0), (p.get("gs_raw") or {}).get("read", ""))):
+            raw = entry.get("gs_raw")
+            if raw and raw.get("papers") is not None and not stale(raw, "read"):
+                continue
+            if scholar.refused or done >= (3 if trial else SCHOLAR_MOST) or out_of_time():
+                break
+            profile, said = scholar.profile(entry["scholar"])
+            if not profile:
+                print(f"Google Scholar: {entry['n']}: {said}", flush=True)
+                continue
+            done += 1
+            entry["gs_raw"] = profile
+            fresh.add(entry["id"])
+        print(f"Google Scholar: {done} profile pages read" + (f"; then: {scholar.refused}" if scholar.refused else ""), flush=True)
 
     # 4. each researcher's works in OpenAlex: who they are, and what the corrections need
     order = sorted((a for a in list(named) + candidates if not a.startswith("R-")),
@@ -557,7 +612,8 @@ def main():
                 "measured on the paper, taken from the researcher's overall share or not available, cc corrected, n authors, nm 1 if Scholar shows only some of the authors, r journal rating, w weight, x the paper's score). "
                 "oa: OpenAlex's own count of citations and self-citations, used only to measure the self-cited share. gs_raw: what the profile page said.",
         "counts": {"people": len(people), "listed": sum(1 for p in people.values() if p.get("listed")), "ranked": len(ranked),
-                   "profiles_known": sum(1 for p in people.values() if p.get("scholar") and p.get("listed")), "scholar_refused": scholar.refused},
+                   "profiles_known": sum(1 for p in people.values() if p.get("scholar") and p.get("listed")), "pages": len(pages), "scholar_refused": scholar.refused},
+        "unmatched": unmatched,
         "people": everyone,
     }, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"OK {OUT}: {len(people)} researchers held, {sum(1 for p in people.values() if p.get('listed'))} meet the rules, {len(ranked)} ranked on Google Scholar figures", flush=True)

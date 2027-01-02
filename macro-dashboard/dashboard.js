@@ -2692,9 +2692,9 @@ function renderAdmin() {
         const g = p.gs, total = (key) => g.lines.reduce((t, x) => t + x[key], 0);
         const basis = { paper: "", researcher: " †", none: " ‡" };
         return el("div", { class: "paper-lines" },
-          el("p", { class: "note" }, `${p.n}: ${fmt(g.c, 0)} citations on Google Scholar, read ${fullDay(g.read)}. `,
+          el("p", { class: "note" }, `${p.n}: ${fmt(g.c, 0)} citations on Google Scholar, from the profile page added on ${fullDay(g.read)}. `,
             el("a", { href: `https://scholar.google.com/citations?user=${p.scholar}`, target: "_blank", rel: "noopener", text: "Open the Google Scholar profile" }),
-            p.scholar_from === "orcid" ? " (the researcher links it from their ORCID record)" : " (entered by the administrator)",
+            p.scholar_from === "orcid" ? " (the researcher links it from their ORCID record)" : p.scholar_from === "saved page" ? " (matched to the researcher by name)" : " (entered by the administrator)", p.name_differs ? ` The profile is in the name “${g.name}”: check that it is the same person.` : "",
             g.more ? `. The profile has more papers than the ${g.papers} the page lists; their citations are in the total, but the per-paper figures and the score use the listed papers only.` : ".",
             g.corrected ? "" : " Self-citations could not be measured: the researcher's works were not found in OpenAlex."),
           el("div", { class: "table-wrap", style: "max-height:none" }, el("table", { class: "flat" },
@@ -2714,7 +2714,7 @@ function renderAdmin() {
         const rows = rowsNow();
         count.textContent = `${fmt(rows.length, 0)} ${rows.length === 1 ? "researcher" : "researchers"}`;
         if (!rows.length) {
-          put(table, el("div", { class: "empty", text: state.show === "ranked" && !ranked.length ? "No researcher's Google Scholar profile has been read yet." : "No researcher matches." }));
+          put(table, el("div", { class: "empty", text: state.show === "ranked" && !ranked.length ? "No researcher's Google Scholar page has been added yet. See “Add a researcher's Google Scholar page” above." : "No researcher matches." }));
           return;
         }
         const head = state.show === "ranked"
@@ -2724,7 +2724,8 @@ function renderAdmin() {
         const line = (p, i) => {
           if (state.show !== "ranked") {
             return [el("tr", {}, person(p), el("td", { class: "num", text: fmt(p.works || 0, 0) }), el("td", { class: "num", text: fmt(p.econ || 0, 0) }),
-              el("td", { text: state.show === "others" ? why(p) : p.scholar ? `Known (${p.scholar_from === "orcid" ? "from the researcher's ORCID record" : "entered by the administrator"}); not read yet` : "Not known" }))];
+              state.show === "others" ? el("td", { text: why(p) }) : el("td", {}, p.scholar ? el("a", { href: `https://scholar.google.com/citations?user=${p.scholar}&hl=en`, target: "_blank", rel: "noopener", text: "Open the profile" }) : "Profile not known",
+                p.scholar ? ` (${p.scholar_from === "orcid" ? "linked from the researcher's ORCID record" : "entered by the administrator"}); page not added yet` : "; page not added yet"))];
           }
           const open = state.open === p.id;
           return [el("tr", { class: open ? "open" : null }, el("td", { class: "num", text: String(i + 1) }), person(p),
@@ -2761,11 +2762,21 @@ function renderAdmin() {
               el("table", { class: "flat weights" }, el("tbody", {}, weightRow("A*", "ABDC A*"), weightRow("A", "ABDC A"), weightRow("B", "ABDC B"), weightRow("C", "ABDC C"),
                 weightRow("nepal_top", `Top domestic journals: ${(rules.nepal_top_journals || []).filter((n) => !/^Nepal Rastra Bank/.test(n)).join(" and ")}`), weightRow("other", "Every other journal, working paper, report or book"))))),
           el("p", { class: "note" }, "Score of a paper = citations × (1 − self-cited share) × journal weight ÷ authors; a researcher's score is the sum over their papers. The table can be ranked by any column: citations, citations per paper, corrected citations, corrected citations per paper, or the score. ",
-            "“Show papers” gives every paper's line, so each figure can be checked. A researcher is ranked only once their Google Scholar profile is known (entered by the administrator, or linked by the researcher from their ORCID record) and has been read; Scholar's author search is closed to automatic reading. ",
+            "“Show papers” gives every paper's line, so each figure can be checked. A researcher is ranked once their Google Scholar profile page has been added; Google Scholar is not read automatically. ",
             `Who is counted: at least ${rules.min_works || 3} economics works written at an institution in Nepal, recent works mainly from Nepal, and economics as at least ${fmt(100 * (rules.min_share || 0), 0)}% of their works; researchers of Nepali origin abroad are added by the administrator. The rules and weights are in `,
             el("code", { text: "data/research/researchers.json" }), ".")),
-        el("div", { class: "facts" }, fact(fmt(ranked.length, 0), "Researchers ranked", "Google Scholar profile read", true), fact(fmt(ranked.length + waiting.length, 0), "Meet the rules", "economists at institutions in Nepal"),
-          fact(fmt(counts.profiles_known ?? ranked.length, 0), "Scholar profiles known", "from the register or ORCID records"), fact(d.generated_utc ? nepalStamp(d.generated_utc).replace(" Nepal time", "") : "n/a", "Last worked out", "Nepal time")),
+        el("details", { class: "card method", open: ranked.length && !(d.unmatched || []).length ? null : "" }, el("summary", { text: "Add a researcher's Google Scholar page" }),
+          el("p", { class: "note", text: "Google Scholar gives no bulk access and refused most of the update's requests, so its pages are not read automatically. A person adds each profile:" }),
+          el("ol", {}, el("li", { text: "Open the researcher's profile on Google Scholar in your browser." }),
+            el("li", { text: "Press “Show more” under the list of papers until every paper is shown." }),
+            el("li", { text: "Save the page: “Save page as…”, type “Web page, HTML only”. Any file name will do." }),
+            el("li", {}, "Upload the file to ", el("a", { href: "https://github.com/rohanbyanjankar/rohanbyanjankar.github.io/upload/main/data/research/scholar_saved", target: "_blank", rel: "noopener", text: "the scholar_saved folder on GitHub" }),
+              " (several files can be uploaded at once).")),
+          el("p", { class: "note", text: "A few minutes later the update reads the figures from the file, removes the file and ranks the researcher. The page itself says whose profile it is; it is matched to a researcher by name. To bring someone's figures up to date, upload their page again." }),
+          (d.unmatched || []).length ? el("div", { class: "msg warn" }, "Pages that could not be matched to a researcher: ",
+            d.unmatched.map((u) => `${u.name}${u.place ? ` (${u.place})` : ""}: ${u.why}`).join("; "), ". To rank someone who is not found automatically, add them to the register with their ORCID and this profile's id.") : null),
+        el("div", { class: "facts" }, fact(fmt(ranked.length, 0), "Researchers ranked", "Google Scholar page added", true), fact(fmt(ranked.length + waiting.length, 0), "Meet the rules", "economists at institutions in Nepal"),
+          fact(fmt(counts.pages ?? ranked.length, 0), "Scholar pages held", "saved by hand and uploaded"), fact(d.generated_utc ? nepalStamp(d.generated_utc).replace(" Nepal time", "") : "n/a", "Last worked out", "Nepal time")),
         counts.scholar_refused ? el("div", { class: "msg info", text: `At the last update: ${counts.scholar_refused}. The profiles still to read are tried again at the next update.` }) : null,
         el("div", { class: "visit-bar" }, seg, search, count, el("button", { class: "btn", type: "button", text: "Download the ranking (CSV)", onclick: csvRanking }), el("button", { class: "btn", type: "button", text: "Download every paper's line (CSV)", onclick: csvPapers })),
         table);

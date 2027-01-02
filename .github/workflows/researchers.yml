@@ -1,9 +1,9 @@
 name: Researcher measures (pilot)
 
-# A pilot, not shown on the site: economists at institutions in Nepal (and researchers the administrator has entered in
-# data/research/researchers.json), with three citation measures: Google Scholar's own figures, the same after
-# self-citations are taken out, and a measure weighted by journal rating and number of authors. See
-# scripts/collect_researchers.py for the rules. Runs when started by hand or when the register or the script changes.
+# A pilot shown only to administrators: economists at institutions in Nepal ranked on Google Scholar citations, corrected
+# for self-citation, journal and number of authors. Google Scholar is not asked: the figures come from profile pages a
+# person saved and uploaded to data/research/scholar_saved/. See scripts/collect_researchers.py for the rules. Runs on
+# the update schedule, when started by hand, and when a page is uploaded or the register or the script changes.
 on:
   workflow_dispatch:
     inputs:
@@ -16,6 +16,7 @@ on:
     paths:
       - scripts/collect_researchers.py
       - data/research/researchers.json
+      - data/research/scholar_saved/**
       - .github/workflows/researchers.yml
 
 permissions:
@@ -49,7 +50,7 @@ jobs:
         run: python scripts/collect_researchers.py ${{ inputs.trial && '--trial' || '' }}
       - name: Save
         run: |
-          git add data/research/researchers_pilot.json
+          git add -A data/research/researchers_pilot.json data/research/scholar_pages.json data/research/scholar_saved
           if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

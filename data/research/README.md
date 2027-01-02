@@ -29,7 +29,8 @@ All of it is collected by `.github/workflows/research.yml`, which the update sch
 `researchers.json` is the register kept by hand: the rules, the journal weights, the top domestic journals, and the
 researchers the administrator has confirmed (with the id of their Google Scholar profile). `researchers_pilot.json` is
 built by `scripts/collect_researchers.py` (workflow "Researcher measures (pilot)"). Only Google Scholar's citation
-counts enter the ranking; a researcher is ranked once their Scholar profile is known (register, or linked from their
-own ORCID record) and has been read. For each paper: citations x (1 - self-cited share) x journal weight / authors,
+counts enter the ranking; a researcher is ranked once a person has saved their Scholar profile page and uploaded it to
+`scholar_saved/` (Google Scholar is not read automatically; the figures read from the pages are kept in
+`scholar_pages.json`). For each paper: citations x (1 - self-cited share) x journal weight / authors,
 with the self-cited share measured in OpenAlex. Every paper's line is kept in the file. It needs the repository secret
 `OPENALEX_API_KEY`. Nepali origin is never guessed from a name: it is entered in the register.
