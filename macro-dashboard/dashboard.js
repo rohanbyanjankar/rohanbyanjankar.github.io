@@ -3921,12 +3921,12 @@ const SECTOR_BRIEF = { real: "GDP, growth and the structure of the economy", pri
  * keyboard; one open menu closes the other.
  */
 const openMenus = new Set();
-function navMenu(bar, { id, label, items, current, brief, count, head, note }) {
+function navMenu(bar, { id, label, items, current, brief, count, countAttr = "data-count", onOpen, head, note }) {
   const here = items.find((x) => x.key === current), wide = !!head;
   const menu = el("div", { class: "submenu" + (wide ? " wide" : ""), id, hidden: "" },
     head ? el("p", { class: "submenu-head", text: head }) : null,
     items.map((x) => el("a", { href: `#/${x.key}`, "aria-current": x.key === current ? "page" : null },
-      el("b", {}, el("span", { text: x.label }), count ? el("i", { "data-count": x.key, text: count(x.key) }) : null), el("span", { text: brief[x.key] || "" }))),
+      el("b", {}, el("span", { text: x.label }), count ? el("i", { [countAttr]: x.key, text: count(x.key) }) : null), el("span", { text: brief[x.key] || "" }))),
     note ? el("p", { class: "submenu-note", text: note }) : null);
   const button = el("button", { type: "button", class: "tab-more" + (here ? " current" : ""), "aria-expanded": "false", "aria-controls": id, "aria-haspopup": "true" },
     label, here ? el("span", { class: "sr-only", text: `: ${here.label}` }) : null, el("span", { class: "caret", "aria-hidden": "true" }));
@@ -3935,7 +3935,7 @@ function navMenu(bar, { id, label, items, current, brief, count, head, note }) {
     menu.style.left = `${Math.max(8, Math.min(r.left - host.left, host.width - width - 8))}px`; };
   const close = () => { clearTimeout(closing); menu.hidden = true; button.setAttribute("aria-expanded", "false"); openMenus.delete(close); };
   const open = () => { clearTimeout(closing); for (const other of [...openMenus]) if (other !== close) other(); place(); if (menu.hidden) openedAt = Date.now(); menu.hidden = false; button.setAttribute("aria-expanded", "true"); openMenus.add(close);
-    if (count) loadResearch().catch(() => {}); };
+    if (onOpen) onOpen(menu); };
   const closeSoon = () => { clearTimeout(closing); closing = setTimeout(close, 220); };
   for (const part of [button, menu]) { part.addEventListener("mouseenter", open); part.addEventListener("mouseleave", closeSoon); }
   // A tap first "hovers" and then clicks: a click right after the menu opened leaves it open.
@@ -3956,10 +3956,18 @@ function renderNav(current) {
   const sectors = SECTIONS.filter((x) => x.category), research = SECTIONS.filter((x) => x.group === "research"), top = SECTIONS.filter((x) => !x.category && (!x.group || x === research[0]));
   for (const old of bar.querySelectorAll(".submenu")) old.remove();
   openMenus.clear();
-  const researchMenu = navMenu(bar, { id: "researchMenu", label: "Research", items: research, current, brief: RESEARCH_BRIEF, count: researchCount,
+  const researchMenu = navMenu(bar, { id: "researchMenu", label: "Research", items: research, current, brief: RESEARCH_BRIEF, count: researchCount, onOpen: () => loadResearch().catch(() => {}),
     head: "Research on Nepal's economy: the studies, the institutes, the blogs and the data behind them.",
     note: "A listing is not a ranking or an endorsement." });
-  const sectorMenu = navMenu(bar, { id: "sectorMenu", label: "Sectors", items: sectors, current, brief: SECTOR_BRIEF });
+  const sectorCount = (key) => {                                 // how many indicators the sector holds, once the list is read
+    const section = SECTIONS.find((x) => x.key === key); let n = 0;
+    for (const x of store.series.values()) if (x.category === section.category && x.active !== false) n += 1;
+    return n ? `${fmt(n, 0)} ${n === 1 ? "indicator" : "indicators"}` : "";
+  };
+  const sectorMenu = navMenu(bar, { id: "sectorMenu", label: "Sectors", items: sectors, current, brief: SECTOR_BRIEF, count: sectorCount, countAttr: "data-sector-count",
+    onOpen: (menu) => { for (const node of menu.querySelectorAll("[data-sector-count]")) node.textContent = sectorCount(node.getAttribute("data-sector-count")); },
+    head: "Nepal's economy sector by sector: each indicator with its latest figure, its history and a chart.",
+    note: "Figures are gathered from their publishers and checked every day; each indicator names its source." });
   put(nav, ...top.map((x) => x.group ? researchMenu.button : el("a", { href: `#/${x.key}`, "aria-current": x.key === current ? "page" : null }, x.label,
       x.key === "releases" && newReleases().length ? el("span", { class: "count", text: String(newReleases().length) }) : null)),
     el("span", { class: "sep", "aria-hidden": "true" }), sectorMenu.button);
