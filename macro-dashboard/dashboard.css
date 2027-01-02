@@ -1023,3 +1023,13 @@ textarea.post-source { display: block; width: 100%; max-width: none; min-height:
   .signin-desk .hero-credit { left: 20px; bottom: 6px; }
   .signin-form { padding: 24px 20px 22px; }
 }
+
+/* Administrator: the security record */
+.pill.warn { background: var(--notice-bg); color: var(--notice); }
+.security-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 16px; border-bottom: 1px solid var(--line-2); }
+table.security td { vertical-align: top; }
+table.security td.when { white-space: nowrap; }
+table.security td.wide { min-width: 260px; max-width: 460px; }
+td.num.neg { color: var(--neg); font-weight: 650; }
+.security-checks > summary { padding: 10px 16px; font-size: 13.5px; font-weight: 650; color: var(--navy); cursor: pointer; }
+#page .admin-panel > .card + .card, #page .admin-panel > .card + details.card, #page .admin-panel > .facts + .card { margin-top: 14px; }

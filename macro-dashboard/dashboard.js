@@ -2665,6 +2665,128 @@ function renderAdmin() {
         : el("div", { class: "empty", text: "Nothing has been recorded yet." })));
   };
 
+  // ---------------------------------------------------------------- security
+  // What the six-hourly check of the access logs has recorded. The Observatory, Revenue Intelligence and Suggestions share one database, so this is the record for all three.
+  const SECURITY_KINDS = { password_signin_ok: "Sign-in with a password", password_signin_failed: "Failed sign-in", signup_ok: "Account created", registration_refused: "Registration refused",
+    code_attempt: "Access code tried", revenue_read: "Revenue data read", request_refused: "Request refused", table_write: "Write to a table", admin_function_refused: "Administrator function refused",
+    account_email_request: "Account email requested", owner_key_use: "Owner key used", control_panel_use: "Supabase control panel used" };
+  const SECURITY_LEVELS = { alert: ["Alert", "bad"], notice: ["Notice", "warn"], info: ["Normal", ""] };
+  const panelSecurity = async (host) => {
+    const state = { level: "notice", days: 30, q: "" };
+    const kindName = (k) => SECURITY_KINDS[k] || String(k || "").replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+    const from = (e) => (e.address || (["owner_key_use", "control_panel_use", "signup_ok"].includes(e.kind) ? "Several addresses" : "Not recorded")) + (e.country ? `, ${e.country}` : "");
+    const when = (e) => { const a = stampOrDash(e.first_seen), b = stampOrDash(e.last_seen); return Math.abs(new Date(e.last_seen) - new Date(e.first_seen)) < 6e4 ? a : `${a} to ${a.slice(0, -7) === b.slice(0, -7) ? b.slice(-5) : b}`; };
+    const read = async () => {
+      put(host, el("div", { class: "empty", text: "Reading the security record…" }));
+      const since = encodeURIComponent(new Date(Date.now() - 90 * 864e5).toISOString()), soft = (promise) => promise.catch(() => null);
+      let data;
+      try {
+        const [events, checks, accounts, members, codes, blog] = await Promise.all([
+          rest(`/rest/v1/security_events?select=first_seen,last_seen,kind,severity,summary,who,address,country,requests&last_seen=gte.${since}&order=last_seen.desc&limit=1000`),
+          rest("/rest/v1/security_checks?select=checked_at,window_start,window_end,events,alerts,source&order=checked_at.desc&limit=60"),
+          soft(rest("/rest/v1/profiles?select=id,display_name,email,role,created_at&email=not.is.null&order=created_at.asc&limit=200")),
+          soft(rest("/rest/v1/observatory_members?select=user_id,email,active,blog_role")), soft(rpc("list_viewer_access_codes")), soft(rpc("neo_blog_state"))]);
+        data = { events: events || [], checks: checks || [], accounts, members: members || [], codes, blog };
+      } catch (err) { if (alive()) put(host, el("div", { class: "msg error", text: `The security record could not be read. ${reason(err)}` })); return; }
+      if (alive()) draw(data);
+    };
+    const draw = ({ events, checks, accounts, members, codes, blog }) => {
+      const now = Date.now(), last = checks[0], lateHours = last ? (now - new Date(last.checked_at)) / 36e5 : null;
+      const within = (days) => events.filter((e) => now - new Date(e.last_seen) <= days * 864e5);
+      const alerts7 = within(7).filter((e) => e.severity === "alert").length, failed7 = within(7).filter((e) => e.kind === "password_signin_failed").reduce((n, e) => n + (e.requests || 1), 0);
+      const activeMember = new Set(members.filter((m) => m.active).map((m) => m.user_id));
+      const canEnter = (accounts || []).filter((a) => a.role !== "pending" || activeMember.has(a.id));      // a contributor may have no access to the revenue app
+      const liveCodes = (codes || []).filter((c) => !c.revoked_at && new Date(c.expires_at) > new Date() && c.use_count < c.max_uses);
+      const fact = (value_, label, sub, lead) => el("div", { class: "fact" + (lead ? " lead" : "") }, el("b", { text: value_ }), el("span", { text: label }), sub ? el("small", { text: sub }) : null);
+
+      // what was found
+      const rowsHost = el("div", {}), count = el("span", { class: "note", style: "margin:0" });
+      const shown = () => { const keep = state.level === "alert" ? ["alert"] : state.level === "notice" ? ["alert", "notice"] : ["alert", "notice", "info"], q = state.q.trim().toLowerCase();
+        return within(state.days).filter((e) => keep.includes(e.severity) && (!q || [e.summary, e.who, e.address, e.country, kindName(e.kind)].join(" ").toLowerCase().includes(q))); };
+      const list = () => {
+        const rows = shown();
+        count.textContent = `${fmt(rows.length, 0)} of ${fmt(within(state.days).length, 0)} records in the last ${state.days} days`;
+        put(rowsHost, rows.length ? el("div", { class: "table-wrap", style: "max-height:620px" }, el("table", { class: "flat security" },
+          el("thead", {}, el("tr", {}, ["When (Nepal time)", "Level", "Kind", "What happened", "Who", "From", "Requests"].map((t, i) => el("th", { scope: "col", class: i === 6 ? "num" : null, text: t })))),
+          el("tbody", {}, rows.map((e) => el("tr", {}, el("td", { class: "when", text: when(e) }),
+            el("td", {}, el("span", { class: `pill ${(SECURITY_LEVELS[e.severity] || ["", ""])[1]}`, text: (SECURITY_LEVELS[e.severity] || [e.severity])[0] })),
+            el("td", { text: kindName(e.kind) }), el("td", { class: "wide", text: e.summary || "" }), el("td", { text: e.who || "" }), el("td", { text: from(e) }), el("td", { class: "num", text: fmt(e.requests || 0, 0) }))))))
+          : el("div", { class: "empty", text: checks.length ? "Nothing at this level in this period." : "No check has run yet." }));
+      };
+      const seg = (key, options, label) => el("div", { class: "seg", role: "group", "aria-label": label }, options.map(([value_, text]) => {
+        const b = el("button", { type: "button", text, "aria-pressed": String(state[key] === value_) });
+        b.addEventListener("click", () => { state[key] = value_; for (const x of b.parentNode.children) x.setAttribute("aria-pressed", String(x === b)); list(); });
+        return b; }));
+      const find = el("input", { class: "input", type: "search", placeholder: "Find a person, address or word", "aria-label": "Find in the security record", style: "min-width:220px" });
+      find.addEventListener("input", () => { state.q = find.value; list(); });
+      const csv = el("button", { class: "btn", type: "button", text: "Download as CSV" });
+      csv.addEventListener("click", () => {
+        const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const lines = [["First seen (UTC)", "Last seen (UTC)", "Level", "Kind", "What happened", "Who", "Address", "Country", "Requests"],
+          ...shown().map((e) => [e.first_seen, e.last_seen, (SECURITY_LEVELS[e.severity] || [e.severity])[0], kindName(e.kind), e.summary, e.who, e.address, e.country, e.requests])];
+        const link = el("a", { href: URL.createObjectURL(new Blob(["\ufeff" + lines.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" })), download: "observatory-security-record.csv" });
+        document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+      });
+
+      // how many of each kind, so a pattern is visible without reading every line
+      const kinds = () => { const by = new Map();
+        for (const e of within(30)) { const k = by.get(e.kind) || { alert: 0, notice: 0, info: 0, requests: 0 }; k[e.severity] = (k[e.severity] || 0) + 1; k.requests += e.requests || 0; by.set(e.kind, k); }
+        return [...by].sort((a, b) => b[1].alert - a[1].alert || b[1].notice - a[1].notice || b[1].info - a[1].info); };
+
+      // who can sign in, across the three products
+      const member = new Map(members.map((m) => [m.user_id, m]));
+      const revenueRole = { admin: "Administrator", editor: "Editor", viewer: "Viewer", pending: "No access" };
+      const day = (iso) => stampOrDash(iso).replace(/, \d\d:\d\d$/, "");
+      const refresh = el("button", { class: "btn", type: "button", text: "Read again" });
+      refresh.addEventListener("click", read);
+
+      put(host,
+        el("div", { class: "head", style: "margin-bottom:12px" }, el("p", { class: "note", style: "margin:0;max-width:62em;font-size:13px" },
+          "Attempts to register, sign in or read data without permission. The Observatory, Revenue Intelligence and Suggestions share one database, so this is the record for all three. The access logs are checked every six hours, and anything serious is emailed to you."), refresh),
+        el("div", { class: "facts" },
+          fact(last ? stampOrDash(last.checked_at) : "Not yet", "Last check", last ? (lateHours > 13 ? "Overdue: a check is expected every 6 hours" : `covers ${stampOrDash(last.window_start)} to ${stampOrDash(last.window_end)}`) : "The first check has not run", true),
+          fact(fmt(alerts7, 0), "Alerts in the last 7 days", alerts7 ? "listed below" : "nothing serious found"),
+          fact(fmt(failed7, 0), "Failed sign-ins in the last 7 days", "wrong email or password"),
+          accounts ? fact(fmt(canEnter.length, 0), "Accounts that can sign in", `${fmt(accounts.length - canEnter.length, 0)} more with no access`) : null,
+          codes ? fact(fmt(liveCodes.length, 0), "Revenue access codes in use", liveCodes.length ? `latest expires ${day(new Date(Math.max(...liveCodes.map((c) => +new Date(c.expires_at)))).toISOString())}` : "no active code") : null),
+        last && lateHours > 13 ? el("div", { class: "msg warn", text: `No check has been recorded for ${fmt(lateHours, 0)} hours. The check runs as a scheduled task in Claude; if it has stopped, attempts are still refused by the database but nobody is told.` }) : null,
+        el("div", { class: "card flush" },
+          el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "What was found" }), el("div", { class: "sub", text: "An alert is something you did not do yourself. A notice is usually harmless, such as a signed-out page still open in a browser." })), csv),
+          el("div", { class: "security-tools" }, seg("level", [["alert", "Alerts only"], ["notice", "Alerts and notices"], ["info", "Everything"]], "Which findings to show"),
+            seg("days", [[7, "7 days"], [30, "30 days"], [90, "90 days"]], "How far back"), find, count),
+          rowsHost),
+        el("div", { class: "card flush" },
+          el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "By kind, last 30 days" }), el("div", { class: "sub", text: "Each record groups the requests of one person or address within one check." }))),
+          kinds().length ? el("div", { class: "table-wrap" }, el("table", { class: "flat" },
+            el("thead", {}, el("tr", {}, ["Kind", "Alerts", "Notices", "Normal", "Requests"].map((t, i) => el("th", { scope: "col", class: i ? "num" : null, text: t })))),
+            el("tbody", {}, kinds().map(([k, n]) => el("tr", {}, el("td", { text: kindName(k) }), el("td", { class: "num" + (n.alert ? " neg" : ""), text: fmt(n.alert, 0) }), el("td", { class: "num", text: fmt(n.notice, 0) }), el("td", { class: "num", text: fmt(n.info, 0) }), el("td", { class: "num", text: fmt(n.requests, 0) }))))))
+            : el("div", { class: "empty", text: "Nothing has been recorded in the last 30 days." })),
+        el("div", { class: "card flush" },
+          el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Who can sign in" }), el("div", { class: "sub", text: "Nobody can register an account: the database refuses it. Accounts are made by the administrator." }))),
+          accounts ? (accounts.length ? el("div", { class: "table-wrap" }, el("table", { class: "flat" },
+            el("thead", {}, el("tr", {}, ["Account", "Observatory", "NEO Blog", "Revenue Intelligence", "Created"].map((t) => el("th", { scope: "col", text: t })))),
+            el("tbody", {}, accounts.map((a) => { const m = member.get(a.id), obs = a.role === "admin" ? "Administrator" : m ? (m.active ? "Contributor" : "Contributor, paused") : "";
+              const blogRole = a.role === "admin" ? "Administrator" : m && m.active && m.blog_role ? m.blog_role.replace(/^./, (c) => c.toUpperCase()) : "";
+              return el("tr", {}, el("td", {}, a.email || a.display_name || "Account", a.display_name && a.display_name !== a.email ? el("div", { class: "note", style: "margin:0", text: a.display_name }) : null),
+                el("td", { text: obs || "No access" }), el("td", { text: blogRole || "No access" }),
+                el("td", {}, el("span", { class: "pill" + (a.role === "pending" ? "" : " ok"), text: revenueRole[a.role] || a.role })), el("td", { class: "when", text: day(a.created_at) })); }))))
+            : el("div", { class: "empty", text: "No accounts with a password." }))
+            : el("div", { class: "empty", text: "The list of accounts could not be read." }),
+          el("p", { class: "note", style: "margin:0;padding:10px 16px 12px" },
+            blog ? `NEO Blog is ${blog.staff_open ? "open to its authors and editors" : "closed to everyone but administrators"} and ${blog.public_open ? "open to readers" : "not yet open to readers"}. ` : "",
+            "Revenue data can be read only by an approved account or with a valid access code. Change a person's access to Revenue Intelligence on its User administration page, and Observatory contributors on the Contributors tab.")),
+        el("details", { class: "card flush security-checks" }, el("summary", { text: `The checks themselves (${fmt(checks.length, 0)} most recent)` }),
+          checks.length ? el("div", { class: "table-wrap", style: "max-height:360px" }, el("table", { class: "flat" },
+            el("thead", {}, el("tr", {}, ["Checked (Nepal time)", "Period covered", "Records", "Alerts", "Run by"].map((t, i) => el("th", { scope: "col", class: i === 2 || i === 3 ? "num" : null, text: t })))),
+            el("tbody", {}, checks.map((c) => el("tr", {}, el("td", { class: "when", text: stampOrDash(c.checked_at) }), el("td", { text: `${stampOrDash(c.window_start)} to ${stampOrDash(c.window_end)}` }),
+              el("td", { class: "num", text: fmt(c.events || 0, 0) }), el("td", { class: "num" + (c.alerts ? " neg" : ""), text: fmt(c.alerts || 0, 0) }), el("td", { text: String(c.source || "").replace(/_/g, " ") }))))))
+            : el("div", { class: "empty", text: "No check has run yet." }),
+          el("p", { class: "note", style: "margin:0;padding:10px 16px 12px", text: "The access logs keep 24 hours, so each check covers the time since the one before it. A gap of more than a day between checks means some hours were never looked at." })));
+      list();
+    };
+    read();
+  };
+
   // ---------------------------------------------------------------- visitors
   const VISIT_SOURCES = [[/^direct$/, "Direct, or not known"], [/(^|\.)mail\.|gmail|outlook|com\.google\.android\.gm/, "Email"], [/facebook|^fb\.|fb\.me|messenger/, "Facebook"], [/instagram/, "Instagram"],
     [/linkedin|lnkd\.in/, "LinkedIn"], [/^t\.co$|twitter|^x\.com$|^x$/, "X (Twitter)"], [/whatsapp|^wa\.me$/, "WhatsApp"], [/viber/, "Viber"], [/telegram|^t\.me$/, "Telegram"],
@@ -2856,9 +2978,9 @@ function renderAdmin() {
   const workspace = () => {
     head.style.display = "";
     const admin = isAdmin();
-    lead.textContent = admin ? "Run and schedule the data updates, add contributors, approve documents, set a notice for visitors, edit how indicators are described and see how many people visit."
+    lead.textContent = admin ? "Run and schedule the data updates, add contributors, approve documents, set a notice for visitors, edit how indicators are described, see how many people visit and review the security record."
       : "Improve how indicators are named and described, and propose documents the Publications page is missing.";
-    const tabs = admin ? [["updates", "Updates", panelUpdates], ["indicators", "Indicators", panelIndicators], ["documents", "Documents", panelDocuments], ["people", "Contributors", panelPeople], ["notice", "Site notice", panelNotice], ["display", "Display", panelDisplay], ["visitors", "Visitors", panelVisitors], ["researchers", "Researchers", panelResearchers], ["activity", "Activity", panelActivity]]
+    const tabs = admin ? [["updates", "Updates", panelUpdates], ["indicators", "Indicators", panelIndicators], ["documents", "Documents", panelDocuments], ["people", "Contributors", panelPeople], ["notice", "Site notice", panelNotice], ["display", "Display", panelDisplay], ["visitors", "Visitors", panelVisitors], ["security", "Security", panelSecurity], ["researchers", "Researchers", panelResearchers], ["activity", "Activity", panelActivity]]
       : [["indicators", "Indicators", panelIndicators], ["documents", "Documents", panelDocuments], ["updates", "Updates", panelUpdates]];
     const host = el("div", { class: "admin-panel", role: "tabpanel" });
     const bar = el("div", { class: "admin-tabs", role: "tablist", "aria-label": "Administrator sections" });
