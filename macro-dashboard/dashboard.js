@@ -36,7 +36,7 @@ const SECTIONS = [
   { key: "publications", label: "Publications" },
   { key: "articles", label: "Journal articles", group: "research" },
   { key: "thinktanks", label: "Think tanks", group: "research", find: "think tank research institute policy institute IIDS SAWTEE NEF Samriddhi NIPoRe NDRI PRI ICIMOD" },
-  { key: "commentary", label: "Blogs", group: "research", find: "blogs blog posts bloggers commentary" },
+  { key: "commentary", label: "Blogs elsewhere", group: "research", find: "blogs blog posts bloggers commentary elsewhere" },
   { key: "microdata", label: "Microdata", group: "research", find: "microdata survey data census NLSS living standards labour force DHS household data price how to get" },
   { key: "releases", label: "Data releases" },
   { key: "news", label: "News" },
@@ -3804,7 +3804,7 @@ function renderThinkTanks(params) {
 }
 
 function renderCommentary(params) {
-  researchPage("Blogs", "Posts from economists' blogs and articles from the think tanks' own pages, newest first. Each title opens the piece at its source; only the title, the source and the date are shown here.", (r, body) => {
+  researchPage("Blogs elsewhere", "Posts from economists' blogs and articles from the think tanks' own pages, newest first. Each title opens the piece at its source; only the title, the source and the date are shown here.", (r, body) => {
     const all = r.commentary.items, sources = r.commentary.sources, results = el("div", {});
     if (!all.length) { put(body, el("div", { class: "card" }, el("div", { class: "empty", text: "No posts have been collected yet. The blogs are read twice a day; look again later." }))); return; }
     const state = { q: params.get("q") || "", f: params.get("f") || "", s: params.get("s") || "", l: params.get("l") || "" }, filters = el("div", { class: "pub-filters" });
@@ -3970,6 +3970,8 @@ function renderNav(current) {
     note: "Figures are gathered from their publishers and checked every day; each indicator names its source." });
   put(nav, ...top.map((x) => x.group ? researchMenu.button : el("a", { href: `#/${x.key}`, "aria-current": x.key === current ? "page" : null }, x.label,
       x.key === "releases" && newReleases().length ? el("span", { class: "count", text: String(newReleases().length) }) : null)),
+    // NEO Blog is being tested: its tab is shown to the blog's staff only (administrators, and the authors and editors they name)
+    store.role === "admin" || (store.session && store.blog && store.blog.role) ? el("a", { href: "#/blog", "aria-current": current === "blog" ? "page" : null }, "NEO Blog") : null,
     el("span", { class: "sep", "aria-hidden": "true" }), sectorMenu.button);
   bar.append(researchMenu.menu, sectorMenu.menu);
   // On a narrow screen the bar scrolls sideways: the tab of the page that is open is brought into view.
@@ -4128,14 +4130,26 @@ function showNotice() {
   put(host, n && n.text ? el("div", { class: "wrap" }, el("b", { text: n.kind === "warning" ? "Notice" : "Note" }), el("span", { text: n.text })) : null);
 }
 
+/* NEO Blog lives in blog.js, which is fetched the first time one of its pages is opened. */
+let blogFile = null;
+const BLOG_VERSION = "20270102a";                                 // raised whenever blog.js changes
+function renderBlog(path) {
+  const token = store.token, host = $("#page");
+  put(host, el("div", { class: "empty", text: "Opening NEO Blog…" }));
+  window.scrollTo(0, 0);
+  if (!blogFile) blogFile = new Promise((done, fail) => { const s = document.createElement("script"); s.src = `blog.js?v=${BLOG_VERSION}`; s.onload = done; s.onerror = () => { blogFile = null; fail(new Error("The page could not be loaded.")); }; document.head.append(s); });
+  blogFile.then(() => { if (token === store.token) return window.NEOBlog.render(path, { el, put, fmt, rest, rpc, store, API, KEY, reason, fullDay, nepalStamp }); })
+    .catch((err) => { if (token === store.token) put(host, el("div", { class: "msg error", text: `NEO Blog could not be opened. ${reason(err)}` })); });
+}
 function route() {
   store.token++;
   const token = store.token;
   tip.hide();
   const [path, query] = (location.hash.replace(/^#\/?/, "") || "overview").split("?");
   const params = new URLSearchParams(query || "");
-  const section = SECTIONS.find((s) => s.key === path);
-  renderNav(section ? section.key : path === "admin" ? "admin" : "overview");
+  const section = SECTIONS.find((s) => s.key === path), blog = path === "blog" || path.startsWith("blog/");
+  renderNav(section ? section.key : path === "admin" ? "admin" : blog ? "blog" : "overview");
+  if (blog) { renderBlog(path); return; }                          // NEO Blog: its own file, loaded when first opened; not counted while it is tested
   countView(section ? section.key : path === "admin" ? "admin" : "overview");
   document.title = section && section.key !== "overview" ? `${section.label} | Nepal Economic Observatory` : "Nepal Economic Observatory: data, documents and research on Nepal's economy";
   const draw = () => {
