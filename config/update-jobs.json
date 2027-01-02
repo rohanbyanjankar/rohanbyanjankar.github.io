@@ -1,5 +1,5 @@
 {
-  "note": "The update jobs of the Nepal Economic Observatory and the schedule each one keeps until an administrator sets another on the Administrator page. Times are Nepal time (UTC+5:45). Every job runs twice a day: at 5 am and eight hours later, at 1 pm.",
+  "note": "The update jobs of the Nepal Economic Observatory and the schedule each one keeps until an administrator sets another on the Administrator page. Times are Nepal time (UTC+5:45). Jobs run twice a day, at 5 am and eight hours later at 1 pm, unless their line says otherwise.",
   "repository": "rohanbyanjankar/rohanbyanjankar.github.io",
   "jobs": [
     { "key": "indicators", "workflow": "nrb-ingest.yml", "label": "Indicators database",
