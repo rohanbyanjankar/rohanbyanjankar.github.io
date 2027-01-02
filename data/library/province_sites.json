@@ -3,79 +3,79 @@
   "asked": "2027-01-02",
   "found": "2026-12-30",
   "host": "pppc.bagamati.gov.np",
-  "reader": 2
+  "reader": 3
  },
  "Bagmati/ministry": {
   "asked": "2027-01-02",
   "found": "2026-12-30",
   "host": "moeap.bagamati.gov.np",
-  "reader": 2
+  "reader": 3
  },
  "Gandaki/commission": {
   "asked": "2027-01-02",
   "found": "2026-12-30",
   "host": "ppc.gandaki.gov.np",
-  "reader": 2
+  "reader": 3
  },
  "Gandaki/ministry": {
   "asked": "2027-01-02",
   "found": "2026-12-30",
   "host": "mof.gandaki.gov.np",
-  "reader": 2
+  "reader": 3
  },
  "Karnali/commission": {
   "asked": "2027-01-02",
   "found": "2026-12-30",
   "host": "kppc.karnali.gov.np",
-  "reader": 2
+  "reader": 3
  },
  "Karnali/ministry": {
   "asked": "2027-01-02",
   "found": "2026-12-30",
   "host": "moeap.karnali.gov.np",
-  "reader": 2
+  "reader": 3
  },
  "Koshi/commission": {
   "asked": "2027-01-02",
   "found": "2026-12-30",
   "host": "ppc.koshi.gov.np",
-  "reader": 2
+  "reader": 3
  },
  "Koshi/ministry": {},
  "Lumbini/commission": {
   "asked": "2027-01-02",
   "found": "2026-12-30",
   "host": "ppc.lumbini.gov.np",
-  "reader": 2
+  "reader": 3
  },
  "Lumbini/ministry": {
   "asked": "2027-01-02",
   "found": "2026-12-30",
   "host": "moeap.lumbini.gov.np",
-  "reader": 2
+  "reader": 3
  },
  "Madhesh/commission": {
   "asked": "2027-01-02",
   "found": "2026-12-30",
   "host": "pppc.madhesh.gov.np",
-  "reader": 2
+  "reader": 3
  },
  "Madhesh/ministry": {
   "asked": "2027-01-02",
   "found": "2026-12-30",
   "host": "mof.madhesh.gov.np",
-  "reader": 2
+  "reader": 3
  },
  "Sudurpashchim/commission": {
   "asked": "2027-01-02",
   "found": "2026-12-30",
   "host": "pppc.sudurpashchim.gov.np",
-  "reader": 2
+  "reader": 3
  },
  "Sudurpashchim/ministry": {
   "asked": "2027-01-02",
   "found": "2026-12-30",
   "host": "moea.sudurpashchim.gov.np",
-  "reader": 2
+  "reader": 3
  }
 }
