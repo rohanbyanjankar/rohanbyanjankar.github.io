@@ -2670,12 +2670,79 @@ function renderAdmin() {
     load();
   };
 
+  // ---------------------------------------------------------------- researcher measures (a pilot: only administrators are shown it)
+  const panelResearchers = (host) => {
+    const state = store.researcherView || (store.researcherView = { show: "listed", sort: "wc", q: "" }), body = el("div", {});
+    const COLS = [["works", "Works", "All works OpenAlex holds for the researcher"], ["econ", "In economics", "Works in economics, econometrics and finance"],
+      ["c", "Citations", "Citations of all works, as OpenAlex counts them"], ["h", "h-index", "The largest h such that h works have at least h citations each"],
+      ["self", "Self-cited", "Share of the citations that come from the researcher's own other works"], ["cc", "Corrected", "Citations after self-citations are taken out"],
+      ["ch", "h corrected", "h-index on the corrected citations"], ["wc", "Weighted", "For each work: corrected citations × journal weight ÷ number of authors; added up"]];
+    const value = (p, key) => (key === "self" ? p.self_share : key === "works" || key === "econ" ? p[key] : (p.oa || {})[key]) ?? -1;
+    const shown = (p, key) => { const v = value(p, key); return v < 0 ? "" : key === "self" ? `${fmt(100 * v, 0)}%` : fmt(v, key === "wc" ? 1 : 0); };
+    const draw = (d) => {
+      const rules = d.rules || {}, weights = rules.weights || {}, people = (d.people || []).filter((p) => p.oa || p.gs);
+      const why = (p) => (p.flags && p.flags.length ? "May be several people of the same name" : !p.np ? "Latest works are not from an institution in Nepal"
+        : p.works && p.econ / p.works < (rules.min_share || 0) ? `Economics is under ${fmt(100 * rules.min_share, 0)}% of their works` : `Fewer than ${rules.min_works} economics works`);
+      for (const p of people) p.ht = p.ht || plainText(`${p.n} ${p.at || ""}`);
+      const listed = people.filter((p) => p.listed), others = people.filter((p) => !p.listed), withScholar = people.filter((p) => p.gs);
+      const table = el("div", {}), count = el("span", { class: "note" });
+      const rowsNow = () => {
+        const q = plainText(state.q).trim().split(/\s+/).filter(Boolean);
+        return (state.show === "listed" ? listed : others).filter((p) => q.every((w) => p.ht.includes(w))).sort((a, b) => value(b, state.sort) - value(a, state.sort) || a.n.localeCompare(b.n));
+      };
+      const scholar = (p) => (p.gs ? `${fmt(p.gs.c, 0)} · h ${p.gs.h} · i10 ${p.gs.i10}` : p.scholar ? "not read yet" : "");
+      const fill = () => {
+        const rows = rowsNow(), notListed = state.show !== "listed";
+        count.textContent = `${fmt(rows.length, 0)} ${rows.length === 1 ? "researcher" : "researchers"}`;
+        put(table, rows.length ? el("div", { class: "table-wrap", style: "max-height:72vh" }, el("table", { class: "flat researchers" },
+          el("thead", {}, el("tr", {}, el("th", { class: "num", text: "#" }), el("th", { text: "Researcher" }),
+            COLS.map(([key, label, title]) => el("th", { class: "num", "aria-sort": state.sort === key ? "descending" : null },
+              el("button", { type: "button", class: "sort" + (state.sort === key ? " on" : ""), title: `${title}. Click to sort.`, text: label + (state.sort === key ? " ↓" : ""), onclick: () => { state.sort = key; fill(); } }))),
+            el("th", { text: "Google Scholar", title: "Citations, h-index and i10-index as the researcher's Scholar profile shows them" }), notListed ? el("th", { text: "Why not listed" }) : null)),
+          el("tbody", {}, rows.map((p, i) => el("tr", {}, el("td", { class: "num", text: String(i + 1) }),
+            el("td", {}, el("a", { href: `https://openalex.org/${p.id}`, target: "_blank", rel: "noopener", text: p.n, title: "Open this researcher's record in OpenAlex" }), p.confirmed ? el("span", { class: "tag", text: "confirmed" }) : null,
+              el("div", { class: "sub", text: p.at || "" })),
+            COLS.map(([key]) => el("td", { class: "num" + (state.sort === key ? " on" : ""), text: p.oa ? shown(p, key) : "" })),
+            el("td", { class: "when", text: scholar(p) }), notListed ? el("td", { class: "when", text: p.oa ? why(p) : "" }) : null)))))
+          : el("div", { class: "empty", text: "No researcher matches." }));
+      };
+      const csv = () => {
+        const cell = (v) => { const t = v == null ? "" : String(v); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+        const head = ["Researcher", "Institution", "Works", "Economics works", "Citations", "h-index", "i10-index", "Self-cited share", "Corrected citations", "Corrected h-index", "Weighted citations", "Publication points",
+          "Scholar citations", "Scholar h-index", "Scholar i10", "Listed", "ORCID", "OpenAlex"];
+        const lines = [...listed, ...others].map((p) => { const o = p.oa || {}, g = p.gs || {}; return [p.n, p.at, p.works, p.econ, o.c, o.h, o.i10, p.self_share, o.cc, o.ch, o.wc, o.pp, g.c, g.h, g.i10, p.listed ? "yes" : "no", p.orcid, `https://openalex.org/${p.id}`].map(cell).join(","); });
+        const link = el("a", { href: URL.createObjectURL(new Blob(["\ufeff" + [head.join(","), ...lines].join("\r\n")], { type: "text/csv" })), download: "researcher-measures-pilot.csv" });
+        document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+      };
+      const fact = (value_, label, sub, lead) => el("div", { class: "fact" + (lead ? " lead" : "") }, el("b", { text: value_ }), el("span", { text: label }), sub ? el("small", { text: sub }) : null);
+      const seg = el("div", { class: "seg", role: "group", "aria-label": "Which researchers" }, [["listed", `Meet the rules (${fmt(listed.length, 0)})`], ["others", `Not listed (${fmt(others.length, 0)})`]].map(([key, label]) =>
+        el("button", { type: "button", "aria-pressed": String(state.show === key), text: label, onclick: (e) => { state.show = key; seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); fill(); } })));
+      const search = el("input", { class: "input", type: "search", placeholder: "Name or institution", "aria-label": "Search researchers", value: state.q, style: "max-width:260px" });
+      search.addEventListener("input", () => { state.q = search.value; fill(); });
+      put(body,
+        el("div", { class: "msg warn", text: "A pilot that only administrators are shown. No record has been checked by hand: OpenAlex sometimes joins two people of the same name or splits one person in two, so open a researcher's record before relying on a row." }),
+        el("div", { class: "facts" }, fact(fmt(listed.length, 0), "Researchers who meet the rules", "economists at institutions in Nepal", true), fact(fmt(people.length, 0), "Candidates looked at", `${rules.min_works || 3} or more economics works from Nepal`),
+          fact(fmt(withScholar.length, 0), "With Google Scholar figures", "profiles entered in the register and read"), fact(d.generated_utc ? nepalStamp(d.generated_utc).replace(" Nepal time", "") : "n/a", "Last worked out", "Nepal time")),
+        el("div", { class: "visit-bar" }, seg, search, count, el("button", { class: "btn", type: "button", text: "Download as CSV", onclick: csv })),
+        table,
+        el("p", { class: "note" }, "Citations, the h-index and the corrected figures are worked out from OpenAlex, whose counts run lower than Google Scholar's. Google Scholar's own figures are read only for researchers whose profile is entered in ",
+          el("code", { text: "data/research/researchers.json" }), ", and Scholar often refuses the update's requests; they are tried again once a day. ",
+          `A researcher is listed with at least ${rules.min_works || 3} economics works written at an institution in Nepal, recent works mainly from Nepal, and economics as at least ${fmt(100 * (rules.min_share || 0), 0)}% of their works. `,
+          `Journal weights (ABDC list): A* ${weights["A*"]}, A ${weights.A}, B ${weights.B}, C ${weights.C}, not on the list ${weights.unranked}. Researchers of Nepali origin abroad are added to the register by hand; origin is never guessed from a name.`));
+      fill();
+    };
+    put(host, body);
+    put(body, el("div", { class: "empty", text: "Reading the researcher measures…" }));
+    fetchJSON(`${RESEARCH_URL}researchers_pilot.json?d=${hourStamp()}`, { cache: "no-cache" }).then((d) => { if (alive() && body.isConnected) draw(d); })
+      .catch((err) => { if (alive() && body.isConnected) put(body, el("div", { class: "msg error", text: `The researcher measures could not be read. ${reason(err)}` })); });
+  };
+
   // ---------------------------------------------------------------- the signed-in workspace
   const workspace = () => {
     const admin = isAdmin();
     lead.textContent = admin ? "Run and schedule the data updates, add contributors, approve documents, set a notice for visitors, edit how indicators are described and see how many people visit."
       : "Improve how indicators are named and described, and propose documents the Publications page is missing.";
-    const tabs = admin ? [["updates", "Updates", panelUpdates], ["indicators", "Indicators", panelIndicators], ["documents", "Documents", panelDocuments], ["people", "Contributors", panelPeople], ["notice", "Site notice", panelNotice], ["display", "Display", panelDisplay], ["visitors", "Visitors", panelVisitors], ["activity", "Activity", panelActivity]]
+    const tabs = admin ? [["updates", "Updates", panelUpdates], ["indicators", "Indicators", panelIndicators], ["documents", "Documents", panelDocuments], ["people", "Contributors", panelPeople], ["notice", "Site notice", panelNotice], ["display", "Display", panelDisplay], ["visitors", "Visitors", panelVisitors], ["researchers", "Researchers", panelResearchers], ["activity", "Activity", panelActivity]]
       : [["indicators", "Indicators", panelIndicators], ["documents", "Documents", panelDocuments], ["updates", "Updates", panelUpdates]];
     const host = el("div", { class: "admin-panel", role: "tabpanel" });
     const bar = el("div", { class: "admin-tabs", role: "tablist", "aria-label": "Administrator sections" });
