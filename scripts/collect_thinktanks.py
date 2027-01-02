@@ -199,7 +199,7 @@ def read_sawtee(web, tank: dict, first: bool, trial: bool) -> tuple[list[dict], 
                 title = record.get("title")
                 if not isinstance(title, str) or len(clean(title)) < 6:
                     continue
-                mark = record.get("id") or record.get("slug") or title
+                mark = (record.get("slug") if isinstance(record.get("slug"), str) else "", title, str(record.get("file") or ""))      # not its number: records of different kinds share numbers
                 if mark in seen_here:
                     continue
                 seen_here.add(mark)
@@ -224,7 +224,7 @@ def read_sawtee(web, tank: dict, first: bool, trial: bool) -> tuple[list[dict], 
         own_number[slug] = best if lead[best] > 0 else None
     shown_on = {}                                                # where no page's own number can be told: a record several pages show is nobody's
     for slug, _, record in found:
-        shown_on.setdefault(record.get("id") or record.get("slug") or record["title"], set()).add(slug)
+        shown_on.setdefault((record.get("slug") if isinstance(record.get("slug"), str) else "", record["title"]), set()).add(slug)
     kept_marks, counts = set(), {}
     for slug, label, record in found:
         title = record["title"]
@@ -233,11 +233,11 @@ def read_sawtee(web, tank: dict, first: bool, trial: bool) -> tuple[list[dict], 
         own = record.get("slug") if isinstance(record.get("slug"), str) else None
         if label and not file or not label and not (own and any(k in record for k in ("content", "excerpt", "published_at", "created_at"))):
             continue
-        mark = record.get("id") or own or title
+        mark = file.group(1) if label else (own, title)
         if not label and own_number.get(slug) is not None:           # articles only: a publication is known by its file and is listed once, by that file
             if record.get("category_id") != own_number[slug]:
                 continue                                         # shown on this page, but it belongs elsewhere (or nowhere that is read)
-        elif not label and len(shown_on.get(mark, ())) > 1:
+        elif not label and len(shown_on.get((own or "", title), ())) > 1:
             continue
         if (bool(label), mark) in kept_marks:
             continue
