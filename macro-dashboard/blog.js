@@ -25,7 +25,7 @@
   // ---------------------------------------------------------------- Markdown with equations, made safe
   const YOUTUBE = /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^ ]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,20})(?:[?&#][^ ]*)?$/;
   const videoId = (text) => { const t = String(text || "").trim(); const m = t.match(YOUTUBE); return m ? m[1] : /^[A-Za-z0-9_-]{11}$/.test(t) ? t : ""; };
-  function toHTML(markdown) {
+  function toHTML(markdown, problems) {
     const kept = [];
     const keep = (kind, text) => { kept.push([kind, text]); return `\u0000K${kept.length - 1}\u0000`; };
     let text = String(markdown || "").replace(/\r\n?/g, "\n").replace(/\u0000/g, "");
@@ -33,10 +33,12 @@
     text = text.replace(/(^|\n)(```|~~~)[^\n]*\n[\s\S]*?\n\2[ \t]*(?=\n|$)/g, (all) => keep("code", all)).replace(/`[^`\n]+`/g, (all) => keep("code", all));
     text = text.replace(/\$\$([\s\S]+?)\$\$/g, (all, tex) => keep("display", tex)).replace(/\\\[([\s\S]+?)\\\]/g, (all, tex) => keep("display", tex))
       .replace(/\\\(([\s\S]+?)\\\)/g, (all, tex) => keep("inline", tex))
-      .replace(/(^|[^\\$\w])\$(?!\s)((?:\\.|[^$\\\n])+?)(?<!\s)\$(?![\d$])/g, (all, before, tex) => before + keep("inline", tex));
+      // $ … $ in a sentence: an equation if it has no space just inside the signs, or if it reads as one (a command, ^, _, =); "$5 and $10" stays money
+      .replace(/(^|[^\\$\w])\$((?:\\.|[^$\\\n])+?)\$(?![\d$])/g, (all, before, tex) =>
+        (tex.trim() && ((!/^\s|\s$/.test(tex)) || /[\\^_{}=<>+]/.test(tex)) ? before + keep("inline", tex) : all));
     // code goes back as Markdown; an equation becomes a word Markdown leaves alone
     text = text.replace(/\u0000K(\d+)\u0000/g, (all, n) => (kept[n][0] === "code" ? kept[n][1] : `NEOEQ${n}X`));
-    const md = window.markdownit({ html: false, linkify: true, typographer: true, breaks: false }).use(window.markdownitFootnote);
+    const md = window.markdownit({ html: false, linkify: true, typographer: true, breaks: true }).use(window.markdownitFootnote);
     const dirty = md.render(text);
     const clean = window.DOMPurify.sanitize(dirty, {
       ALLOWED_TAGS: ["p", "br", "hr", "h2", "h3", "h4", "h5", "strong", "em", "s", "del", "sub", "sup", "blockquote", "ul", "ol", "li", "a", "img", "code", "pre", "table", "thead", "tbody", "tr", "th", "td", "section", "span", "div"],
@@ -71,8 +73,13 @@
         if (!m || !kept[m[1]]) { if (part) frag.append(part); return; }
         const [kind, tex] = kept[m[1]], span = document.createElement(kind === "display" ? "div" : "span");
         span.className = kind === "display" ? "eq" : "eq-in";
-        try { window.katex.render(tex.trim(), span, { displayMode: kind === "display", throwOnError: false, strict: "ignore", trust: false, maxExpand: 300, maxSize: 20, output: "htmlAndMathml" }); }
-        catch (e) { span.textContent = tex; span.classList.add("eq-bad"); }
+        const options = { displayMode: kind === "display", strict: "ignore", trust: false, maxExpand: 300, maxSize: 20, output: "htmlAndMathml" };
+        try { window.katex.render(tex.trim(), span, { ...options, throwOnError: true }); }
+        catch (e) {                                              // drawn as far as it can be, in red, and named under the preview
+          if (problems) problems.push(`${tex.trim().slice(0, 40)}: ${String(e.message || e).replace(/^KaTeX parse error:\s*/, "").replace(/\s+at position[\s\S]*$/, "")}`);
+          try { window.katex.render(tex.trim(), span, { ...options, throwOnError: false }); } catch (e2) { span.textContent = tex; }
+          span.classList.add("eq-bad");
+        }
         frag.append(span);
       });
       node.replaceWith(frag);
@@ -197,9 +204,9 @@
       put(host, article(p), el("p", { class: "blog-back" }, el("a", { href: "#/blog", text: "All posts" })));
     } catch (err) { put(host, el("div", { class: "msg error", text: `The post could not be read. ${reason(err)}` })); }
   }
-  function article(p) {
+  function article(p, problems) {
     const { el } = ctx;
-    const body = toHTML(p.body); body.className = "post-body";
+    const body = toHTML(p.body, problems); body.className = "post-body";
     return el("article", { class: "post", lang: p.lang === "ne" ? "ne" : "en" },
       el("header", {}, el("span", { class: "post-kind", text: p.kind === "vlog" ? "Vlog" : "Article" }), el("h1", { text: p.title || "Untitled" }), p.summary ? el("p", { class: "post-summary", text: p.summary }) : null,
         el("p", { class: "post-by", text: [byline(p), p.body ? `${minutes(p.body)} min read` : ""].filter(Boolean).join(" · ") })),
@@ -234,6 +241,7 @@
     const episode = input(p.episode, { type: "number", min: "1", max: "9999" }), clip = input(p.video_id, { placeholder: "YouTube address or video id" });
     const body = el("textarea", { class: "input post-source", spellcheck: "true", placeholder: "Write here in Markdown. Equations go between $ signs: $\\pi_t = \\alpha + \\beta \\pi^{IN}_t$" }); body.value = p.body || "";
     const preview = el("div", { class: "post-preview" }), note = el("span", { class: "note", "aria-live": "polite" }), count = el("span", { class: "note" });
+    const trouble = el("div", { class: "eq-trouble", "aria-live": "polite" });
     const vlogFields = el("div", { class: "field-row" }, field("Series", series), field("Episode", episode), field("Video", clip, "The video stays on YouTube; only its address is kept."));
     const picker = el("input", { type: "file", accept: "image/png,image/jpeg,image/webp,image/gif", hidden: "" });
 
@@ -244,7 +252,11 @@
     const show = () => {
       const now = read();
       vlogFields.hidden = now.kind !== "vlog";
-      preview.replaceChildren(article({ ...p, ...now, author_name: author.value.trim() || p.author_name || "You", published_at: p.published_at }));
+      const problems = [];
+      preview.replaceChildren(article({ ...p, ...now, author_name: author.value.trim() || p.author_name || "You", published_at: p.published_at }, problems));
+      if (!now.body.trim() && !(now.kind === "vlog" && now.video_id)) preview.append(el("p", { class: "preview-hint", text: "Your post appears here as you write. Use the buttons above the text for headings, links, images, tables and equations." }));
+      put(trouble, problems.length ? el("div", { class: "msg warn" }, problems.length === 1 ? "An equation has a mistake: " : `${problems.length} equations have mistakes: `,
+        problems.slice(0, 3).map((t, i) => el("code", { text: (i ? "  ·  " : "") + t }))) : null);
       count.textContent = `${ctx.fmt(words(now.body), 0)} words, about ${minutes(now.body)} min to read`;
     };
     let waitShow = null;
@@ -276,23 +288,53 @@
     };
     const line = (prefix, sample) => { const a = body.value.lastIndexOf("\n", body.selectionStart - 1) + 1; body.setRangeText(prefix, a, a, "end"); if (!body.value.slice(a + prefix.length).trim() && sample) body.setRangeText(sample, a + prefix.length, a + prefix.length, "select"); body.focus(); changed(); };
     const block = (text) => { const a = body.selectionStart, lead = a && body.value[a - 1] !== "\n" ? "\n\n" : a && body.value[a - 2] !== "\n" ? "\n" : ""; body.setRangeText(`${lead}${text}\n\n`, a, body.selectionEnd, "end"); body.focus(); changed(); };
-    const tools = [["B", "Bold", () => wrap("**", "**", "bold text")], ["I", "Italic", () => wrap("*", "*", "italic text")], ["H", "Heading", () => line("## ", "Heading")],
+    const tools = [["B", "Bold", () => wrap("**", "**", "bold text")], ["I", "Italic", () => wrap("*", "*", "italic text")], ["H2", "Heading", () => line("## ", "Heading")], ["H3", "Smaller heading", () => line("### ", "Heading")],
       ["Link", "Link", () => { const url = prompt("Address of the page to link to", "https://"); if (url && /^https?:\/\//i.test(url)) wrap("[", `](${url})`, "link text"); }],
       ["Image", "Upload an image", () => { picker.dataset.to = "body"; picker.click(); }], ["Quote", "Quotation", () => line("> ", "Quoted text")], ["List", "Bulleted list", () => line("- ", "First point")],
       ["1.", "Numbered list", () => line("1. ", "First step")], ["Table", "Table", () => block("| Indicator | 2082/83 | 2083/84 |\n| --- | ---: | ---: |\n| Inflation (%) | 4.1 | 3.9 |")],
       ["Code", "Code", () => wrap("`", "`", "code")], ["x²", "Equation inside a sentence", () => wrap("$", "$", "\\beta_1")], ["∑", "Equation on its own line", () => block("$$\ny_t = \\alpha + \\beta x_t + \\varepsilon_t\n$$")],
       ["Note", "Footnote", () => { const n = (body.value.match(/\[\^\d+\]:/g) || []).length + 1; wrap("", `[^${n}]`, ""); body.value = `${body.value.replace(/\s+$/, "")}\n\n[^${n}]: Text of the note.\n`; changed(); }],
       ["Video", "YouTube video", () => { const url = prompt("Address of the YouTube video", "https://www.youtube.com/watch?v="); if (videoId(url)) block(`https://www.youtube.com/watch?v=${videoId(url)}`); }]];
-    picker.onchange = async () => {
-      const file = picker.files[0]; picker.value = ""; if (!file) return;
+    // Symbols: put into the equation the cursor is in, or wrapped in $ … $ when it is in plain text
+    const inEquation = () => { const a = body.selectionStart, from = Math.max(body.value.lastIndexOf("\n\n", a - 1), 0); return ((body.value.slice(from, a).match(/(?<!\\)\$/g) || []).length % 2) === 1; };
+    const symbol = (tex) => { const a = body.selectionStart, b = body.selectionEnd, inside = inEquation(), text = inside ? tex : `$${tex}$`;
+      body.setRangeText(text, a, b, "end"); const hole = text.indexOf("{}"); if (hole >= 0) body.selectionStart = body.selectionEnd = a + hole + 1; body.focus(); changed(); };
+    const SYMBOLS = [["α", "\\alpha"], ["β", "\\beta"], ["γ", "\\gamma"], ["δ", "\\delta"], ["ε", "\\varepsilon"], ["θ", "\\theta"], ["λ", "\\lambda"], ["μ", "\\mu"], ["π", "\\pi"], ["ρ", "\\rho"], ["σ", "\\sigma"], ["τ", "\\tau"], ["φ", "\\phi"], ["ω", "\\omega"],
+      ["Δ", "\\Delta"], ["Σ", "\\Sigma"], ["Ω", "\\Omega"], ["≤", "\\le"], ["≥", "\\ge"], ["≠", "\\ne"], ["≈", "\\approx"], ["×", "\\times"], ["±", "\\pm"], ["∞", "\\infty"], ["→", "\\to"], ["∂", "\\partial"],
+      ["xₜ", "_{}", "Subscript"], ["x²", "^{}", "Superscript"], ["a/b", "\\frac{}{}", "Fraction"], ["√", "\\sqrt{}", "Square root"], ["∑", "\\sum_{i=1}^{n}", "Sum"], ["∫", "\\int_{a}^{b}", "Integral"], ["x̂", "\\hat{}", "Hat"], ["x̄", "\\bar{}", "Bar"], ["log", "\\log", "Logarithm"], ["E[·]", "\\mathbb{E}[]", "Expectation"]];
+    const symbols = el("div", { class: "blog-tools symbols", hidden: "", role: "toolbar", "aria-label": "Symbols for equations" }, SYMBOLS.map(([label, tex, name_]) => el("button", { type: "button", class: "tool", title: name_ || tex.replace(/\\\\/g, "\\"), "aria-label": name_ || label, text: label, onclick: () => symbol(tex.replace(/\\\\/g, "\\")) })));
+    tools.push(["Symbols ▾", "Greek letters and other symbols for equations", () => { symbols.hidden = !symbols.hidden; }]);
+    const storeImage = async (file, to) => {
       note.textContent = "Storing the image…";
       try {
         const url = await upload(file);
-        if (picker.dataset.to === "cover") { cover.value = url; changed(); }
+        if (to === "cover") { cover.value = url; changed(); }
         else { const caption = prompt("Caption under the image (may be left empty)", "") || ""; block(`![${file.name.replace(/\.[a-z0-9]+$/i, "").replace(/[\[\]]/g, "")}](${url}${caption ? ` "${caption.replace(/"/g, "'")}"` : ""})`); }
         note.textContent = "Image stored";
       } catch (err) { note.textContent = err.message; }
     };
+    picker.onchange = () => { const file = picker.files[0]; picker.value = ""; if (file) storeImage(file, picker.dataset.to); };
+    // an image pasted or dropped on the text is stored and placed where the cursor is
+    const pictureIn = (list) => [...(list || [])].find((f) => /^image\//.test(f.type));
+    body.addEventListener("paste", (e) => { const file = pictureIn(e.clipboardData && e.clipboardData.files); if (file && !locked) { e.preventDefault(); storeImage(file, "body"); } });
+    body.addEventListener("dragover", (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) e.preventDefault(); });
+    body.addEventListener("drop", (e) => { const file = pictureIn(e.dataTransfer && e.dataTransfer.files); if (file && !locked) { e.preventDefault(); storeImage(file, "body"); } });
+    // Enter in a list or a quotation starts the next item; Enter on an empty item ends the list
+    body.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || body.selectionStart !== body.selectionEnd) return;
+      const at = body.selectionStart, start = body.value.lastIndexOf("\n", at - 1) + 1, m = /^(\s*)(?:([-*+])|(\d+)\.|(>))\s?(.*)$/.exec(body.value.slice(start, at));
+      if (!m) return;
+      e.preventDefault();
+      if (!m[5].trim()) { body.setRangeText("", start, at, "end"); changed(); return; }
+      body.setRangeText(`\n${m[1]}${m[2] ? m[2] + " " : m[3] ? `${+m[3] + 1}. ` : "> "}`, at, at, "end"); changed();
+    });
+    // the preview follows the place being written
+    body.addEventListener("scroll", () => { const room = body.scrollHeight - body.clientHeight; if (room > 0) preview.scrollTop = (body.scrollTop / room) * (preview.scrollHeight - preview.clientHeight); });
+    let view = window.matchMedia("(max-width: 900px)").matches ? "write" : "both";
+    const panes = el("div", { class: "blog-write" });
+    const views = el("div", { class: "seg blog-views", role: "group", "aria-label": "What the editor shows" }, [["write", "Write"], ["both", "Side by side"], ["preview", "Preview"]].map(([key, label]) =>
+      el("button", { type: "button", "data-view": key, text: label, onclick: () => { view = key; setView(); } })));
+    const setView = () => { panes.dataset.view = view; for (const b of views.children) b.setAttribute("aria-pressed", String(b.dataset.view === view)); if (view !== "write") show(); };
 
     const draw = () => {
       const st = p.status, canEdit = !locked;
@@ -317,10 +359,11 @@
           field("Summary", summary), el("div", { class: "field-row" }, field("Tags", tags, "Separated by commas"), field("Author line", author, editor ? "As it is shown to readers" : "Set by the editors"),
             field("Cover image", el("div", { class: "cover-pick" }, cover, el("button", { type: "button", class: "btn", text: "Upload", disabled: canEdit ? null : "", onclick: () => { picker.dataset.to = "cover"; picker.click(); } })))),
           vlogFields),
-        el("div", { class: "blog-write" },
-          el("div", { class: "blog-pane" }, el("div", { class: "blog-tools", role: "toolbar", "aria-label": "Formatting" }, tools.map(([label, title_, run]) => el("button", { type: "button", class: "tool", title: title_, "aria-label": title_, text: label, disabled: canEdit ? null : "", onclick: run }))), body, count),
-          el("div", { class: "blog-pane" }, el("div", { class: "blog-tools plain", text: "Preview: what a reader will see" }), preview)),
+        views,
+        (put(panes, el("div", { class: "blog-pane source" }, el("div", { class: "blog-tools", role: "toolbar", "aria-label": "Formatting" }, tools.map(([label, title_, run]) => el("button", { type: "button", class: "tool", title: title_, "aria-label": title_, text: label, disabled: canEdit ? null : "", onclick: run }))), symbols, body, count),
+          el("div", { class: "blog-pane shown" }, el("div", { class: "blog-tools plain", text: "Preview: what a reader will see" }), trouble, preview)), panes),
         p.id ? versions() : null, picker);
+      setView();
       show();
     };
     const versions = () => {

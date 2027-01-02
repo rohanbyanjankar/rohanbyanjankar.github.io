@@ -965,3 +965,15 @@ textarea.post-source { display: block; width: 100%; max-width: none; min-height:
 .video-play small { position: absolute; left: 0; right: 0; bottom: 10px; font-size: 12px; opacity: .9; }
 .blog-back { max-width: 760px; margin: 26px auto 0; }
 @media (max-width: 900px) { .blog-write { grid-template-columns: minmax(0, 1fr); } textarea.post-source { min-height: 340px; } .post h1 { font-size: 26px; } .post-body { font-size: 16px; } }
+.blog-views { margin: 0 0 8px; }
+.blog-write[data-view="write"], .blog-write[data-view="preview"] { grid-template-columns: minmax(0, 1fr); }
+.blog-write[data-view="write"] .blog-pane.shown, .blog-write[data-view="preview"] .blog-pane.source { display: none; }
+.blog-write[data-view="preview"] .post-preview { max-height: none; }
+.blog-write[data-view="preview"] .post-preview .post { max-width: 760px; margin: 0 auto; }
+.blog-tools.symbols { background: #fff; gap: 3px; }
+.blog-tools.symbols[hidden] { display: none; }
+.blog-tools.symbols .tool { min-width: 30px; height: 28px; padding: 0 6px; font-weight: 500; }
+.eq-trouble .msg { margin: 8px 12px 0; font-size: 13px; }
+.eq-trouble code { font-size: 12.5px; }
+.preview-hint { color: var(--muted); font-size: 14px; }
+.post-body .eq-bad, .post-body .eq-bad .katex { color: #a3152f; }

@@ -4132,7 +4132,7 @@ function showNotice() {
 
 /* NEO Blog lives in blog.js, which is fetched the first time one of its pages is opened. */
 let blogFile = null;
-const BLOG_VERSION = "20270102a";                                 // raised whenever blog.js changes
+const BLOG_VERSION = "20270102b";                                 // raised whenever blog.js changes
 function renderBlog(path) {
   const token = store.token, host = $("#page");
   put(host, el("div", { class: "empty", text: "Opening NEO Blog…" }));
