@@ -2176,22 +2176,42 @@ function renderAdmin() {
     const can = isAdmin() && store.tools;
     let saved = {}, requests = [], wake = null;      // wake: null until the wake-up script is installed
     const runs = {};
-    const read = async () => {
-      const tasks = [...config.jobs.map((j) => [j.key, j.workflow]), ["scheduler", "update-scheduler.yml"]].map(async ([key, file]) => {
-        try { runs[key] = (await fetchJSON(`https://api.github.com/repos/${REPO}/actions/workflows/${file}/runs?per_page=1`, { headers: { Accept: "application/vnd.github+json" } }, 15000)).workflow_runs?.[0] || null; }
-        catch (e) { runs[key] = undefined; }
+    // GitHub answers 60 such questions an hour from one internet address (an office shares one), and this table asks one
+    // for each update. So what it last said is kept in the browser: it is shown again within two minutes without asking,
+    // and it stands in, marked with its time, when GitHub refuses.
+    const RUNS_KEY = "neoRunStates";
+    const kept = () => { try { return JSON.parse(localStorage.getItem(RUNS_KEY)) || {}; } catch (e) { return {}; } };
+    let runsAsOf = 0, runsRefused = "";
+    const read = async (again = false) => {
+      const before = kept(), files = [...config.jobs.map((j) => [j.key, j.workflow]), ["scheduler", "update-scheduler.yml"]];
+      const recent = before.at && Date.now() - before.at < (again ? 30 : 120) * 1000 && files.every(([key]) => key in (before.runs || {}));
+      runsRefused = "";
+      const tasks = recent ? [] : files.map(async ([key, file]) => {
+        try {
+          const r = (await fetchJSON(`https://api.github.com/repos/${REPO}/actions/workflows/${file}/runs?per_page=1`, { headers: { Accept: "application/vnd.github+json" } }, 15000)).workflow_runs?.[0] || null;
+          runs[key] = r && { status: r.status, conclusion: r.conclusion, created_at: r.created_at, run_started_at: r.run_started_at, updated_at: r.updated_at, html_url: r.html_url };
+        } catch (e) { runs[key] = undefined; runsRefused = /rate limit|HTTP 403|HTTP 429/i.test(String(e.message)) ? "limit" : runsRefused || "other"; }
       });
+      if (recent) { Object.assign(runs, before.runs); runsAsOf = before.at; }
+      tasks.push(Promise.resolve());
       if (store.tools) tasks.push(rest("/rest/v1/observatory_jobs?select=job,frequency,at_time,at_time_2,weekday,updated_at,updated_by").then((rows) => { saved = Object.fromEntries((rows || []).map((r) => [r.job, r])); }).catch(() => {}));
       if (can) tasks.push(rest("/rest/v1/observatory_run_requests?select=id,job,requested_email,requested_at,status,note,run_url&order=requested_at.desc&limit=10").then((rows) => { requests = rows || []; }).catch(() => {}));
       if (can) tasks.push(rpc("observatory_wake_status").then((w) => { wake = w || null; }).catch(() => { wake = null; }));
       await Promise.all(tasks);
+      if (!recent) {
+        const missing = files.filter(([key]) => runs[key] === undefined);
+        for (const [key] of missing) if (before.runs && key in before.runs) runs[key] = before.runs[key];      // what GitHub said last time
+        runsAsOf = missing.length ? (before.at || 0) : Date.now();
+        if (!missing.length) { try { localStorage.setItem(RUNS_KEY, JSON.stringify({ at: runsAsOf, runs: Object.fromEntries(files.map(([key]) => [key, runs[key]])) })); } catch (e) { /* private mode */ } }
+      }
     };
     /** True when the database wakes the scheduler and GitHub accepted the last wake-up (or none has been answered yet). */
     const prompt = () => !!(wake && wake.token && wake.timer && (wake.last_answer === null || wake.last_answer === undefined || wake.last_answer === 204));
     const setting = (job) => { const r = saved[job.key]; return { frequency: r?.frequency || job.frequency, at: r?.at_time || job.at, at2: r?.at_time_2 || job.at2 || null, weekday: r?.weekday ?? job.weekday ?? 0 }; };
     const label = (key) => config.jobs.find((j) => j.key === key)?.label || key;
-    const pill = (run) => {
-      if (run === undefined) return el("span", { class: "pill", text: "Not read" });
+    const pill = (run, file) => {
+      // Not read and nothing kept: GitHub's own badge for the workflow still shows whether its last run passed.
+      if (run === undefined) return file ? el("img", { class: "run-badge", src: `https://github.com/${REPO}/actions/workflows/${file}/badge.svg`, alt: "State of the last run, from GitHub", height: "20", loading: "lazy" }) : el("span", { class: "pill", text: "Not read" });
       if (!run) return el("span", { class: "pill", text: "Never run" });
       const done = run.status === "completed";
       const [text, kind] = !done ? ["Running", "run"] : run.conclusion === "success" ? ["Succeeded", "ok"] : run.conclusion === "failure" ? ["Failed", "bad"] : [run.conclusion === "cancelled" ? "Cancelled" : "Ended", ""];
@@ -2250,7 +2270,7 @@ function renderAdmin() {
         });
         return el("tr", {}, el("th", { scope: "row" }, job.label, el("small", { text: job.what })),
           el("td", { "data-label": "Schedule" }, schedule),
-          el("td", { class: "when", "data-label": "Last run" }, pill(run), run ? [el("span", { text: ` ${stampOrDash(run.run_started_at || run.created_at)}` }), took(run) ? el("small", { text: `took ${took(run)}` }) : null] : null),
+          el("td", { class: "when", "data-label": "Last run" }, pill(run, job.workflow), run ? [el("span", { text: ` ${stampOrDash(run.run_started_at || run.created_at)}` }), took(run) ? el("small", { text: `took ${took(run)}` }) : null] : null),
           next,
           el("td", { class: "acts" }, go, run ? el("a", { class: "btn quiet", href: run.html_url, target: "_blank", rel: "noopener", text: "Log" }) : null,
             el("a", { class: "btn quiet", href: `https://github.com/${REPO}/actions/workflows/${job.workflow}`, target: "_blank", rel: "noopener", text: "On GitHub" })));
@@ -2265,7 +2285,7 @@ function renderAdmin() {
       const refused = wake && wake.token && [401, 403, 404, 422].includes(wake.last_answer)
         ? el("div", { class: "msg error", text: `GitHub refused the last wake-up (answer ${wake.last_answer}). The stored token is wrong, has expired, or lacks the permission Actions: Read and write for this repository. Create a new one and replace it as the wake-up script describes.` }) : null;
       const refresh = el("button", { class: "btn", type: "button", text: "Refresh" });
-      refresh.addEventListener("click", async () => { refresh.disabled = true; await read(); draw(); });
+      refresh.addEventListener("click", async () => { refresh.disabled = true; await read(true); draw(); });
       const all = can ? el("button", { class: "btn", type: "button", text: "Run every update now" }) : null;
       if (all) all.addEventListener("click", async () => {
         if (!confirm(`Start all ${config.jobs.length} updates? They read the source sites again and take up to an hour in all.`)) return;
@@ -2278,7 +2298,7 @@ function renderAdmin() {
       put(host,
         isAdmin() && !store.tools ? setupCard() : null,
         health, refused,
-        unread ? el("div", { class: "msg warn", text: "Some run states could not be read from GitHub just now. It allows about ten refreshes an hour from one connection; try again in a few minutes." }) : null,
+        runsRefused ? el("div", { class: "msg warn", text: `${runsRefused === "limit" ? "GitHub has stopped answering about the last runs for now: it allows 60 questions an hour from one internet address, which a whole office shares, and that allowance is used up. It opens again within the hour." : "GitHub could not be reached for the state of the last runs."} The updates themselves are not affected and keep to their schedule. ${runsAsOf && !unread ? `The table shows what GitHub said at ${nepalStamp(new Date(runsAsOf).toISOString())}.` : "Where nothing was kept from an earlier look, GitHub's own badge shows whether the last run passed; “On GitHub” opens the run."}` }) : null,
         el("div", { class: "card flush" },
           el("div", { class: "card-head" }, el("div", {}, el("h3", { text: "Data updates" }),
             el("div", { class: "sub", text: can ? "Start an update, or change how often and when it runs." : isAdmin() ? "The usual schedule is in force." : "When each part of the site was last updated." })),
