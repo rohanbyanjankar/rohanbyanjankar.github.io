@@ -24,11 +24,12 @@ Rules the lists follow:
 
 All of it is collected by `.github/workflows/research.yml`, which the update scheduler starts twice a day (job `research` in `config/update-jobs.json`; the Administrator page can run it or change its times).
 
-## Researcher measures (pilot, not shown on the site)
+## Researcher ranking (pilot, shown only to administrators)
 
-`researchers.json` is the register kept by hand: the rules, the journal weights, and the researchers the administrator
-has confirmed (with the id of their Google Scholar profile). `researchers_pilot.json` is built by
-`scripts/collect_researchers.py` (workflow "Researcher measures (pilot)"): economists at institutions in Nepal found in
-OpenAlex, plus the register, each with three measures: Google Scholar's own figures, the same after self-citations
-are taken out, and corrected citations weighted by journal rating and divided by the number of authors. It needs the
-repository secret `OPENALEX_API_KEY`. Nepali origin is never guessed from a name: it is entered in the register.
+`researchers.json` is the register kept by hand: the rules, the journal weights, the top domestic journals, and the
+researchers the administrator has confirmed (with the id of their Google Scholar profile). `researchers_pilot.json` is
+built by `scripts/collect_researchers.py` (workflow "Researcher measures (pilot)"). Only Google Scholar's citation
+counts enter the ranking; a researcher is ranked once their Scholar profile is known (register, or linked from their
+own ORCID record) and has been read. For each paper: citations x (1 - self-cited share) x journal weight / authors,
+with the self-cited share measured in OpenAlex. Every paper's line is kept in the file. It needs the repository secret
+`OPENALEX_API_KEY`. Nepali origin is never guessed from a name: it is entered in the register.

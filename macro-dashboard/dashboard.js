@@ -2670,71 +2670,111 @@ function renderAdmin() {
     load();
   };
 
-  // ---------------------------------------------------------------- researcher measures (a pilot: only administrators are shown it)
+  // ---------------------------------------------------------------- researcher ranking (a pilot: only administrators are shown it)
   const panelResearchers = (host) => {
-    const state = store.researcherView || (store.researcherView = { show: "listed", sort: "wc", q: "" }), body = el("div", {});
-    const COLS = [["works", "Works", "All works OpenAlex holds for the researcher"], ["econ", "In economics", "Works in economics, econometrics and finance"],
-      ["c", "Citations", "Citations of all works, as OpenAlex counts them"], ["h", "h-index", "The largest h such that h works have at least h citations each"],
-      ["self", "Self-cited", "Share of the citations that come from the researcher's own other works"], ["cc", "Corrected", "Citations after self-citations are taken out"],
-      ["ch", "h corrected", "h-index on the corrected citations"], ["wc", "Weighted", "For each work: corrected citations × journal weight ÷ number of authors; added up"]];
-    const value = (p, key) => (key === "self" ? p.self_share : key === "works" || key === "econ" ? p[key] : (p.oa || {})[key]) ?? -1;
-    const shown = (p, key) => { const v = value(p, key); return v < 0 ? "" : key === "self" ? `${fmt(100 * v, 0)}%` : fmt(v, key === "wc" ? 1 : 0); };
+    const state = store.researcherView || (store.researcherView = { show: "ranked", sort: "score", q: "", open: "" }), body = el("div", {});
+    const COLS = [["papers", "Papers", "Papers on the researcher's Google Scholar profile page"], ["c", "Citations", "All citations, as Google Scholar counts them"],
+      ["h", "h-index", "Google Scholar's own h-index"], ["avg", "Per paper", "Citations ÷ papers"], ["self", "Self-cited", "Share of the citations taken out as self-citation"],
+      ["cc", "Corrected", "Citations after self-citations are taken out"], ["cavg", "Corrected per paper", "Corrected citations ÷ papers"],
+      ["score", "Score", "For each paper: corrected citations × journal weight ÷ authors; added up"]];
+    const RATING = { "A*": "ABDC A*", A: "ABDC A", B: "ABDC B", C: "ABDC C", nepal_top: "Top domestic", other: "Other" };
+    const shown = (g, key) => (key === "self" ? `${fmt(100 * g.self, 0)}%` : fmt(g[key], key === "avg" || key === "cavg" || key === "score" || key === "cc" ? 1 : 0));
     const draw = (d) => {
-      const rules = d.rules || {}, weights = rules.weights || {}, people = (d.people || []).filter((p) => p.oa || p.gs);
-      const why = (p) => (p.flags && p.flags.length ? "May be several people of the same name" : !p.np ? "Latest works are not from an institution in Nepal"
+      const rules = d.rules || {}, W = rules.weights || {}, people = (d.people || []).filter((p) => p.oa || p.gs), counts = d.counts || {};
+      const why = (p) => (p.flags && p.flags.length ? "May be several people of the same name" : !p.np ? "Recent works are not from an institution in Nepal"
         : p.works && p.econ / p.works < (rules.min_share || 0) ? `Economics is under ${fmt(100 * rules.min_share, 0)}% of their works` : `Fewer than ${rules.min_works} economics works`);
       for (const p of people) p.ht = p.ht || plainText(`${p.n} ${p.at || ""}`);
-      const listed = people.filter((p) => p.listed), others = people.filter((p) => !p.listed), withScholar = people.filter((p) => p.gs);
-      const table = el("div", {}), count = el("span", { class: "note" });
+      const ranked = people.filter((p) => p.listed && p.gs && p.gs.lines), waiting = people.filter((p) => p.listed && !(p.gs && p.gs.lines)), others = people.filter((p) => !p.listed);
+      const sets = { ranked, waiting, others }, table = el("div", {}), count = el("span", { class: "note" });
+      const person = (p) => el("td", {}, el("a", { href: p.id.startsWith("A") ? `https://openalex.org/${p.id}` : (p.scholar ? `https://scholar.google.com/citations?user=${p.scholar}` : "#"), target: "_blank", rel: "noopener", text: p.n, title: "Open this researcher's record" }),
+        p.confirmed ? el("span", { class: "tag", text: "confirmed" }) : null, el("div", { class: "sub", text: p.at || "" }));
+      const detail = (p) => {
+        const g = p.gs, total = (key) => g.lines.reduce((t, x) => t + x[key], 0);
+        const basis = { paper: "", researcher: " †", none: " ‡" };
+        return el("div", { class: "paper-lines" },
+          el("p", { class: "note" }, `${p.n}: ${fmt(g.c, 0)} citations on Google Scholar, read ${fullDay(g.read)}. `,
+            el("a", { href: `https://scholar.google.com/citations?user=${p.scholar}`, target: "_blank", rel: "noopener", text: "Open the Google Scholar profile" }),
+            p.scholar_from === "orcid" ? " (the researcher links it from their ORCID record)" : " (entered by the administrator)",
+            g.more ? `. The profile has more papers than the ${g.papers} the page lists; their citations are in the total, but the per-paper figures and the score use the listed papers only.` : ".",
+            g.corrected ? "" : " Self-citations could not be measured: the researcher's works were not found in OpenAlex."),
+          el("div", { class: "table-wrap", style: "max-height:none" }, el("table", { class: "flat" },
+            el("thead", {}, el("tr", {}, ["Paper", "Citations", "Self-cited", "Corrected", "Authors", "Journal", "Weight", "Score"].map((h, i) => el("th", { class: i && i !== 5 ? "num" : null, text: h })))),
+            el("tbody", {}, g.lines.map((x) => el("tr", {}, el("td", {}, x.t, el("div", { class: "sub", text: [x.j, x.y || ""].filter(Boolean).join(", ") })),
+              el("td", { class: "num", text: fmt(x.c, 0) }), el("td", { class: "num", text: `${fmt(100 * x.s, 0)}%${basis[x.sb] || ""}` }), el("td", { class: "num", text: fmt(x.cc, 1) }),
+              el("td", { class: "num", text: `${x.n}${x.nm ? "+" : ""}` }), el("td", { text: RATING[x.r] || x.r }), el("td", { class: "num", text: fmt(x.w, 2) }), el("td", { class: "num", text: fmt(x.x, 2) }))),
+              el("tr", { class: "total" }, el("td", { text: `${g.papers} papers` }), el("td", { class: "num", text: fmt(total("c"), 0) }), el("td", {}), el("td", { class: "num", text: fmt(total("cc"), 1) }),
+                el("td", {}), el("td", {}), el("td", {}), el("td", { class: "num", text: fmt(g.score, 2) }))))),
+          el("p", { class: "note", text: "Score of a paper = citations × (1 − self-cited share) × journal weight ÷ authors. † the paper was not found in OpenAlex, so the researcher's overall self-cited share is used. ‡ not measured. A + after the authors means Google Scholar shows only some of them, so the true number is higher." }));
+      };
       const rowsNow = () => {
-        const q = plainText(state.q).trim().split(/\s+/).filter(Boolean);
-        return (state.show === "listed" ? listed : others).filter((p) => q.every((w) => p.ht.includes(w))).sort((a, b) => value(b, state.sort) - value(a, state.sort) || a.n.localeCompare(b.n));
+        const q = plainText(state.q).trim().split(/\s+/).filter(Boolean), set = sets[state.show].filter((p) => q.every((w) => p.ht.includes(w)));
+        return state.show === "ranked" ? set.sort((x, y) => y.gs[state.sort] - x.gs[state.sort] || x.n.localeCompare(y.n)) : set.sort((x, y) => (y.scholar ? 1 : 0) - (x.scholar ? 1 : 0) || x.n.localeCompare(y.n));
       };
-      const scholar = (p) => (p.gs ? `${fmt(p.gs.c, 0)} · h ${p.gs.h} · i10 ${p.gs.i10}` : p.scholar ? "not read yet" : "");
       const fill = () => {
-        const rows = rowsNow(), notListed = state.show !== "listed";
+        const rows = rowsNow();
         count.textContent = `${fmt(rows.length, 0)} ${rows.length === 1 ? "researcher" : "researchers"}`;
-        put(table, rows.length ? el("div", { class: "table-wrap", style: "max-height:72vh" }, el("table", { class: "flat researchers" },
-          el("thead", {}, el("tr", {}, el("th", { class: "num", text: "#" }), el("th", { text: "Researcher" }),
-            COLS.map(([key, label, title]) => el("th", { class: "num", "aria-sort": state.sort === key ? "descending" : null },
-              el("button", { type: "button", class: "sort" + (state.sort === key ? " on" : ""), title: `${title}. Click to sort.`, text: label + (state.sort === key ? " ↓" : ""), onclick: () => { state.sort = key; fill(); } }))),
-            el("th", { text: "Google Scholar", title: "Citations, h-index and i10-index as the researcher's Scholar profile shows them" }), notListed ? el("th", { text: "Why not listed" }) : null)),
-          el("tbody", {}, rows.map((p, i) => el("tr", {}, el("td", { class: "num", text: String(i + 1) }),
-            el("td", {}, el("a", { href: `https://openalex.org/${p.id}`, target: "_blank", rel: "noopener", text: p.n, title: "Open this researcher's record in OpenAlex" }), p.confirmed ? el("span", { class: "tag", text: "confirmed" }) : null,
-              el("div", { class: "sub", text: p.at || "" })),
-            COLS.map(([key]) => el("td", { class: "num" + (state.sort === key ? " on" : ""), text: p.oa ? shown(p, key) : "" })),
-            el("td", { class: "when", text: scholar(p) }), notListed ? el("td", { class: "when", text: p.oa ? why(p) : "" }) : null)))))
-          : el("div", { class: "empty", text: "No researcher matches." }));
+        if (!rows.length) {
+          put(table, el("div", { class: "empty", text: state.show === "ranked" && !ranked.length ? "No researcher's Google Scholar profile has been read yet." : "No researcher matches." }));
+          return;
+        }
+        const head = state.show === "ranked"
+          ? [el("th", { class: "num", text: "#" }), el("th", { text: "Researcher" }), ...COLS.map(([key, label, title]) => el("th", { class: "num", "aria-sort": state.sort === key ? "descending" : null },
+            el("button", { type: "button", class: "sort" + (state.sort === key ? " on" : ""), title: `${title}. Click to rank by it.`, text: label + (state.sort === key ? " ↓" : ""), onclick: () => { state.sort = key; fill(); } }))), el("th", {})]
+          : [el("th", { text: "Researcher" }), el("th", { class: "num", text: "Works" }), el("th", { class: "num", text: "In economics" }), el("th", { text: state.show === "waiting" ? "Google Scholar profile" : "Why not listed" })];
+        const line = (p, i) => {
+          if (state.show !== "ranked") {
+            return [el("tr", {}, person(p), el("td", { class: "num", text: fmt(p.works || 0, 0) }), el("td", { class: "num", text: fmt(p.econ || 0, 0) }),
+              el("td", { text: state.show === "others" ? why(p) : p.scholar ? `Known (${p.scholar_from === "orcid" ? "from the researcher's ORCID record" : "entered by the administrator"}); not read yet` : "Not known" }))];
+          }
+          const open = state.open === p.id;
+          return [el("tr", { class: open ? "open" : null }, el("td", { class: "num", text: String(i + 1) }), person(p),
+            COLS.map(([key]) => el("td", { class: "num" + (state.sort === key ? " on" : ""), text: shown(p.gs, key) })),
+            el("td", {}, el("button", { type: "button", class: "btn quiet", "aria-expanded": String(open), text: open ? "Hide papers" : "Show papers", onclick: () => { state.open = open ? "" : p.id; fill(); } }))),
+          open ? el("tr", { class: "lines" }, el("td", { colspan: String(COLS.length + 3) }, detail(p))) : null];
+        };
+        put(table, el("div", { class: "table-wrap", style: "max-height:none" }, el("table", { class: "flat researchers" }, el("thead", {}, el("tr", {}, head)), el("tbody", {}, rows.flatMap(line)))));
       };
-      const csv = () => {
+      const download = (name, head, lines) => {
         const cell = (v) => { const t = v == null ? "" : String(v); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
-        const head = ["Researcher", "Institution", "Works", "Economics works", "Citations", "h-index", "i10-index", "Self-cited share", "Corrected citations", "Corrected h-index", "Weighted citations", "Publication points",
-          "Scholar citations", "Scholar h-index", "Scholar i10", "Listed", "ORCID", "OpenAlex"];
-        const lines = [...listed, ...others].map((p) => { const o = p.oa || {}, g = p.gs || {}; return [p.n, p.at, p.works, p.econ, o.c, o.h, o.i10, p.self_share, o.cc, o.ch, o.wc, o.pp, g.c, g.h, g.i10, p.listed ? "yes" : "no", p.orcid, `https://openalex.org/${p.id}`].map(cell).join(","); });
-        const link = el("a", { href: URL.createObjectURL(new Blob(["\ufeff" + [head.join(","), ...lines].join("\r\n")], { type: "text/csv" })), download: "researcher-measures-pilot.csv" });
+        const link = el("a", { href: URL.createObjectURL(new Blob(["\ufeff" + [head, ...lines].map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" })), download: name });
         document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href), 4000);
       };
+      const byScore = () => [...ranked].sort((x, y) => y.gs.score - x.gs.score);
+      const csvRanking = () => download("researcher-ranking-pilot.csv", ["Rank by score", "Researcher", "Institution", "Papers", "Citations", "h-index", "i10-index", "Citations per paper", "Self-cited share", "Corrected citations", "Corrected per paper", "Score", "Scholar profile", "Profile from", "Read on", "ORCID"],
+        byScore().map((p, i) => { const g = p.gs; return [i + 1, p.n, p.at, g.papers, g.c, g.h, g.i10, g.avg, g.self, g.cc, g.cavg, g.score, `https://scholar.google.com/citations?user=${p.scholar}`, p.scholar_from, g.read, p.orcid]; }));
+      const csvPapers = () => download("researcher-ranking-papers-pilot.csv", ["Researcher", "Paper", "Year", "Journal", "Citations", "Self-cited share", "Share measured on", "Corrected citations", "Authors", "More authors than shown", "Journal rating", "Weight", "Score"],
+        byScore().flatMap((p) => p.gs.lines.map((x) => [p.n, x.t, x.y || "", x.j, x.c, x.s, x.sb, x.cc, x.n, x.nm ? "yes" : "", RATING[x.r] || x.r, x.w, x.x])));
       const fact = (value_, label, sub, lead) => el("div", { class: "fact" + (lead ? " lead" : "") }, el("b", { text: value_ }), el("span", { text: label }), sub ? el("small", { text: sub }) : null);
-      const seg = el("div", { class: "seg", role: "group", "aria-label": "Which researchers" }, [["listed", `Meet the rules (${fmt(listed.length, 0)})`], ["others", `Not listed (${fmt(others.length, 0)})`]].map(([key, label]) =>
+      const seg = el("div", { class: "seg", role: "group", "aria-label": "Which researchers" }, [["ranked", `Ranked (${fmt(ranked.length, 0)})`], ["waiting", `Waiting for a Scholar profile (${fmt(waiting.length, 0)})`], ["others", `Not listed (${fmt(others.length, 0)})`]].map(([key, label]) =>
         el("button", { type: "button", "aria-pressed": String(state.show === key), text: label, onclick: (e) => { state.show = key; seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); fill(); } })));
-      const search = el("input", { class: "input", type: "search", placeholder: "Name or institution", "aria-label": "Search researchers", value: state.q, style: "max-width:260px" });
+      const search = el("input", { class: "input", type: "search", placeholder: "Name or institution", "aria-label": "Search researchers", value: state.q, style: "max-width:240px" });
       search.addEventListener("input", () => { state.q = search.value; fill(); });
+      const weightRow = (key, what) => el("tr", {}, el("td", { text: what }), el("td", { class: "num", text: fmt(W[key], 2) }));
       put(body,
-        el("div", { class: "msg warn", text: "A pilot that only administrators are shown. No record has been checked by hand: OpenAlex sometimes joins two people of the same name or splits one person in two, so open a researcher's record before relying on a row." }),
-        el("div", { class: "facts" }, fact(fmt(listed.length, 0), "Researchers who meet the rules", "economists at institutions in Nepal", true), fact(fmt(people.length, 0), "Candidates looked at", `${rules.min_works || 3} or more economics works from Nepal`),
-          fact(fmt(withScholar.length, 0), "With Google Scholar figures", "profiles entered in the register and read"), fact(d.generated_utc ? nepalStamp(d.generated_utc).replace(" Nepal time", "") : "n/a", "Last worked out", "Nepal time")),
-        el("div", { class: "visit-bar" }, seg, search, count, el("button", { class: "btn", type: "button", text: "Download as CSV", onclick: csv })),
-        table,
-        el("p", { class: "note" }, "Citations, the h-index and the corrected figures are worked out from OpenAlex, whose counts run lower than Google Scholar's. Google Scholar's own figures are read only for researchers whose profile is entered in ",
-          el("code", { text: "data/research/researchers.json" }), ", and Scholar often refuses the update's requests; they are tried again once a day. ",
-          `A researcher is listed with at least ${rules.min_works || 3} economics works written at an institution in Nepal, recent works mainly from Nepal, and economics as at least ${fmt(100 * (rules.min_share || 0), 0)}% of their works. `,
-          `Journal weights (ABDC list): A* ${weights["A*"]}, A ${weights.A}, B ${weights.B}, C ${weights.C}, not on the list ${weights.unranked}. Researchers of Nepali origin abroad are added to the register by hand; origin is never guessed from a name.`));
+        el("div", { class: "msg warn", text: "A pilot that only administrators are shown. No record has been checked by hand; open a researcher's papers and profile before relying on a row." }),
+        el("details", { class: "card method", open: "" }, el("summary", { text: "How the ranking is worked out" }),
+          el("ol", {},
+            el("li", { text: "Citations come only from Google Scholar: the figures on the researcher's own profile page, and the citations of each paper listed on it." }),
+            el("li", { text: "Self-citation: for each paper, the share of its citations that come from the researcher's own other papers is taken out. Google Scholar does not say who cites a paper, so the share is measured in OpenAlex and applied to Scholar's count." }),
+            el("li", { text: "Authors: a paper's corrected citations are divided by its number of authors, so a paper with five authors counts one fifth for each of them and a paper with ten counts one tenth." }),
+            el("li", {}, "Journal: the result is multiplied by the journal's weight.",
+              el("table", { class: "flat weights" }, el("tbody", {}, weightRow("A*", "ABDC A*"), weightRow("A", "ABDC A"), weightRow("B", "ABDC B"), weightRow("C", "ABDC C"),
+                weightRow("nepal_top", `Top domestic journals: ${(rules.nepal_top_journals || []).filter((n) => !/^Nepal Rastra Bank/.test(n)).join(" and ")}`), weightRow("other", "Every other journal, working paper, report or book"))))),
+          el("p", { class: "note" }, "Score of a paper = citations × (1 − self-cited share) × journal weight ÷ authors; a researcher's score is the sum over their papers. The table can be ranked by any column: citations, citations per paper, corrected citations, corrected citations per paper, or the score. ",
+            "“Show papers” gives every paper's line, so each figure can be checked. A researcher is ranked only once their Google Scholar profile is known (entered by the administrator, or linked by the researcher from their ORCID record) and has been read; Scholar's author search is closed to automatic reading. ",
+            `Who is counted: at least ${rules.min_works || 3} economics works written at an institution in Nepal, recent works mainly from Nepal, and economics as at least ${fmt(100 * (rules.min_share || 0), 0)}% of their works; researchers of Nepali origin abroad are added by the administrator. The rules and weights are in `,
+            el("code", { text: "data/research/researchers.json" }), ".")),
+        el("div", { class: "facts" }, fact(fmt(ranked.length, 0), "Researchers ranked", "Google Scholar profile read", true), fact(fmt(ranked.length + waiting.length, 0), "Meet the rules", "economists at institutions in Nepal"),
+          fact(fmt(counts.profiles_known ?? ranked.length, 0), "Scholar profiles known", "from the register or ORCID records"), fact(d.generated_utc ? nepalStamp(d.generated_utc).replace(" Nepal time", "") : "n/a", "Last worked out", "Nepal time")),
+        counts.scholar_refused ? el("div", { class: "msg info", text: `At the last update: ${counts.scholar_refused}. The profiles still to read are tried again at the next update.` }) : null,
+        el("div", { class: "visit-bar" }, seg, search, count, el("button", { class: "btn", type: "button", text: "Download the ranking (CSV)", onclick: csvRanking }), el("button", { class: "btn", type: "button", text: "Download every paper's line (CSV)", onclick: csvPapers })),
+        table);
       fill();
     };
     put(host, body);
-    put(body, el("div", { class: "empty", text: "Reading the researcher measures…" }));
+    put(body, el("div", { class: "empty", text: "Reading the researcher ranking…" }));
     fetchJSON(`${RESEARCH_URL}researchers_pilot.json?d=${hourStamp()}`, { cache: "no-cache" }).then((d) => { if (alive() && body.isConnected) draw(d); })
-      .catch((err) => { if (alive() && body.isConnected) put(body, el("div", { class: "msg error", text: `The researcher measures could not be read. ${reason(err)}` })); });
+      .catch((err) => { if (alive() && body.isConnected) put(body, el("div", { class: "msg error", text: `The researcher ranking could not be read. ${reason(err)}` })); });
   };
 
   // ---------------------------------------------------------------- the signed-in workspace
