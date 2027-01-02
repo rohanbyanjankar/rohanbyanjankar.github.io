@@ -1,16 +1,16 @@
 {
  "abhiyan": {
-  "asked": "2027-01-02T17:06:13Z",
+  "asked": "2027-01-02T20:06:08Z",
   "failures": 0,
   "feed": "https://www.abhiyandaily.com/rss",
-  "last_ok": "2027-01-02T17:06:17Z",
+  "last_ok": "2027-01-02T20:06:11Z",
   "note": ""
  },
  "annapurnaexpress": {
-  "asked": "2027-01-02T17:05:52Z",
+  "asked": "2027-01-02T20:05:49Z",
   "failures": 0,
   "feed": "https://theannapurnaexpress.com/rss",
-  "last_ok": "2027-01-02T17:05:55Z",
+  "last_ok": "2027-01-02T20:05:52Z",
   "note": ""
  },
  "annapurnapost": {
@@ -20,24 +20,24 @@
   "note": "https://annapurnapost.com/rss -> HTTP 404; https://annapurnapost.com/feed -> HTTP 404"
  },
  "arthadabali": {
-  "asked": "2027-01-02T17:06:35Z",
+  "asked": "2027-01-02T20:06:28Z",
   "failures": 0,
   "feed": "https://www.arthadabali.com/feed",
-  "last_ok": "2027-01-02T17:06:39Z",
+  "last_ok": "2027-01-02T20:06:30Z",
   "note": ""
  },
  "arthasarokar": {
-  "asked": "2027-01-02T17:06:31Z",
+  "asked": "2027-01-02T20:06:24Z",
   "failures": 0,
   "feed": "https://www.arthasarokar.com/feed",
-  "last_ok": "2027-01-02T17:06:35Z",
+  "last_ok": "2027-01-02T20:06:28Z",
   "note": ""
  },
  "bizmandu": {
-  "asked": "2027-01-02T17:06:23Z",
+  "asked": "2027-01-02T20:06:16Z",
   "failures": 0,
   "feed": "https://www.bizmandu.com/rss",
-  "last_ok": "2027-01-02T17:06:27Z",
+  "last_ok": "2027-01-02T20:06:22Z",
   "note": ""
  },
  "bizshala": {
@@ -46,17 +46,17 @@
   "note": "https://www.bizshala.com/feed -> HTTP 404; https://www.bizshala.com/rss -> HTTP 404; https://www.bizshala.com/ -> ok"
  },
  "clickmandu": {
-  "asked": "2027-01-02T17:06:27Z",
+  "asked": "2027-01-02T20:06:22Z",
   "failures": 0,
   "feed": "https://clickmandu.com/feed",
-  "last_ok": "2027-01-02T17:06:31Z",
+  "last_ok": "2027-01-02T20:06:24Z",
   "note": ""
  },
  "corporatenepal": {
-  "asked": "2027-01-02T17:06:39Z",
+  "asked": "2027-01-02T20:06:30Z",
   "failures": 0,
   "feed": "https://www.corporatenepal.com/rss",
-  "last_ok": "2027-01-02T17:06:41Z",
+  "last_ok": "2027-01-02T20:06:33Z",
   "note": ""
  },
  "ekantipur": {
@@ -70,31 +70,31 @@
   "note": "https://www.fiscalnepal.com/feed/ -> not a feed; https://fiscalnepal.com/feed/ -> not a feed; https://www.fiscalnepal.com/ -> ok"
  },
  "gorkhapatra": {
-  "asked": "2027-01-02T17:06:10Z",
+  "asked": "2027-01-02T20:06:05Z",
   "failures": 0,
   "feed": "https://gorkhapatraonline.com/rss",
-  "last_ok": "2027-01-02T17:06:13Z",
+  "last_ok": "2027-01-02T20:06:08Z",
   "note": ""
  },
  "himalayantimes": {
-  "asked": "2027-01-02T17:05:32Z",
+  "asked": "2027-01-02T20:05:32Z",
   "failures": 0,
   "feed": "https://thehimalayantimes.com/rssFeed/15",
-  "last_ok": "2027-01-02T17:05:35Z",
+  "last_ok": "2027-01-02T20:05:34Z",
   "note": ""
  },
  "karobar": {
-  "asked": "2027-01-02T17:06:17Z",
+  "asked": "2027-01-02T20:06:11Z",
   "failures": 0,
   "feed": "https://www.karobardaily.com/rss",
-  "last_ok": "2027-01-02T17:06:23Z",
+  "last_ok": "2027-01-02T20:06:16Z",
   "note": ""
  },
  "kathmandupost": {
-  "asked": "2027-01-02T17:05:29Z",
+  "asked": "2027-01-02T20:05:28Z",
   "failures": 0,
   "feed": "https://kathmandupost.com/rss",
-  "last_ok": "2027-01-02T17:05:32Z",
+  "last_ok": "2027-01-02T20:05:32Z",
   "note": ""
  },
  "khabarhub": {
@@ -113,73 +113,73 @@
   "note": "https://nagariknews.nagariknetwork.com/feed -> HTTP 404; https://nagariknews.nagariknetwork.com/rss -> HTTP 404; https://nagariknews.nagariknetwork.com/economy -> ok"
  },
  "nepalitimes": {
-  "asked": "2027-01-02T17:05:49Z",
+  "asked": "2027-01-02T20:05:47Z",
   "failures": 0,
   "feed": "https://nepalitimes.com/feed",
-  "last_ok": "2027-01-02T17:05:52Z",
+  "last_ok": "2027-01-02T20:05:49Z",
   "note": ""
  },
  "nepallivetoday": {
-  "asked": "2027-01-02T17:05:55Z",
+  "asked": "2027-01-02T20:05:52Z",
   "failures": 0,
   "feed": "https://www.nepallivetoday.com/category/economy/feed/",
-  "last_ok": "2027-01-02T17:05:58Z",
+  "last_ok": "2027-01-02T20:05:55Z",
   "note": ""
  },
  "nepalnews": {
-  "asked": "2027-01-02T17:05:58Z",
+  "asked": "2027-01-02T20:05:55Z",
   "failures": 0,
   "feed": "https://nepalnews.com/feed",
-  "last_ok": "2027-01-02T17:06:02Z",
+  "last_ok": "2027-01-02T20:05:58Z",
   "note": ""
  },
  "newbusinessage": {
-  "asked": "2027-01-02T17:05:45Z",
+  "asked": "2027-01-02T20:05:44Z",
   "failures": 0,
   "feed": "https://www.newbusinessage.com/rss",
-  "last_ok": "2027-01-02T17:05:49Z",
+  "last_ok": "2027-01-02T20:05:47Z",
   "note": ""
  },
  "onlinekhabar": {
-  "asked": "2027-01-02T17:06:02Z",
+  "asked": "2027-01-02T20:05:58Z",
   "failures": 0,
   "feed": "https://www.onlinekhabar.com/content/business/feed",
-  "last_ok": "2027-01-02T17:06:05Z",
+  "last_ok": "2027-01-02T20:06:00Z",
   "note": ""
  },
  "onlinekhabar_en": {
-  "asked": "2027-01-02T17:05:39Z",
+  "asked": "2027-01-02T20:05:38Z",
   "failures": 0,
   "feed": "https://english.onlinekhabar.com/category/economy/feed",
-  "last_ok": "2027-01-02T17:05:42Z",
+  "last_ok": "2027-01-02T20:05:41Z",
   "note": ""
  },
  "ratopati": {
-  "asked": "2027-01-02T17:06:07Z",
+  "asked": "2027-01-02T20:06:03Z",
   "failures": 0,
   "feed": "https://www.ratopati.com/feed",
-  "last_ok": "2027-01-02T17:06:10Z",
+  "last_ok": "2027-01-02T20:06:05Z",
   "note": ""
  },
  "republica": {
-  "asked": "2027-01-02T17:05:35Z",
-  "failures": 0,
+  "asked": "2027-01-02T20:05:34Z",
+  "failures": 1,
   "feed": "https://myrepublica.nagariknetwork.com/feeds",
   "last_ok": "2027-01-02T17:05:39Z",
-  "note": ""
+  "note": "https://myrepublica.nagariknetwork.com/feeds -> HTTP 405; https://myrepublica.nagariknetwork.com/rss -> HTTP 405; https://myrepublica.nagariknetwork.com/feed -> HTTP 405"
  },
  "risingnepal": {
-  "asked": "2027-01-02T17:05:42Z",
+  "asked": "2027-01-02T20:05:41Z",
   "failures": 0,
   "feed": "https://risingnepaldaily.com/rss",
-  "last_ok": "2027-01-02T17:05:45Z",
+  "last_ok": "2027-01-02T20:05:44Z",
   "note": ""
  },
  "setopati": {
-  "asked": "2027-01-02T17:06:05Z",
+  "asked": "2027-01-02T20:06:00Z",
   "failures": 0,
   "feed": "https://www.setopati.com/feed",
-  "last_ok": "2027-01-02T17:06:07Z",
+  "last_ok": "2027-01-02T20:06:03Z",
   "note": ""
  },
  "setopati_en": {
