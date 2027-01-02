@@ -34,8 +34,8 @@ UNREACHABLE = re.compile(r"Timeout|ConnectionError|SSLError")
 LEFT_OUT = re.compile(r"call for (?:applications?|proposals?|papers?|expression)|vacanc|job opening|we are hiring|\bintern(?:ship)?s?\b|fellowship program|\btender\b|"
                       r"request for proposal|terms of reference|expression of interest|casino|betting|promo[- ]?code|poker|sportsbook|jackpot", re.I)
 PUB_PATH = re.compile(r"/(?:publications?|portfolio|reports?|policy-briefs?|working-papers?|study-reports?|policy-compendiums?|nefsearch|nefports?|books?)/", re.I)
-PUB_CATEGORY = re.compile(r"\b(?:reports?|policy briefs?|working papers?|discussion papers?|publications?|policy compendiums?|e-?books?|books?|research papers?|occasional papers?|proceedings|nefsearch|nefport)\b", re.I)
-POST_CATEGORY = re.compile(r"published articles?|op-?eds?|opinion|\bblogs?\b|commentar|columns?|neftake|nefview|explainer", re.I)
+PUB_CATEGORY = re.compile(r"\b(?:reports?|policy briefs?|working papers?|discussion papers?|publications?|policy compendiums?|e-?books?|books?(?! (?:discussions?|reviews?|launch|talks?))|research papers?|occasional papers?|proceedings|nefsearch|nefport)\b", re.I)
+POST_CATEGORY = re.compile(r"published articles?|op-?eds?|opinion|\bblogs?\b|commentar|columns?|neftake|nefview|explainer|book (?:discussions?|reviews?)|events?", re.I)
 
 
 def clean(text) -> str:
