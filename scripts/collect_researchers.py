@@ -272,6 +272,9 @@ def measure(aid: str, works: list, ratings: dict, rules: dict) -> dict:
 
 def with_scholar(m: dict, gs: dict, weights: dict) -> dict:
     """Measures 2 and 3 on Google Scholar's citation counts: the self-citation share, authors and journal come from OpenAlex where the paper is found there."""
+    if m is None:                                                # the researcher's works have not been read from OpenAlex yet
+        return {"c": gs["c"], "h": gs["h"], "i10": gs["i10"], "c5": gs["c5"], "h5": gs["h5"], "cc": None, "ch": None, "wc": None, "pp": None,
+                "listed": len(gs["papers"]), "matched": 0, "read": gs["read"]}
     by_title = {r["k"]: r for r in m["rows"] if r["k"]}
     share, net, weighted, points, matched = m["self_share"], [], 0.0, 0.0, 0
     for p in gs["papers"]:
@@ -398,10 +401,10 @@ def main():
             data = oa.get("/authors", {"filter": f"orcid:{short(person['orcid'])}", "select": "id,display_name", "per_page": 5})
             hits = (data or {}).get("results") or []
             aid = short(hits[0]["id"]) if hits else ""
-        if aid:
-            named[aid] = person
-        else:
-            print(f"Register: {person.get('name')!r} was not found in OpenAlex (give an ORCID or an OpenAlex author id)", flush=True)
+        if not aid:                                              # still read their Scholar profile: the raw figures need nothing else
+            aid = "R-" + (short(person.get("orcid")) or person.get("scholar") or re.sub(r"\W+", "", person.get("name", "")))
+            print(f"Register: {person.get('name')!r} was not found in OpenAlex" + (f" ({oa.stopped})" if oa.stopped else " (give an ORCID or an OpenAlex author id)"), flush=True)
+        named[aid] = person
     candidates = [aid for aid, p in found.items() if p["works"] >= rules["min_works"] and aid not in left_out]
     order = list(named) + sorted((a for a in candidates if a not in named), key=lambda a: -found[a]["works"])
     if trial:
@@ -414,6 +417,8 @@ def main():
         if out_of_time() or oa.stopped:
             break
         have = people.get(aid)
+        if aid.startswith("R-"):
+            continue
         if have and not stale(have, "asked") and aid not in named:
             continue
         works = works_of(oa, aid)
@@ -435,8 +440,13 @@ def main():
     # 3. Google Scholar, for those whose profile id is in the register
     scholar, done = Scholar(), 0
     for aid, person in named.items():
+        if not person.get("scholar"):
+            continue
         entry = people.get(aid)
-        if not entry or not person.get("scholar") or "_rows" not in entry:
+        if not entry or "oa" not in entry:                       # OpenAlex has not answered for this person: the raw figures only
+            entry = people[aid] = {**(entry or {}), "id": aid, "n": person.get("name", ""), "orcid": short(person.get("orcid")), "at": person.get("at", ""),
+                                   "basis": person.get("basis") or "institution", "confirmed": 1, "listed": 1, "scholar": person["scholar"]}
+        elif "_rows" not in entry:
             continue
         if entry.get("gs") and not stale(entry["gs"], "read") and not trial:
             continue
@@ -449,15 +459,18 @@ def main():
                 break
             continue
         done += 1
-        entry["gs"] = with_scholar({"rows": entry.get("_rows") or [], "self_share": entry["self_share"]}, profile, rules["weights"])
+        entry["gs"] = with_scholar({"rows": entry["_rows"], "self_share": entry["self_share"]} if "_rows" in entry else None, profile, rules["weights"])
         if trial:
             print(f"Google Scholar: {profile['name']} ({profile['place'][:60]}): citations {profile['c']}, h {profile['h']}, i10 {profile['i10']}; "
                   f"{len(profile['papers'])} papers on the page, {entry['gs']['matched']} found in OpenAlex", flush=True)
+            for paper in profile["papers"][:3]:
+                print(f"    {paper['c']:4} citations, {paper['n']} authors{' or more' if paper['more'] else ''}, {paper['y']}: {paper['t'][:80]}", flush=True)
     print(f"Google Scholar: {done} profile pages read" + (f"; then: {scholar.refused}" if scholar.refused else ""), flush=True)
 
     for entry in people.values():
         entry.pop("_rows", None)
-    listed = sorted((p for p in people.values() if p.get("listed")), key=lambda p: -((p.get("gs") or p["oa"])["wc"]))
+    score = lambda p: ((p.get("gs") or {}).get("wc") if (p.get("gs") or {}).get("wc") is not None else (p.get("oa") or {}).get("wc")) or 0   # noqa: E731
+    listed = sorted((p for p in people.values() if p.get("listed")), key=lambda p: -score(p))
     OUT.write_text(json.dumps({
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "status": "pilot: not checked person by person and not shown on the site",
@@ -467,11 +480,11 @@ def main():
                 "(c citations, h, i10, cc citations after self-citations are taken out, ch h-index on those, wc corrected citations x journal weight / authors, pp journal weight / authors), "
                 "listed 1 if the person meets the rules, confirmed 1 if the administrator entered them, flags reasons to check the record by hand.",
         "counts": {"people": len(people), "listed": len(listed), "with_scholar": sum(1 for p in people.values() if p.get("gs"))},
-        "people": sorted(people.values(), key=lambda p: (-p.get("listed", 0), -((p.get("gs") or p["oa"])["wc"]))),
+        "people": sorted(people.values(), key=lambda p: (-p.get("listed", 0), -score(p))),
     }, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"OK {OUT}: {len(people)} researchers held, {len(listed)} meet the rules, {sum(1 for p in people.values() if p.get('gs'))} with Google Scholar figures", flush=True)
     if trial:
-        for p in listed[:12]:
+        for p in [x for x in listed if "oa" in x][:12]:
             print(f"  {p['n'][:28]:28} {p['at'][:30]:30} works {p['works']:3} econ {p['econ']:3} | OpenAlex c {p['oa']['c']:5} h {p['oa']['h']:2} | corrected {p['oa']['cc']:5} "
                   f"(self {p['self_share']:.0%}) | weighted {p['oa']['wc']:8.1f} | {p['rated']}", flush=True)
 
