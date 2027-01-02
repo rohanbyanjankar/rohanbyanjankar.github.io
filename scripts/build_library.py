@@ -492,8 +492,14 @@ def listed_date(text: str):
         if approx:
             return bs, approx
     figures = re.search(r"(?<!\d)(20\d{2})[-/.।](\d{1,2})[-/.।](\d{1,2})(?!\d)", text.translate(NEPALI_DIGITS))
-    if not figures:
-        return None, None
+    if not figures:                                             # in English words: '16 Nov 2026' or 'November 16, 2026'
+        named = re.search(r"(?<!\d)(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3})[a-z]*\.?,?\s+(20\d{2})(?!\d)", text) or None
+        other = None if named else re.search(r"\b([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})(?!\d)", text)
+        day, month, year = (named.group(1), named.group(2), named.group(3)) if named else (other.group(2), other.group(1), other.group(3)) if other else (0, "", 0)
+        try:
+            return (None, date(int(year), MONTH_NO[month.lower()], int(day)).isoformat()) if month.lower() in MONTH_NO else (None, None)
+        except ValueError:
+            return None, None
     y, m, d = (int(x) for x in figures.groups())
     if not (1 <= m <= 12 and 1 <= d <= 32):
         return None, None
@@ -529,7 +535,7 @@ def collect_listed(session, site, home, full, known=()):
     for path, group, label in wanted:
         if not group:
             continue
-        count = len(items)
+        count, sample = len(items), ""
         for page_no in range(1, 41 if full or label not in known else 3):
             if out_of_time():
                 break
@@ -553,6 +559,9 @@ def collect_listed(session, site, home, full, known=()):
                         stamp = LISTED_TODAY.sub(" ", text_of(page[m.end():min(until, m.end() + 900)]))
                     found.append((clean_url(urljoin(base + "/", html.unescape(m.group(1)))), title, stamp, None))
             fresh = 0
+            if found and not sample:
+                at = page.find(found[0][1][:30])
+                sample = re.sub(r"\s+", " ", page[max(0, at - 250):at + 450]) if at >= 0 else found[0][2]
             for url, title, stamp, file_url in found:
                 title = title.strip(" :-–|")
                 if url in seen or len(title) < 6 or LISTED_GENERIC.match(title):
@@ -576,7 +585,11 @@ def collect_listed(session, site, home, full, known=()):
                 items.append(item)
             if not fresh or "page=" not in page:
                 break
-        print(f"  {site['agency']} {unquote(path)[:40]} [{group}]: {len(items) - count} items", flush=True)
+        got = items[count:]
+        undated = sum(1 for i in got if not i["d"])
+        print(f"  {site['agency']} {unquote(path)[:40]} [{group}]: {len(got)} items" + (f", {undated} without a date" if undated else ""), flush=True)
+        if got and undated == len(got) and sample:
+            print(f"    no date was found in this section; beside its first document the page says: {sample[:160]!r}", flush=True)
     print(f"{site['agency']}: {len(items)} items read from {len([w for w in wanted if w[1]])} sections of {host}; {failed} sections failed", flush=True)
     return items, (failed > 0 and not items) or not sections
 
