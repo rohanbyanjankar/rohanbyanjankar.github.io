@@ -46,7 +46,7 @@ jobs:
       - name: Collect
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
-        run: python scripts/collect_researchers.py ${{ (inputs.trial || github.event_name == 'push') && '--trial' || '' }}
+        run: python scripts/collect_researchers.py ${{ inputs.trial && '--trial' || '' }}
       - name: Save
         run: |
           git add data/research/researchers_pilot.json

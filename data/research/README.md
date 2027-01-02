@@ -23,3 +23,12 @@ Rules the lists follow:
 - To add an institute, add an entry to `thinktanks.json`; to add a blog or an outlet's opinion page, add it to `outlets.json`.
 
 All of it is collected by `.github/workflows/research.yml`, which the update scheduler starts twice a day (job `research` in `config/update-jobs.json`; the Administrator page can run it or change its times).
+
+## Researcher measures (pilot, not shown on the site)
+
+`researchers.json` is the register kept by hand: the rules, the journal weights, and the researchers the administrator
+has confirmed (with the id of their Google Scholar profile). `researchers_pilot.json` is built by
+`scripts/collect_researchers.py` (workflow "Researcher measures (pilot)"): economists at institutions in Nepal found in
+OpenAlex, plus the register, each with three measures: Google Scholar's own figures, the same after self-citations
+are taken out, and corrected citations weighted by journal rating and divided by the number of authors. It needs the
+repository secret `OPENALEX_API_KEY`. Nepali origin is never guessed from a name: it is entered in the register.
