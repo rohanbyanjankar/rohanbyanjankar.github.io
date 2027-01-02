@@ -84,7 +84,17 @@ def _circular(m) -> str | None:
             f"issued to {who}")
 
 
+def _month(word: str) -> str | None:
+    return next((english for english, names in MONTHS if word in names), None)
+
+
+def _disclosure(m) -> str | None:
+    first, last = _month(m.group(2)), _month(m.group(3))
+    return f"Proactive disclosure, {first} to {last} {m.group(1)}" if first and last else None
+
+
 TEMPLATES = [
+    (r"(\d{4})(?: साल)? (\S+) देखि (\S+?)(?: मसान्त)?\s?सम्मको स्वत[:ः] ?प्रकाशन", _disclosure),
     (rf"आर्थिक गतिविधि अध्ययन {FY}\s*को वार्षिक प्रतिवेदनको तालिका \((.+)\)", lambda m: f"Economic Activities Study {_fy(m.group(1))}: tables of the annual report ({_place(m.group(2))})"),
     (rf"आर्थिक गतिविधि अध्ययन {FY}\s*(?:को )?वार्षिक प्रतिवेदन \((.+)\)", lambda m: f"Economic Activities Study {_fy(m.group(1))}: annual report ({_place(m.group(2))})"),
     (rf"आर्थिक गतिविधि अध्ययन अर्ध\s*[–\-]?\s*वार्षिक {FY}\s*को तालिका \((.+)\)", lambda m: f"Economic Activities Study {_fy(m.group(1))}: tables of the half-yearly report ({_place(m.group(2))})"),

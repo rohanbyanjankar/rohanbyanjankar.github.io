@@ -168,7 +168,7 @@ PROVINCES = [("Koshi", "koshi"), ("Madhesh", "madhesh"), ("Bagmati", "bagamati")
 PROVINCE_OFFICES = [("ministry", ["moeap.{p}.gov.np", "mof.{p}.gov.np", "moea.{p}.gov.np"]),
                     ("commission", ["ppc.{p}.gov.np", "pppc.{p}.gov.np", "kppc.{p}.gov.np", "pc.{p}.gov.np", "spc.{p}.gov.np"])]
 PROVINCE_SITES = Path("data/library/province_sites.json")
-READER = 2                # raise when the way provincial sites are read changes, so that each is read in full once more
+READER = 3                # raise when the way provincial sites are read changes, so that each is read in full once more
 PROVINCE_GROUPS = [("budget", "budget documents"), ("plans", "plans, policy and programme"), ("reports", "economic survey, reports and publications"),
                    ("law", "acts, rules and procedures"), ("notices", "notices")]
 for _name, _slug in PROVINCES:
@@ -449,6 +449,40 @@ LISTED_PLURAL = {"notice": ("/notices", "सूचना"), "notices": ("/notice
                  "publication": ("/publications", "प्रकाशन"), "publications": ("/publications", "प्रकाशन"), "download": ("/downloads", "डाउनलोड"), "downloads": ("/downloads", "डाउनलोड")}
 
 
+LISTED_GENERIC = re.compile(r"^(पूरा पढ्नुहोस्|थप पढ्नुहोस्|थप हेर्नुहोस्|विस्तृत(मा)?|हेर्नुहोस्|डाउनलोड( गर्नुहोस्)?|read more|view( more| details?)?|details?|download)\W*$", re.I)
+LISTED_TODAY = re.compile(r"वि\.?\s?सं\.?\s*[:ः]?\s*[\u0900-\u097F]{2,12}\s+[०-९\d]{1,2}\s*,\s*[०-९\d]{4}")      # the day's own date, shown in the page's header
+LISTED_FILE = re.compile(r"""href\s*=\s*["']([^"'#]+(?:/media/[^"'#]+|\.(?:pdf|docx?|xlsx?|pptx?|zip)))["']""", re.I)
+
+
+def listed_rows(page: str, base: str, host: str, path: str):
+    """Documents listed as the rows of a table: (address, title, date as printed, file) for each row. The date, the title and the
+    file are taken from the row itself, so a date can never come from the row above or below, nor from the page's header."""
+    out = []
+    for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", page, re.S | re.I):
+        links = []
+        for m in re.finditer(r"""<a\b[^>]*href\s*=\s*["']([^"'#]+)["'][^>]*>(.*?)</a>""", row, re.S | re.I):
+            url = urljoin(base + "/", html.unescape(m.group(1)))
+            where = unquote(urlsplit(url).path).rstrip("/")
+            if urlsplit(url).netloc == host and LISTED_ITEM.fullmatch(where) and (not path.startswith("/list/") or where.startswith(path + "/")):
+                links.append((clean_url(url), text_of(m.group(2))))
+        if not links:
+            continue
+        url = links[0][0]
+        titles = [t for u, t in links if u == url and not LISTED_GENERIC.match(t)]
+        if not titles:
+            continue
+        title = max(titles, key=len)
+        when = ""
+        for cell in re.findall(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", row, re.S | re.I):      # the date has a cell of its own; a title may hold other dates
+            words = text_of(cell)
+            if words and len(words) <= 40 and words != title and listed_date(words)[1]:
+                when = words
+                break
+        file = LISTED_FILE.search(row)
+        out.append((url, title, when, clean_url(urljoin(base + "/", html.unescape(file.group(1)))) if file else None))
+    return out
+
+
 def listed_date(text: str):
     """(Bikram Sambat date, approximate Gregorian date) from the date printed beside a listed item: in words ('१ अषाढ २०८३',
     'कात्तिक १८, २०८३') or in figures ('2083-03-01' in Bikram Sambat, '2026-06-15' in the Gregorian calendar)."""
@@ -496,7 +530,7 @@ def collect_listed(session, site, home, full, known=()):
         if not group:
             continue
         count = len(items)
-        for page_no in range(1, 13 if full or label not in known else 3):
+        for page_no in range(1, 41 if full or label not in known else 3):
             if out_of_time():
                 break
             try:
@@ -505,31 +539,37 @@ def collect_listed(session, site, home, full, known=()):
             except Exception:                                   # noqa: BLE001
                 failed += page_no == 1
                 break
-            links = [m for m in re.finditer(r"""<a\b[^>]*href\s*=\s*["']([^"'#]+)["'][^>]*>(.*?)</a>""", page, re.S | re.I)
-                     if urlsplit(urljoin(base + "/", html.unescape(m.group(1)))).netloc == host
-                     and LISTED_ITEM.fullmatch(unquote(urlsplit(urljoin(base + "/", html.unescape(m.group(1)))).path).rstrip("/"))
-                     and (not path.startswith("/list/") or unquote(urlsplit(urljoin(base + "/", html.unescape(m.group(1)))).path).startswith(path + "/"))]
+            found = listed_rows(page, base, host, path)
+            if not found:                                       # no table: each document is a titled link with its date after it
+                links = [m for m in re.finditer(r"""<a\b[^>]*href\s*=\s*["']([^"'#]+)["'][^>]*>(.*?)</a>""", page, re.S | re.I)
+                         if urlsplit(urljoin(base + "/", html.unescape(m.group(1)))).netloc == host
+                         and LISTED_ITEM.fullmatch(unquote(urlsplit(urljoin(base + "/", html.unescape(m.group(1)))).path).rstrip("/"))
+                         and (not path.startswith("/list/") or unquote(urlsplit(urljoin(base + "/", html.unescape(m.group(1)))).path).startswith(path + "/"))]
+                for n, m in enumerate(links):
+                    text = text_of(m.group(2))
+                    title, _, stamp = text.partition("प्रकाशित मिति")
+                    if not listed_date(stamp)[1]:               # the date stands beside the link, before the next item
+                        until = next((x.start() for x in links[n + 1:] if x.group(1) != m.group(1)), len(page))
+                        stamp = LISTED_TODAY.sub(" ", text_of(page[m.end():min(until, m.end() + 900)]))
+                    found.append((clean_url(urljoin(base + "/", html.unescape(m.group(1)))), title, stamp, None))
             fresh = 0
-            for n, m in enumerate(links):
-                url, text = clean_url(urljoin(base + "/", html.unescape(m.group(1)))), text_of(m.group(2))
-                if len(text) < 6 or url in seen:
-                    continue
-                title, _, stamp = text.partition("प्रकाशित मिति")
-                bs, approx = listed_date(stamp)
-                if not approx:                                  # the date stands beside the link, before the next item
-                    until = next((x.start() for x in links[n + 1:] if x.group(1) != m.group(1)), len(page))
-                    bs, approx = listed_date(text_of(page[m.end():min(until, m.end() + 900)]))
+            for url, title, stamp, file_url in found:
                 title = title.strip(" :-–|")
-                if len(title) < 6 or re.search(site.get("drop", "$^"), title, re.I):
+                if url in seen or len(title) < 6 or LISTED_GENERIC.match(title):
                     continue
-                seen.add(url)
+                seen.add(url)                                   # also when it is left out below: its "read more" link must not bring it back
                 fresh += 1
+                if re.search(site.get("drop", "$^"), title, re.I):
+                    continue
+                bs, approx = listed_date(stamp)
                 # A general section (publications, notices) holds acts and budget papers too: such a title is filed by its own words.
                 own = site["classify"]("", title, "law") if path in ("/publications", "/notices", "/downloads") else None
                 item = {"t": title[:400], "d": approx or "", "u": url, "a": site["agency"], "c": label,
                         "g": own if own and own.rsplit("_", 1)[-1] in ("budget", "plans", "law") else group}
                 if bs:
                     item["b"] = bs
+                if file_url:
+                    item["f"] = file_url
                 extra = keywords(title)
                 if extra:
                     item["k"] = extra
