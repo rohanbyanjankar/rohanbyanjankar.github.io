@@ -33,6 +33,7 @@ from urllib.parse import urljoin, urlparse
 
 sys.path.insert(0, str(Path(__file__).parent))
 from collect_news import Web, announced_feeds, is_economic, parse_feed, written_in  # noqa: E402
+import collect_thinktanks  # noqa: E402
 
 ROOT = Path("data/research")
 OUT = ROOT / "latest.json"
@@ -213,7 +214,9 @@ def read_outlet(web: Web, source: dict, remembered: dict) -> tuple[list[dict], d
     return kept, state
 
 
-def collect_commentary(web: Web) -> None:
+def collect_commentary(web: Web, given: list[tuple[dict, list[dict]]] = ()) -> None:
+    """Blog posts and opinion pieces. `given` brings the articles of the think tanks, already read: (source, articles)."""
+    handed = {source["key"]: articles for source, articles in given}
     old = {"items": [], "state": {}}
     if COMMENTARY.exists():
         try:
@@ -223,14 +226,17 @@ def collect_commentary(web: Web) -> None:
     today = datetime.now(timezone.utc) + timedelta(hours=5, minutes=45)     # the day in Nepal
     stamp, cut = today.strftime("%Y-%m-%d"), (today - timedelta(days=KEPT_DAYS)).strftime("%Y-%m-%d")
     blog_cut = (today - timedelta(days=3 * 365)).strftime("%Y-%m-%d")      # a blog is written less often: its posts stay three years
-    blogs = {s["key"] for s in commentary_sources() if s["kind"] == "blog"}
+    blogs = {s["key"] for s in commentary_sources() if s["kind"] == "blog"} | set(handed)
     fresh_only = {s["key"] for s in commentary_sources() if s.get("only_labels")}      # kept from the feed as it is now, by the labels
     known = {i["u"]: i for i in old["items"] if i["s"] not in fresh_only}
-    state, listed = {}, commentary_sources()
+    state, listed = {}, commentary_sources() + [source for source, _ in given]
     for source in listed:
         try:
-            reader = read_blog if source["kind"] == "blog" else read_outlet
-            items, state[source["key"]] = reader(web, source, old["state"].get(source["key"], {}))
+            if source["key"] in handed:
+                items, state[source["key"]] = handed[source["key"]], {"status": "ok"}
+            else:
+                reader = read_blog if source["kind"] == "blog" else read_outlet
+                items, state[source["key"]] = reader(web, source, old["state"].get(source["key"], {}))
         except Exception as exc:                                   # one site never stops the rest
             print(f"  {source['name']}: {type(exc).__name__}: {exc}")
             items, state[source["key"]] = [], {**old["state"].get(source["key"], {}), "status": "error"}
@@ -245,7 +251,7 @@ def collect_commentary(web: Web) -> None:
     keys = {s["key"] for s in listed}
     items = sorted((i for i in known.values() if i["d"] >= (blog_cut if i["s"] in blogs else cut) and i["s"] in keys), key=lambda i: (i["d"], i["u"]), reverse=True)[:KEPT_MOST]
     have = {i["s"] for i in items}
-    shown = [{"key": s["key"], "name": s["name"], "url": s["home"], "kind": s["kind"], "lang": s["lang"]} for s in listed if s["key"] in have]
+    shown = [{"key": s["key"], "name": s["name"], "url": s["home"], "kind": s["kind"], "lang": s["lang"], **({"org": 1} if s.get("org") else {})} for s in listed if s["key"] in have]
     payload = {"note": "Blog posts and opinion pieces on Nepal's economy: t title, u link to the source, d day published (or first seen), s source, l language of the title. No text and no author names are kept.",
                "sources": shown, "items": items, "state": state}
     fresh = json.dumps({k: payload[k] for k in ("sources", "items")}, ensure_ascii=False, sort_keys=True)
@@ -259,8 +265,13 @@ def collect_commentary(web: Web) -> None:
 
 def main() -> int:
     web = Web()
+    articles = []
     try:
-        collect_commentary(web)
+        articles = collect_thinktanks.collect(web)                 # publications to their own file; the institutes' articles come back
+    except Exception as exc:
+        print(f"Think tanks: {type(exc).__name__}: {exc}")
+    try:
+        collect_commentary(web, articles)
     except Exception as exc:
         print(f"Commentary: {type(exc).__name__}: {exc}")
     old = {}

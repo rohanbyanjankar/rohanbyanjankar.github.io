@@ -1,8 +1,8 @@
 name: Collect the research lists
 
-# For the Observatory's "Research" pages and the opinion pieces on its News page: the latest titles of the think
-# tanks, blog posts, op-eds, and the list of microdata on Nepal from the catalogues that hold it. Titles, links
-# and dates only. Started by the update scheduler (.github/workflows/update-scheduler.yml) on the schedule set on
+# For the Observatory's "Research" pages, the opinion pieces on its News page and the think tanks' part of the
+# Publications library: the think tanks' publications and articles, blog posts, op-eds, and the list of microdata
+# on Nepal from the catalogues that hold it. Titles, links and dates only. Started by the update scheduler (.github/workflows/update-scheduler.yml) on the schedule set on
 # the Administrator page; until one is set there, the schedule in config/update-jobs.json applies (job "research").
 on:
   workflow_dispatch:
@@ -11,12 +11,14 @@ on:
     paths:
       - scripts/collect_research.py
       - scripts/collect_microdata.py
+      - scripts/collect_thinktanks.py
       - data/research/thinktanks.json
       - data/research/outlets.json
       - .github/workflows/research.yml
 
 permissions:
   contents: write
+  actions: write       # to start the publications update when the think tanks have published something new
 
 concurrency:
   group: research
@@ -40,8 +42,10 @@ jobs:
         continue-on-error: true
         run: python scripts/collect_microdata.py
       - name: Save
+        id: save
         run: |
           git add data/research
+          if ! git diff --cached --quiet -- data/research/thinktank_publications.json; then echo "publications=yes" >> "$GITHUB_OUTPUT"; fi
           if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -54,3 +58,8 @@ jobs:
             sleep $((attempt * 8))
           done
           echo "The push was refused five times."; exit 1
+      - name: Put new think-tank publications into the Publications library
+        if: ${{ steps.save.outputs.publications == 'yes' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run library.yml --ref main

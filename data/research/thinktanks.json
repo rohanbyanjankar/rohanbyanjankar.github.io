@@ -11,7 +11,14 @@
    "url": "https://www.icimod.org/",
    "publications": "https://lib.icimod.org/",
    "publications_label": "HimalDoc, its open library",
-   "type": "regional"
+   "type": "regional",
+   "feeds": [
+    {
+     "u": "https://www.icimod.org/feed/",
+     "as": "post"
+    }
+   ],
+   "library": "https://lib.icimod.org"
   },
   {
    "key": "iids",
@@ -22,7 +29,37 @@
    "focus": "Macroeconomics, public finance, trade, energy and development policy.",
    "url": "https://iids.org.np/",
    "publications": "https://iids.org.np/publications/",
-   "type": "independent"
+   "type": "independent",
+   "feeds": [
+    {
+     "u": "https://iids.org.np/portfolio_category/reports/feed/",
+     "as": "pub",
+     "c": "Report"
+    },
+    {
+     "u": "https://iids.org.np/portfolio_category/iids-insights/feed/",
+     "as": "pub",
+     "c": "IIDS Insights"
+    },
+    {
+     "u": "https://iids.org.np/portfolio_category/apprentices-work/feed/",
+     "as": "pub",
+     "c": "Apprentices' work"
+    },
+    {
+     "u": "https://iids.org.np/portfolio_category/published-articles/feed/",
+     "as": "post"
+    },
+    {
+     "u": "https://iids.org.np/portfolio/feed/",
+     "as": "pub",
+     "c": "Publication"
+    },
+    {
+     "u": "https://iids.org.np/feed/",
+     "as": "post"
+    }
+   ]
   },
   {
    "key": "ifa",
@@ -57,8 +94,14 @@
    "kind": "Independent research centre",
    "since": 2012,
    "focus": "Migration and mobility, state-building and governance, human security and resource conflicts.",
-   "url": "http://www.nccr.org.np/",
-   "type": "independent"
+   "url": "https://nccr.org.np/",
+   "type": "independent",
+   "feeds": [
+    {
+     "u": "https://nccr.org.np/feed/",
+     "as": "post"
+    }
+   ]
   },
   {
    "key": "ndri",
@@ -68,7 +111,9 @@
    "since": 2004,
    "focus": "Policy research and nationwide survey-based studies on development.",
    "url": "https://ndri.org.np/",
-   "type": "independent"
+   "type": "independent",
+   "listing": "ndri",
+   "publications": "https://ndri.org.np/publication/research-reports"
   },
   {
    "key": "nef",
@@ -80,7 +125,31 @@
    "url": "https://nepaleconomicforum.org/",
    "publications": "https://nepaleconomicforum.org/nefports/",
    "publications_label": "NEFport",
-   "type": "independent"
+   "type": "independent",
+   "feeds": [
+    {
+     "u": "https://nepaleconomicforum.org/nefsearch/feed/",
+     "as": "pub",
+     "c": "NEFsearch"
+    },
+    {
+     "u": "https://nepaleconomicforum.org/nefports/feed/",
+     "as": "pub",
+     "c": "NEFport"
+    },
+    {
+     "u": "https://nepaleconomicforum.org/category/read/articles/neftake/feed/",
+     "as": "post"
+    },
+    {
+     "u": "https://nepaleconomicforum.org/category/read/articles/nefview/feed/",
+     "as": "post"
+    },
+    {
+     "u": "https://nepaleconomicforum.org/feed/",
+     "as": "post"
+    }
+   ]
   },
   {
    "key": "niice",
@@ -90,7 +159,13 @@
    "focus": "International affairs: neighbourhood and regional studies, connectivity and geo-economics.",
    "url": "https://niice.org.np/",
    "publications": "https://niice.org.np/publications/commentries",
-   "type": "independent"
+   "type": "independent",
+   "feeds": [
+    {
+     "u": "https://niice.org.np/feed/",
+     "as": "post"
+    }
+   ]
   },
   {
    "key": "nipore",
@@ -99,7 +174,40 @@
    "kind": "Independent, non-partisan research institute",
    "focus": "Research and analysis on high-priority policy questions for Nepal and Asia.",
    "url": "https://nipore.org/",
-   "type": "independent"
+   "type": "independent",
+   "feeds": [
+    {
+     "u": "https://nipore.org/policy-briefs/feed/",
+     "as": "pub",
+     "c": "Policy brief"
+    },
+    {
+     "u": "https://nipore.org/study-reports/feed/",
+     "as": "pub",
+     "c": "Study report"
+    },
+    {
+     "u": "https://nipore.org/policy-compendiums/feed/",
+     "as": "pub",
+     "c": "Policy compendium"
+    },
+    {
+     "u": "https://nipore.org/research-commentaries/feed/",
+     "as": "post"
+    },
+    {
+     "u": "https://nipore.org/the-explainer/feed/",
+     "as": "post"
+    },
+    {
+     "u": "https://nipore.org/opinion-pieces-columns/feed/",
+     "as": "post"
+    },
+    {
+     "u": "https://nipore.org/feed/",
+     "as": "post"
+    }
+   ]
   },
   {
    "key": "npi",
@@ -118,7 +226,8 @@
    "since": 2018,
    "focus": "Reviews of public policy and recommendations to the government; publishes the Nepal Public Policy Review.",
    "url": "https://pri.gov.np/",
-   "type": "government"
+   "type": "government",
+   "publications": "https://pri.gov.np/category/publication"
   },
   {
    "key": "samriddhi",
@@ -129,7 +238,33 @@
    "focus": "Economic policy reform, entrepreneurship and the business environment.",
    "url": "https://samriddhi.org/",
    "publications": "https://samriddhi.org/publications/",
-   "type": "independent"
+   "type": "independent",
+   "feeds": [
+    {
+     "u": "https://samriddhi.org/tag/working-paper/feed/",
+     "as": "pub",
+     "c": "Working paper"
+    },
+    {
+     "u": "https://samriddhi.org/tag/dispatches-from-the-hall-of-ideas/feed/",
+     "as": "pub",
+     "c": "Dispatches from the Hall of Ideas"
+    },
+    {
+     "u": "https://samriddhi.org/publications/feed/",
+     "as": "pub",
+     "c": "Publication"
+    },
+    {
+     "u": "https://samriddhi.org/tag/publication/feed/",
+     "as": "pub",
+     "c": "Publication"
+    },
+    {
+     "u": "https://samriddhi.org/feed/",
+     "as": "post"
+    }
+   ]
   },
   {
    "key": "sawtee",

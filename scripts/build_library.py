@@ -135,6 +135,14 @@ GOV_SITES = [
         ("regulation", "koshi_law", "Regulations"), ("procedure", "koshi_law", "Procedures"), ("directory", "koshi_law", "Directives, guides and standards"),
         ("guidance", "koshi_law", "Guidance and circulars"), ("notices", "koshi_notices", "Notices"),
     ], "drop": r"सरुवा|पदस्थापन|बोलपत्र|tender|\bbids?\b|दरभाउ|सिलबन्दी|लिलाम|पदपूर्ति|करार सेवा"},
+    # The Policy Research Institute, the government's think tank, runs the same system.
+    {"agency": "PRI", "base": "https://pri.gov.np", "categories": [
+        ("policy-review-report", "tt_pri", "Policy review reports"), ("research-report", "tt_pri", "Research reports"), ("policy-briefs", "tt_pri", "Policy briefs"),
+        ("perspective-papers", "tt_pri", "Perspective papers"), ("discussion-papers", "tt_pri", "Discussion and working papers"),
+        ("policy-recommendation", "tt_pri", "Policy recommendations"), ("research-summary-research-summary-network", "tt_pri", "Research summaries"),
+        ("criteria-guidelines", "tt_pri", "Standards and guidelines"), ("annual-reports", "tt_pri", "Annual reports"), ("Bulletin-1", "tt_pri", "PRI bulletin"),
+        ("other-publications", "tt_pri", "Other publications"), ("publication", "tt_pri", "Publications"),
+    ], "drop": r"सरुवा|पदस्थापन|बोलपत्र|tender|\bbids?\b|दरभाउ|पदपूर्ति|करार सेवा|vacancy"},
     # The National Statistics Office runs the same system; its categories are read from its home page.
     {"agency": "NSO", "base": "https://nsonepal.gov.np", "discover": "nso",
      "skip": r"notice|tender|vacanc|career|press|bid|gallery|video|news|photo|audio|contact|staff|employee|act|rule|law|circular|form|download"},
@@ -145,9 +153,10 @@ GOV_GROUPS = {"budget": "Budget speeches and budget documents", "survey": "Econo
               "npc_other": "National Planning Commission: journals, guidelines, notices and decisions", "nso": "Publications of the National Statistics Office",
               "wb_reports": "World Bank: reports and research on Nepal", "wb_projects": "World Bank: project documents for Nepal",
               "imf": "International Monetary Fund: country reports and papers on Nepal", "adb": "Asian Development Bank: publications and documents on Nepal",
+              "tt_pri": "Policy Research Institute: reports, papers and briefs",
               "koshi_budget": "Koshi Province: budget documents", "koshi_reports": "Koshi Province: economic survey, bulletins and reports",
               "koshi_law": "Koshi Province: finance acts, rules and procedures", "koshi_notices": "Koshi Province: notices of the economic ministry"}
-GOV_AGENCY = {"nso": "NSO", "npc_plans": "NPC", "npc_reports": "NPC", "npc_other": "NPC", "wb_reports": "WB", "wb_projects": "WB", "imf": "IMF", "adb": "ADB",
+GOV_AGENCY = {"tt_pri": "PRI", "nso": "NSO", "npc_plans": "NPC", "npc_reports": "NPC", "npc_other": "NPC", "wb_reports": "WB", "wb_projects": "WB", "imf": "IMF", "adb": "ADB",
               "koshi_budget": "Koshi", "koshi_reports": "Koshi", "koshi_law": "Koshi", "koshi_notices": "Koshi"}
 
 # The provinces: the ministry that makes the budget and the provincial planning commission of each. Offices have moved
@@ -730,6 +739,33 @@ def collect_imf(session):
     return items, not items
 
 
+THINKTANKS = Path("data/research/thinktank_publications.json")
+
+
+def collect_thinktanks():
+    """Publications of Nepal's think tanks, as scripts/collect_thinktanks.py read them from the institutes' own sites: (items, collections)."""
+    if not THINKTANKS.exists():
+        return [], {}
+    try:
+        data = json.loads(THINKTANKS.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        print(f"Think tanks: the list could not be read ({str(exc)[:80]})")
+        return [], {}
+    items, collections = [], {}
+    for i in data.get("items", []):
+        institute = data.get("institutes", {}).get(i.get("a"))
+        if not institute or not i.get("t") or not i.get("u"):
+            continue
+        group = "tt_" + i["a"]
+        collections[group] = (institute["short"], f"{institute['name']}: reports, papers and briefs")
+        item = {"t": i["t"], "d": i.get("d", ""), "u": clean_url(i["u"]), "a": institute["short"], "g": group, "c": i.get("c") or "Publication"}
+        if i.get("f"):
+            item["f"] = clean_url(i["f"])
+        items.append(item)
+    print(f"Think tanks: {len(items)} publications of {len(collections)} institutes", flush=True)
+    return items, collections
+
+
 def collect_adb(session):
     """ADB: its publications with Nepal in the title (DOI register), the latest items on its Nepal page, and its publications feed."""
     items, sources = [], 0
@@ -818,6 +854,12 @@ def main():
             got, bad = [], True
         status[agency], whole[agency] = not bad, agency == "IMF"      # the IMF list is read whole each time and replaces the last
         gov += got
+    # The think tanks' publications are kept in their own file, whole: what it holds replaces what was held here.
+    tanks, tank_collections = collect_thinktanks()
+    for group, (code, label) in tank_collections.items():
+        GOV_GROUPS[group], GOV_AGENCY[group] = label, code
+        status[code], whole[code] = True, True
+    gov += tanks
     known = {i.get("c") for i in previous}
     def owner(i):
         """What an item is tracked under: its agency, or agency@website where an agency has several websites."""
