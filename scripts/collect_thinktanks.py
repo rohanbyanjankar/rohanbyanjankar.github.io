@@ -234,7 +234,7 @@ def read_sawtee(web, tank: dict, first: bool, trial: bool) -> tuple[list[dict], 
         if label and not file or not label and not (own and any(k in record for k in ("content", "excerpt", "published_at", "created_at"))):
             continue
         mark = record.get("id") or own or title
-        if own_number.get(slug) is not None:
+        if not label and own_number.get(slug) is not None:           # articles only: a publication is known by its file and is listed once, by that file
             if record.get("category_id") != own_number[slug]:
                 continue                                         # shown on this page, but it belongs elsewhere (or nowhere that is read)
         elif not label and len(shown_on.get(mark, ())) > 1:
