@@ -192,7 +192,13 @@ def read_sawtee(web, tank: dict, first: bool, trial: bool) -> tuple[list[dict], 
                     shown += 1
                     print(f"    SAWTEE {slug}: keys {sorted(record)[:30]} | title {title[:60]!r} | file {file.group(1)[:80] if file else None} | slug {own}")
                 sub = record.get("subtitle") if isinstance(record.get("subtitle"), str) else ""
-                full = clean(title) + (f": {clean(sub)}" if sub and len(clean(sub)) > 3 and not clean(title).endswith((":", "?")) else f" {clean(sub)}" if sub else "")
+                sub = clean(sub)
+                if not sub or sub.lower() in clean(title).lower():
+                    full = clean(title)
+                elif re.match(r"(?:Trade Insight\s+)?Vol\b|.*\b(?:Series|Policy brief|Working paper|No\.)\s*\d", sub, re.I):      # a volume or a series number
+                    full = f"{clean(title)} ({sub})"
+                else:
+                    full = clean(title) + (f" {sub}" if clean(title).endswith((":", "?", "!")) else f": {sub}")
                 when = next((str(record[k])[:10] for k in ("published_at", "publish_date", "date", "created_at") if re.match(r"\d{4}-\d{2}-\d{2}", str(record.get(k) or ""))), "")
                 item = {"t": full[:260]}
                 if label:
@@ -211,6 +217,14 @@ def read_sawtee(web, tank: dict, first: bool, trial: bool) -> tuple[list[dict], 
             if not fresh:
                 break
         notes.append(f"{slug}: {got}")
+    # The day a publication carries is the day it was put on the site. Where many share one day the site was being filled
+    # with its older work, and that day says nothing about when each was published: those are left without a date.
+    days: dict[str, int] = {}
+    for p in pubs:
+        days[p.get("d", "")] = days.get(p.get("d", ""), 0) + 1
+    for p in pubs:
+        if p.get("d") and days[p["d"]] >= 5:
+            del p["d"]
     return pubs, posts, "; ".join(notes)
 
 
